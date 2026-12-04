@@ -555,7 +555,7 @@ static void start_motif_note(int midi_note, float vel)
     sil_mvoice_t *v = &mvoice[slot];
     if (midi_note < 24) midi_note = 24;
     if (midi_note > 108) midi_note = 108;
-    float new_f = sil_midi_hz((float)midi_note);
+    float new_f = sil_midi_hz((float)midi_note + dr_tune_semi());
     if (!v->active || v->cur_freq < 20.0f || sil.m_voice != SIL_V_ANALOG3 || sil.a3_glide == 0) {
         v->cur_freq = new_f;
     }
@@ -653,7 +653,7 @@ static void start_perc_hit(int tr_idx, int degree, float vel)
         int note = sil_scale_note(root, sil.scale, deg) + (int)sil.p_tune[3];
         if (note < 24) note = 24;
         if (note > 96) note = 96;
-        p->freq = sil_midi_hz((float)note);
+        p->freq = sil_midi_hz((float)note + dr_tune_semi());
         p->freq_end = PRAT[kit];
     }
     sil.trig_flash[tr_idx] = 255;
@@ -1091,7 +1091,7 @@ void sil_preset(int idx)
     sil.p_send = p->p_send;
     int cat = idx >> 3; /* 0:LoFi, 1:Cinema, 2:Games, 3:Ambient, 4:Electro, 5:World, 6:Focus */
     /* Genre-authentic human swing pocket (LoFi laid-back, World folk lilt, Electro groove, Games bounce) */
-    static const uint8_t CAT_SWING[7] = {22, 6, 10, 4, 14, 16, 6};
+    static const uint8_t CAT_SWING[7] = {22, 6, 0, 4, 14, 16, 6};
     sil.swing = CAT_SWING[cat < 7 ? cat : 0];
     for (int i = 0; i < SIL_NTRACKS; i++) {
         uint32_t prng = sil_part_rng((uint8_t)i, 0);     /* each track its own stream */
@@ -1440,19 +1440,17 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
     const int sc_n = SIL_SC_N[sc];
     const int cd = (int)sil.chord_deg % sc_n;
     const int phrase = (int)(sil.chord_idx & 3u); /* 0:A, 1:A', 2:B (lift), 3:A_cadence */
-    /* The form breathes in phrases: two bars on the fast styles, eight in Cinema/Ambient/Focus. */
-    uint32_t vperiod = (cat == 1 || cat == 3 || cat == 6) ? 8u : 2u;
+    /* A theme needs time to be remembered: four bars on the fast styles, eight in Cinema,
+     * sixteen in Ambient/Focus. The same motif is developed inside that phrase, not replaced. */
+    uint32_t vperiod = (cat == 1) ? 8u : (cat == 3 || cat == 6) ? 16u : 4u;
     uint32_t vblock = bar_count / vperiod;
-    uint32_t vbank = (cat == 3 || cat == 6) ? 0u : vblock;   /* Ambient/Focus keep one contour */
+    const int mid = (int)((seed >> 4) & 3u);   /* one identity per World, not a bank of loops */
+    uint32_t vbank = (cat == 3 || cat == 6) ? 0u : (uint32_t)(mid & 3);   /* one contour shape per identity */
     static const uint8_t VAR_BASE[7] = {45, 35, 55, 20, 75, 50, 20};
     int eff_var = (int)VAR_BASE[cat] + (int)((seed >> 24) % 21u) - 10 +
                   ((int)sil.motif_var - 50);
     if (eff_var < 0) eff_var = 0;
     if (eff_var > 100) eff_var = 100;
-    int mid = (int)((seed >> 4) & 3u);
-    /* The four curated motifs of a genre are a bank, not one loop: cycle them every eight bars. */
-    if (cat != 3 && cat != 6 && bar_count >= 8)
-        mid = (mid + (int)(bar_count / 8u)) & 3;
     const int slot = step & 7;           /* metrical slot: strong/weak beats, gravity, articulation */
     if (step == 0 && (cat == 3 || cat == 6)) motif_seq = 0;
     /* A sparse grid hears the whole shape, and the shape rotates a little each bar, so eight
@@ -1607,6 +1605,27 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
             off += ((seed >> 15) & 1u) ? 1 : -1;
     }
 
+    /* Theme development, the way a composer works: the first phrase states the idea exactly;
+     * later phrases sequence it, invert it around the chord root, or answer it with a cadence.
+     * The rhythm and head stay recognisable, so the listener can remember it. */
+    if (vblock > 0 && eff_var >= 15) {
+        int mode = (int)(vblock & 3u);
+        if (mode == 1 && slot >= 4) {
+            off += 1;                                  /* diatonic sequence up */
+        } else if (mode == 2 && slot >= 4) {
+            off = 2 * cd - off;                        /* inversion around the chord root */
+        } else if (mode == 3) {
+            if (slot >= 6) off = cd;                   /* cadence on the chord root */
+            else if (slot >= 4) off -= 1;              /* answer falls back */
+        }
+        if (eff_var > 60 && (slot & 1u)) {             /* one ornament, not a re-write */
+            uint32_t h = sil_hash32(seed ^ (vblock * 0x9E3779B9u) ^
+                                    ((uint32_t)step * 0x85EBCA6Bu) ^ 0x51ED270Bu);
+            if ((h & 3u) == 0u)
+                off += ((h >> 8) & 1u) ? 1 : -1;
+        }
+    }
+
     /* Stepwise melodic continuity. Strong beats keep the motif's leaps; fast connecting notes
      * walk by at most two degrees, on every style, so a quick line stays singable. */
     {
@@ -1621,19 +1640,6 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
             else if (diff < -lim) off = (int)last_mdeg - lim;
             last_mdeg = (int8_t)off;
         }
-    }
-
-    /* Live phrase variation. The first phrase states the theme; then every two bars (eight in
-     * Cinema) a deterministic hand changes most of the passing notes by one degree, and every
-     * fourth phrase opens the tail by two. The rhythm, the head and the chord tones stay put, so
-     * it develops instead of looping: the difference between a sequence and a player. */
-    if (vblock > 0) {
-        uint32_t h = sil_hash32(seed ^ (vblock * 0x9E3779B9u) ^
-                                ((uint32_t)step * 0x85EBCA6Bu) ^ 0x51ED270Bu);
-        if (step != 0 && (int)((h >> 8) % 100u) < eff_var)
-            off += (int)((h >> 16) % 3u) - 1;
-        if (eff_var > 35 && (vblock & 3u) == 3u && slot >= 5 && ((h >> 12) & 1u))
-            off += ((h >> 13) & 1u) ? 2 : -2;
     }
 
     /* Per-genre orchestral articulation & human phrasing profile (0 bytes RAM, Flash table):
@@ -1686,6 +1692,8 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
         for (int k = 0; k < 3; k++)
             ctpc[k] = SIL_SC_INT[sc][(cd + ctoff[k]) % sc_n];
         int snap = (slot == 0 || slot == 4 || (phrase == 3 && slot == 7));
+        if (cat != 3 && cat != 6)
+            snap = ((slot & 1u) == 0u) || (phrase == 3 && slot == 7);
         if (snap) {
             int dmod = ((deg % sc_n) + sc_n) % sc_n;
             int pc = SIL_SC_INT[sc][dmod];
@@ -1792,7 +1800,11 @@ static void sil_seq_advance(uint32_t k, float root_midi)
             if (semi > 7) semi -= 12; /* keep drones in their warm sweet spot [-4 .. +7] */
             tgt = (float)semi;
         }
-        float rate = fm_minf((float)k / (0.55f * DR_SR), 1.0f); /* silky 550ms orchestral drone glide on chord changes */
+        /* The lead changes chord on the bar line; the bass must arrive with it. Ambient keeps the
+         * long 550 ms orchestral glide, Cinema 320 ms, the fast styles 160 ms: no passing clash. */
+        int hcat = (sil.preset_id >> 3) < 7 ? (int)(sil.preset_id >> 3) : 0;
+        float glide = (hcat == 3 || hcat == 6) ? 0.55f : (hcat == 1 ? 0.32f : 0.16f);
+        float rate = fm_minf((float)k / (glide * DR_SR), 1.0f);
         sil_harm_next += (tgt - sil_harm_next) * rate;
     }
 

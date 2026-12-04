@@ -40,6 +40,8 @@ The rules below come from the genre's own practice, not from a generic "random n
 
 ### Games
 - clean loops, short stingers, vertical layers; changes on bar/beat boundaries.
+- straight timing by default: a swing percentage fights the Euclidean grid and makes the kit
+  and the lead disagree.
 - clear 2-chord or 4-chord foundation, memorable 8th-note hook.
 - intro → A → B → break → A' → outro; layers add/remove rather than hard cuts.
 - must survive the hundredth repetition: small variations, not constant novelty.

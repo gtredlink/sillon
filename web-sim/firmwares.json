@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.14",
+      "version": "1.8.15",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.14 — consonant four-chord progressions for every style, Games get their full harmonic movement back, safer strong-beat chord tones, narrowed synth detune, Game Retro rebuilt in Dorian, plus per-World variation dosage, Game Quest warmth and the 1.8.11-13 musical engine. CI release fixed for private repositories.",
+      "about": "Sillage v1.8.15 — theme development instead of random note churn, straight Games timing, chord-safe beats, consonant progressions with bass movement, one A=440 tuning reference for drone and lead, narrowed synth detune, Game Retro rebuilt, per-World variation dosage and Director breath.",
       "package": "./sillage-current.fwsc"
     }
   ]

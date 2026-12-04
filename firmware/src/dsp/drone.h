@@ -383,6 +383,7 @@ void dr_pl_fade(int g, int ms);                /* the next change of drone g's e
 void dr_nz_fade(int g, int ms);                /* the next change of drone g's noise source crossfades over ms */
 float dr_root_note(void);                      /* the note the strings follow (MIDI): drone I's, drone II's main
                                                * pitch (no Wander) while drone I is out */
+float dr_tune_semi(void);                      /* A=440 calibration as semitones (Sillage synth) */
 extern int (*dr_pl_hand)(void);                /* the platform: hand the Plaits job to the second core (1 handed) */
 void dr_pl_job(uint32_t arg);                  /* the job */
 #ifndef OM_PL_EARLY

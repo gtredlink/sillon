@@ -1,4 +1,4 @@
-# SILLAGE v1.8.14 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLAGE v1.8.15 — Manuel complet d'utilisation (M-VAVE FM-1)
 
 > **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -175,14 +175,13 @@ de base du drone ; l’offset d’accord vit dans les voix du drone, donc la bas
 au lieu de partir en sens opposé.
 
 La mélodie est générée par **ordinal de note**, pas par pas absolu : une grille euclidienne sparse entend quand
-même tout le contour, et le contour tourne légèrement à chaque mesure. Chaque phrase commence sur une note de
-l’accord (fondamentale, tierce ou quinte, comme une union de basses), la banque de motifs curés tourne avec la
-forme, et toutes les deux mesures sur les styles rapides ou huit en Cinema une main déterministe change la
-plupart des notes de passage d’un degré de gamme. Toutes les quatre phrases, la queue s’ouvre de deux degrés.
-Le rythme, la tête et les notes d’accord restent en place. Chaque Monde a son propre dosage — Lo-Fi 45,
+même tout le contour. Chaque phrase commence sur une note de l’accord (fondamentale, tierce ou quinte, comme une
+union de basses). Une identité par Monde : la première phrase expose le thème exactement ; les suivantes le
+développent — séquence diatonique vers le haut, inversion autour de la fondamentale de l’accord, ou réponse qui
+cadence sur cette fondamentale. Le thème revient après quatre mesures sur les styles rapides, huit en Cinema,
+seize en Ambient/Focus : il a le temps de rester en tête. Chaque Monde a son propre dosage — Lo-Fi 45,
 Cinema 35, Games 55, Ambient 20, Electro 75, World 50, Focus 20, avec ±10 selon la graine — et `SEL + K4` sur le
-Directeur le règle. Ambient et Focus gardent un seul contour et ne reçoivent qu’un changement de note de passage
-rare, toutes les huit mesures.
+Directeur le règle. Ambient et Focus gardent un seul contour et un développement très lent.
 
 ### SEQ 7/7 — User Seq
 Un séquenceur/éditeur de 32 pas pour ta propre mélodie. `K1` choisit `AUTO` (le Motif généré), `USER` (ta boucle) ou

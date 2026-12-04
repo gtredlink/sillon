@@ -1979,6 +1979,10 @@ static void root_run(uint32_t n)
     root_h = to > root_h ? fm_minf(root_h + s, to) : fm_maxf(root_h - s, to);
 }
 static float harm_semi_cur;                      /* Sillage Harmonic Lock offset (sillage.c) */
+float dr_tune_semi(void)
+{
+    return 12.0f * fm_log2f(1.0f + (float)par[P_TUNE] * (1.0f / 4400.0f));
+}
 float dr_root_note(void) { return grp[0].ps2 + (grp[1].ps2 - grp[0].ps2) * root_h + harm_semi_cur; }
 
 static float mw_now(int g);                      /* an engine's second knob as heard (after route_n, below) */

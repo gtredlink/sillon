@@ -1,8 +1,18 @@
 # Changelog
 
+## Sillage 1.8.15 (2026-12)
+
+- **Theme development replaces random note churn:** one motif identity per World. The first phrase states it exactly; later phrases sequence it up a degree, invert it around the chord root, or answer it with a cadence on that root. The theme returns after 4 bars on fast styles, 8 in Cinema, 16 in Ambient/Focus, so it can be remembered.
+- **One tuning reference:** the Motif, arpeggiator and pitched percussion now follow the drone's A=440 calibration (`P_TUNE`), so a unit tuned to 432/442 Hz no longer has a fixed detune between bass and lead.
+- **Bass arrives with the lead:** the drone's Harmonic Lock glide is now style-aware — 160 ms on fast styles, 320 ms in Cinema, 550 ms in Ambient/Focus — so the bass is already on the new chord when the melody changes, instead of passing through a clash for half a second.
+- **Games timing straightened:** Games no longer inherit a 10 % swing that fought the Euclidean grid; they play straight by default, so the kick, snare, hats and lead share one pocket. Other styles keep their own swing.
+- **Every beat is chord-safe:** on non-Ambient/Focus styles, each beat (not only the half-bar) resolves to root, third or fifth; the seventh and passing tones stay on off-beats.
+- **Consonant progressions, bass movement, safer synth tuning and Game Retro** are from 1.8.14 and remain in this build.
+
 ## Sillage 1.8.14 (2026-12)
 
 - **Game Retro fixed:** it was the only Games World on a major pentatonic scale, where the new semitone chord frame produced quartal colours that read as out of tune. It now uses Dorian with the Cinema progression, the Chip voice at octave 0, and a warmer tone/decay: still retro, no false notes.
+- **Theme development instead of random note churn:** one motif identity per World (no more bank switching). The first phrase states it exactly; later phrases sequence it up a degree, invert it around the chord root, or answer it with a cadence on that root. The theme returns after 4 bars on fast styles, 8 in Cinema, 16 in Ambient/Focus, so it can be remembered; the variation dosage decides how much development happens.
 - **Consonant progressions everywhere:** progression degrees are mapped to the nearest degree whose triad is major, minor or quartal, never a diminished/augmented root that the drone's fixed fifth cannot support. Games use the full four-chord phrase again instead of the old two-chord shortcut, so the bass moves under the melody.
 - **Safer strong beats:** the melody's structural beats resolve to root, third or fifth only; the seventh is kept as a colour tone for the arp and passing notes, not forced on a downbeat.
 - **Less beating against the drone:** the Bowed and Lead unison detunes are narrowed and Analog 3's default oscillator spread is reduced, so sustained synth notes lock to the drone instead of chorusing out of tune.
