@@ -2981,7 +2981,8 @@ static __attribute__((noinline)) void lk_pic_sil_euclid(void)
             cv_text(188, y, &FONT_U2, "MUTE", LK_UNLIT);
     }
     /* Bottom status hint */
-    cv_text(124, 107, &FONT_U2, sil.run ? "RUN | OCT+:MUT" : "STOP | K11:RUN", sil.run ? LK_GOLD : LK_LABEL);
+    if (sil.show_manual)
+        cv_text(124, 107, &FONT_U2, sil.run ? "SEL+OCT+:DICE" : "TOP11:RUN", sil.run ? LK_GOLD : LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_gen(void)
@@ -3009,9 +3010,11 @@ static __attribute__((noinline)) void lk_pic_sil_gen(void)
     }
 
     /* Key map hints */
-    text_c(120, 72, &FONT_U2, "BLK 1-7:Chord  8:Auto  9:Lock", LK_GOLD);
-    text_c(120, 89, &FONT_U2, "K11:Run  K12:Dice  K13-16:Kit", LK_DRONE[1]);
-    text_c(120, 106, &FONT_U2, "OCT+:Mutate   OCT-:Anchor", LK_VIOLET);
+    if (sil.show_manual) {
+        text_c(120, 72, &FONT_U2, "TOP 1-5:Piste  6-10:Mute  11:Run", LK_GOLD);
+        text_c(120, 89, &FONT_U2, "BOT:Clavier Synthe · SEL+OCT+:DICE", LK_DRONE[1]);
+        text_c(120, 106, &FONT_U2, "OCT+:Mutate  OCT-:Anc  SEL:Aide", LK_VIOLET);
+    }
 }
 
 static __attribute__((noinline)) void lk_pic_sil_motif(void)
@@ -3038,7 +3041,8 @@ static __attribute__((noinline)) void lk_pic_sil_motif(void)
         if (bw > 0)
             cv_round(30, 88, bw, 8, 3, LK_DRONE[0]);
     }
-    text_c(120, 104, &FONT_U2, "WHT:Play Scale · BLK 1-7:Chords", LK_LABEL);
+    if (sil.show_manual)
+        text_c(120, 104, &FONT_U2, "TOP1-11:Voix  BOT:Synthe  SEL:Aide", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_perc(void)
@@ -3054,7 +3058,8 @@ static __attribute__((noinline)) void lk_pic_sil_perc(void)
             cv_round(x + 4, 78 - h, 30, h, 3, i == 3 ? LK_GOLD : LK_DRONE[1]);
         text_c(x + 19, 85, &FONT_U2, PN[i], muted ? LK_UNLIT : LK_WHITE);
     }
-    text_c(120, 105, &FONT_U2, "K1-4:Pads  K5-11:Tuned  K12-16:Mute", LK_LABEL);
+    if (sil.show_manual)
+        text_c(120, 105, &FONT_U2, "TOP1-8:Kits 11:Dice · BOT1-4:Pads", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_home(void)
@@ -3091,7 +3096,8 @@ static __attribute__((noinline)) void lk_pic_sil_home(void)
         cv_round(12, 85, 216, 10, 4, LK_RULE);
         if (ew > 2) cv_round(12, 85, ew, 10, 4, sil.mood < 25 ? LK_VIOLET : sil.mood < 75 ? LK_DRONE[1] : LK_GOLD);
     }
-    text_c(120, 103, &FONT_U2, "WHT:Play Scale  BLK 1-7:Chords", LK_LABEL);
+    if (sil.show_manual)
+        text_c(120, 103, &FONT_U2, "TOP:Chd/Arp/Cat · SEL+OCT+:DICE", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_a3(void)
@@ -3121,7 +3127,8 @@ static __attribute__((noinline)) void lk_pic_sil_a3(void)
         if (rh > 2) cv_round(cx - 4, 92 - rh, 8, rh, 3, LK_GOLD);
         cv_rect(cx, 92, 224 - cx, 2, LK_UNLIT);
     }
-    text_c(120, 104, &FONT_U2, "WHT:Play Analog3  SEL:Reso/Glide", LK_LABEL);
+    if (sil.show_manual)
+        text_c(120, 104, &FONT_U2, "TOP1-8:Patch 9:Arp · SEL:Reso/Gld", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_arp(void)
@@ -3150,7 +3157,8 @@ static __attribute__((noinline)) void lk_pic_sil_arp(void)
         if (bw > 0)
             cv_round(30, 88, bw, 8, 3, LK_GOLD);
     }
-    text_c(120, 104, &FONT_U2, "WHT:Set Root/Play  BLK 1-7:Chords", LK_LABEL);
+    if (sil.show_manual)
+        text_c(120, 104, &FONT_U2, "TOP1-5:Mode 6:Latch · BOT:Synthe", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_evolve(void)
@@ -3180,9 +3188,9 @@ static __attribute__((noinline)) void lk_pic_sil_evolve(void)
     if (sil.evo_perc > 0)
         cv_round(50, 86, (int)sil.evo_perc * 174 / 100, 8, 3, LK_DRONE[1]);
 
-    {
+    if (sil.show_manual) {
         char st[32], cb[8];
-        char *q = scopy(st, "OCT+:Now  OCT-:Anc  #");
+        char *q = scopy(st, "OCT+:Now  SEL+:DICE  #");
         sil_fmt_int(cb, (int)sil.evo_cnt);
         scopy(q, cb);
         text_c(120, 104, &FONT_U2, st, LK_LABEL);
@@ -3215,7 +3223,8 @@ static __attribute__((noinline)) void lk_pic_sil_mixer(void)
             cv_round(x + 3, 78 - lvl, 20, lvl, 3, col);
         text_c(x + 13, 84, &FONT_U2, CN[i], on ? LK_WHITE : LK_UNLIT);
     }
-    text_c(120, 105, &FONT_U2, "TOP1-7:Cat  BOT1-9:Mute  SEL:Aide", LK_GOLD);
+    if (sil.show_manual)
+        text_c(120, 105, &FONT_U2, "TOP1-7:Cat  SEL+K1:Manual  SEL:Aide", LK_GOLD);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_groove(void)
@@ -3242,7 +3251,43 @@ static __attribute__((noinline)) void lk_pic_sil_groove(void)
             cv_round(64, y + 3, w, 8, 3, gc[i]);
         }
     }
-    text_c(120, 105, &FONT_U2, "TOP:Trk/Mute  BOT:Synth  SEL:Aide", LK_LABEL);
+    if (sil.show_manual)
+        text_c(120, 105, &FONT_U2, "TOP:Trk/Mute  SEL+OCT+:DICE", LK_LABEL);
+}
+
+static __attribute__((noinline)) void lk_pic_sil_cfg(void)
+{
+    /* GLO 2 > Sillage Cfg: Firmware Settings + Live MIDI Clock Telemetry */
+    text_c(120, 6, &FONT_U2, "SILLAGE SETTINGS & CLOCK", LK_GOLD);
+    cv_round(10, 24, 220, 36, 5, LK_BAND);
+    {
+        char cbuf[32], nb[8];
+        if (proj.par[P_CLK_SYNC] && clk.following) {
+            char *q = scopy(cbuf, "MIDI CLOCK: ");
+            sil_fmt_int(nb, (int)clk.shown);
+            q = scopy(q, nb);
+            scopy(q, " BPM (EXT)");
+            text_c(120, 34, &FONT_U1, cbuf, LK_DRONE[1]);
+        } else if (proj.par[P_CLK_SYNC]) {
+            text_c(120, 34, &FONT_U1, "MIDI CLOCK: WAITING...", LK_GOLD);
+        } else {
+            char *q = scopy(cbuf, "INT CLOCK: ");
+            sil_fmt_int(nb, (int)sil.bpm);
+            q = scopy(q, nb);
+            scopy(q, " BPM");
+            text_c(120, 34, &FONT_U1, cbuf, LK_WHITE);
+        }
+    }
+    cv_round(10, 66, 106, 30, 4, LK_BAND);
+    text_c(63, 73, &FONT_U2, sil.show_manual ? "MANUAL: ON" : "MANUAL: OFF", sil.show_manual ? LK_GOLD : LK_UNLIT);
+    cv_round(124, 66, 106, 30, 4, LK_BAND);
+    {
+        char eb[20];
+        scopy(scopy(eb, "EVOLVE: "), SIL_EVO_NAME[sil.evo_timer < SIL_NEVOTIMERS ? sil.evo_timer : 0]);
+        text_c(177, 73, &FONT_U2, eb, sil.evo_timer ? LK_DRONE[0] : LK_UNLIT);
+    }
+    if (sil.show_manual)
+        text_c(120, 105, &FONT_U2, "GLO: Mixer/Cfg/Audio/MIDI · SAVE", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_help(void)
@@ -3255,7 +3300,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         l1 = "TOP: 1-7 Accords 8:Auto 9:Lock 10:Arp 11:Cat";
         l2 = "BOT: Clavier Synthe (gamme active)";
         l3 = "ENC: Accord / Voix / 56 Mondes";
-        l4 = "OCT+: Mutate  OCT-: Anchor  SEL+PR: Cat";
+        l4 = "OCT+:Mut  SEL+OCT+:DICE  OCT-:Anc";
     } else if (ui.view == V_SIL_MOTIF) {
         l1 = "TOP: 1-11 Choix direct Voix Synthe";
         l2 = "BOT: Clavier Synthe (+ Arp/Chord)";
@@ -3281,6 +3326,11 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         l2 = "BOT: 1-4 Pads  5-11 Perc  12-16 Mutes";
         l3 = "ENC: Piste Perc / Kit 1-8 / Mondes";
         l4 = "OCT+: Mutate  OCT-: Anchor";
+    } else if (ui.view == V_SIL_CFG) {
+        l1 = "TOP: 1-5 Piste  6-10:Mute  11:Run";
+        l2 = "BOT: Clavier Synthe (toujours jouable)";
+        l3 = "K1:Manual K2:Evolve K3:Swing K4:Clock";
+        l4 = "+SEL: BPM / HarmLock / DICE / Run";
     } else if (ui.view == V_SIL_MIXER) {
         l1 = "TOP: 1-7 Categories Mondes  8:Next 11:AllOn";
         l2 = "BOT: 1-7 Mutes 8:Drums 9:Drones 12:AllOn";
@@ -3400,15 +3450,29 @@ static __attribute__((noinline)) void lk_values_sil(void)
         gcol[0] = LK_G; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_MIXER) {
         int dl = (proj.par[DR_GP(0, GP_LEVEL)] + proj.par[DR_GP(1, GP_LEVEL)]) / 2;
-        lbl[0] = "DRONE"; sil_fmt_int(val[0], dl); frac[0] = (float)dl * 0.01f;
-        lbl[1] = "OSC";   sil_fmt_int(val[1], sil.m_level); frac[1] = (float)sil.m_level * 0.01f;
-        lbl[2] = "PERC";  sil_fmt_int(val[2], sil.p_level); frac[2] = (float)sil.p_level * 0.01f;
         if (held) {
+            lbl[0] = "+MANU"; scopy(val[0], sil.show_manual ? "ON" : "OFF"); frac[0] = sil.show_manual ? 1.0f : 0.0f;
             lbl[3] = "+ENRG"; sil_fmt_int(val[3], sil.mood); frac[3] = (float)sil.mood * 0.01f;
         } else {
+            lbl[0] = "DRONE"; sil_fmt_int(val[0], dl); frac[0] = (float)dl * 0.01f;
             lbl[3] = "BPM"; sil_fmt_int(val[3], sil.bpm); frac[3] = (float)(sil.bpm - 40) / 120.0f;
         }
+        lbl[1] = "OSC";   sil_fmt_int(val[1], sil.m_level); frac[1] = (float)sil.m_level * 0.01f;
+        lbl[2] = "PERC";  sil_fmt_int(val[2], sil.p_level); frac[2] = (float)sil.p_level * 0.01f;
         gcol[0] = 0; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
+    } else if (ui.view == V_SIL_CFG) {
+        if (held) {
+            lbl[0] = "+BPM";  sil_fmt_int(val[0], sil.bpm); frac[0] = (float)(sil.bpm - 40) / 120.0f;
+            lbl[1] = "+LOCK"; scopy(val[1], sil.harm_lock ? "ON" : "OFF"); frac[1] = sil.harm_lock ? 1.0f : 0.0f;
+            lbl[2] = "+DICE"; scopy(val[2], "ROLL!"); frac[2] = 1.0f;
+            lbl[3] = "+SEQ";  scopy(val[3], sil.run ? "RUN" : "STOP"); frac[3] = sil.run ? 1.0f : 0.0f;
+        } else {
+            lbl[0] = "MANU";  scopy(val[0], sil.show_manual ? "ON" : "OFF"); frac[0] = sil.show_manual ? 1.0f : 0.0f;
+            lbl[1] = "EVOLV"; scopy(val[1], SIL_EVO_NAME[sil.evo_timer < SIL_NEVOTIMERS ? sil.evo_timer : 0]); frac[1] = (float)sil.evo_timer / (float)(SIL_NEVOTIMERS - 1);
+            lbl[2] = "SWING"; sil_fmt_int(val[2], sil.swing); frac[2] = (float)sil.swing * 0.02f;
+            lbl[3] = "CLOCK"; scopy(val[3], proj.par[P_CLK_SYNC] ? "SYNC" : "INT"); frac[3] = proj.par[P_CLK_SYNC] ? 1.0f : 0.0f;
+        }
+        gcol[0] = LK_G; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_GROOVE) {
         lbl[0] = "ACCNT"; sil_fmt_int(val[0], t->accent);  frac[0] = (float)t->accent * 0.01f;
         lbl[1] = "GHOST"; sil_fmt_int(val[1], t->ghost);   frac[1] = (float)t->ghost * 0.01f;
@@ -3486,6 +3550,7 @@ static void lk_pic(void)
     case V_SIL_EVOLVE: lk_pic_sil_evolve(); break;
     case V_SIL_MIXER: lk_pic_sil_mixer(); break;
     case V_SIL_GROOVE: lk_pic_sil_groove(); break;
+    case V_SIL_CFG: lk_pic_sil_cfg(); break;
     default: lk_pic_drones2(); break;
     }
     if (ui.view == V_FX2 && !msg) {            /* Details' second jobs, on the rule above Time and Type: the delay's

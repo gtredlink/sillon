@@ -508,6 +508,7 @@ void sil_sanitize(void)
     if (sil.mood > 100) sil.mood = 50;
     if (sil.sel_tr >= SIL_NTRACKS) sil.sel_tr = 0;
     if (sil.preset_id >= SIL_NPRESETS) sil.preset_id = 0;
+    if (sil.show_manual > 1) sil.show_manual = 1;
     if (sil.m_level > 100) sil.m_level = 58;
     if (sil.m_voice >= SIL_NVOICES) sil.m_voice = 0;
     if (sil.m_tone > 100) sil.m_tone = 50;
@@ -774,6 +775,7 @@ void sil_init(void)
     for (int i = 0; i < 4; i++) pvoice[i].active = 0;
     sil.run = 0;
     sil.sel_tr = SIL_TR_MOTIF;
+    sil.show_manual = 1; /* on-screen shortcut hints ON by default (toggle in GLO > Mixer) */
     sil.a3_detune = 32;
     sil.a3_sub = 55;
     sil.a3_cut = 62;
@@ -891,7 +893,9 @@ static void sil_seq_advance(uint32_t k, float root_midi)
 
     float bpm = (float)sil.bpm;
     if (bpm < 40.0f) bpm = 40.0f;
-    float beats_per_blk = (bpm * (1.0f / 60.0f)) * ((float)k * (1.0f / DR_SR));
+    float beats_per_blk = (dr_ext_spb > 100.0f)
+        ? ((float)k / dr_ext_spb)
+        : ((bpm * (1.0f / 60.0f)) * ((float)k * (1.0f / DR_SR)));
 
     /* Dedicated Oscillator Arpeggiator & Permanent Chord Engine (runs even if EUCLID seq is stopped!) */
     if (sil.arp_mode != SIL_ARP_OFF && (sil.arp_held || sil.arp_latch)) {

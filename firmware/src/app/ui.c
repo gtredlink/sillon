@@ -49,13 +49,13 @@
 /* the pages (2026-10-10, from the review: what's played together sits together, no half-empty pages) */
 enum { V_PLAY, V_PLAY2, V_LIFE, V_TONE, V_OSC, V_SOURCE, V_LFO, V_LFO2, V_PARTNER, V_MOVES, V_SETUP, V_SETUP2,
        V_PULSE, V_FX, V_FX2, V_STRINGS, V_NOISE2, V_MIDI, V_FXLFO,
-       V_SIL_EUCLID, V_SIL_GEN, V_SIL_MOTIF, V_SIL_PERC, V_SIL_HOME, V_SIL_A3, V_SIL_ARP, V_SIL_EVOLVE, V_SIL_MIXER, V_SIL_GROOVE, NVIEWS };
-static inline int is_sil_view(int v) { return v >= V_SIL_EUCLID && v <= V_SIL_GROOVE; }
+       V_SIL_EUCLID, V_SIL_GEN, V_SIL_MOTIF, V_SIL_PERC, V_SIL_HOME, V_SIL_A3, V_SIL_ARP, V_SIL_EVOLVE, V_SIL_MIXER, V_SIL_GROOVE, V_SIL_CFG, NVIEWS };
+static inline int is_sil_view(int v) { return v >= V_SIL_EUCLID && v <= V_SIL_CFG; }
 static uint8_t sil_help_on;
 static const char *const VIEW_NAME[NVIEWS] = {"Drones Mix", "Drones Pitch", "Drones Life", "Drones Noise", "Drones Wave", "Drones Sub", "LFO Matrix",
                                               "Cross Mod", "Partner", "Glide", "System", "Tuning · Audio", "Drone Pulse", "Space", "FX Tone",
                                               "Strings", "Noise FX", "MIDI · Clock", "FX LFO",
-                                              "Euclid", "Harmony", "Synth Voices", "Perc Kits", "Sillage", "Analog 3", "Arp · Chord", "Evolve", "Mixer", "Groove"};
+                                              "Euclid", "Harmony", "Synth Voices", "Perc Kits", "Sillage", "Analog 3", "Arp · Chord", "Evolve", "Mixer", "Groove", "Sillage Cfg"};
 /* what each knob moves on each page: a drone's parameter (g 0 or 1, GP_*), a global one (g G, P_*), or
  * nothing (g NONE) */
 #define G 2
@@ -103,6 +103,7 @@ static const knob_t VIEW_KNOB[NVIEWS][4] = {
      * reverb's, its mix and damp, named and placed as on Space and Details */
     {{G, P_DLY_LFO_DEPTH}, {G, P_FXL_REPEATS}, {G, P_FXL_REVMIX}, {G, P_FXL_REVTONE}},
     /* Sillage pages: handled directly by sil_knob_turn() */
+    {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
@@ -170,7 +171,7 @@ static const char *sel_job_name(int p)
 static const struct {
     uint8_t btn, first, n;
 } PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 1}, {B_ENV, V_PLAY, 6}, {B_EDIT, V_SIL_MOTIF, 2}, {B_LFO, V_LFO, 3},
-                {B_SEQ, V_SIL_GEN, 5}, {B_GLO, V_SIL_MIXER, 3}, {B_FX, V_FX, 3},
+                {B_SEQ, V_SIL_GEN, 5}, {B_GLO, V_SIL_MIXER, 4}, {B_FX, V_FX, 3},
                 {B_ARP, V_SIL_ARP, 2}};
 #define NPAGE_BTN (sizeof PAGE_BTN / sizeof PAGE_BTN[0])
 /* a button's page k: its first + k; but ENV's are Noise, Noise setup, Life (Evan, 2026-11-24: the noise is more to
@@ -199,8 +200,8 @@ static int pg_view(int i, int k)
     if (PAGE_BTN[i].btn == B_LFO && k)
         return k == 1 ? V_FXLFO : V_LFO2;
     if (PAGE_BTN[i].btn == B_GLO) {
-        static const uint8_t GLO_PG[3] = {V_SIL_MIXER, V_SETUP2, V_MIDI};
-        return GLO_PG[k < 3 ? k : 0];
+        static const uint8_t GLO_PG[4] = {V_SIL_MIXER, V_SIL_CFG, V_SETUP2, V_MIDI};
+        return GLO_PG[k < 4 ? k : 0];
     }
     return PAGE_BTN[i].first + k;
 }
@@ -1192,9 +1193,14 @@ static void sil_knob_turn(int i, int32_t e)
         }
     } else if (ui.view == V_SIL_MIXER) {
         if (i == 0) {
-            for (int g = 0; g < 2; g++) {
-                int p = DR_GP(g, GP_LEVEL);
-                param_set(p, sil_clamp_i(proj.par[p] + d5, 0, 100));
+            if (sel) {
+                sil.show_manual = (uint8_t)!sil.show_manual;
+                say_c("MANUAL HINTS", sil.show_manual ? "ON" : "OFF", K_GOLD);
+            } else {
+                for (int g = 0; g < 2; g++) {
+                    int p = DR_GP(g, GP_LEVEL);
+                    param_set(p, sil_clamp_i(proj.par[p] + d5, 0, 100));
+                }
             }
         } else if (i == 1) {
             sil.m_level = (uint8_t)sil_clamp_i((int)sil.m_level + d5, 0, 100);
@@ -1203,6 +1209,38 @@ static void sil_knob_turn(int i, int32_t e)
         } else if (i == 3) {
             if (sel) sil.mood = (uint8_t)sil_clamp_i((int)sil.mood + d5, 0, 100);
             else sil.bpm = (uint8_t)sil_clamp_i((int)sil.bpm + (int)e, 40, 160);
+        }
+    } else if (ui.view == V_SIL_CFG) {
+        if (i == 0) {
+            if (sel) sil.bpm = (uint8_t)sil_clamp_i((int)sil.bpm + (int)e, 40, 160);
+            else {
+                sil.show_manual = (uint8_t)!sil.show_manual;
+                say_c("MANUAL HINTS", sil.show_manual ? "ON" : "OFF", K_GOLD);
+            }
+        } else if (i == 1) {
+            if (sel) {
+                sil.harm_lock = (uint8_t)!sil.harm_lock;
+                say_c("HARM LOCK", sil.harm_lock ? "ON" : "OFF", K_GOLD);
+            } else {
+                sil.evo_timer = (uint8_t)((sil.evo_timer + d + SIL_NEVOTIMERS) % SIL_NEVOTIMERS);
+            }
+        } else if (i == 2) {
+            if (sel) {
+                sil_reseed(plat_ms());
+                sil_dice();
+                say_c("SILLAGE", "NEW SEED!", K_GOLD);
+            } else {
+                sil.swing = (uint8_t)sil_clamp_i((int)sil.swing + d * 2, 0, 50);
+            }
+        } else if (i == 3) {
+            if (sel) {
+                sil.run = (uint8_t)!sil.run;
+                say_c("SEQ", sil.run ? "RUNNING" : "STOPPED", K_GOLD);
+            } else {
+                int nx = !proj.par[P_CLK_SYNC];
+                param_set(P_CLK_SYNC, nx);
+                say_c("MIDI CLOCK", nx ? "EXT SYNC" : "INTERNAL", K_LFO);
+            }
         }
     } else if (ui.view == V_SIL_GROOVE) {
         sil_track_t *t = &sil.tr[sil.sel_tr < SIL_NTRACKS ? sil.sel_tr : 0];
@@ -2618,10 +2656,16 @@ static void midi_in(void)
                 dr_ext_beat = 0.0f;
                 dr_ext_seq++;
                 dr_ext_start = 1;
+                sil.bar_pos = 0;
+                sil.chord_idx = 0;
+                sil.run = 1;
             } else if (st == 0xFBu) {
                 clk.conts++;
+                sil.run = 1;
             } else {
                 clk.stops++;
+                sil.run = 0;
+                sil.arp_held = 0;
             }
 #ifdef OM_CLOCK_TEST
             say("CLOCK", st == 0xFAu ? "START" : st == 0xFBu ? "CONTINUE" : "STOP");
