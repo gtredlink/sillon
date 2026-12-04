@@ -83,7 +83,7 @@ Sillage stands on the shoulders of an open-source FM-1 lineage: **Felucca** (FM-
 | **WebAssembly Hardware Simulator (`web-sim/`) & `fm1-live` Emulator** | [fm1-emu](https://github.com/joakimeriksson/fm1-emu) by Joakim Eriksson | Open Source |
 | **Build-Time AC79 Boot/Config Blobs** *(not committed in repo)* | [JieLi AC79 AIoT SDK](https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK) | Apache-2.0 |
 | **UI Fonts & Icons** | Barlow Semi Condensed (SIL OFL 1.1) · [Phosphor Icons](https://github.com/phosphor-icons/core) (MIT) | SIL OFL 1.1 / MIT |
-| **Sillage Engine, Dual-Core Sillage+FX Offload, Analog 3, 56 Worlds, Groove/Evolve, Live Presence/Mutes, Resources Monitor & Bilingual Help** | Sillage by Damien (`gtredlink`) | GPL-3.0-only |
+| **Sillage Engine, Dual-Core Sillage+FX Offload, Analog 3, 56 Worlds, Groove/Evolve, Live Presence/Mutes, Resources Monitor & Bilingual Help** | Sillage by `gtredlink` | GPL-3.0-only |
 
 ### Community & Conceptual Inspirations *(ideas only — no code copied)*
 

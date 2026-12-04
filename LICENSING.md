@@ -16,7 +16,7 @@ Sillage is a firmware for the M-VAVE FM-1 built on a long chain of community wor
    from FoMni's code.
 3. **[Niagara Drift](https://github.com/evanyerburgh/niagara-drift)** by Evan Yerburgh: the direct base of Sillage
    (dual drones, effects, scenes, UI, build system). Sillage keeps its GPL-3.0-only licence and its provenance.
-4. **Sillage** by Damien (`gtredlink`): the Harmonic Brain, 56 Worlds, Motif/Analog 3 voices, Euclidean and Groove
+4. **Sillage** by `gtredlink`: the Harmonic Brain, 56 Worlds, Motif/Analog 3 voices, Euclidean and Groove
    sequencer, Evolve, layer mixer, resource page, bilingual help and the Sillage look.
 
 Other work used along the chain (MONK-1/Velo pressure, ChoralRoot delay/reverb, Mutable Instruments Plaits/Rings,
@@ -46,7 +46,7 @@ README. The rows below keep the upstream wording where the file is unchanged; Si
 | NOINIT's spare room: the `.spare` section in `firmware/app.ld`, its zeroing in `main_fm1.c`, `OM_SPARE` in `firmware/src/app/plat.h` (the saved banks' copies moved into it) | [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (`PLAT_SPARE`, commit 3039770) | MPL-2.0 for the lines taken (`LICENSES/MPL-2.0.txt`; MPL-2.0 joins a GPL work, §3.3) |
 | Everything else in `firmware/src/{app,dsp}`, `tests/`, unless its header says otherwise | [FoMni](https://github.com/charlesvestal/fm1-fomni) by Charles Vestal, through Niagara Drift | GPL-3.0-only |
 | New files added by Niagara Drift (marked in their headers) | Niagara Drift by Evan Yerburgh | GPL-3.0-only |
-| Sillage's own engine/UI pages (`sillage.{c,h}`, the Layers, Evolve, Arp Detail and Resources pages, the Sillage manuals and tests) | Sillage by Damien (`gtredlink`) | GPL-3.0-only |
+| Sillage's own engine/UI pages (`sillage.{c,h}`, the Layers, Evolve, Arp Detail and Resources pages, the Sillage manuals and tests) | Sillage by `gtredlink` | GPL-3.0-only |
 
 ## Third-party material
 

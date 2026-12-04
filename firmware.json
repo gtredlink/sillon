@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sillage",
   "name": "Sillage",
-  "author": "Damien (gtredlink)",
+  "author": "gtredlink",
   "license": "GPL-3.0-only",
   "tagline": "Harmonic ambient, lo-fi & OST synthesizer for the FM-1",
   "description": "Sillage turns the FM-1 into a live ambient, lo-fi and film/game-score instrument: dual drones, a 3-oscillator Analog 3, 12 synth voices, 8 drum kits, a 5-track Euclidean/Groove sequencer, 56 generative Worlds, an arpeggiator with chord hold, and a harmonic brain that keeps every layer in key. Built on Felucca, X0X/FoMni and Niagara Drift; Sillage adds the Worlds, layers, Evolve and the Sillage look.",
