@@ -3105,19 +3105,42 @@ static __attribute__((noinline)) void lk_pic_sil_motif(void)
 
 static __attribute__((noinline)) void lk_pic_sil_perc(void)
 {
-    text_c(120, 6, &FONT_U1, SIL_KIT_NAME[sil.p_kit < SIL_NKITS ? sil.p_kit : 0], LK_DRONE[1]);
     static const char *const PN[4] = {"KICK", "SNARE", "HAT", "PERC"};
+    const int pe = (sil.sel_tr >= SIL_TR_KICK && sil.sel_tr <= SIL_TR_PERC) ? (int)(sil.sel_tr - SIL_TR_KICK) : 0;
+    {
+        char hdr[32], tb[8];
+        char *q = scopy(hdr, SIL_KIT_NAME[sil.p_kit < SIL_NKITS ? sil.p_kit : 0]);
+        q = scopy(q, " · ");
+        q = scopy(q, PN[pe]);
+        if (sil.p_tune[pe] != 0) {
+            q = scopy(q, sil.p_tune[pe] > 0 ? " +" : " ");
+            sil_fmt_int(tb, (int)sil.p_tune[pe]);
+            q = scopy(q, tb);
+            scopy(q, "st");
+        }
+        text_c(120, 5, &FONT_U2, hdr, LK_DRONE[1]);
+    }
     for (int i = 0; i < 4; i++) {
-        int x = 22 + i * 52;
-        int h = (int)sil.trig_flash[i + 1] * 50 / 255;
+        int x = 18 + i * 54;
+        int h = (int)sil.trig_flash[i + 1] * 48 / 255;
         int muted = sil.tr[i + 1].mute;
-        cv_round(x, 26, 38, 54, 4, LK_BAND);
+        int sel_p = (i == pe);
+        if (sel_p) cv_round(x - 1, 22, 44, 58, 5, LK_GOLD);
+        cv_round(x, 23, 42, 56, 4, LK_BAND);
         if (h > 2 && !muted)
-            cv_round(x + 4, 78 - h, 30, h, 3, i == 3 ? LK_GOLD : LK_DRONE[1]);
-        text_c(x + 19, 85, &FONT_U2, PN[i], muted ? LK_UNLIT : LK_WHITE);
+            cv_round(x + 4, 77 - h, 34, h, 3, i == 3 ? LK_GOLD : LK_DRONE[1]);
+        if (sil.p_tune[i] != 0) {
+            char tb[8], b[10];
+            char *q = b;
+            if (sil.p_tune[i] > 0) *q++ = '+';
+            sil_fmt_int(tb, (int)sil.p_tune[i]);
+            scopy(q, tb);
+            text_c(x + 21, 26, &FONT_U2, b, sel_p ? LK_GOLD : LK_LABEL);
+        }
+        text_c(x + 21, 84, &FONT_U2, PN[i], muted ? LK_UNLIT : (sel_p ? LK_GOLD : LK_WHITE));
     }
     if (sil.show_manual)
-        text_c(120, 105, &FONT_U2, "TOP1-8:Kits 11:Dice · BOT1-4:Pads", LK_LABEL);
+        text_c(120, 105, &FONT_U2, "PAD1-4:Sel · +SEL:Kit/Tun/Dec/Vol", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_home(void)
@@ -3609,9 +3632,9 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l4 = "OCT+:Mutate  SEL+OCT+:DICE  OCT-:Anc";
         } else if (ui.view == V_SIL_PERC) {
             l1 = "TOP: 1-8 Drum Kits  9:Mute 10:Run 11:Dice";
-            l2 = "BOT: 1-4 Pads  5-11 Perc  12-16 Mutes";
-            l3 = "ENC: Piste Perc / Kit 1-8 / Mondes";
-            l4 = "OCT+: Mutate  OCT-: Anchor";
+            l2 = "BOT: 1-4 Pads (Sel) 5-11:Perc 12-16:Mute";
+            l3 = "K1-4: Vol / Tone / Decay / FX";
+            l4 = "+SEL: Kit / Tune(+-24) / Dec / Vol pad";
         } else if (ui.view == V_SIL_CFG) {
             l1 = "TOP: 1-5 Piste  6-10:Mute  11:Run";
             l2 = "BOT: Clavier Synthe (toujours jouable)";
@@ -3706,9 +3729,9 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l4 = "OCT+:Mutate  SEL+OCT+:DICE  OCT-:Anc";
         } else if (ui.view == V_SIL_PERC) {
             l1 = "TOP: 1-8 Drum Kits  9:Mute 10:Run 11:Dice";
-            l2 = "BOT: 1-4 Pads  5-11 Perc  12-16 Mutes";
-            l3 = "ENC: Perc Track / Kit 1-8 / Worlds";
-            l4 = "OCT+: Mutate  OCT-: Anchor";
+            l2 = "BOT: 1-4 Pads (Sel) 5-11:Perc 12-16:Mute";
+            l3 = "K1-4: Level / Tone / Decay / FX";
+            l4 = "+SEL: Kit / Tune(+-24) / Dec / Vol pad";
         } else if (ui.view == V_SIL_CFG) {
             l1 = "TOP: 1-5 Track  6-10:Mute  11:Run";
             l2 = "BOT: Live Playable Synth Keyboard";
@@ -3941,15 +3964,28 @@ static __attribute__((noinline)) void lk_values_sil(void)
         int cg = sil.sel_tr == SIL_TR_ALL ? LK_G : (sil.sel_tr == 0 ? 0 : 1);
         gcol[0] = gcol[1] = gcol[2] = cg; gcol[3] = LK_G;
     } else { /* V_SIL_PERC */
+        int pe = (sil.sel_tr >= SIL_TR_KICK && sil.sel_tr <= SIL_TR_PERC) ? (int)(sil.sel_tr - SIL_TR_KICK) : 0;
         if (held) {
             lbl[0] = "+KIT"; scopy(val[0], SIL_KIT_NAME[sil.p_kit < SIL_NKITS ? sil.p_kit : 0]); frac[0] = (float)sil.p_kit / (float)(SIL_NKITS - 1);
+            lbl[1] = "+TUNE";
+            {
+                char tb[8], *q = val[1];
+                if (sil.p_tune[pe] > 0) *q++ = '+';
+                sil_fmt_int(tb, (int)sil.p_tune[pe]);
+                q = scopy(q, tb);
+                scopy(q, "st");
+            }
+            frac[1] = (float)(sil.p_tune[pe] + 24) / 48.0f;
+            lbl[2] = "+DEC"; sil_fmt_int(val[2], sil.p_edec[pe]); frac[2] = (float)sil.p_edec[pe] * 0.01f;
+            lbl[3] = "+VOL"; sil_fmt_int(val[3], sil.p_elvl[pe]); frac[3] = (float)sil.p_elvl[pe] * 0.01f;
+            gcol[0] = 1; gcol[1] = LK_G; gcol[2] = LK_G; gcol[3] = LK_G;
         } else {
             lbl[0] = "LEVEL"; sil_fmt_int(val[0], sil.p_level); frac[0] = (float)sil.p_level * 0.01f;
+            lbl[1] = "TONE";  sil_fmt_int(val[1], sil.p_tone);  frac[1] = (float)sil.p_tone * 0.01f;
+            lbl[2] = "DECAY"; sil_fmt_int(val[2], sil.p_decay); frac[2] = (float)sil.p_decay * 0.01f;
+            lbl[3] = "FX";    sil_fmt_int(val[3], sil.p_send);  frac[3] = (float)sil.p_send * 0.01f;
+            gcol[0] = gcol[1] = gcol[2] = gcol[3] = 1;
         }
-        lbl[1] = "TONE"; sil_fmt_int(val[1], sil.p_tone); frac[1] = (float)sil.p_tone * 0.01f;
-        lbl[2] = "DECAY"; sil_fmt_int(val[2], sil.p_decay); frac[2] = (float)sil.p_decay * 0.01f;
-        lbl[3] = "FX"; sil_fmt_int(val[3], sil.p_send); frac[3] = (float)sil.p_send * 0.01f;
-        gcol[0] = gcol[1] = gcol[2] = gcol[3] = 1;
     }
 
     cv_begin(240, LK_VAL_H, LK_BG);

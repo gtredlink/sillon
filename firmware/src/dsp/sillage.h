@@ -161,6 +161,9 @@ typedef struct {
     uint8_t p_tone;     /* 0..100 */
     uint8_t p_decay;    /* 0..100 */
     uint8_t p_send;     /* 0..100 */
+    int8_t  p_tune[4];  /* -24..+24 semitones per element: 0:Kick, 1:Snare, 2:Hat, 3:Perc */
+    uint8_t p_edec[4];  /* 0..100 per-element decay trim (50 = neutral) */
+    uint8_t p_elvl[4];  /* 0..100 per-element level trim (80 = default) */
 
     /* HOME > Layers: the four live stems, their mutes and the two density macros */
     uint8_t lay_mute;    /* bit n: SIL_LAY_* muted */

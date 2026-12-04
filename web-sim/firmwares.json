@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.7.0",
+      "version": "1.8.0",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.7.0 — Option moteur 1 / 2 Drones (1 Drone ECO actif par défaut pour une marge CPU optimale sur les scènes lourdes, 2e Drone activable à la volée via GLO 1/4 Mixer D2, GLO 2/4 Cfg SEL+K2 ou GLO 4/4 Resources K1 avec avertissement CPU élevé), ordonnanceur Dual-Core adaptatif 50/50, Arpégiateur corrigé, identité USB gtredlink Sillage FM-1 et 56 Mondes raffinés.",
+      "about": "Sillage v1.8.0 — Compositeur de phrases cinématiques & ambient (Zimmer, Williams, Elfman, Hisaishi, Vangelis, Eno : 12 motifs, forme A-A'-B-Cadence, voice leading), refonte complète des 8 Drum Kits + Hi-Hat SVF 12 dB/oct naturel + tuning par élément (±24 st, Decay, Vol sur SEQ 4/5 Perc), moteur 1 Drone ECO par défaut avec option 2 Drones et ordonnanceur Dual-Core adaptatif 50/50.",
       "package": "./sillage-current.fwsc"
     }
   ]

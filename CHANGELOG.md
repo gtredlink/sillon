@@ -1,5 +1,18 @@
 # Changelog
 
+## Sillage 1.8.0 (2026-12)
+
+- **Cinematic & Ambient Phrase Composer (Zimmer · Williams · Elfman · Hisaishi · Vangelis · Eno):** Completely rebuilt the generative melody brain (`pick_motif_degree` + deterministic motif rhythm in `sillage.c`):
+  - **12 Curated Film-Score & Ambient Motifs**: stepwise lyrical arches, Hans Zimmer pulsing ostinatos, John Williams heroic 5th leaps, Danny Elfman gothic turns/laments, Joe Hisaishi Ghibli 7th peaks, Vangelis brass calls, Max Richter minimalist waves, Morricone expressive 3rds, and Brian Eno ambient horizons.
+  - **True `A → A' → B (Lift) → A_cadence` 4-Bar Structure**: memorable motif repetition across bars 1 & 2, harmonic lift on bar 3, and natural cadence back to the chord root/3rd on bar 4.
+  - **Smooth Voice-Led Chord Tracking & Anti-Leap Guard**: chord roots fold cleanly into the singing register (`i → VI → III → VII` moves smoothly `0 → -2 → +2 → -1` instead of jarring octave jumps), and deterministic step priority preserves the core melodic hook across bars.
+- **Studio Drum Kits v2 & Natural 12 dB/oct SVF Hi-Hat:**
+  - Eliminated the harsh 2 kHz ring-mod hat beep; replaced with a dedicated **12 dB/oct State-Variable Filter** air/shaker/cymbal engine (authentic 4-oscillator HP-filtered TR-808 metallic cluster, silky brushed vinyl Lo-Fi shaker, suspended Cinema cymbal, Jazz ride, dry Micro wood-tick, dark Dub tape hat, and 8-bit stepped LFSR Chiptune).
+  - Gave **all 8 Drum Kits** (`LoFi Tape`, `Cinematic`, `Micro IDM`, `Tribal/OST`, `Analog 808`, `Vinyl Jazz`, `Dark Dub`, `Chiptune`) genuinely distinct Kick, Snare/Brush/Clap/Rim, Hat, and Perc synthesis + kit-specific decay curves.
+- **Per-Element Drum Tuning & Sculpting (`SEQ 4/5 › Perc Kits`, saved via `SAVE`):**
+  - Tap **Bottom Row Pads 1–4** (`KICK`, `SNARE`, `HAT`, `PERC`) to audition & select any pad (gold highlight border), or turn `SELECT`.
+  - Hold **`SEL` + `K1–K4`**: **`+KIT`** (8 kits), **`+TUNE`** (`-24..+24 st` per element — tunes Kick/Snare/Perc pitch AND sweeps the Hi-Hat SVF center frequency live!), **`+DEC`** (`0..100` per-element decay), **`+VOL`** (`0..100` per-element mix level).
+
 ## Sillage 1.7.0 (2026-12)
 
 - **1 / 2 Drones Engine Option (Single-Drone ECO Default + High-CPU Warning):** Added a persistent engine option (`sil.drone_cnt`, saved in flash via `SAVE`) to run either **1 Drone (ECO, active by default)** or **2 Drones (Full Dual-Drone)**, accessible from **three synchronized places**:

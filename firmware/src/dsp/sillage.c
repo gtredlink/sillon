@@ -319,11 +319,11 @@ typedef struct {
 } sil_mvoice_t;
 
 typedef struct {
-    float ph, ph2;
+    float ph, ph2, ph3, ph4;
     float freq, freq_end;
     float env, penv, atk;
     float vel;
-    float lp, bp, hp;
+    float lp, bp, hp, sh;
     uint8_t active;
     uint8_t kit;
 } sil_pvoice_t;
@@ -352,8 +352,7 @@ static float bar_phase = 0.0f;
 static float evo_acc_s = 0.0f;
 static float evo_drift_ph = 0.0f;
 static uint32_t bar_count = 0;
-static int8_t motif_walk_deg = 0;
-static uint8_t motif_arp_idx = 0;
+static int8_t prev_motif_deg = 0;
 static float last_root_midi = 48.0f;
 
 /* Lock-free live trigger ring buffer (UI -> Audio) */
@@ -433,58 +432,71 @@ static void start_perc_hit(int tr_idx, int degree, float vel)
     int idx = tr_idx - 1;
     if (idx < 0 || idx > 3) return;
     sil_pvoice_t *p = &pvoice[idx];
-    uint8_t kit = sil.p_kit;
+    uint8_t kit = sil.p_kit < SIL_NKITS ? sil.p_kit : 0;
+    float tmul = fm_exp2f((float)sil.p_tune[idx] * (1.0f / 12.0f));
     p->kit = kit;
     p->vel = vel;
     p->env = 1.0f;
     p->penv = 1.0f;
-    p->atk = 0.0f; /* 2.5 ms micro-attack eliminates retrigger clicks */
+    p->atk = 0.0f;
     if (!p->active) {
         p->ph = 0.0f;
         p->ph2 = 0.0f;
+        p->ph3 = 0.0f;
+        p->ph4 = 0.0f;
         p->lp = 0.0f;
+        p->bp = 0.0f;
+        p->hp = 0.0f;
+        p->sh = 0.0f;
     }
     p->active = 1;
 
     if (idx == 0) {
-        /* KICK: kit-specific pitch sweep & weight */
-        static const float KF0[SIL_NKITS] = {125.0f,  92.0f, 195.0f, 138.0f, 155.0f, 108.0f, 130.0f, 165.0f};
-        static const float KF1[SIL_NKITS] = { 44.0f,  34.0f,  60.0f,  52.0f,  38.0f,  48.0f,  40.0f,  46.0f};
-        p->freq = KF0[kit];
-        p->freq_end = KF1[kit];
+        /* KICK: 8 genuinely distinct kit pitch sweeps & weights, scaled by p_tune[0] */
+        static const float KF0[SIL_NKITS] = {118.0f,  82.0f, 220.0f, 145.0f, 172.0f, 106.0f, 132.0f, 290.0f};
+        static const float KF1[SIL_NKITS] = { 46.0f,  31.0f,  66.0f,  52.0f,  36.0f,  50.0f,  39.0f,  44.0f};
+        p->freq = fm_clampf(KF0[kit] * tmul, 42.0f, 900.0f);
+        p->freq_end = fm_clampf(KF1[kit] * tmul, 22.0f, 360.0f);
     } else if (idx == 1) {
-        /* SNARE / RIM / BRUSH / CLAP */
-        static const float SF0[SIL_NKITS] = {195.0f, 135.0f, 340.0f, 260.0f, 185.0f, 220.0f, 410.0f, 240.0f};
-        p->freq = SF0[kit];
-        p->freq_end = p->freq * 0.62f;
+        /* SNARE / RIM / BRUSH / CLAP: kit-specific body pitch scaled by p_tune[1] */
+        static const float SF0[SIL_NKITS] = {180.0f, 116.0f, 375.0f, 305.0f, 195.0f, 210.0f, 465.0f, 250.0f};
+        p->freq = fm_clampf(SF0[kit] * tmul, 65.0f, 1800.0f);
+        p->freq_end = p->freq * (kit == SIL_KIT_808 ? 1.68f : 0.62f);
     } else if (idx == 2) {
-        /* HAT / SHAKER / RIDE / CLICK (high silky air frequencies, no harsh 2kHz video-game rings) */
-        static const float HF0[SIL_NKITS] = {5400.0f, 6200.0f, 7100.0f, 5800.0f, 6400.0f, 6800.0f, 3600.0f, 5600.0f};
-        p->freq = HF0[kit];
-        p->freq_end = HF0[kit] * 1.37f;
+        /* HAT / SHAKER / RIDE / MICRO-TICK: base metallic/clock pitch (SVF bandpass/HP tunes live in sil_render_pre_fx!) */
+        static const float HF0[SIL_NKITS] = {580.0f, 660.0f, 820.0f, 540.0f, 540.0f, 710.0f, 460.0f, 9200.0f};
+        p->freq = fm_clampf(HF0[kit] * tmul, 180.0f, 16500.0f);
+        p->freq_end = p->freq * 1.447f;
     } else {
-        /* PERC VOICE: kit-authentic character (deep Taiko/Tom for Cine/808/Dub, warm wood for LoFi/Jazz,
-         * soft tactile click for Micro, woody marimba for OST, retro pulse ONLY for Chip!) */
+        /* PERC VOICE: 8 distinct kit characters, transposed by p_tune[3] semitones */
         static const int8_t CT[4] = {0, 2, 4, 7};
-        static const float PRAT[SIL_NKITS] = {1.5f, 1.0f, 1.5f, 1.0f, 2.0f, 2.5f, 2.0f, 1.0f};
+        static const float PRAT[SIL_NKITS] = {1.5f, 1.0f, 2.75f, 4.0f, 1.0f, 1.62f, 2.38f, 1.0f};
         int root;
-        if (kit == SIL_KIT_CINE || kit == SIL_KIT_808 || kit == SIL_KIT_DUB) {
-            /* Warm low-mid pitched Tom / Cinematic Taiko (not a high piercing bell!) */
+        if (kit == SIL_KIT_CINE) {
+            root = (int)(last_root_midi + 0.5f) - 12;
+            while (root < 33) root += 12;
+            while (root > 46) root -= 12;
+        } else if (kit == SIL_KIT_808 || kit == SIL_KIT_DUB) {
             root = (int)(last_root_midi + 0.5f);
-            while (root < 36) root += 12;
-            while (root > 50) root -= 12;
+            while (root < 40) root += 12;
+            while (root > 54) root -= 12;
         } else if (kit == SIL_KIT_LOFI || kit == SIL_KIT_JAZZ) {
-            /* Warm wooden rim / muted conga register */
             root = (int)(last_root_midi + 0.5f) + 7;
-            while (root < 45) root += 12;
-            while (root > 59) root -= 12;
+            while (root < 47) root += 12;
+            while (root > 61) root -= 12;
+        } else if (kit == SIL_KIT_MICRO) {
+            root = (int)(last_root_midi + 0.5f) + 19;
+            while (root < 62) root += 12;
+            while (root > 78) root -= 12;
         } else {
             root = (int)(last_root_midi + 0.5f) + 12;
             if (root < 48) root += 12;
             if (root > 68) root -= 12;
         }
         int deg = (int)sil.chord_deg + CT[degree & 3];
-        int note = sil_scale_note(root, sil.scale, deg);
+        int note = sil_scale_note(root, sil.scale, deg) + (int)sil.p_tune[3];
+        if (note < 24) note = 24;
+        if (note > 96) note = 96;
         p->freq = sil_midi_hz((float)note);
         p->freq_end = PRAT[kit];
     }
@@ -561,6 +573,12 @@ void sil_sanitize(void)
     if (sil.p_tone > 100) sil.p_tone = 45;
     if (sil.p_decay > 100) sil.p_decay = 50;
     if (sil.p_send > 100) sil.p_send = 30;
+    for (int i = 0; i < 4; i++) {
+        if (sil.p_tune[i] < -24) sil.p_tune[i] = -24;
+        if (sil.p_tune[i] > 24) sil.p_tune[i] = 24;
+        if (sil.p_edec[i] > 100) sil.p_edec[i] = 50;
+        if (sil.p_elvl[i] > 100) sil.p_elvl[i] = 80;
+    }
     for (int i = 0; i < SIL_NTRACKS; i++) {
         if (sil.tr[i].len < 1 || sil.tr[i].len > 32) sil.tr[i].len = 16;
         if (sil.tr[i].hits > sil.tr[i].len) sil.tr[i].hits = sil.tr[i].len;
@@ -786,7 +804,8 @@ void sil_preset(int idx)
     (void)sil_rand(&sil_rng_s);
     sil.preset_id = (uint8_t)idx;
     sil.chord_ovr = -1;
-    sil.chord_idx = (uint8_t)(sil_rand(&sil_rng_s) & 3u);
+    sil.chord_idx = 0; /* always start cleanly on Phrase A (Bar 1 / Chord I) */
+    prev_motif_deg = 0;
     sil.bpm = p->bpm; /* stay faithful to each genre's canonical tempo pocket */
     sil.scale = p->scale;
     sil.prog = p->prog;
@@ -897,6 +916,11 @@ void sil_init(void)
     sil.evo_drift = 35;
     sil.evo_rem_s = 30;
     sil.evo_cnt = 0;
+    for (int i = 0; i < 4; i++) {
+        sil.p_tune[i] = 0;
+        sil.p_edec[i] = 50;
+        sil.p_elvl[i] = 80;
+    }
     evo_acc_s = 0.0f;
     evo_drift_ph = 0.0f;
     harm_semi_cur = 0.0f;
@@ -905,55 +929,91 @@ void sil_init(void)
 }
 
 /* -------------------------------------------------------------------------
- * Mathematical Harmonic Motif Picker (Chord-Tone Gravity!)
+ * Cinematic & Ambient Phrase Composer (Zimmer / Williams / Elfman / Hisaishi)
+ * - 12 curated 8-step lyrical & film-score motifs (stepwise + heroic 5ths)
+ * - True A -> A' -> B (lift) -> A_cadence (resolution) 4-bar musical form
+ * - Smooth octave-folded voice leading across chord changes (no wild leaps!)
  * ------------------------------------------------------------------------- */
 static int pick_motif_degree(int step, uint32_t seed)
 {
-    uint32_t h = (uint32_t)(step * 2654435761u) ^ seed;
-    h ^= h >> 15;
-    h *= 2246822519u;
-    int cd = (int)sil.chord_deg;
-    int sc_n = SIL_SC_N[sil.scale];
-    int strong = ((step & 3) == 0);
-    /* Chord tones over current degree: Root, 3rd, 5th, 7th, Octave */
-    static const int8_t CHORD_T[5] = {0, 2, 4, 6, 7};
+    static const int8_t MOTIFS[12][8] = {
+        {0, 4, 2, 4,  0, 4, 5, 4}, /* 0: Zimmer Time / Interstellar pulsing ostinato */
+        {0, 1, 2, 4,  3, 2, 1, 0}, /* 1: Zimmer Gladiator / Dune solemn arch */
+        {0, 4, 5, 4,  2, 3, 2, 0}, /* 2: John Williams heroic 5th leap & resolution */
+        {0, 2, 4, 7,  6, 4, 3, 2}, /* 3: John Williams Starlight soaring sweep */
+        {0, 2, 1, 0,  4, 3, 2, 0}, /* 4: Danny Elfman gothic music-box turn */
+        {4, 5, 4, 2,  3, 2, 1, 0}, /* 5: Danny Elfman poignant descending lament */
+        {0, 2, 4, 6,  5, 4, 2, 0}, /* 6: Joe Hisaishi Ghibli nostalgic 7th peak */
+        {4, 3, 2, 0,  2, 4, 6, 4}, /* 7: Vangelis Blade Runner majestic brass call */
+        {0, 2, 1, 2,  4, 2, 1, 0}, /* 8: Max Richter / Nils Frahm crystalline wave */
+        {2, 4, 3, 2,  0,-1, 0, 2}, /* 9: Morricone poetic expressive 3rd */
+        {0, 4, 3, 2,  0, 2, 4, 0}, /* 10: Brian Eno spacious ambient horizon */
+        {0, 0, 2, 4,  3, 2, 1, 0}, /* 11: Nujabes soulful pickup & cascade */
+    };
+    const int sc_n = SIL_SC_N[sil.scale < SIL_NSCALES ? sil.scale : 0];
+    const int phrase = (int)(sil.chord_idx & 3u); /* 0:A, 1:A', 2:B (lift), 3:A_cadence */
+    /* Voice-led chord root folded into singing register [-sc_n/2 .. +sc_n/2] */
+    int cd_vl = (int)sil.chord_deg % sc_n;
+    if (cd_vl > sc_n / 2) cd_vl -= sc_n;
 
-    if (strong) {
-        /* Downbeat / strong pulse: anchor mathematically on chord root/3rd/5th */
-        return cd + CHORD_T[h % 3u];
-    }
+    const int mid = (int)((seed >> 4) % 12u);
+    const int slot = step & 7;
+    int off;
 
     switch (sil.contour) {
-    case 0: { /* Ostinato over active chord */
-        static const int8_t OST[4] = {0, 2, 4, 2};
-        return cd + OST[step & 3] + ((h & 3u) == 0 ? 1 : 0);
+    case 0: { /* Ostinato: hypnotic 4-step Zimmer figure */
+        static const int8_t OST[4] = {0, 4, 2, 4};
+        off = OST[step & 3];
+        if (phrase == 2 && (step & 3) == 3) off = 5;
+        if (phrase == 3 && (step & 3) == 3) off = 0;
+        break;
     }
-    case 1: { /* Arpeggio on active chord triad + 7th/9th */
-        static const int8_t ARP[6] = {0, 2, 4, 6, 4, 2};
-        motif_arp_idx = (uint8_t)((motif_arp_idx + 1u) % 6u);
-        return cd + ARP[motif_arp_idx];
+    case 1: { /* Arpeggio: lush voice-led film-score broken chord */
+        static const int8_t ARP[8] = {0, 2, 4, 6, 4, 2, 1, 0};
+        off = ARP[slot];
+        if (phrase == 2 && slot == 3) off = 7;
+        break;
     }
-    case 2: { /* Pendulum around chord */
-        int p = step % 8;
-        int off = p < 4 ? p : (7 - p);
-        return cd + off;
+    case 2: { /* Pendulum: breathing minimalist wave */
+        static const int8_t PND[8] = {0, 1, 2, 4, 3, 2, 1, 0};
+        off = PND[slot];
+        if (phrase == 2) off += 2;
+        break;
     }
-    case 3: { /* Drift: voice-led walk gravitating toward chord tones */
-        int mv = (int)(h % 3u) - 1;
-        motif_walk_deg = (int8_t)(motif_walk_deg + mv);
-        if (motif_walk_deg < -2) motif_walk_deg = 0;
-        if (motif_walk_deg > sc_n) motif_walk_deg = (int8_t)(sc_n - 2);
-        return cd + motif_walk_deg;
+    case 3: { /* Drift: full 8-step curated cinematic motif (A - A' - B - A_cadence) */
+        off = MOTIFS[mid][slot];
+        if (phrase == 1 && slot == 7) off += 1;
+        else if (phrase == 2) off += 2;
+        else if (phrase == 3 && slot >= 6) off = (slot == 6) ? 2 : 0;
+        break;
     }
-    case 4: { /* Call-Response */
-        if ((step & 7) < 4) return cd + CHORD_T[h % 5u];
-        return cd + ((h & 1u) ? 0 : 4); /* calm resolution to root/5th */
+    case 4: { /* Call-Response: curated motif Call (0..3) -> calm stepwise Answer (4..7) */
+        if (slot < 4) {
+            off = MOTIFS[mid][slot];
+            if (phrase == 2) off += 2;
+        } else {
+            static const int8_t ANS[4] = {3, 2, 1, 0};
+            off = (phrase == 3) ? ANS[slot - 4] : MOTIFS[mid][slot];
+        }
+        break;
     }
-    default: { /* Fifths (cinematic open intervals) */
-        static const int8_t F5[5] = {0, 4, 7, 11, 4};
-        return cd + F5[h % 5u];
+    default: { /* Fifths: heroic John Williams / Hans Zimmer open-fifths theme */
+        static const int8_t F5[8] = {0, 4, 5, 4, 2, 4, 7, 4};
+        off = F5[slot];
+        if (phrase == 1 && slot == 6) off = 5;
+        else if (phrase == 3 && slot >= 6) off = (slot == 6) ? 2 : 0;
+        break;
     }
     }
+
+    int deg = cd_vl + off;
+    /* Keep melody in a natural singing register (anti-leap octave fold) */
+    while (deg - (int)prev_motif_deg > sc_n) deg -= sc_n;
+    while ((int)prev_motif_deg - deg > sc_n) deg += sc_n;
+    if (deg < -sc_n) deg += sc_n;
+    if (deg > sc_n + 4) deg -= sc_n;
+    prev_motif_deg = (int8_t)deg;
+    return deg;
 }
 
 /* -------------------------------------------------------------------------
@@ -1216,8 +1276,14 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                 int is_hit = (eff_hits > 0) ? sil_euclid_hit(st, len, eff_hits, t->rot) : 0;
                 int is_ghost = 0;
                 if (!is_hit && ghost_amt > 0 && dens > 0) {
-                    if ((int)(sil_rand(&sil_rng_s) % 100u) < ghost_amt)
+                    if (i == SIL_TR_MOTIF) {
+                        /* Deterministic passing-note ornament on Phrase 1/2/3 weak steps (preserves motif identity!) */
+                        uint32_t gh = ((uint32_t)(st + 1) * 73u) ^ t->seed;
+                        if ((sil.chord_idx & 3u) != 0u && (int)(gh % 100u) < ghost_amt)
+                            is_ghost = 1;
+                    } else if ((int)(sil_rand(&sil_rng_s) % 100u) < ghost_amt) {
                         is_ghost = 1;
+                    }
                 }
                 if (is_hit || is_ghost) {
                     int pr = is_ghost ? 100 : (int)t->prob;
@@ -1235,7 +1301,10 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                         pr = 0;
                     }
 
-                    if ((int)(sil_rand(&sil_rng_s) % 100u) < pr) {
+                    int roll = (i == SIL_TR_MOTIF)
+                                   ? (st == 0 ? 0 : ((st & 3) == 0 ? 15 : (int)((((uint32_t)st * 37u) ^ t->seed) % 85u) + 15))
+                                   : (int)(sil_rand(&sil_rng_s) % 100u);
+                    if (roll < pr) {
                         float vel;
                         if (is_ghost) {
                             vel = 0.32f + 0.16f * sil_randf(&sil_rng_s);
@@ -1291,7 +1360,9 @@ int sil_is_active(void)
 typedef struct {
     float m_lvl, p_lvl, m_send, p_send, m_dry, p_dry;
     float m_dec_c, m_fdec_c, m_tone_f, p_tone_f;
-    float k_dec, k_dec_long, k_pdec, s_dec, h_dec, h_dec_long, tp_dec;
+    float k_pdec;
+    float p_elvl[4], p_edec_c[4];
+    float s_fc, h_fc, h_q;
     float a3_gc, a3_drv, a3_r[3], a3_m[3];
     uint8_t a3_w[3];
     float mv_fcoef[SIL_MV], mv_q[SIL_MV], mv_dec_c[SIL_MV];
@@ -1482,120 +1553,253 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
         }
 
         if (bp->p_lvl > 0.0001f) {
+            /* --- 0: KICK (8 genuinely distinct kit voices + per-element tune/decay/level) --- */
             if (pvoice[0].active) {
                 sil_pvoice_t *p = &pvoice[0];
                 if (p->atk < 1.0f) { p->atk += patk_r; if (p->atk > 1.0f) p->atk = 1.0f; }
-                float f = p->freq_end + (p->freq - p->freq_end) * p->penv;
+                float penv_s = (p->kit == SIL_KIT_CINE) ? p->penv : (p->penv * p->penv);
+                float f = p->freq_end + (p->freq - p->freq_end) * penv_s;
                 p->ph += f * (1.0f / DR_SR);
                 if (p->ph >= 1.0f) p->ph -= 1.0f;
-                float body = (p->kit == SIL_KIT_CHIP) ? (4.0f * fm_fabsf(p->ph - 0.5f) - 1.0f) : sil_sin1(p->ph);
-                float click = sil_noisef(&sil_rng_s) * p->penv * p->penv * (p->kit == SIL_KIT_CINE ? 0.36f : 0.20f) * bp->p_tone_f;
-                float drv = (p->kit == SIL_KIT_808 || p->kit == SIL_KIT_DUB) ? 1.65f : (p->kit == SIL_KIT_JAZZ ? 1.05f : 1.35f);
-                float kd = (p->kit == SIL_KIT_808 || p->kit == SIL_KIT_CINE) ? bp->k_dec_long : bp->k_dec;
-                float s = sil_tanh_fast((body + click) * drv) * p->atk * p->env * p->vel * bp->p_lvl * 1.05f;
+                float body, click, drv;
+                if (p->kit == SIL_KIT_CHIP) {
+                    /* 8-bit NES 4-bit quantized triangle sweep */
+                    float tri = 4.0f * fm_fabsf(p->ph - 0.5f) - 1.0f;
+                    body = (float)(int)(tri * 7.0f) * (1.0f / 7.0f);
+                    click = 0.0f;
+                    drv = 1.25f;
+                } else if (p->kit == SIL_KIT_808) {
+                    /* Booming TR-808 sub-kick: warm analog saturation + sharp initial transient */
+                    body = sil_sin1(p->ph);
+                    click = sil_sin1(p->ph * 3.0f) * p->penv * p->penv * 0.28f;
+                    drv = 2.05f;
+                } else if (p->kit == SIL_KIT_CINE) {
+                    /* Deep orchestral Zimmer boom: felt mallet thud + massive clean sub */
+                    body = sil_sin1(p->ph);
+                    float nz = sil_noisef(&sil_rng_s);
+                    p->lp += 0.14f * (nz - p->lp);
+                    click = p->lp * p->penv * 0.42f * bp->p_tone_f;
+                    drv = 1.25f;
+                } else if (p->kit == SIL_KIT_MICRO) {
+                    /* Tight dry wooden/glitch pulse kick */
+                    body = sil_sin1(p->ph);
+                    click = sil_noisef(&sil_rng_s) * p->penv * p->penv * p->penv * 0.35f * bp->p_tone_f;
+                    drv = 1.15f;
+                } else if (p->kit == SIL_KIT_DUB) {
+                    /* Heavy saturated Dub Reggae bass-kick */
+                    body = sil_sin1(p->ph) + 0.18f * sil_sin1(p->ph * 2.0f) * p->penv;
+                    click = sil_noisef(&sil_rng_s) * p->penv * p->penv * 0.18f * bp->p_tone_f;
+                    drv = 1.85f;
+                } else if (p->kit == SIL_KIT_JAZZ) {
+                    /* Clean, soft acoustic feather-kick (zero distortion) */
+                    body = sil_sin1(p->ph);
+                    click = sil_noisef(&sil_rng_s) * p->penv * p->penv * 0.12f * bp->p_tone_f;
+                    drv = 0.95f;
+                } else if (p->kit == SIL_KIT_LOFI) {
+                    /* Warm dusty vinyl kick with gentle tape LP warmth */
+                    body = sil_sin1(p->ph);
+                    click = sil_noisef(&sil_rng_s) * p->penv * p->penv * 0.22f * bp->p_tone_f;
+                    drv = 1.45f;
+                    float raw = sil_tanh_fast((body + click) * drv);
+                    p->lp += 0.32f * (raw - p->lp);
+                    body = p->lp; click = 0.0f; drv = 1.0f;
+                } else {
+                    /* OST Wood: round acoustic orchestral kick */
+                    body = sil_sin1(p->ph);
+                    click = sil_noisef(&sil_rng_s) * p->penv * p->penv * 0.24f * bp->p_tone_f;
+                    drv = 1.20f;
+                }
+                float s = sil_tanh_fast((body + click) * drv) * p->atk * p->env * p->vel * bp->p_lvl * bp->p_elvl[0] * 1.05f;
                 pl += s; pr += s;
-                p->env *= kd; p->penv *= bp->k_pdec;
+                p->env *= bp->p_edec_c[0];
+                p->penv *= (p->kit == SIL_KIT_CINE ? 0.9991f : bp->k_pdec);
                 if (p->env < 0.0008f) p->active = 0;
             }
+            /* --- 1: SNARE / RIM / BRUSH / CLAP (8 distinct kit voices with SVF wire shaping) --- */
             if (pvoice[1].active) {
                 sil_pvoice_t *p = &pvoice[1];
-                if (p->atk < 1.0f) { p->atk += patk_r; if (p->atk > 1.0f) p->atk = 1.0f; }
-                p->ph += p->freq * (1.0f / DR_SR);
+                float satk = (p->kit == SIL_KIT_JAZZ) ? (1.0f / (0.014f * DR_SR)) : patk_r;
+                if (p->atk < 1.0f) { p->atk += satk; if (p->atk > 1.0f) p->atk = 1.0f; }
+                float sf = p->freq * (0.72f + 0.28f * p->penv);
+                p->ph += sf * (1.0f / DR_SR);
                 if (p->ph >= 1.0f) p->ph -= 1.0f;
                 float nz = sil_noisef(&sil_rng_s);
-                float fc = 0.08f + 0.38f * bp->p_tone_f;
-                p->lp += fc * (nz - p->lp);
+                /* 12dB/oct SVF snare wire shaper (clean, warm, zero harsh fizz) */
+                float shp = nz - p->lp - 0.85f * p->bp;
+                p->bp = fm_clampf(p->bp + bp->s_fc * shp, -2.0f, 2.0f);
+                p->lp = fm_clampf(p->lp + bp->s_fc * p->bp, -2.0f, 2.0f);
                 float body = sil_sin1(p->ph) * p->penv;
                 float sig;
                 if (p->kit == SIL_KIT_JAZZ) {
-                    float br_env = p->env * (1.0f - p->penv * 0.7f);
-                    sig = (nz - p->lp * 0.65f) * br_env * 0.90f;
-                } else if (p->kit == SIL_KIT_DUB || p->kit == SIL_KIT_OST) {
-                    sig = (0.68f * body + 0.42f * (nz - p->lp * 0.5f)) * p->env;
-                } else if (p->kit == SIL_KIT_MICRO) {
-                    float burst = (p->penv > 0.45f && p->penv < 0.68f) ? 1.25f : 1.0f;
-                    sig = (0.32f * body + 0.78f * (nz - p->lp * 0.4f)) * p->env * burst;
-                } else if (p->kit == SIL_KIT_CHIP) {
-                    sig = ((nz > 0.0f ? 0.65f : -0.65f) * 0.62f + 0.35f * body) * p->env;
-                } else {
-                    sig = (0.45f * body + 0.72f * (nz - p->lp * 0.5f)) * p->env;
-                }
-                float s = sig * p->atk * p->vel * bp->p_lvl * 0.92f;
-                pl += s * 0.92f; pr += s * 1.08f;
-                p->env *= bp->s_dec; p->penv *= bp->k_pdec;
-                if (p->env < 0.0008f) p->active = 0;
-            }
-            if (pvoice[2].active) {
-                sil_pvoice_t *p = &pvoice[2];
-                /* Soft brush/shaker attack on Jazz/Cine/LoFi; crisp snap on 808/Micro/Chip */
-                float hat_atk = (p->kit == SIL_KIT_JAZZ || p->kit == SIL_KIT_CINE || p->kit == SIL_KIT_LOFI)
-                                    ? (1.0f / (0.008f * DR_SR)) : patk_r;
-                if (p->atk < 1.0f) { p->atk += hat_atk; if (p->atk > 1.0f) p->atk = 1.0f; }
-                float nz = sil_noisef(&sil_rng_s);
-                /* 2-stage silky air filter: removes harsh mid screech, leaves warm brushed air */
-                float hp1 = nz - p->lp;
-                p->lp += (0.48f + 0.34f * bp->p_tone_f) * hp1;
-                float sig = hp1;
-                if (p->kit == SIL_KIT_CHIP) {
-                    sig = (hp1 > 0.0f ? 0.55f : -0.55f); /* intentional retro hat ONLY on Chip kit */
-                } else if (p->kit == SIL_KIT_808 || p->kit == SIL_KIT_JAZZ || p->kit == SIL_KIT_CINE) {
-                    /* Subtle high-frequency cymbal air shimmer (12% max, never video-gamey) */
-                    p->ph += p->freq * (1.0f / DR_SR);
-                    if (p->ph >= 1.0f) p->ph -= 1.0f;
+                    /* Silky wire brush sweep: soft swell, pure band-passed air */
+                    sig = p->bp * p->env * 0.95f;
+                } else if (p->kit == SIL_KIT_808) {
+                    /* Classic TR-808 dual-body + 3-burst clap-snare */
                     p->ph2 += p->freq_end * (1.0f / DR_SR);
                     if (p->ph2 >= 1.0f) p->ph2 -= 1.0f;
-                    float metal = sil_sin1(p->ph) * sil_sin1(p->ph2);
-                    sig = 0.88f * hp1 + 0.12f * metal;
+                    float b2 = sil_sin1(p->ph2) * p->penv * 0.45f;
+                    float clap = (p->penv > 0.78f || (p->penv > 0.50f && p->penv < 0.64f) || (p->penv > 0.26f && p->penv < 0.38f)) ? 1.35f : 0.72f;
+                    sig = (0.48f * body + 0.35f * b2 + 0.72f * p->bp * clap) * p->env;
+                } else if (p->kit == SIL_KIT_DUB) {
+                    /* Classic Dub cross-stick / rimshot crack (built for tape delay!) */
+                    p->ph2 += (p->freq * 2.14f) * (1.0f / DR_SR);
+                    if (p->ph2 >= 1.0f) p->ph2 -= 1.0f;
+                    float rim = sil_tanh_fast((sil_sin1(p->ph) + 0.55f * sil_sin1(p->ph2)) * 1.8f) * p->penv;
+                    sig = (0.85f * rim + 0.32f * p->bp) * p->env;
+                } else if (p->kit == SIL_KIT_MICRO) {
+                    /* Tight IDM minimal double-snap micro-rim */
+                    float burst = (p->penv > 0.42f && p->penv < 0.65f) ? 1.45f : 0.85f;
+                    sig = (0.42f * body + 0.78f * p->bp * burst) * p->env;
+                } else if (p->kit == SIL_KIT_CINE) {
+                    /* Deep cavernous cinematic snare-tom */
+                    sig = (0.76f * sil_tanh_fast(body * 1.4f) + 0.62f * (p->bp + 0.35f * p->lp)) * p->env;
+                } else if (p->kit == SIL_KIT_OST) {
+                    /* Crisp orchestral acoustic sidestick + snare wire */
+                    sig = (0.64f * body + 0.56f * p->bp) * p->env;
+                } else if (p->kit == SIL_KIT_CHIP) {
+                    /* Authentic 8-bit stepped LFSR noise snare */
+                    p->ph2 += (3200.0f + 4200.0f * bp->p_tone_f) * (1.0f / DR_SR);
+                    if (p->ph2 >= 1.0f) {
+                        p->ph2 -= 1.0f;
+                        p->sh = (sil_rand(&sil_rng_s) & 1u) ? 0.65f : -0.65f;
+                    }
+                    float sq = (p->ph < 0.5f ? 0.5f : -0.5f) * p->penv;
+                    sig = (0.65f * p->sh + 0.35f * sq) * p->env;
                 } else {
-                    /* Warm taped shaker / soft hi-hat */
-                    sig = hp1 * (0.72f + 0.25f * bp->p_tone_f);
+                    /* LoFi Tape: warm muffled vinyl snare */
+                    sig = (0.52f * body + 0.68f * (0.75f * p->bp + 0.25f * p->lp)) * p->env;
                 }
-                float hd = (p->kit == SIL_KIT_JAZZ || p->kit == SIL_KIT_CINE) ? bp->h_dec_long : bp->h_dec;
-                float s = sig * p->atk * p->env * p->vel * bp->p_lvl * 0.36f;
-                pl += s * 1.08f; pr += s * 0.92f;
-                p->env *= hd;
+                float s = sig * p->atk * p->vel * bp->p_lvl * bp->p_elvl[1] * 0.92f;
+                pl += s * 0.92f; pr += s * 1.08f;
+                p->env *= bp->p_edec_c[1];
+                p->penv *= bp->k_pdec;
                 if (p->env < 0.0008f) p->active = 0;
             }
+            /* --- 2: HAT / SHAKER / RIDE / MICRO-TICK (12dB/oct SVF air engine, ZERO 2kHz beeps!) --- */
+            if (pvoice[2].active) {
+                sil_pvoice_t *p = &pvoice[2];
+                float hat_atk;
+                if (p->kit == SIL_KIT_CINE) hat_atk = 1.0f / (0.018f * DR_SR);
+                else if (p->kit == SIL_KIT_JAZZ) hat_atk = 1.0f / (0.012f * DR_SR);
+                else if (p->kit == SIL_KIT_OST) hat_atk = 1.0f / (0.010f * DR_SR);
+                else if (p->kit == SIL_KIT_LOFI) hat_atk = 1.0f / (0.007f * DR_SR);
+                else if (p->kit == SIL_KIT_MICRO) hat_atk = 1.0f / (0.0012f * DR_SR);
+                else hat_atk = patk_r;
+                if (p->atk < 1.0f) { p->atk += hat_atk; if (p->atk > 1.0f) p->atk = 1.0f; }
+
+                float src;
+                if (p->kit == SIL_KIT_808) {
+                    /* Authentic TR-808 4-oscillator inharmonic metallic square cluster -> SVF HP strips all low hum! */
+                    float dp = p->freq * (1.0f / DR_SR);
+                    p->ph  += dp;          if (p->ph  >= 1.0f) p->ph  -= 1.0f;
+                    p->ph2 += dp * 1.447f; if (p->ph2 >= 1.0f) p->ph2 -= 1.0f;
+                    p->ph3 += dp * 1.912f; if (p->ph3 >= 1.0f) p->ph3 -= 1.0f;
+                    p->ph4 += dp * 2.633f; if (p->ph4 >= 1.0f) p->ph4 -= 1.0f;
+                    float m = (p->ph < 0.5f ? 0.25f : -0.25f) + (p->ph2 < 0.5f ? 0.25f : -0.25f)
+                            + (p->ph3 < 0.5f ? 0.25f : -0.25f) + (p->ph4 < 0.5f ? 0.25f : -0.25f);
+                    src = 0.62f * m + 0.38f * sil_noisef(&sil_rng_s);
+                } else if (p->kit == SIL_KIT_CHIP) {
+                    /* Authentic 8-bit stepped LFSR clock noise */
+                    p->ph += p->freq * (1.0f / DR_SR);
+                    if (p->ph >= 1.0f) {
+                        p->ph -= (float)(int)p->ph;
+                        p->sh = (sil_rand(&sil_rng_s) & 1u) ? 0.65f : -0.65f;
+                    }
+                    src = p->sh;
+                } else {
+                    src = sil_noisef(&sil_rng_s);
+                }
+
+                /* 12 dB/oct State-Variable Filter (tuned live by p_tune[2] + kit + p_tone!) */
+                float hp = src - p->lp - bp->h_q * p->bp;
+                p->bp = fm_clampf(p->bp + bp->h_fc * hp, -2.0f, 2.0f);
+                p->lp = fm_clampf(p->lp + bp->h_fc * p->bp, -2.0f, 2.0f);
+
+                float sig;
+                if (p->kit == SIL_KIT_808) {
+                    sig = (0.72f * hp + 0.28f * p->bp) * 0.82f;
+                } else if (p->kit == SIL_KIT_CINE || p->kit == SIL_KIT_JAZZ) {
+                    /* Silky suspended cymbal / Jazz ride wash (gentle air shelf tames Nyquist fizz) */
+                    float air = 0.72f * p->bp + 0.28f * hp;
+                    p->hp += 0.58f * (air - p->hp);
+                    sig = p->hp * 0.85f;
+                } else if (p->kit == SIL_KIT_MICRO) {
+                    /* Ultra-tight dry wood/vinyl micro-tick */
+                    sig = p->bp * 1.15f;
+                } else if (p->kit == SIL_KIT_DUB) {
+                    /* Warm dark vintage tape dub off-beat hat */
+                    p->hp += 0.38f * (p->bp - p->hp);
+                    sig = p->hp * 1.10f;
+                } else if (p->kit == SIL_KIT_CHIP) {
+                    sig = (0.65f * hp + 0.35f * p->bp) * 0.75f;
+                } else {
+                    /* LoFi Tape & OST Wood: silky warm brushed shaker / closed hat (tape-smoothed top end) */
+                    p->hp += (0.45f + 0.30f * bp->p_tone_f) * (p->bp - p->hp);
+                    sig = p->hp * 0.95f;
+                }
+
+                float s = sig * p->atk * p->env * p->vel * bp->p_lvl * bp->p_elvl[2] * 0.40f;
+                pl += s * 1.08f; pr += s * 0.92f;
+                p->env *= bp->p_edec_c[2];
+                if (p->env < 0.0008f) p->active = 0;
+            }
+            /* --- 3: PERC (8 distinct melodic/rhythmic perc voices + semitone tuning) --- */
             if (pvoice[3].active) {
                 sil_pvoice_t *p = &pvoice[3];
                 if (p->atk < 1.0f) { p->atk += patk_r; if (p->atk > 1.0f) p->atk = 1.0f; }
                 float sig;
-                float dec = bp->tp_dec;
                 if (p->kit == SIL_KIT_CHIP) {
-                    float dp = p->freq * (1.0f / DR_SR);
-                    p->ph += dp;
-                    if (p->ph >= 1.0f) p->ph -= 1.0f;
-                    sig = (p->ph < 0.25f ? 0.55f : -0.55f);
-                } else if (p->kit == SIL_KIT_CINE || p->kit == SIL_KIT_808 || p->kit == SIL_KIT_DUB) {
-                    /* Warm resonant Tom / Cinematic Taiko: organic pitch drop + soft body, zero tinny bell! */
-                    float f = p->freq * (1.0f + 0.42f * p->penv);
+                    /* 8-bit 25% pulse tom/zap with fast downward pitch drop */
+                    float f = p->freq * (1.0f + 0.65f * p->penv * p->penv);
                     p->ph += f * (1.0f / DR_SR);
                     if (p->ph >= 1.0f) p->ph -= 1.0f;
-                    float skin = sil_noisef(&sil_rng_s) * p->penv * p->penv * 0.16f * bp->p_tone_f;
-                    sig = sil_tanh_fast((sil_sin1(p->ph) + skin) * 1.25f);
-                } else if (p->kit == SIL_KIT_LOFI || p->kit == SIL_KIT_JAZZ || p->kit == SIL_KIT_MICRO) {
-                    /* Warm wooden rim / tactile micro-perc: short woody knock, no loud ringing bell */
-                    float f = p->freq * (1.0f + 0.28f * p->penv);
-                    float dp = f * (1.0f / DR_SR);
-                    p->ph += dp;
+                    sig = (p->ph < 0.25f ? 0.55f : -0.55f);
+                } else if (p->kit == SIL_KIT_CINE) {
+                    /* Deep cinematic Taiko / War Drum */
+                    float f = p->freq * (1.0f + 0.52f * p->penv);
+                    p->ph += f * (1.0f / DR_SR);
+                    if (p->ph >= 1.0f) p->ph -= 1.0f;
+                    float skin = sil_noisef(&sil_rng_s) * p->penv * p->penv * 0.22f * bp->p_tone_f;
+                    sig = sil_tanh_fast((sil_sin1(p->ph) + skin) * 1.40f);
+                } else if (p->kit == SIL_KIT_808) {
+                    /* Classic punchy 808 Analog Tom */
+                    float f = p->freq * (1.0f + 0.72f * p->penv * p->penv);
+                    p->ph += f * (1.0f / DR_SR);
+                    if (p->ph >= 1.0f) p->ph -= 1.0f;
+                    sig = sil_tanh_fast(sil_sin1(p->ph) * 1.45f);
+                } else if (p->kit == SIL_KIT_DUB) {
+                    /* Bouncy resonant Dub Timbale / Bongos */
+                    float f = p->freq * (1.0f + 0.35f * p->penv);
+                    p->ph += f * (1.0f / DR_SR);
+                    if (p->ph >= 1.0f) p->ph -= 1.0f;
+                    p->ph2 += (f * p->freq_end) * (1.0f / DR_SR);
+                    if (p->ph2 >= 1.0f) p->ph2 -= 1.0f;
+                    sig = sil_tanh_fast((0.76f * sil_sin1(p->ph) + 0.26f * sil_sin1(p->ph2) * p->penv) * 1.30f);
+                } else if (p->kit == SIL_KIT_MICRO) {
+                    /* Crisp dry woodblock / tactile glitch ping */
+                    float dp = p->freq * (1.0f / DR_SR);
+                    p->ph += dp; if (p->ph >= 1.0f) p->ph -= 1.0f;
+                    p->ph2 += dp * p->freq_end; if (p->ph2 >= 1.0f) p->ph2 -= 1.0f;
+                    sig = (0.72f * sil_sin1(p->ph) + 0.28f * sil_sin1(p->ph2) * p->penv) * 0.85f;
+                } else if (p->kit == SIL_KIT_LOFI || p->kit == SIL_KIT_JAZZ) {
+                    /* Warm wooden rim / muted acoustic Conga slap */
+                    float f = p->freq * (1.0f + (p->kit == SIL_KIT_JAZZ ? 0.42f : 0.22f) * p->penv);
+                    p->ph += f * (1.0f / DR_SR);
                     if (p->ph >= 1.0f) p->ph -= 1.0f;
                     float nz = sil_noisef(&sil_rng_s);
-                    p->lp += 0.28f * (nz - p->lp);
-                    sig = (0.72f * sil_sin1(p->ph) + 0.28f * p->lp * p->penv);
-                    dec = bp->s_dec; /* crisp short woody decay */
+                    p->lp += 0.26f * (nz - p->lp);
+                    sig = (0.76f * sil_sin1(p->ph) + 0.26f * p->lp * p->penv);
                 } else {
-                    /* OST kit: warm soft woody marimba / kalimba */
+                    /* OST Wood: warm resonant Marimba / Kalimba bar */
                     float dp = p->freq * (1.0f / DR_SR);
-                    p->ph += dp;
-                    if (p->ph >= 1.0f) p->ph -= 1.0f;
-                    p->ph2 += dp * p->freq_end;
-                    if (p->ph2 >= 1.0f) p->ph2 -= 1.0f;
-                    float mod = sil_sin1(p->ph2) * (0.14f * p->penv * bp->p_tone_f);
-                    sig = sil_sin1(p->ph + mod) * 0.85f;
+                    p->ph += dp; if (p->ph >= 1.0f) p->ph -= 1.0f;
+                    p->ph2 += dp * p->freq_end; if (p->ph2 >= 1.0f) p->ph2 -= 1.0f;
+                    sig = (0.82f * sil_sin1(p->ph) + 0.22f * sil_sin1(p->ph2) * p->penv * bp->p_tone_f);
                 }
-                float s = sig * p->atk * p->env * p->vel * bp->p_lvl * 0.52f;
+                float s = sig * p->atk * p->env * p->vel * bp->p_lvl * bp->p_elvl[3] * 0.56f;
                 pl += s * 0.88f; pr += s * 1.12f;
-                p->env *= dec; p->penv *= bp->k_pdec;
+                p->env *= bp->p_edec_c[3];
+                p->penv *= bp->k_pdec;
                 if (p->env < 0.0008f) p->active = 0;
             }
         }
@@ -1646,13 +1850,42 @@ void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint3
 
     float p_dec_s = 0.04f + 0.65f * ((float)sil.p_decay * 0.01f) * ((float)sil.p_decay * 0.01f);
     bp.p_tone_f = 0.15f + 0.85f * ((float)sil.p_tone * 0.01f) * (0.75f + 0.35f * energy_f);
-    bp.k_dec = fm_exp2f(-1.4427f / ((0.12f + p_dec_s * 0.9f) * DR_SR));
-    bp.k_dec_long = fm_exp2f(-1.4427f / ((0.28f + p_dec_s * 1.4f) * DR_SR));
     bp.k_pdec = fm_exp2f(-1.4427f / (0.022f * DR_SR));
-    bp.s_dec = fm_exp2f(-1.4427f / ((0.06f + p_dec_s * 0.55f) * DR_SR));
-    bp.h_dec = fm_exp2f(-1.4427f / ((0.018f + p_dec_s * 0.25f) * DR_SR));
-    bp.h_dec_long = fm_exp2f(-1.4427f / ((0.08f + p_dec_s * 0.6f) * DR_SR));
-    bp.tp_dec = fm_exp2f(-1.4427f / ((0.09f + p_dec_s * 1.1f) * DR_SR));
+    {
+        /* Kit-specific natural decay scales + per-element p_edec[0..3] & p_elvl[0..3] trims */
+        static const float KDEC_K[SIL_NKITS] = {0.95f, 1.95f, 0.45f, 1.00f, 2.15f, 0.78f, 1.25f, 0.75f};
+        static const float SDEC_K[SIL_NKITS] = {0.90f, 1.65f, 0.48f, 0.85f, 1.15f, 1.45f, 0.65f, 0.80f};
+        static const float HDEC_K[SIL_NKITS] = {0.95f, 2.50f, 0.36f, 1.05f, 0.72f, 2.30f, 0.78f, 0.68f};
+        static const float PDEC_K[SIL_NKITS] = {0.55f, 1.65f, 0.35f, 1.25f, 1.15f, 0.65f, 1.05f, 0.80f};
+        const float base_s[4] = {
+            0.11f + p_dec_s * 0.85f,
+            0.06f + p_dec_s * 0.52f,
+            0.022f + p_dec_s * 0.24f,
+            0.08f + p_dec_s * 0.95f
+        };
+        const float *kscale[4] = {KDEC_K, SDEC_K, HDEC_K, PDEC_K};
+        for (int e = 0; e < 4; e++) {
+            uint8_t ek = pvoice[e].active ? pvoice[e].kit : sil.p_kit;
+            if (ek >= SIL_NKITS) ek = 0;
+            float emul = fm_exp2f(((float)sil.p_edec[e] - 50.0f) * 0.032f);
+            float tau = fm_clampf(base_s[e] * kscale[e][ek] * emul, 0.008f, 2.4f);
+            bp.p_edec_c[e] = fm_exp2f(-1.4427f / (tau * DR_SR));
+            bp.p_elvl[e] = (float)sil.p_elvl[e] * (1.0f / 80.0f);
+        }
+        /* Snare & Hat 12dB/oct SVF cutoff frequencies (kit-authentic + live per-element tuning!) */
+        static const float SHZ[SIL_NKITS] = {2400.0f, 1850.0f, 4800.0f, 3400.0f, 3600.0f, 3200.0f, 2600.0f, 3500.0f};
+        static const float HHZ[SIL_NKITS] = {5600.0f, 6800.0f, 8000.0f, 5200.0f, 7400.0f, 6400.0f, 3800.0f, 4600.0f};
+        static const float HQ[SIL_NKITS]  = {  0.95f,   0.82f,   0.62f,   0.92f,   0.80f,   0.85f,   0.88f,   0.82f};
+        uint8_t sk = pvoice[1].active ? pvoice[1].kit : sil.p_kit;
+        uint8_t hk = pvoice[2].active ? pvoice[2].kit : sil.p_kit;
+        if (sk >= SIL_NKITS) sk = 0;
+        if (hk >= SIL_NKITS) hk = 0;
+        float shz = fm_clampf(SHZ[sk] * (0.72f + 0.55f * bp.p_tone_f) * fm_exp2f((float)sil.p_tune[1] * (1.0f / 24.0f)), 600.0f, 9200.0f);
+        float hhz = fm_clampf(HHZ[hk] * (0.68f + 0.55f * bp.p_tone_f) * fm_exp2f((float)sil.p_tune[2] * (1.0f / 12.0f)), 1200.0f, 9800.0f);
+        bp.s_fc = fm_clampf(2.0f * fm_sinf(FM_PI * shz * (1.0f / DR_SR)), 0.10f, 1.08f);
+        bp.h_fc = fm_clampf(2.0f * fm_sinf(FM_PI * hhz * (1.0f / DR_SR)), 0.16f, 1.12f);
+        bp.h_q  = HQ[hk];
+    }
 
     float a3_cut_base = 110.0f * fm_exp2f(fm_clampf((float)sil.a3_cut * (0.72f + 0.45f * energy_f), 4.0f, 100.0f) * 0.068f);
     float a3_res = (float)sil.a3_reso * 0.034f;

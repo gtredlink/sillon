@@ -1429,15 +1429,27 @@ static void sil_knob_turn(int i, int32_t e)
             }
         }
     } else if (ui.view == V_SIL_PERC) {
+        int pe = (sil.sel_tr >= SIL_TR_KICK && sil.sel_tr <= SIL_TR_PERC) ? (int)(sil.sel_tr - SIL_TR_KICK) : 0;
         if (i == 0) {
-            if (sel) sil.p_kit = (uint8_t)((sil.p_kit + d + SIL_NKITS) % SIL_NKITS);
-            else sil.p_level = (uint8_t)sil_clamp_i((int)sil.p_level + d5, 0, 100);
+            if (sel) {
+                sil.p_kit = (uint8_t)((sil.p_kit + d + SIL_NKITS) % SIL_NKITS);
+                if (!sil.run) sil_trig_perc(pe + 1, 0, 0.85f);
+            } else {
+                sil.p_level = (uint8_t)sil_clamp_i((int)sil.p_level + d5, 0, 100);
+            }
         } else if (i == 1) {
-            sil.p_tone = (uint8_t)sil_clamp_i((int)sil.p_tone + d5, 0, 100);
+            if (sel) {
+                sil.p_tune[pe] = (int8_t)sil_clamp_i((int)sil.p_tune[pe] + d, -24, 24);
+                if (!sil.run) sil_trig_perc(pe + 1, 0, 0.85f);
+            } else {
+                sil.p_tone = (uint8_t)sil_clamp_i((int)sil.p_tone + d5, 0, 100);
+            }
         } else if (i == 2) {
-            sil.p_decay = (uint8_t)sil_clamp_i((int)sil.p_decay + d5, 0, 100);
+            if (sel) sil.p_edec[pe] = (uint8_t)sil_clamp_i((int)sil.p_edec[pe] + d5, 0, 100);
+            else sil.p_decay = (uint8_t)sil_clamp_i((int)sil.p_decay + d5, 0, 100);
         } else if (i == 3) {
-            sil.p_send = (uint8_t)sil_clamp_i((int)sil.p_send + d5, 0, 100);
+            if (sel) sil.p_elvl[pe] = (uint8_t)sil_clamp_i((int)sil.p_elvl[pe] + d5, 0, 100);
+            else sil.p_send = (uint8_t)sil_clamp_i((int)sil.p_send + d5, 0, 100);
         }
     }
     ui.sig[1] = ui.sig[2] = 0;
@@ -1667,7 +1679,9 @@ static void sil_left_enc(int enc, int32_t e)
             sil.scale = (uint8_t)(((int)sil.scale + d + SIL_NSCALES) % SIL_NSCALES);
             sil_glab("SCALE", SIL_SCALE_NAME[sil.scale]);
         } else if (ui.view == V_SIL_PERC) {
+            int pe = (sil.sel_tr >= SIL_TR_KICK && sil.sel_tr <= SIL_TR_PERC) ? (int)(sil.sel_tr - SIL_TR_KICK) : 0;
             sil.p_kit = (uint8_t)(((int)sil.p_kit + d + SIL_NKITS) % SIL_NKITS);
+            if (!sil.run) sil_trig_perc(pe + 1, 0, 0.85f);
             sil_glab("DRUM KIT", SIL_KIT_NAME[sil.p_kit]);
         } else if (ui.view == V_SIL_EVOLVE || ui.view == V_SIL_GROOVE) {
             char eb[8];
@@ -3432,7 +3446,9 @@ static void input(void)
             } else if (ui.view == V_SIL_PERC) {
                 /* 1..8: 8 Drum Kits 1-press, 9: Mute All Drums, 10: Run/Stop, 11: Dice */
                 if (i < SIL_NKITS) {
+                    int pe = (sil.sel_tr >= SIL_TR_KICK && sil.sel_tr <= SIL_TR_PERC) ? (int)(sil.sel_tr - SIL_TR_KICK) : 0;
                     sil.p_kit = (uint8_t)i;
+                    if (!sil.run) sil_trig_perc(pe + 1, 0, 0.85f);
                     say_c("DRUM KIT", SIL_KIT_NAME[i], K_DRONE[1]);
                 } else if (i == 8u) {
                     int any_on = !(sil.tr[1].mute && sil.tr[2].mute && sil.tr[3].mute && sil.tr[4].mute);
@@ -3670,9 +3686,13 @@ static void input(void)
                 int pr = plat_pressure(WHITE_K[i]);
                 float vel = pr > 0 ? fm_clampf((float)pr / 127.0f, 0.4f, 1.0f) : 0.9f;
                 if (i < 4) {
+                    sil.sel_tr = (uint8_t)(i + 1);
                     sil_trig_perc((int)i + 1, 0, vel);
+                    ui.sig[2] = 0;
                 } else if (i < 11) {
+                    sil.sel_tr = SIL_TR_PERC;
                     sil_trig_perc(SIL_TR_PERC, (int)(i - 4), vel);
+                    ui.sig[2] = 0;
                 } else {
                     int ti = (int)(i - 11);
                     sil.tr[ti].mute = (uint8_t)!sil.tr[ti].mute;
