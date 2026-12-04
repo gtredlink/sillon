@@ -3100,7 +3100,7 @@ static __attribute__((noinline)) void lk_pic_sil_euclid(void)
     }
     /* Bottom status hint */
     if (sil.show_manual)
-        cv_text(124, 107, &FONT_U2, sil.run ? "SEL+OCT+:DICE" : "TOP11:RUN", sil.run ? LK_GOLD : LK_LABEL);
+        cv_text(124, 107, &FONT_U2, sil.run ? "SEL=Shift:+DIV/DICE" : "TOP11:RUN", sil.run ? LK_GOLD : LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_gen(void)
@@ -3143,9 +3143,9 @@ static __attribute__((noinline)) void lk_pic_sil_gen(void)
 
     /* Key map hints */
     if (sil.show_manual) {
-        text_c(120, 72, &FONT_U2, "TOP 1-5:Piste  6-10:Mute  11:Run", LK_GOLD);
-        text_c(120, 89, &FONT_U2, "BOT:Clavier Synthe · SEL+OCT+:DICE", LK_DRONE[1]);
-        text_c(120, 106, &FONT_U2, "OCT+:Mutate  OCT-:Anc  SEL:Aide", LK_VIOLET);
+        text_c(120, 72, &FONT_U2, sil.lang ? "TOP 1-5:Piste  6-10:Mute  11:Run" : "TOP 1-5:Track  6-10:Mute  11:Run", LK_GOLD);
+        text_c(120, 89, &FONT_U2, sil.lang ? "SEL=Shift:+Bars/Seed/Shp · +OCT+:DICE" : "SEL=Shift:+Bars/Seed/Shp · +OCT+:DICE", LK_DRONE[1]);
+        text_c(120, 106, &FONT_U2, sil.lang ? "OCT+:Mut  OCT-:Anc  SEL long:Aide" : "OCT+:Mut  OCT-:Anc  Hold SEL:Help", LK_VIOLET);
     }
 }
 
@@ -3174,7 +3174,7 @@ static __attribute__((noinline)) void lk_pic_sil_motif(void)
             cv_round(30, 88, bw, 8, 3, LK_DRONE[0]);
     }
     if (sil.show_manual)
-        text_c(120, 104, &FONT_U2, "TOP1-11:Voix  BOT:Synthe  SEL:Aide", LK_LABEL);
+        text_c(120, 104, &FONT_U2, sil.lang ? "TOP:Voix · SEL=Shift:Oct/Dec/Lock" : "TOP:Voice · SEL=Shift:Oct/Dec/Lock", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_perc(void)
@@ -3214,7 +3214,7 @@ static __attribute__((noinline)) void lk_pic_sil_perc(void)
         text_c(x + 21, 84, &FONT_U2, PN[i], muted ? LK_UNLIT : (sel_p ? LK_GOLD : LK_WHITE));
     }
     if (sil.show_manual)
-        text_c(120, 105, &FONT_U2, "PAD1-4:Sel · +SEL:Kit/Tun/Dec/Vol", LK_LABEL);
+        text_c(120, 105, &FONT_U2, "PAD1-4:Sel · SEL=Shift:Kit/Tun/Dec/Vol", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_home(void)
@@ -3252,7 +3252,7 @@ static __attribute__((noinline)) void lk_pic_sil_home(void)
         if (ew > 2) cv_round(12, 85, ew, 10, 4, sil.mood < 25 ? LK_VIOLET : sil.mood < 75 ? LK_DRONE[1] : LK_GOLD);
     }
     if (sil.show_manual)
-        text_c(120, 103, &FONT_U2, "TOP:Chd/Arp/Cat · SEL+OCT+:DICE", LK_LABEL);
+        text_c(120, 103, &FONT_U2, "SEL=Shift:Cut/Voic/Kit/Lck · +OCT+:DICE", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_layers(void)
@@ -3277,8 +3277,7 @@ static __attribute__((noinline)) void lk_pic_sil_layers(void)
         text_c(x + 27, 75, &FONT_U2, i == 0 ? "TONE" : i == 1 ? "HITS" : i == 2 ? "HITS" : "TAIL", LK_LABEL);
     }
     if (sil.show_manual)
-        text_c(120, 96, &FONT_U2, sil.lang ? "K1-4:Presence  +SEL:Vol  TOP1-4:Mute"
-                                           : "K1-4:Presence  +SEL:Vol  TOP1-4:Mute", LK_LABEL);
+        text_c(120, 96, &FONT_U2, "K1-4:Presence · SEL=Shift:Vol · TOP:Mute", LK_LABEL);
     text_c(120, 108, &FONT_U2, sil.lang ? "Grain · Melodie · Drums · Espace"
                                        : "Tone · Melody · Drums · Space", LK_DRONE[1]);
 }
@@ -3304,7 +3303,7 @@ static __attribute__((noinline)) void lk_pic_sil_arp2(void)
         if (gv[i] > 0) cv_round(70, y + 3, gv[i] * 146 / 100, 7, 3, gc[i]);
     }
     if (sil.show_manual)
-        text_c(120, 105, &FONT_U2, "TOP: 1-6 Mode · 7 Latch · 8 Voice · 9-11 Detail", LK_LABEL);
+        text_c(120, 105, &FONT_U2, "TOP:Mode/Latch · SEL=Shift:Voice/Arp", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_info(void)
@@ -3478,7 +3477,7 @@ static __attribute__((noinline)) void lk_pic_sil_director(void)
 
     /* 4. Compact Footer Shortcut Hint (y = 109) */
     if (sil.show_manual)
-        text_c(120, 109, &FONT_U2, "TOP7:Arp · +SEL:Syn/Var", LK_LABEL);
+        text_c(120, 109, &FONT_U2, "TOP7:Arp · SEL=Shift:Syn/Var", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_user(void)
@@ -3559,7 +3558,7 @@ static __attribute__((noinline)) void lk_pic_sil_a3(void)
         cv_rect(cx, 92, 224 - cx, 2, LK_UNLIT);
     }
     if (sil.show_manual)
-        text_c(120, 104, &FONT_U2, "TOP1-8:Patch 9:Arp · SEL:Reso/Gld", LK_LABEL);
+        text_c(120, 104, &FONT_U2, "TOP1-8:Patch · SEL=Shift:Reso/Glide", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_arp(void)
@@ -3589,7 +3588,7 @@ static __attribute__((noinline)) void lk_pic_sil_arp(void)
             cv_round(30, 88, bw, 8, 3, LK_GOLD);
     }
     if (sil.show_manual)
-        text_c(120, 104, &FONT_U2, "TOP1-6:Mode 7:Latch 8:Lock · BOT:Synthe", LK_LABEL);
+        text_c(120, 104, &FONT_U2, "TOP1-6:Mode 7:Latch · SEL=Shift:+Pulse", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_evolve(void)
@@ -3636,8 +3635,8 @@ static __attribute__((noinline)) void lk_pic_sil_evolve(void)
             cv_round(50, y + 3, ev[i] * 174 / 100, 7, 3, ec[i]);
     }
     if (sil.show_manual) {
-        char st[32], cb[8];
-        char *q = scopy(st, "SEL:Mode  OCT+:Now  #");
+        char st[36], cb[8];
+        char *q = scopy(st, "SEL=Shift:Mode/Harm · OCT+:Now #");
         sil_fmt_int(cb, (int)sil.evo_cnt);
         scopy(q, cb);
         text_c(120, 111, &FONT_U2, st, LK_LABEL);
@@ -3673,7 +3672,7 @@ static __attribute__((noinline)) void lk_pic_sil_mixer(void)
         text_c(x + 13, 84, &FONT_U2, CN[i], on ? LK_WHITE : LK_UNLIT);
     }
     if (sil.show_manual)
-        text_c(120, 105, &FONT_U2, sil.lang ? "TOP1-8:Cat  SEL+K1:Aide  SEL:Help" : "TOP1-8:Cat  SEL+K1:Hints  SEL:Help", LK_GOLD);
+        text_c(120, 105, &FONT_U2, sil.lang ? "TOP1-8:Cat · SEL=Shift:Aide/Enrg" : "TOP1-8:Cat · SEL=Shift:Hints/Enrg", LK_GOLD);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_groove(void)
@@ -3757,8 +3756,7 @@ static __attribute__((noinline)) void lk_pic_sil_cfg(void)
                                      : "ENGINE: 1 DRONE (ECO MODE)"),
            sil.drone_cnt ? LK_DRONE[0] : LK_DRONE[1]);
     if (sil.show_manual)
-        text_c(120, 106, &FONT_U2, sil.lang ? "SEL+K1:EN/FR  SEL+K2:1/2 DRN  SAVE"
-                                            : "SEL+K1:EN/FR  SEL+K2:1/2 DRN  SAVE", LK_LABEL);
+        text_c(120, 106, &FONT_U2, "SEL=Shift:EN/FR · 1/2 DRN · DICE · Run", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_a3_osc(void)
@@ -3788,7 +3786,7 @@ static __attribute__((noinline)) void lk_pic_sil_a3_osc(void)
         if (lw > 2) cv_round(x + 8, 82, lw, 7, 3, is_s ? LK_GOLD : LK_DRONE[0]);
     }
     if (sil.show_manual)
-        text_c(120, 105, &FONT_U2, "TOP1-3:Osc 4-8:Wave · BOT:Play", LK_LABEL);
+        text_c(120, 105, &FONT_U2, "TOP1-3:Osc 4-8:Wave · SEL=Shift:Cut/Res", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_help(void)
@@ -4292,13 +4290,13 @@ static __attribute__((noinline)) void lk_pic_sil_engine(void)
         cv_text(226 - vw, y, &FONT_U2, val, LK_WHITE);
     }
     if (sil.show_manual) {
-        const char *hint = (ui.view == V_PULSE) ? "SEL+ENV:Pulse · SEL:Tune/Stereo"
+        const char *hint = (ui.view == V_PULSE) ? "SEL=Shift:Tune/Stereo · +ENV:Pulse"
                          : (ui.view == V_MIDI)  ? "MIDI CLOCK AUTO-SYNCS SILLAGE"
-                         : (ui.view == V_FX || ui.view == V_FX2 || ui.view == V_STRINGS) ? (sil.lang ? "BOT:Synthe · SEL+K2/K4:Type" : "BOT:Synth · SEL+K2/K4:Type")
-                         : (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) ? (sil.lang ? "BOT:Synthe · TOP:LFO Route" : "BOT:Synth · TOP:LFO Route")
-                         : (ui.view == V_PLAY)  ? (sil.lang ? "SEL:Pitch/Reso · PRESETS:Mondes" : "SEL:Pitch/Reso · PRESETS:Worlds")
-                         : (ui.view == V_LIFE)  ? (sil.lang ? "SEL:Noise/Color · PRESETS:Mondes" : "SEL:Noise/Color · PRESETS:Worlds")
-                         : (sil.lang ? "TOP:Drone Sw · PRESETS:Mondes" : "TOP:Drone Sw · PRESETS:Worlds");
+                         : (ui.view == V_FX || ui.view == V_FX2 || ui.view == V_STRINGS) ? (sil.lang ? "BOT:Synthe · SEL=Shift:Type/Route" : "BOT:Synth · SEL=Shift:Type/Route")
+                         : (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) ? (sil.lang ? "BOT:Synthe · SEL=Shift:Noise" : "BOT:Synth · SEL=Shift:Noise")
+                         : (ui.view == V_PLAY)  ? (sil.lang ? "SEL=Shift:Pitch/Reso · PRESETS:Mondes" : "SEL=Shift:Pitch/Reso · PRESETS:Worlds")
+                         : (ui.view == V_LIFE)  ? (sil.lang ? "SEL=Shift:Noise/Color · PRESETS:Mondes" : "SEL=Shift:Noise/Color · PRESETS:Worlds")
+                         : (sil.lang ? "SEL=Shift:Eng/Harm · PRESETS:Mondes" : "SEL=Shift:Eng/Harm · PRESETS:Worlds");
         text_c(120, 105, &FONT_U2, hint, LK_LABEL);
     }
 }

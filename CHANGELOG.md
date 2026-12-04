@@ -1,5 +1,9 @@
 # Changelog
 
+## Sillage 1.9.1 (2026-12)
+
+- **Clear `SEL=Shift` On-Screen Hints Across All Pages (`look.c`):** Updated every screen footer hint so pages with secondary `SEL + K1..4` functions explicitly display `SEL=Shift:...` (while holding `SEL` > 0.45 s opens the full EN/FR Help card).
+
 ## Sillage 1.9.0 (2026-12)
 
 - **64 Generative Worlds (8 Categories × 8) — New `NOCTURNE` Family (`sillage.h`, `sillage.c`, `ui.c`):**
