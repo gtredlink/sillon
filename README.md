@@ -1,5 +1,9 @@
 # SILLAGE — Turn Your M-VAVE FM-1 into a Living Ambient, Lo-Fi & Cinematic Sound Machine
 
+<p align="center">
+  <img src="docs/screens/splash.png" alt="Sillage Firmware Splash Logo" width="240" height="240" />
+</p>
+
 **Pick a World. Press Play. Shape the atmosphere in real time.**
 
 **Sillage** is a custom standalone dual-core synthesizer firmware (`.fwsc`) and local hardware simulator for the **M-VAVE FM-1**, crafted for effortless live improvisation and deep sound design across **Ambient**, **Lo-Fi**, **Film OST**, **Video Game Music**, **Electro**, **World**, and **Focus**.
@@ -49,7 +53,7 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 Use **`m-flasher`** *(recommended on Linux instead of WebMIDI)*:
 
 ```bash
-m-flasher flash build/sillage-1.8.1.fwsc
+m-flasher flash build/sillage-1.8.2.fwsc
 ```
 
 ### 3. Build from Source
@@ -57,10 +61,10 @@ m-flasher flash build/sillage-1.8.1.fwsc
 Requires the JieLi `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_SDK`:
 
 ```bash
-./build.sh --release 1.8.1
+./build.sh --release 1.8.2
 ```
 
-The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-1.8.1.fwsc`.
+The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-1.8.2.fwsc`.
 
 ---
 

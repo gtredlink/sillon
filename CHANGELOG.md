@@ -1,5 +1,9 @@
 # Changelog
 
+## Sillage 1.8.2 (2026-12)
+
+- **Signature Sillage Splash Screen Logo (`ui.c`):** Replaced the plain boot text with an original Midnight-Ocean emblem — a glowing celestial compass ring framing 3 animated golden/cyan harmonic wake waves (*sillage*) and polar star, crisp `SILLAGE` wordmark, flowing ocean ribbons, and `v1.8.2 · by gtredlink` footer (also removed unused legacy splash buffers).
+
 ## Sillage 1.8.1 (2026-12)
 
 - **True Dual-Core Optimization for Heavy Drone Scenes (2 Drones Restored by Default!):**

@@ -4337,113 +4337,153 @@ void ui_init(void)
 }
 
 /* ------------------------------------------------------------- the start --- */
-/* As the web page: a red field, two thick bands (violet, and one that darkens what it crosses) drifting in from
- * the right and settling across the name, which turns pale pink where they cross it; it holds still for half a
- * second where it lands, then fades to the Drones page slowly. About 3.5 s (the last 1.3 s the fade); any button
- * or key ends it at once (and does what it does). The drones stay silent until PLAY. Not in the host
- * simulator's scenarios, which start at once (the browser emulator has it; OM_SPLASH shows it on the host). */
+/* Sillage bespoke splash screen: Midnight-Ocean canvas, glowing celestial-wave emblem (a luminous
+ * ship-wake / soundwave monogram inside a teal & gold ring), crisp SILLAGE wordmark, flowing wake
+ * ribbons, and "vX.Y.Z · by gtredlink" footer. About 3.5 s; any button or key ends it immediately. */
 #if defined(OM_HOST) && !defined(OM_WEB) && !defined(OM_SPLASH)
 #define SPLASH_MS 0u
 #else
 #define SPLASH_MS 3500u
 #endif
-#define SPLASH_HOLD_AT 1700u                  /* where it lands: held still from here (Evan: half a second) */
+#define SPLASH_HOLD_AT 1700u
 #define SPLASH_HOLD 500u
-#define SP_RED RGB(254, 0, 0)
-#define SP_VIOLET RGB(118, 5, 149)
-#define SP_DARK_RED RGB(58, 0, 0)             /* the dark band over the red (multiplied, as on the page) */
-#define SP_DARK_VIOLET RGB(27, 0, 49)         /* ... over the violet */
-#define SP_INK RGB(20, 0, 15)
-#define SP_PALE RGB(255, 214, 240)
-static int16_t sp_l[2][240], sp_r[2][240];    /* each band's edges, row by row */
 
-static int sp_in(int32_t x, int32_t y)
-{
-    return (x >= sp_l[0][y] && x < sp_r[0][y]) || (x >= sp_l[1][y] && x < sp_r[1][y]);
-}
 static float sp_ease(float x) { x = fm_clampf(x, 0.0f, 1.0f); return 1.0f - (1.0f - x) * (1.0f - x); }
 
-/* text whose colour depends on where it is: near-black on the red, pale over a band; q of 16 faded in */
-static void sp_text(int32_t x, int32_t y, int32_t y0, const felucca_font_t *f, const char *s, int q, uint16_t out_c,
-                    uint16_t in_c)
+/* Anti-aliased pixel helper for splash canvas (bounds-checked against current half-screen strip) */
+static void sp_dot(int32_t sx, int32_t sy, int32_t y0, int32_t r, uint16_t col, int a16)
 {
-    for (; *s; s++) {
-        uint32_t gi = glyph(f, (uint8_t)*s), gx, gy, w = f->bw[gi], bpr = (w + 1u) / 2u;
-        const uint8_t *gd = f->data + f->off[gi];
-        for (gy = 0; gy < f->h; gy++)
-            for (gx = 0; gx < w; gx++) {
-                uint32_t a = gd[gy * bpr + gx / 2u];
-                int32_t px = x - f->pad + (int32_t)gx, sy = y + (int32_t)gy, py = sy - y0;
-                a = (gx & 1u) ? (a & 15u) : (a >> 4);
-                a = a * (uint32_t)q / 16u;
-                if (!a || (uint32_t)px >= cv_w || py < 0 || py >= (int32_t)cv_h || sy < 0 || sy >= 240)
-                    continue;
-                {
-                    uint16_t c = sp_in(px, sy) ? in_c : out_c, bg = swap16(cv_px[(uint32_t)py * cv_w + (uint32_t)px]);
-                    cv_px[(uint32_t)py * cv_w + (uint32_t)px] = swap16(blend(bg, c, (int)a, 15));
-                }
+    int32_t dx, dy;
+    if (a16 <= 0) return;
+    if (a16 > 16) a16 = 16;
+    for (dy = -r; dy <= r; dy++) {
+        int32_t py = sy + dy - y0;
+        if (py < 0 || py >= (int32_t)cv_h) continue;
+        for (dx = -r; dx <= r; dx++) {
+            int32_t px = sx + dx;
+            if ((uint32_t)px >= cv_w) continue;
+            if (dx * dx + dy * dy <= r * r) {
+                uint16_t *dst = &cv_px[(uint32_t)py * cv_w + (uint32_t)px];
+                *dst = (a16 >= 16) ? swap16(col) : swap16(blend(swap16(*dst), col, a16, 16));
             }
-        x += f->adv[gi];
+        }
     }
 }
 
 static void draw_splash(uint32_t t0)
 {
-    /* Sillage original splash: deep midnight ocean with luminous expanding harmonic wake ripples */
     const uint32_t t = t0 < SPLASH_HOLD_AT ? t0 : t0 < SPLASH_HOLD_AT + SPLASH_HOLD ? SPLASH_HOLD_AT : t0 - SPLASH_HOLD;
     const float tt = (float)t * 0.001f;
     const float fade = fm_clampf(tt / 0.35f, 0.0f, 1.0f);
     const float out = fm_clampf(((float)t - (float)(SPLASH_MS - SPLASH_HOLD) + 1100.0f) / 1100.0f, 0.0f, 1.0f);
     const int lit = (int)(16.0f * fade * (1.0f - out) + 0.5f);
-    const float rise_f = 1.0f - sp_ease((tt - 0.25f) / 0.75f);
-    const int32_t rise = (int32_t)(10.0f * rise_f);
-    const uint16_t C_SKY0 = RGB(5, 10, 20);
-    const uint16_t C_SKY1 = RGB(10, 26, 44);
-    const uint16_t C_TEAL = RGB(48, 218, 204);
-    const uint16_t C_DEEP = RGB(16, 72, 98);
-    const uint16_t C_GOLD = RGB(255, 208, 92);
-    const uint16_t C_ICE  = RGB(238, 248, 255);
+    const float rise_f = 1.0f - sp_ease((tt - 0.15f) / 0.70f);
+    const int32_t rise = (int32_t)(8.0f * rise_f);
+    const uint16_t C_SKY0  = RGB(4, 9, 18);
+    const uint16_t C_SKY1  = RGB(10, 26, 46);
+    const uint16_t C_RING  = RGB(22, 86, 114);
+    const uint16_t C_TEAL  = RGB(46, 222, 206);
+    const uint16_t C_GOLD  = RGB(255, 206, 88);
+    const uint16_t C_AMBER = RGB(246, 148, 62);
+    const uint16_t C_ICE   = RGB(240, 249, 255);
+    const uint16_t C_SUB   = RGB(132, 178, 198);
     int32_t y, x, half;
 
     for (half = 0; half < 2; half++) {
         const int32_t y0 = half * 120;
         cv_begin(240, 120, C_SKY0);
-        /* Vertical midnight-ocean gradient */
+
+        /* 1. Deep Midnight-Ocean vertical gradient */
         for (y = 0; y < 120; y++) {
             int32_t sy = y0 + y;
-            int g = sy < 140 ? (sy * 16 / 140) : (16 - (sy - 140) * 10 / 100);
+            int g = sy < 145 ? (sy * 16 / 145) : (16 - (sy - 145) * 11 / 95);
             if (g < 0) g = 0;
             if (g > 16) g = 16;
             cv_rect(0, y, 240, 1, blend(C_SKY0, C_SKY1, g, 16));
         }
-        /* Horizon shimmer line at sy = 148 */
-        if (148 >= y0 && 148 < y0 + 120) {
-            cv_rect(18, 148 - y0, 204, 1, C_DEEP);
-            cv_rect(54, 148 - y0, 132, 1, C_TEAL);
-        }
-        /* 3 luminous harmonic wake waves (sillage) gliding below horizon */
-        for (int w = 0; w < 3; w++) {
-            float amp = (w == 0 ? 11.0f : w == 1 ? 7.5f : 4.5f) * fade;
-            float base_y = 162.0f + (float)w * 18.0f;
-            float freq = 0.045f + (float)w * 0.018f;
-            float spd = (w == 1 ? -2.2f : 2.8f) * tt;
-            uint16_t wc = w == 0 ? C_TEAL : (w == 1 ? C_GOLD : C_DEEP);
-            for (x = 12; x < 228; x += 2) {
-                float env = fm_sinf(3.1415926f * (float)(x - 12) / 216.0f);
-                int32_t sy = (int32_t)(base_y + amp * env * fm_sinf((float)x * freq + spd + (float)w * 1.4f));
-                int32_t py = sy - y0;
-                if (py >= 0 && py < 119) {
-                    cv_rect(x, py, 2, 2, wc);
+
+        /* 2. Iconic Sillage Emblem (centered at 120, 48 + rise, radius 34):
+         *    Celestial sonar ring + 3 flowing golden/cyan harmonic wake crests + polar star */
+        if (half == 0) {
+            const int32_t cx = 120, cy = 48 + rise;
+            sp_dot(cx, cy, y0, 35, RGB(7, 18, 34), 12);
+            for (int a = 0; a < 180; a++) {
+                float th = (float)a * (6.2831853f / 180.0f);
+                float cs = fm_cosf(th), sn = fm_sinf(th);
+                int32_t ox = cx + (int32_t)(34.0f * cs);
+                int32_t oy = cy + (int32_t)(34.0f * sn);
+                sp_dot(ox, oy, y0, 1, C_RING, 14);
+                if (fm_fabsf(sn) > 0.35f) {
+                    int32_t ix = cx + (int32_t)(30.0f * cs);
+                    int32_t iy = cy + (int32_t)(30.0f * sn);
+                    sp_dot(ix, iy, y0, 0, C_TEAL, 13);
                 }
             }
+            /* Cardinal compass pips */
+            sp_dot(cx, cy - 34, y0, 2, C_GOLD, 16);
+            sp_dot(cx, cy + 34, y0, 1, C_TEAL, 14);
+            sp_dot(cx - 34, cy, y0, 1, C_TEAL, 12);
+            sp_dot(cx + 34, cy, y0, 1, C_TEAL, 12);
+
+            /* Flowing Sillage wake-crest monogram inside the medallion (3 layered harmonic waves) */
+            for (int w = 0; w < 3; w++) {
+                float wamp = (w == 0 ? 12.5f : w == 1 ? 9.0f : 5.0f) * fade;
+                float wy0  = (float)cy + (float)(w - 1) * 6.5f;
+                float ph   = tt * (w == 1 ? -2.4f : 2.6f) + (float)w * 0.95f;
+                uint16_t wc = (w == 0) ? C_GOLD : (w == 1 ? C_TEAL : C_ICE);
+                int32_t rad = (w == 0) ? 2 : 1;
+                for (int32_t dx = -24; dx <= 24; dx++) {
+                    float u = (float)dx / 24.0f;
+                    float env = fm_cosf(u * 1.5707963f);
+                    env = env * env;
+                    float s_bend = -6.5f * u * env;
+                    float wy = wy0 + s_bend + wamp * env * fm_sinf(u * 3.8f + ph);
+                    sp_dot(cx + dx, (int32_t)wy, y0, rad, wc, w == 2 ? 13 : 16);
+                }
+            }
+            /* Polar star spark above the crest */
+            sp_dot(cx, cy - 17, y0, 2, C_ICE, 16);
+            sp_dot(cx - 4, cy - 17, y0, 0, C_GOLD, 12);
+            sp_dot(cx + 4, cy - 17, y0, 0, C_GOLD, 12);
+            sp_dot(cx, cy - 21, y0, 0, C_GOLD, 12);
+            sp_dot(cx, cy - 13, y0, 0, C_GOLD, 12);
+
+            /* Crisp SILLAGE wordmark (subtle teal shadow + ice-white main) */
+            text_c(120, 88 + rise, &FONT_L, "SILLAGE", C_RING);
+            text_c(120, 87 + rise, &FONT_L, "SILLAGE", C_ICE);
         }
-        /* Crisp SILLAGE typography in top half */
-        if (half == 0) {
-            text_c(120, 44 + rise, &FONT_L, "SILLAGE", C_ICE);
-            text_c(120, 84 + rise, &FONT_U1, "HARMONIC · AMBIENT · OST", C_TEAL);
-        } else {
-            text_c(120, 214 - y0, &FONT_U2, "v" OM_VERSION, C_GOLD);
+
+        /* 3. Bottom half: glowing horizon bar, subtitle, flowing ocean wake ribbons, signature */
+        if (half == 1) {
+            cv_rect(20, 134 - y0, 200, 1, C_RING);
+            cv_rect(58, 134 - y0, 124, 1, C_TEAL);
+            sp_dot(120, 134, y0, 2, C_GOLD, 16);
+
+            text_c(120, 143 - y0, &FONT_U2, "CINEMATIC · AMBIENT · SYNTH", C_TEAL);
+
+            /* 3 silky harmonic ocean-wake ribbons gliding below the horizon */
+            for (int w = 0; w < 3; w++) {
+                float amp = (w == 0 ? 9.0f : w == 1 ? 6.0f : 3.5f) * fade;
+                float base_y = 173.0f + (float)w * 12.0f;
+                float freq = 0.048f + (float)w * 0.017f;
+                float spd = (w == 1 ? -2.3f : 2.9f) * tt;
+                uint16_t wc = (w == 0) ? C_TEAL : (w == 1 ? C_AMBER : C_RING);
+                for (x = 16; x < 224; x += 2) {
+                    float env = fm_sinf(3.1415926f * (float)(x - 16) / 208.0f);
+                    int32_t sy = (int32_t)(base_y + amp * env * fm_sinf((float)x * freq + spd + (float)w * 1.3f));
+                    int32_t py = sy - y0;
+                    if (py >= 0 && py < 118) {
+                        cv_rect(x, py, 2, w == 0 ? 2 : 1, wc);
+                        if (w == 0 && py + 2 < 119)
+                            cv_rect(x, py + 2, 2, 1, C_RING);
+                    }
+                }
+            }
+
+            /* Boutique signature footer */
+            text_c(120, 215 - y0, &FONT_U2, "v" OM_VERSION "  ·  by gtredlink", C_SUB);
         }
+
         if (lit < 16) {
             uint32_t i, n = cv_w * cv_h;
             for (i = 0; i < n; i++)
