@@ -2368,7 +2368,11 @@ static void scene_recall(int n, int keep)              /* a white key: morph the
     ui.morph_t0 = plat_ms();
     ui.morph_ms = (uint32_t)(scene_s() * 1000.0f);
     blend_fast = 0.0f;
-    /* (no banner: the header says where it's going, "→ P3 EERIE"; Evan, 2026-11-07) */
+    {
+        const char *pnm = BANK_IS_PRESETS(proj.bank)
+                            ? preset_name(n + (proj.bank == BANK_PRESETS2 ? NPLAY : 0)) : 0;
+        say_c(t, pnm, K_GOLD);
+    }
     loop_note(LP_SCENE, proj.bank << 4 | n, 0);
 }
 
@@ -2977,11 +2981,16 @@ static void gesture_down(int g)
         param_set(gl_par(g), 0);
         loop_note(gl_par(g), 0, 0);
         hands_on(gl_par(g));
-        ui.g_rel |= (uint8_t)(1u << g);        /* (no banner: the header shows it going, Evan 2026-11-07) */
+        ui.g_rel |= (uint8_t)(1u << g);
+        say_c(GESTURE[g], "OFF", K_GOLD);
+    } else {
+        char pct[8];
+        itoa_u((uint32_t)(ui.g_amt[g] * 100.0f + 0.5f), pct);
+        char *q = pct; while (*q) q++; scopy(q, "%");
+        say_c(GESTURE[g], pct, K_GOLD);
     }
     ui.g_held |= (uint8_t)(1u << g);
     ui.g_t0[g] = plat_ms();
-    tip(TIP_GEST);
     ui.g_out_s[g] = 0.0f;
     ui.g_knob &= (uint8_t)~(1u << g);
 }
@@ -3003,14 +3012,20 @@ static void gesture_up(int g)
     if (held < GEST_TAP_MS) {                          /* a tap: latched, at full */
         param_set(gl_par(g), 100);
         loop_note(gl_par(g), 100, 0);
-        hands_on(gl_par(g));                   /* its key stays lit (the header shows it only while it moves) */
+        hands_on(gl_par(g));
+        say_c(GESTURE[g], "LATCH 100%", K_GOLD);
     } else if (ui.btn >> B_SEL & 1u) {                 /* SEL held: latched where it is */
-        int v = (int)(ui.g_amt[g] * 100.0f + 0.999f);   /* rounded up: a hair less would read as letting go
-                                                          * (QA 2026-10-20: Shift's chord swapped, Weight jumped) */
+        int v = (int)(ui.g_amt[g] * 100.0f + 0.999f);
+        char pb[16];
+        char *q = scopy(pb, "KEPT ");
         ui.btn_used |= 1u << B_SEL;
         param_set(gl_par(g), v < 1 ? 1 : v);
         loop_note(gl_par(g), v < 1 ? 1 : v, 0);
         hands_on(gl_par(g));
+        itoa_u((uint32_t)(v < 1 ? 1 : v), q);
+        while (*q) q++;
+        scopy(q, "%");
+        say_c(GESTURE[g], pb, K_GOLD);
     }
 }
 static char *dec1(float v, char *b);                   /* below */

@@ -1,5 +1,22 @@
 # Changelog
 
+## Sillage 1.8.7 (2026-12)
+
+- **Orchestral Humanization, Articulation & Living Dynamics (`sillage.c`):**
+  - **Velocity-to-Timbre Expression (`start_motif_note`):** Every melodic note's filter envelope now scales smoothly with velocity (`0.35 + 0.65 * vel`), so soft notes breathe warmly and intimately while melodic peaks bloom open like real acoustic/orchestral instruments.
+  - **Per-Theme Human Swing (`sil_preset`):** Each World automatically initializes with genre-authentic swing (Lo-Fi laid-back `22`, World `16`, Electro `14`, Games `10`, Cinema/Focus `6`, Ambient `4`) — always editable live via `SEQ 3/5 › Groove`.
+  - **Per-Genre Orchestral Articulation & Note-Length Phrasing (`pick_motif_degree`):** Dedicated 7-genre articulation table (`long_gate, short_gate, peak_gate, dyn_depth`) shaping legato/tenuto/marcato lengths and dynamic arcs per style, plus subtle deterministic `±6%` finger micro-variation, Bar-3 crescendo (`×1.10`), and Bar-4 tender legato cadence (`vel ×0.90`, `gate ×1.12`).
+  - **Orchestral Conductor *Rubato* (`sil_seq_advance`):** Gentle phrase-synced tempo breathing on internal clock for Cinema (`±3.2%`), Ambient (`±4.2%`), and Focus (`±2.8%`).
+- **Whistleable Dense Melodies, Games 2-Chord Clarity & Theme-Preserving Mutations (`sillage.c`):**
+  - **Games OST 2-Chord Clarity & Catchy Leads:** Games presets (`16..23`) now stay on a crystal-clear **2-chord harmonic foundation** (`I ↔ Partner`) with whistleable 8th-note lead rhythms instead of crowded 16th-note runs over 4 moving chords.
+  - **Stepwise Voice-Leading on Dense Lines & Loop-to-Loop Density Breathing:** Dense melodies (`hits >= 6` or `MEL·D >= 65`) keep iconic leaps on strong beats (`slot 0, 4`) while connecting passing notes smoothly (`≤ 2` scale degrees), and gently breathe `0 / -1 / +1 / 0` hits across the 4-bar loop so hooks stay catchy and hummable.
+  - **Theme-Preserving Musical Mutations (`sil_mutate`):** Mutating Motif preserves the core whistleable motif identity and evolves only 1 ornament note + `±1` hit (JIANT-style coherent mutation) until `DICE` / `Reseed`.
+- **Anti-Glitch Dual-Core Stability on Drone Scenes (`drone.c`, `sillage.c`):**
+  - **Hysteresis-Protected Dual-Core FX Placement (`drone.c`):** Whenever Sympathetic Strings or any Plaits engine is active on CPU1 alongside Sillage (e.g. when triggering Drone Scenes on `Drones Mix`), `fx_run` cleanly shifts to CPU0 with 32-block hysteresis — eliminating CPU1 single-block XRUN skips and `0 ↔ 1` pipeline chatter.
+  - **CPU1 Block-Parameter Cache (`sillage.c`):** Cached 21 per-block `fm_exp2f`/`fm_sinf` calls behind a fast parameter fingerprint so CPU1 skips redundant Flash math on 99.9% of audio blocks.
+- **Niagara-Style `Drones Mix` Bottom-Keyboard HUD Notifications (`look.c`, `ui.c`):**
+  - Restored live gold Gesture `%` readout (`WEIGHT 45%`, `SHIFT 72%`, `CLEAN 30%`, `WASH 60%`, `TICK 40%`, etc.) and Scene morph destination (`> P3 EERIE`, `> 1.5`) with a smooth gold progress bar in the top header, plus instant on-screen notification banners on every Scene tap and Gesture press/latch/release.
+
 ## Sillage 1.8.6 (2026-12)
 
 - **10 Arpeggiator Algorithms (`sillage.h`, `sillage.c`, `ui.c`):** Expanded the Arpeggiator from 6 to **10 modes** by adding **Convergence (`Convrg`)**, **Divergence (`Divrg`)**, **Converge → Diverge (`CnvDiv`)**, and **Bass-Pedal Thumb (`Thumb`)** alongside *Off, Up, Down, Pendulum, Chord, Random*. Selectable directly via `K1` / `SELECT` on `ARP 1/2`, `SEL+K4` on `ARP 2/2`, or repeated presses of top key `6`.

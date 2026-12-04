@@ -233,8 +233,18 @@ static int lk_glide(uint32_t now, float *line, int *bank)
  * the page's name never */
 static void lk_bar(void)
 {
-    /* Unified 100% Sillage Header across ALL pages: Page Name + X/N in Cyan + Active World / Status in Gold */
-    const int peek = ui.hold_btn >= 0 && !ui.hold_cycle && (ui.hold_turned || plat_ms() - ui.hold_t >= HOLD_MS);
+    /* Unified 100% Sillage Header across ALL pages:
+     * Page Name + X/N in Cyan + Live Niagara Gesture % / Scene Glide (gold bar!) or Active World */
+    const uint32_t now = plat_ms();
+    const int peek = ui.hold_btn >= 0 && !ui.hold_cycle && (ui.hold_turned || now - ui.hold_t >= HOLD_MS);
+    float line = -1.0f;
+    int gbank = 0, gest = lk_gesture(), gest_pct = -1;
+    int glide = lk_glide(now, &line, &gbank);
+    if (gest >= 0) {
+        gest_pct = (int)(ui.g_amt[gest] * 100.0f + 0.5f);
+        if (line < 0.0f)
+            line = ui.g_amt[gest];
+    }
     char name[24], half[6];
     int i;
     half[0] = 0;
@@ -249,6 +259,8 @@ static void lk_bar(void)
     uint32_t h = hash(2166136261u, 0x534Cu ^ (uint32_t)ui.view ^ ((uint32_t)ui.playing << 8) ^
                                    ((uint32_t)sil.preset_id << 10) ^ ((uint32_t)ui.loop << 18) ^
                                    ((uint32_t)peek << 21) ^ ((uint32_t)sil.run << 22));
+    h = hash(h, (uint32_t)(gest + 1) ^ ((uint32_t)(gest_pct + 1) << 5) ^ ((uint32_t)(glide + 2) << 13) ^
+                ((uint32_t)(line < 0.0f ? 0xFFu : (uint32_t)(line * 224.0f + 0.5f)) << 20));
     if (h == ui.sig[0])
         return;
     ui.sig[0] = h;
@@ -256,6 +268,11 @@ static void lk_bar(void)
     lk_page_name(ui.view, name);
     cv_begin(240, LK_BAR_H, LK_BG);
     cv_rect(8, LK_BAR_H - 1, 224, 1, LK_RULE);
+    if (line >= 0.0f) {
+        int32_t lw = (int32_t)(fm_clampf(line, 0.0f, 1.0f) * 224.0f + 0.5f);
+        if (lw > 0)
+            cv_rect(8, LK_BAR_H - 2, lw, 2, LK_GOLD);
+    }
 
     /* Left: Page title + X/N badge (always visible!) */
     int32_t x = 8;
@@ -266,17 +283,50 @@ static void lk_bar(void)
         text_c(x + 18, 7, &FONT_U2, "PEEK", LK_BG);
     } else if (half[0]) {
         cv_text(x, 7, &FONT_U2, half, LK_DRONE[1]);
+        x += text_w(&FONT_U2, half) + 4;
     }
 
-    /* Right: REC/LOOP, [PLAY], or Active Sillage World name */
-    const char *rt = ui.loop == L_REC ? "REC" : ui.loop == L_PLAY ? "LOOP"
-                   : !ui.playing ? "[PLAY]"
-                   : SIL_PRESET_NAME[sil.preset_id < SIL_NPRESETS ? sil.preset_id : 0];
-    uint16_t rc = ui.loop == L_REC ? LK_RED : ui.loop == L_PLAY ? LK_WHITE
-                : !ui.playing ? LK_LABEL : LK_GOLD;
+    /* Right: Live Gesture + %, Scene Morph target, REC/LOOP, [PLAY], or Active Sillage World name */
+    char rbuf[28];
+    const char *rt;
+    uint16_t rc;
+    if (gest >= 0) {
+        char *q = scopy(rbuf, GESTURE[gest]);
+        *q++ = ' ';
+        itoa_u((uint32_t)gest_pct, q);
+        while (*q) q++;
+        scopy(q, "%");
+        rt = rbuf;
+        rc = LK_GOLD;
+    } else if (glide != -1) {
+        char *q = scopy(rbuf, "> ");
+        if (glide == -2) {
+            scopy(q, "back");
+        } else {
+            scene_name(q, gbank, glide);
+            if (BANK_IS_PRESETS(gbank) && glide >= 0) {
+                while (*q) q++;
+                *q++ = ' ';
+                scopy(q, preset_name(glide + (gbank == BANK_PRESETS2 ? NPLAY : 0)));
+            }
+        }
+        rt = rbuf;
+        rc = LK_GOLD;
+    } else {
+        rt = ui.loop == L_REC ? "REC" : ui.loop == L_PLAY ? "LOOP"
+           : !ui.playing ? "[PLAY]"
+           : SIL_PRESET_NAME[sil.preset_id < SIL_NPRESETS ? sil.preset_id : 0];
+        rc = ui.loop == L_REC ? LK_RED : ui.loop == L_PLAY ? LK_WHITE
+           : !ui.playing ? LK_LABEL : LK_GOLD;
+    }
     int32_t rw = text_w(&FONT_U2, rt);
-    if (232 - rw > x + 22)
+    if (232 - rw > x + 6)
         cv_text(232 - rw, 7, &FONT_U2, rt, rc);
+    else if (gest >= 0 || glide != -1) {
+        /* Always show gesture/scene notification even on long page titles */
+        cv_rect(232 - rw - 6, 4, rw + 8, 19, LK_BG);
+        cv_text(232 - rw, 7, &FONT_U2, rt, rc);
+    }
 
     cv_blit(0, 0);
     return;

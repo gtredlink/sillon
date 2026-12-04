@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.6",
+      "version": "1.8.7",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.6 — 10 algorithmes d'Arpégiateur (ajout Convergence, Divergence, Conv→Div et Bass-Pedal Thumb), densité mélodique HOME 2/2 (MEL·D) ultra-réactive (de 0 note à cascade double-temps), démarrage sur Amb Mist, gravité harmonique par notes communes, Amb Ocean façon The Abyss, Hi-Hat bronze 6 osc + Snare sec et logo Sillage.",
+      "about": "Sillage v1.8.7 — Articulation orchestrale & humanisation par thème (swing par genre, longueurs legato/tenuto/marcato, vélocité → timbre, rubato), mélodies denses sifflotables (2 accords Games, continuité conjointe, respiration ±1 note, mutations cohérentes), notifs live % sur Drones Mix façon Niagara et anti-glitch Dual-Core sur scènes Drones.",
       "package": "./sillage-current.fwsc"
     }
   ]

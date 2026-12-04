@@ -3100,8 +3100,19 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         float frate = fade_rate();
         int sil_on = sil_is_active();
         int st_want = dr_st_wait ? dr_st_job_on() : 0;
-        /* Keep FX (Delay+Reverb) on CPU1 unless BOTH Strings+Plaits or heavy Plaits (>620) saturate CPU1 */
-        int c1_heavy = (st_want && (pl_active() || pl_ran)) || (pl_load() > 620u);
+        /* Hysteresis-protected dual-core FX placement:
+         * Whenever Strings OR any Plaits engine runs on CPU1 alongside Sillage, keep FX on CPU0
+         * (prevents CPU1 single-block XRUN skips & eliminates 0<->1 pipeline chatter on Drone Scenes!). */
+        static uint8_t c1_heavy_lat = 0, c1_cool = 0;
+        int c1_busy = st_want || pl_active() || pl_ran || (pl_load() > 0u);
+        if (c1_busy) {
+            c1_heavy_lat = 1;
+            c1_cool = 32;
+        } else if (c1_cool > 0) {
+            c1_cool--;
+            if (c1_cool == 0) c1_heavy_lat = 0;
+        }
+        int c1_heavy = (int)c1_heavy_lat;
         int sil_two = 0, fx_two = 0;
         int fx_active = (fade > 0.0f || fade_target > 0.0f || sil_on || fx_quiet < 160u);
         int fx_on = (dr_st_wait != 0) && dr_st_avail && fx_active && !c1_heavy && (fx_pipe_k > 0u);
