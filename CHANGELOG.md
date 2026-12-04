@@ -1,5 +1,10 @@
 # Changelog
 
+## Sillage 1.8.18 (2026-12)
+
+- **Game Cyber / electronic drums tightened:** Games and Electro no longer apply random ghost notes, ratchets or dropped steps to kick/snare/hat; the groove is deterministic, with only a little air on the perc. Game Cyber now uses a clean 808 pattern — four-on-the-floor kick, snare on 2 & 4, eighth-note hats, two perc accents — instead of a busy 9-hit hat and four random toms.
+- **Same musical engine:** AUTO ARP, theme development, consonant progressions, chord-safe beats and the A=440 tuning reference from 1.8.17 remain.
+
 ## Sillage 1.8.17 (2026-12)
 
 - **AUTO ARP accompaniment:** on every non-Ambient World, the Motif's rests are filled by a quiet chord-tone arpeggio — **Up** on Games, **Up/Converge** on Electro, **Pendulum** on Cinema, **Thumb** on Lo-Fi/World, one octave down on Lo-Fi/Cinema. The Motif remains the lead; the arp is short, low-velocity and only on rests, so the theme stays in front.

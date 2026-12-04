@@ -105,8 +105,8 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
      {{16,6,0,1,90,0}, {16,3,0,0,80,0}, {16,2,4,0,76,0}, {16,6,1,0,60,0}, {12,4,2,1,62,0}}},
     {68, 0, 5, 4, 3, 36, 60, SIL_V_BELL, 50, 86, 88, 1, 40, SIL_KIT_CINE, 36, 78, 72,
      {{16,5,0,1,84,0}, {16,2,0,1,78,0}, {16,1,7,1,58,0}, {16,3,2,1,44,0}, {13,3,1,1,62,0}}},
-    {116, 1, 1, 4, 0, 74, 64, SIL_V_ANALOG3, 68, 50, 52, 0, 48, SIL_KIT_808, 62, 48, 34,
-     {{16,7,0,1,92,0}, {16,4,0,0,96,0}, {16,2,4,0,92,0}, {16,9,1,0,74,0}, {16,4,3,0,62,0}}},
+    {116, 1, 1, 4, 0, 74, 62, SIL_V_ANALOG3, 68, 50, 52, 0, 46, SIL_KIT_808, 60, 48, 34,
+     {{16,7,0,1,92,0}, {16,4,0,0,100,0}, {16,2,4,0,100,0}, {16,8,0,0,90,0}, {16,2,4,0,65,0}}},
     {76, 2, 3, 4, 2, 46, 64, SIL_V_MBOX, 62, 76, 76, 2, 36, SIL_KIT_JAZZ, 52, 58, 38,
      {{12,6,0,1,90,0}, {12,2,0,1,76,0}, {12,2,3,1,70,0}, {12,5,1,1,58,0}, {12,3,2,1,54,0}}},
     {124, 1, 1, 4, 1, 72, 60, SIL_V_CHIP, 60, 50, 40, 0, 48, SIL_KIT_CHIP, 60, 46, 24,
@@ -1132,6 +1132,13 @@ void sil_preset(int idx)
         sil.tr[i].accent  = (uint8_t)(acc < 0 ? 0 : acc > 100 ? 100 : acc);
         sil.tr[i].ghost   = (uint8_t)(gh < 0 ? 0 : gh > 100 ? 100 : gh);
         sil.tr[i].ratchet = (uint8_t)(rt < 0 ? 0 : rt > 100 ? 100 : rt);
+        /* Electronic kits are tight: no random ghost/ratchet on kick/snare/hat and no dropped
+         * steps. A little air on the perc only. */
+        if ((cat == 2 || cat == 4) && i != SIL_TR_MOTIF) {
+            sil.tr[i].prob = 100;
+            sil.tr[i].ghost = (i == SIL_TR_PERC) ? 6 : 0;
+            sil.tr[i].ratchet = 0;
+        }
         sil.tr[i].step    = 0;
         sil.tr[i].seed    = sil_part_rng((uint8_t)i, 1);
     }

@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.17",
+      "version": "1.8.18",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.17 — AUTO ARP accompaniment on non-Ambient Worlds (chord-tone fills, Motif stays lead, top key 7 toggle), Director on HOME 3/3 with Synth bias, theme development, straight Games timing, chord-safe beats, consonant progressions and one A=440 tuning reference.",
+      "about": "Sillage v1.8.18 — tight deterministic electronic drums on Games/Electro (clean Game Cyber 808 groove), AUTO ARP accompaniment, Director on HOME 3/3, theme development, consonant progressions, chord-safe beats and one A=440 tuning reference.",
       "package": "./sillage-current.fwsc"
     }
   ]
