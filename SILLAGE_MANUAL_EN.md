@@ -1,4 +1,4 @@
-# SILLAGE v1.8.21 — Complete User Manual (M-VAVE FM-1)
+# SILLAGE v1.9.0 — Complete User Manual (M-VAVE FM-1)
 
 > **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -15,7 +15,7 @@ Tap a button to open its section; tap again to cycle through its sub-pages. Hold
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`HOME`** | **Live Cockpit & Presence** *(1/3 → 3/3)* | **1. `Sillage`** *(Volumes)*<br>**2. `Layers`** *(Presence & Mutes)*<br>**3. `Director`** *(Form & Biases)* | `DRONE` / `+DCUT`<br>`DRN·P` *(Tone)* / `+DRN` | `MOTIF` / `+VOIC`<br>`MEL·D` *(Hits)* / `+SYN` | `PERC` / `+KIT`<br>`DRM·D` *(Hits)* / `+DRM` | `ENRGY` / `+LOCK`<br>`FX·SP` *(Tail)* / `+FX` |
 | **`ENV`** | **DRONES ENGINE** *(1/5 → 5/5, all in one button)* | **1. `Drones Mix`**<br>**2. `Drones Wave`**<br>**3. `Drones Sub`**<br>**4. `Drones Life`**<br>**5. `Drone Pulse`** *(SEL+ENV)* | Level I / `+Pitch I`<br>Wave I / `+Eng I`<br>Osc/Sub I / `+SubW I`<br>Feedback / `+Noise I`<br>Rate / `+Tuning` | Cutoff I / `+Reso I`<br>PW I / `+Harm I`<br>Drive I<br>Drift / `+Color I`<br>Depth / `+440Hz` | Level II / `+Pitch II`<br>Wave II / `+Eng II`<br>Osc/Sub II / `+SubW II`<br>Character / `+Noise II`<br>Shape / `+Stereo` | Cutoff II / `+Reso II`<br>PW II / `+Harm II`<br>Drive II<br>Age / `+Color II`<br>Swing / `+Press` |
-| **`EDIT`** | **SYNTH & 3 OSCILLATORS** | **1. `Synth Voices`**<br>**2. `Analog 3`** *(Ladder)*<br>**3. `Analog 3 Osc`** *(Osc 1/2/3)* | `LEVEL` / `+OCT`<br>`OSC 2` (Det/5th/Oct)<br>`WAVE` *(5 waves)* | `VOICE` (13 voices)<br>`SUB 3` (-1 oct)<br>`OCT` *(-2..+2)* | `TONE` / `+DEC`<br>`LADDR` / `+RESO`<br>`TUNE` *(cents)* / `+CUT` | `FX` / `+LOCK`<br>`DRIVE` / `+GLID`<br>`MIX` *(0–100)* / `+RES` |
+| **`EDIT`** | **SYNTH & 3 OSCILLATORS** | **1. `Synth Voices`**<br>**2. `Analog 3`** *(Ladder)*<br>**3. `Analog 3 Osc`** *(Osc 1/2/3)* | `LEVEL` / `+OCT`<br>`OSC 2` (Det/5th/Oct)<br>`WAVE` *(5 waves)* | `VOICE` (16 voices)<br>`SUB 3` (-1 oct)<br>`OCT` *(-2..+2)* | `TONE` / `+DEC`<br>`LADDR` / `+RESO`<br>`TUNE` *(cents)* / `+CUT` | `FX` / `+LOCK`<br>`DRIVE` / `+GLID`<br>`MIX` *(0–100)* / `+RES` |
 | **`ARP`** | **ARP · CHORD** *(100% Synth)* | **1. `Arp · Chord`**<br>**2. `Arp Detail`** | `MODE` *(10 modes: Off/Up/Dn/Pend/Chord/Rnd/Conv/Div/CnvDiv/Thumb)*<br>`GATE` | `RATE` *(1/16..1 bar)*<br>`RATCHET` *(1–4×)* | `SPAN` *(1–3 oct)*<br>`ACCENT` | `LATCH` *(Hold)* / `+PULS`<br>`VOICING` *(5)* |
 | **`SEQ`** | **HARMONY · EUCLID · GROOVE · PERC · EVOLVE** | **1. `Harmony`**<br>**2. `Euclid`**<br>**3. `Groove`**<br>**4. `Perc Kits`**<br>**5. `Evolve`**<br>**6. `User Seq`** | `BPM` / `+BARS`<br>`LEN` *(1–32)*<br>`ACCNT` *(0–100%)*<br>`LEVEL` / `+KIT` *(8)*<br>`TIMER` / `+TGT` *(ALL/track)* | `SCALE` *(8 scales)*<br>`HITS` *(0–LEN)*<br>`GHOST` *(0–100%)*<br>`TONE` / **`+TUNE` *(±24st)***<br>`MEL%` / `+MODE` *(Mutate/Reseed/Drift)* | `PROG` *(7)* / `+SHP`<br>`ROT` / `+DIV`<br>`RTCHT` *(0–100%)*<br>`DECAY` / **`+DEC` *(pad)***<br>`RHY%` *(0–100%)* | `ENERGY` *(0–100)*<br>`PROB` / `+EVRY`<br>`SWING` *(0–50%)*<br>`FX` / **`+VOL` *(pad)***<br>`HARM%` / `+TMBR` |
 | **`LFO`** | **MODULATION** | **1. `LFO Matrix`**<br>**2. `FX LFO`**<br>**3. `Cross Mod`** | Osc LFO I<br>Dly Time LFO<br>Speed Mod | Filt LFO I / `+Nz`<br>Dly Rep LFO<br>Source | Osc LFO II<br>Rev Mix LFO<br>*(empty)* | Filt LFO II / `+Nz`<br>Rev Damp LFO<br>Cross-Mod Amt |
@@ -36,24 +36,24 @@ Tap a button to open its section; tap again to cycle through its sub-pages. Hold
 | **`OCT-`** | On **Sillage** pages: **Anchor Restore** *(reverts mutations back to saved anchor)*<br>On **Drones/LFO/FX**: Next LFO I wave | On **Sillage**: **Save Anchor** *(stores current pattern as anchor)*<br>On **Drones**: Previous LFO I wave |
 | **`SELECT`** *(top-left encoder)* | **Context-aware!** *(Track select, Live Chord, Progression, Evolve Timer, Osc Octave, Arp Mode — or LFO Rate on Drones)* | — |
 | **`ALGORITHM`** *(mid-left encoder)* | **Context-aware!** *(Melody Shape, Scale, Drum Kit 1–8, Synth Voice 1–13, Energy — or Movement on Drones)* | — |
-| **`PRESETS`** *(bottom-left encoder)* | **Unified EVERYWHERE (100% of screens)!** Browses all **56 Worlds** (7 categories × 8) with smooth ~1.6 s Drone/FX morphs · **`SEL + PRESETS`**: instant Category jump | — |
+| **`PRESETS`** *(bottom-left encoder)* | **Unified EVERYWHERE (100% of screens)!** Browses all **64 Worlds** (7 categories × 8) with smooth ~1.6 s Drone/FX morphs · **`SEL + PRESETS`**: instant Category jump | — |
 
 ### Left Encoders (`SELECT`, `ALGORITHM`, `PRESETS`) by Active Page
 
 | Active Page | **`SELECT`** | **`ALGORITHM`** | **`PRESETS`** |
 | :--- | :--- | :--- | :--- |
-| **`HOME` — `Sillage`** | **Live Chord** (`AUTO`, `I`–`VII`) | **Synth Voice** (1–13) | **56 Worlds** (`SEL`: Category) |
-| **`HOME 2/3` — `Layers`** | **—** | **—** | **56 Worlds** (`SEL`: Category) |
-| **`HOME 3/3` — `Director`** | **Form** (`Off/Arc 2m/Arc 5m/Radio`) | **—** | **56 Worlds** (`SEL`: Category) |
-| **`SEQ 1` — `Harmony`** | **Chord Progression** (7) | **Scale** (8) | **56 Worlds** (`SEL`: Category) |
-| **`SEQ 2` — `Euclid`** | **Active Track** (`Motif → Kick → Snare → Hat → Perc`) | **Melody Contour** (7, incl. `Arp Algo`) | **56 Worlds** (`SEL`: Category) |
-| **`SEQ 3` — `Groove`** | **Active Track** (`Motif → Kick → Snare → Hat → Perc`) | **Energy Macro** (0–100) | **56 Worlds** (`SEL`: Category) |
-| **`SEQ 4` — `Perc Kits`** | **Perc Track** (`Kick / Snare / Hat / Perc`) | **Drum Kit** (1–8) | **56 Worlds** (`SEL`: Category) |
-| **`SEQ 5` — `Evolve`** | **Evolve Timer** (`Off, 10s..10m`) | **Evolve Mode / Gravity** (deep set) | **56 Worlds** (`SEL`: Category) |
-| **`EDIT` — `Synth / Analog 3`** | **Octave** (`-2` to `+2`) | **Synth Voice** (1–13) | **56 Worlds** (`SEL`: Category) |
-| **`ARP 1` — `Arp · Chord`** | **Arp/Chord Mode** (`Off..Random`) | **Synth Voice** (1–13) | **56 Worlds** (`SEL`: Category) |
-| **`ARP 2/2` — `Arp Detail`** | **Arp Mode** (`Off..Random`) | **Chord Voicing** (5) | **56 Worlds** (`SEL`: Category) |
-| **`ENV` / `LFO` / `FX` / `GLO 2–4`** | `LFO Rate` | `Movement` | **56 Worlds** (`SEL`: Category) |
+| **`HOME` — `Sillage`** | **Live Chord** (`AUTO`, `I`–`VII`) | **Synth Voice** (1–13) | **64 Worlds** (`SEL`: Category) |
+| **`HOME 2/3` — `Layers`** | **—** | **—** | **64 Worlds** (`SEL`: Category) |
+| **`HOME 3/3` — `Director`** | **Form** (`Off/Arc 2m/Arc 5m/Radio`) | **—** | **64 Worlds** (`SEL`: Category) |
+| **`SEQ 1` — `Harmony`** | **Chord Progression** (7) | **Scale** (8) | **64 Worlds** (`SEL`: Category) |
+| **`SEQ 2` — `Euclid`** | **Active Track** (`Motif → Kick → Snare → Hat → Perc`) | **Melody Contour** (7, incl. `Arp Algo`) | **64 Worlds** (`SEL`: Category) |
+| **`SEQ 3` — `Groove`** | **Active Track** (`Motif → Kick → Snare → Hat → Perc`) | **Energy Macro** (0–100) | **64 Worlds** (`SEL`: Category) |
+| **`SEQ 4` — `Perc Kits`** | **Perc Track** (`Kick / Snare / Hat / Perc`) | **Drum Kit** (1–8) | **64 Worlds** (`SEL`: Category) |
+| **`SEQ 5` — `Evolve`** | **Evolve Timer** (`Off, 10s..10m`) | **Evolve Mode / Gravity** (deep set) | **64 Worlds** (`SEL`: Category) |
+| **`EDIT` — `Synth / Analog 3`** | **Octave** (`-2` to `+2`) | **Synth Voice** (1–13) | **64 Worlds** (`SEL`: Category) |
+| **`ARP 1` — `Arp · Chord`** | **Arp/Chord Mode** (`Off..Random`) | **Synth Voice** (1–13) | **64 Worlds** (`SEL`: Category) |
+| **`ARP 2/2` — `Arp Detail`** | **Arp Mode** (`Off..Random`) | **Chord Voicing** (5) | **64 Worlds** (`SEL`: Category) |
+| **`ENV` / `LFO` / `FX` / `GLO 2–4`** | `LFO Rate` | `Movement` | **64 Worlds** (`SEL`: Category) |
 
 ---
 
@@ -173,7 +173,7 @@ Tap `GLO` four times to monitor independent real-time **CPU0 / CPU1** compute lo
   2. **`GLO 2/4 › Sillage Cfg`**: **`SEL + K2`** (`+DRNS`).
   3. **`GLO 4/4 › Resources`**: **`K1`** or **Top Key 1** (right next to the live CPU0/CPU1 meters).
 
-## 5. The 56 Generative Worlds (7 Categories × 8)
+## 5. The 64 Generative Worlds (8 Categories × 8)
 
 Turn **`PRESETS`** to browse, **`SEL + PRESETS`** to jump categories, or press **black keys 1–7 on `GLO › Mixer`** for 1-press category switching.
 Every time you select a World, Sillage rolls a **fresh generative seed** within that World's musical DNA, automatically adapts the **Drones & FX** sound design to match the style, and smoothly evolves **one instrument at a time** every `30s` by default (`SEQ 5 › Evolve`).
@@ -184,7 +184,8 @@ Every time you select a World, Sillage rolls a **fresh generative seed** within 
 - **4. `AMBIENT` (25–32)**: *Amb Mist, Amb Space, Amb Forest, Temple Zen, Mid Dub, Amb Ocean, Afro Pulse, IDM Glitch*
 - **5. `ELECTRO` (33–40)**: *Synthwave, Berlin School, Trip-Hop, Downtempo, Dream Pop, Vaporwave, Krautrock, Acid Drift*
 - **6. `WORLD` (41–48)**: *Nordic Ice, Celtic 6/8, Desert, Gamelan, Bossa LoFi, Balkan 7/8, Medieval, Tibetan*
-- **7. `FOCUS` (49–56)**: *Deep Sleep, Rain Drops, Night Train, Dawn Light, Submerge, Alpha Flow, Cloud Nine, Zero Gravity*
+- **7. `FOCUS` (49–56)**: *Deep Sleep, Rain Drops, NightTrain, Dawn Light, Submerge, Alpha Flow, Cloud Nine, Zero Grav*
+- **8. `NOCTURNE` (57–64)**: *Cine Inter, Cine Abyss, LoFi Jazz, LoFiSunset, Amb Aurora, Amb Temple, Neo Soul, Space Rock*
 
 ---
 

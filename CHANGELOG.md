@@ -1,5 +1,17 @@
 # Changelog
 
+## Sillage 1.9.0 (2026-12)
+
+- **64 Generative Worlds (8 Categories × 8) — New `NOCTURNE` Family (`sillage.h`, `sillage.c`, `ui.c`):**
+  - Added 8 new curated Worlds enriching **Cinema**, **Lo-Fi**, **Ambient**, **Neo-Soul**, and **Space-Rock**: **`Cine Inter`** (*Interstellar* 6/8 Cathedral organ), **`Cine Abyss`** (*Silvestri/Horner* solo cello), **`LoFi Jazz`** (*Bill Evans/Nujabes*), **`LoFiSunset`** (*J Dilla* warm kalimba), **`Amb Aurora`** (*Ólafur Arnalds* shimmering Lydian aurora), **`Amb Temple`** (*Brian Eno/Sakamoto* sacred kalimba), **`Neo Soul`** (*Glasper/D'Angelo*), and **`Space Rock`** (*Pink Floyd/M83* CS-80 brass).
+  - Direct 1-press access to all 8 categories on top keys `1..8` of `GLO 1/4 › Mixer` (with LED sync), and cleaned up World names (`Celtic`, `Balkan`, `Berlin`, `Dungeon`, `Stealth`, `NightTrain`).
+- **16 Melodic Voices (+3 New Expressive Instruments, 0 B Extra RAM) & Per-World Analog 3 Patches (`sillage.h`, `sillage.c`):**
+  - Added **`Kalimba`** (warm wooden body + fast-decaying 2.92× metallic tine overtone), **`Cello`** (expressive solo cello with true ~±12-cent 5.2 Hz pitch vibrato), and **`CS Brass`** (lush Vangelis / CS-80 dual-saw swell).
+  - Automatic per-World `Analog 3` synth patches (303 Acid Drift, Synthwave/Berlin saw+pulse, Game Boss/Cyber arcade pulse, LoFi 808 warm dusty tri+sine) and bespoke Drone/FX profiles for `NOCTURNE`.
+- **Zero Accidental Double-Notes + Senior Audit Hardening (`sillage.c`, `ui.c`, `look.c`):**
+  - Disabled default automatic ratchets on Motif (`ratchet = 0` except `IDM Glitch`; still dialable live on `SEQ 3/6 › Groove`), eliminating 40 ms double-note stutters on loops like `Balkan`.
+  - Fixed `sil_mutate()` `uint8_t` underflow (`nh < 0 -> 0`) when mutating a 0-hit track, enabled `auto_arp_fill()` on `NOCTURNE`, added `dr_tune_semi()` A=440 calibration to `bvoice`, fixed `Pent Min` minor-scale detection in `sil_chord_offsets` / `sil_map_prog_deg` / `sil_map_shape_deg`, prevented 4/4 chord resets from truncating 12-step 6/8 waltz loops, and synced all `look.c` help overlays to `64 Worlds` / `16 Voices` / `TOP 1–8`.
+
 ## Sillage 1.8.21 (2026-12)
 
 - **Mathematical Musicality Guarantees Across All 56 Worlds (`sillage.c`):**

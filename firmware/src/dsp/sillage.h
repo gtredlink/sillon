@@ -20,7 +20,7 @@ enum {
     SIL_TR_PERC  = 4
 };
 
-#define SIL_NVOICES 13
+#define SIL_NVOICES 16
 enum {
     SIL_V_ANALOG3 = 0,  /* 3-Oscillator Analog + 24dB Ladder Filter (Minimoog style) */
     SIL_V_PLUCK,
@@ -34,7 +34,10 @@ enum {
     SIL_V_MBOX,
     SIL_V_ORGAN,
     SIL_V_HARP,
-    SIL_V_SUBBASS
+    SIL_V_SUBBASS,
+    SIL_V_KALIMBA,      /* Warm wooden thumb-piano / kalimba with soft metallic overtone */
+    SIL_V_CELLO,        /* Expressive solo cinematic cello with warm vibrato */
+    SIL_V_BRASS         /* Lush Vangelis / CS-80 analog brass swell */
 };
 
 #define SIL_NKITS 8
@@ -54,8 +57,8 @@ enum {
 #define SIL_NCONTOURS 7
 #define SIL_NDIVS 7
 #define SIL_NEVERY 5
-#define SIL_NPRESETS 56
-#define SIL_NCATS 7
+#define SIL_NPRESETS 64
+#define SIL_NCATS 8
 
 #define SIL_NARPMODES 10
 #define SIL_NEVOTIMERS 7
