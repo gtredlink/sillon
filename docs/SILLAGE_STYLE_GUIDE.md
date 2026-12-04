@@ -114,7 +114,7 @@ Randomness is only allowed inside the constraints.
 
 ## 4. User Seq (the exception that proves the rule)
 
-The generator is a fallback, not a prison. `SEQ 7/7 — User Seq` records a played melody into a 32-step grid and
+The generator is a fallback, not a prison. `SEQ 6/6 — User Seq` records a played melody into a 32-step grid and
 loops it over the Motif. `AUTO` returns the same generated pattern that Evolve/Mutate/Dice have been shaping while
 the user loop was in front. This is a deliberate escape hatch: the player can state an idea, keep it stable, and
 hand the arrangement back to the director when they want the machine to breathe again.
@@ -123,7 +123,7 @@ hand the arrangement back to the director when they want the machine to breathe 
 
 - **AISLING (Irish ambient):** an explicit arc (EMERGE → FLOW → SOLO → BRIDGE), Energy that follows the arc,
   a lead that *takes the player's phrase as its theme* and develops it, and Memory that decides how long an idea
-  stays. Sillage now echoes that with **SEQ 6/6 Director** (arc/sections, energy) and **SEQ 7/7 User Seq** (your
+  stays. Sillage now echoes that with **HOME 3/3 Director** (arc/sections, energy) and **SEQ 6/6 User Seq** (your
   phrase becomes the Motif).
 - **AMB-1 / DUB-1:** the Form page's **Energy, Vary, Motion, Drift** — variation as slow rides and moves, not
   random note churn; an eight-bar arrangement with a break and intro/main/outro. Sillage's director uses the same

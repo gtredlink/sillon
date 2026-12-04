@@ -1,5 +1,11 @@
 # Changelog
 
+## Sillage 1.8.16 (2026-12)
+
+- **Director moved to `HOME 3/3`:** the long-form conductor is a global performance page, so it now sits with the Cockpit (`HOME 1/3`) and the Layers (`HOME 2/3`). `SEQ` is six pages again: Harmony, Euclid, Groove, Perc Kits, Evolve, User Seq (`SEQ 6/6`).
+- **Director Synth bias:** `SEL + K3` on `HOME 3/3` pushes or pulls the **Synth** layer level (-50..+50) without overwriting the stored level. The page shows ENERGY / DRUMS / SYNTH / MELODY, so every performance stem has its macro. State version 20 migrates old saves.
+- **Navigation/tests/docs:** page routing, help text, manuals, screenshots labels and the host scenario follow the new `HOME 3/3` / `SEQ 6/6` layout.
+
 ## Sillage 1.8.15 (2026-12)
 
 - **Theme development replaces random note churn:** one motif identity per World. The first phrase states it exactly; later phrases sequence it up a degree, invert it around the chord root, or answer it with a cadence on that root. The theme returns after 4 bars on fast styles, 8 in Cinema, 16 in Ambient/Focus, so it can be remembered.
@@ -12,7 +18,6 @@
 ## Sillage 1.8.14 (2026-12)
 
 - **Game Retro fixed:** it was the only Games World on a major pentatonic scale, where the new semitone chord frame produced quartal colours that read as out of tune. It now uses Dorian with the Cinema progression, the Chip voice at octave 0, and a warmer tone/decay: still retro, no false notes.
-- **Theme development instead of random note churn:** one motif identity per World (no more bank switching). The first phrase states it exactly; later phrases sequence it up a degree, invert it around the chord root, or answer it with a cadence on that root. The theme returns after 4 bars on fast styles, 8 in Cinema, 16 in Ambient/Focus, so it can be remembered; the variation dosage decides how much development happens.
 - **Consonant progressions everywhere:** progression degrees are mapped to the nearest degree whose triad is major, minor or quartal, never a diminished/augmented root that the drone's fixed fifth cannot support. Games use the full four-chord phrase again instead of the old two-chord shortcut, so the bass moves under the melody.
 - **Safer strong beats:** the melody's structural beats resolve to root, third or fifth only; the seventh is kept as a colour tone for the arp and passing notes, not forced on a downbeat.
 - **Less beating against the drone:** the Bowed and Lead unison detunes are narrowed and Analog 3's default oscillator spread is reduced, so sustained synth notes lock to the drone instead of chorusing out of tune.
@@ -20,7 +25,7 @@
 
 ## Sillage 1.8.13 (2026-12)
 
-- **Per-World variation dosage:** each style now has its own amount of melodic movement (Lo-Fi 45, Cinema 35, Games 55, Ambient 20, Electro 75, World 50, Focus 20, with a ±10 seed offset). `SEL + K4` on `SEQ 6/6 Director` trims it from `0` to `100`, so a World can be held still or pushed to develop. Ambient/Focus keep one contour and only receive a sparse passing-note change every eight bars.
+- **Per-World variation dosage:** each style now has its own amount of melodic movement (Lo-Fi 45, Cinema 35, Games 55, Ambient 20, Electro 75, World 50, Focus 20, with a ±10 seed offset). `SEL + K4` on `HOME 3/3 Director` trims it from `0` to `100`, so a World can be held still or pushed to develop. Ambient/Focus keep one contour and only receive a sparse passing-note change every eight bars.
 - **Kit label fixed:** the orchestral `SIL_KIT_OST` is now shown as **Studio OST** instead of the inherited "Tribal", which did not match its acoustic sidestick/cabasa sound.
 - **Games/Electro forward motion:** two extra Motif notes per grid on every Games/Electro World, and **Game Quest** is rebuilt as a warm Harp quest theme at 104 BPM with a Call-Response contour and the OST kit, instead of a cold Chip arpeggio at 112 BPM. No more one-note-per-second linearity on that World.
 - **Variation is now probability-based**, not a fixed 5-in-8 rule: high-dosage Worlds change most passing notes, low-dosage Worlds only a few, always within the scale and the current chord frame.
@@ -45,17 +50,17 @@
 
 - **One million reproducible World seeds:** `SEQ 1/5 › Harmony`, `SEL + K2`, now dials `000000–999999`. Same World + same seed rebuilds the same melody, chords, drum pockets and sound variations; changing World rolls the next take; the seed is saved with the session.
 - **Independent per-part streams:** harmony, motif, kick, snare, hat, perc, arp and sound each draw from their own deterministic stream. Mutating or evolving one part no longer shifts another, and the sequencer's human choices are per-track/per-bar deterministic.
-- **Long-form Director (`SEQ 6/6`):** style-aware forms (intro / A / B / break / build / drop / outro), section lengths in bars, energy/drum/melody biases, mutes and smooth targets. Ambient/Focus/Lo-Fi use very small return variations; Cinema/Electro can build and drop. `K1` form, `K2` energy, `K3` drums, `K4` melody; top keys set the form, skip a section or reset.
-- **`SEQ 7/7 — User Seq`:** record a melody on the bottom keyboard into a 32-step grid, loop it over the Motif, edit notes/velocity/length, and switch back to `AUTO` at any time so Evolve/Mutate/Dice take over again.
+- **Long-form Director (`HOME 3/3`):** style-aware forms (intro / A / B / break / build / drop / outro), section lengths in bars, energy/drum/melody biases, mutes and smooth targets. Ambient/Focus/Lo-Fi use very small return variations; Cinema/Electro can build and drop. `K1` form, `K2` energy, `K3` drums, `K4` melody; top keys set the form, skip a section or reset.
+- **`SEQ 6/6 — User Seq`:** record a melody on the bottom keyboard into a 32-step grid, loop it over the Motif, edit notes/velocity/length, and switch back to `AUTO` at any time so Evolve/Mutate/Dice take over again.
 - **`Arp Algo` contour:** a seventh melodic contour that turns the ARP page's algorithm (Up, Down, Pendulum, Random, Converge, Diverge, CnvDiv, Thumb) into melodic direction over the current chord and scale, while keeping A/A'/B/A_cadence and common-tone gravity.
-- **`HOME 2/2` DRUMS presence** edits the real Euclid `HITS` of KICK/SNARE/HAT/PERC, so HOME and `SEQ 2/5` always agree; fast encoder turns now travel proportionally for every presence macro.
+- **`HOME 2/3` DRUMS presence** edits the real Euclid `HITS` of KICK/SNARE/HAT/PERC, so HOME and `SEQ 2/5` always agree; fast encoder turns now travel proportionally for every presence macro.
 - **Style guide:** `docs/SILLAGE_STYLE_GUIDE.md` records the musical rules and the sources behind each World family.
 
 ## Sillage 1.8.9 (2026-12)
 
 - **`Arp Algo` melody contour:** a seventh contour on `SEQ 2/5 › Euclid` (and the `ALGORITHM` encoder) that turns the ARP page's algorithm (Up, Down, Pendulum, Random, Converge, Diverge, CnvDiv, Thumb) into the melody's direction over the current chord and scale, while keeping the A/A'/B/A_cadence phrasing and common-tone gravity.
 - **Reproducible World Seed (`0000–9999`) on `SEQ 1/5 › Harmony`:** Every World now generates from an explicit, saved seed. `SEL + K2` dials it and rebuilds the same melody, chords, drum pockets and sound variations; changing World rolls the next take. The generator uses a local deterministic stream, so `DICE`/`Evolve` no longer change what a saved seed means.
-- **`HOME 2/2 › DRUMS` presence now edits the real Euclid `HITS`:** Turning `K3` on `HOME 2/2` changes KICK/SNARE/HAT/PERC `hits` directly (one hit per detent, like `SEQ 2/5 › Euclid` in `ALL`), so the values shown in Euclid and the groove you hear always agree. `drum_density` is kept only as a telemetry average; the DSP no longer applies a second hidden scaling.
+- **`HOME 2/3 › DRUMS` presence now edits the real Euclid `HITS`:** Turning `K3` on `HOME 2/3` changes KICK/SNARE/HAT/PERC `hits` directly (one hit per detent, like `SEQ 2/5 › Euclid` in `ALL`), so the values shown in Euclid and the groove you hear always agree. `drum_density` is kept only as a telemetry average; the DSP no longer applies a second hidden scaling.
 
 ## Sillage 1.8.8 (2026-12)
 
@@ -81,7 +86,7 @@
 ## Sillage 1.8.6 (2026-12)
 
 - **10 Arpeggiator Algorithms (`sillage.h`, `sillage.c`, `ui.c`):** Expanded the Arpeggiator from 6 to **10 modes** by adding **Convergence (`Convrg`)**, **Divergence (`Divrg`)**, **Converge → Diverge (`CnvDiv`)**, and **Bass-Pedal Thumb (`Thumb`)** alongside *Off, Up, Down, Pendulum, Chord, Random*. Selectable directly via `K1` / `SELECT` on `ARP 1/2`, `SEL+K4` on `ARP 2/2`, or repeated presses of top key `6`.
-- **Dramatic Live `SYNTH` Presence (`MEL·D`) on `HOME 2/2 › Layers` (`sillage.c`):** Turning `K2` (`MEL·D`) now aggressively scales **both** Euclidean hit count (0 notes at `0`, full `len` hits by `78`) **and** melodic subdivision speed (half-time breathing at `1..20`, double-time cascading flow at `76..100`) so the note-density change is unmistakably audible even on slow Ambient Worlds.
+- **Dramatic Live `SYNTH` Presence (`MEL·D`) on `HOME 2/3 › Layers` (`sillage.c`):** Turning `K2` (`MEL·D`) now aggressively scales **both** Euclidean hit count (0 notes at `0`, full `len` hits by `78`) **and** melodic subdivision speed (half-time breathing at `1..20`, double-time cascading flow at `76..100`) so the note-density change is unmistakably audible even on slow Ambient Worlds.
 
 ## Sillage 1.8.5 (2026-12)
 
@@ -150,10 +155,10 @@
 
 ## Sillage 1.6.1 (2026-12)
 
-True 50/50 dual-core balancing, direct hit-dispersion presence on `HOME 2/2`, genre-authentic drum kits & Worlds, and CI cleanup:
+True 50/50 dual-core balancing, direct hit-dispersion presence on `HOME 2/3`, genre-authentic drum kits & Worlds, and CI cleanup:
 
 - **50/50 Dual-Core Balance (`CPU0` / `CPU1`) + Accurate `CPU1 %` Meter:** Stereo Delay and 8-line Hadamard FDN Reverb (`fx_run`) are now pipelined (1 block) onto **CPU1** right after Sillage + Strings, dropping CPU0 from ~75–80% down to ~40–45% while CPU1 runs ~45–55% (`123 M insns/s` on CPU1, half the icache decodes). Fixed `audio_cpu1_pct` smoothing so it reflects full block load and decays cleanly to `0%` when idle.
-- **`HOME 2/2` Direct Presence & Real Hit-Dispersion:** Normal `K1–K4` now directly control **Presence / Hit-Dispersion** (`DRN·P`, `MEL·D`, `DRM·D`, `FX·SP`) with `SEL+K1–K4` for Volumes, and `mel_density` / `drum_density` now genuinely scale Euclidean hits, probability, and ghosts from sparse (`0`) through faithful (`50`) to dense (`100`).
+- **`HOME 2/3` Direct Presence & Real Hit-Dispersion:** Normal `K1–K4` now directly control **Presence / Hit-Dispersion** (`DRN·P`, `MEL·D`, `DRM·D`, `FX·SP`) with `SEL+K1–K4` for Volumes, and `mel_density` / `drum_density` now genuinely scale Euclidean hits, probability, and ghosts from sparse (`0`) through faithful (`50`) to dense (`100`).
 - **Studio-Refined Drum Kits, Canonical Tempos & Genre Drone Balances:** Replaced harsh 2.2 kHz ring-mod hats with silky 2-stage brushed air hats; replaced piercing high FM-bell perc on Cinema/Lo-Fi/Jazz/808/Micro with deep cinematic Taiko/Toms, warm wooden rims, and tactile micro-perc (Chiptune pulse stays exclusively in `SIL_KIT_CHIP`); calibrated all 56 Worlds' tempos and Drone-vs-Synth/Drums balances against iconic genre references.
 - **Fixes & GitHub CI:** Fixed `char b[16]` stack buffer overflow on `ARP 2/2` (`Pendul · Octaves`), fixed text overlaps in `home_layers.png` and `evolve.png`, removed broken upstream `claude*.yml` / `same-samples.yml` workflows so GitHub CI runs Sillage's green test suite cleanly.
 
@@ -162,7 +167,7 @@ True 50/50 dual-core balancing, direct hit-dispersion presence on `HOME 2/2`, ge
 The live-performance pass: the four stems are playable from HOME, the arpeggiator gains a detail page, Evolve gets
 separate melody/rhythm/harmony/timbre amounts, and GLO shows the FM-1's real resources.
 
-- **HOME 2/2 — Layers:** `DRONES / SYNTH / DRUMS / FX` with one-press mutes, four volumes, and a `SEL`-held presence
+- **HOME 2/3 — Layers:** `DRONES / SYNTH / DRUMS / FX` with one-press mutes, four volumes, and a `SEL`-held presence
   macro per stem (cutoff/tone, melody density, drum dynamics, space). The bottom row stays a synth keyboard.
 - **Melody density:** a real macro on HOME's Synth stem and on `SEQ 1 — Harmony` (`SEL + K4`) that adds passing notes
   on empty Euclidean steps, alongside the drums' ghost/accent life.

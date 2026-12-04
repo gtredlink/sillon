@@ -177,7 +177,7 @@ typedef struct {
     /* HOME > Layers: the four live stems, their mutes and the two density macros */
     uint8_t lay_mute;    /* bit n: SIL_LAY_* muted */
     uint8_t mel_density; /* 0..100: extra Motif notes on empty Euclidean steps */
-    uint8_t drum_density;/* HOME 2/2 telemetry: the drum tracks' average Euclid hits (%); the DSP uses t->hits */
+    uint8_t drum_density;/* HOME 2/3 telemetry: the drum tracks' average Euclid hits (%); the DSP uses t->hits */
 
     sil_track_t tr[SIL_NTRACKS];
 
@@ -200,7 +200,7 @@ typedef struct {
     uint8_t dir_var;                 /* how many times the plan has looped (variation) */
     uint16_t dir_bar;                /* bars elapsed in the current section */
 
-    /* SEQ 7/7 — User Seq: a played melody that overrides the generated Motif until switched back to AUTO. */
+    /* SEQ 6/6 — User Seq: a played melody that overrides the generated Motif until switched back to AUTO. */
     uint8_t user_mode;                /* 0 AUTO, 1 USER loop, 2 RECORD */
     uint8_t user_len;                 /* 1..SIL_USER_STEPS */
     uint8_t user_step;                /* current step / edit cursor */
@@ -215,6 +215,9 @@ typedef struct {
 
     /* Appended in state version 19: the player's trim on the World's own variation dosage. */
     uint8_t  motif_var;               /* 0..100, 50 neutral */
+
+    /* Appended in state version 20: the Director's synth-level bias. */
+    int8_t   dir_synth;               /* -50..+50 on the Synth layer level */
 } sil_state_t;
 
 extern sil_state_t sil;

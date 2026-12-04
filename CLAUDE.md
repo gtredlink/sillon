@@ -71,7 +71,7 @@ Every firmware PR body carries `tools/budget.py`'s line, so a change's cost is s
   parameters or pages renumber `tests/golden` too (a script that differs from main's isn't compared, only listed).
 - Audio code: `.claude/rules/dsp.md`.
 
-Sillage's own scenarios live in `tests/sillage/` (the resource page, HOME 2/2, ARP 2/2, Evolve, the page cycle). The
+Sillage's own scenarios live in `tests/sillage/` (the resource page, HOME 2/3, ARP 2/2, Evolve, the page cycle). The
 inherited `tests/scenarios/` and `docs/manual/renders/` are Niagara Drift's and only run with
 `OM_LEGACY_SCENARIOS=1`.
 

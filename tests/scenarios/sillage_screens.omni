@@ -4,7 +4,7 @@ notips
 tap PLAY
 wait 600
 shot home.png
-# HOME 2/2: the four live stems
+# HOME 2/3: the four live stems
 tap HOME
 wait 1800
 shot home_layers.png

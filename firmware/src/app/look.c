@@ -3257,9 +3257,9 @@ static __attribute__((noinline)) void lk_pic_sil_home(void)
 
 static __attribute__((noinline)) void lk_pic_sil_layers(void)
 {
-    /* HOME 2/2: the four live stems — direct Presence/Dispersion (K1-4), Volumes (+SEL), 1-click Mutes (TOP 1-4) */
+    /* HOME 2/3: the four live stems — direct Presence/Dispersion (K1-4), Volumes (+SEL), 1-click Mutes (TOP 1-4) */
     const uint16_t LC[4] = {LK_DRONE[0], LK_DRONE[0], LK_DRONE[1], LK_GOLD};
-    text_c(120, 4, &FONT_U2, "HOME 2/2 · PRESENCE & MUTES", LK_GOLD);
+    text_c(120, 4, &FONT_U2, "HOME 2/3 · PRESENCE & MUTES", LK_GOLD);
     for (int i = 0; i < SIL_NLAYERS; i++) {
         int x = 7 + i * 58;
         int vol = lay_vol_get(i);
@@ -3391,12 +3391,12 @@ static __attribute__((noinline)) void lk_pic_sil_info(void)
 
 static __attribute__((noinline)) void lk_pic_sil_director(void)
 {
-    /* SEQ 6/6: the long-form director — current section, next, and the three performance biases. */
+    /* HOME 3/3: the long-form director — current section, next, and the four performance biases. */
     const uint8_t sec = sil.dir_sec;
     const uint8_t typ = sil_dir_type(sec);
     const uint8_t len = sil_dir_len(sec);
     const uint8_t nxt = sil_dir_next();
-    text_c(120, 5, &FONT_U2, "SEQ 6/6 · LONG-FORM DIRECTOR", LK_GOLD);
+    text_c(120, 5, &FONT_U2, "HOME 3/3 · LONG-FORM DIRECTOR", LK_GOLD);
     {
         char b[32];
         char *q = scopy(b, SIL_FORM_NAME[sil.form < SIL_NFORMS ? sil.form : 0]);
@@ -3427,30 +3427,31 @@ static __attribute__((noinline)) void lk_pic_sil_director(void)
         scopy(q, n);
         text_c(120, 68, &FONT_U2, b, LK_LABEL);
     }
-    /* Performance biases */
-    static const char *const BN[3] = {"ENERGY", "DRUMS", "MELODY"};
-    int bv[3] = {sil.dir_energy, sil.dir_drum, sil.dir_mel};
-    const uint16_t bc[3] = {LK_GOLD, LK_DRONE[1], LK_DRONE[0]};
-    for (int i = 0; i < 3; i++) {
-        int y = 72 + i * 14;
-        cv_text(14, y, &FONT_U2, BN[i], bc[i]);
-        cv_round(70, y + 3, 146, 6, 3, LK_RULE);
-        int w = (bv[i] + 50) * 146 / 100;
-        if (w > 2) cv_round(70, y + 3, w, 6, 3, bc[i]);
+    /* Performance biases: the four stems the Director can push */
+    static const char *const BN[4] = {"ENERGY", "DRUMS", "SYNTH", "MELODY"};
+    int bv[4] = {sil.dir_energy, sil.dir_drum, sil.dir_synth, sil.dir_mel};
+    const uint16_t bc[4] = {LK_GOLD, LK_DRONE[1], LK_DRONE[0], LK_WHITE};
+    for (int i = 0; i < 4; i++) {
+        int col = i & 1, row = i >> 1;
+        int x = 6 + col * 112, y = 72 + row * 20;
+        cv_text(x, y, &FONT_U3, BN[i], bc[i]);
+        cv_round(x + 44, y + 3, 54, 5, 2, LK_RULE);
+        int w = (bv[i] + 50) * 54 / 100;
+        if (w > 2) cv_round(x + 44, y + 3, w, 5, 2, bc[i]);
         char n[6];
         sil_fmt_int(n, bv[i]);
-        cv_text(222, y, &FONT_U2, n, LK_WHITE);
+        cv_text(x + 100, y, &FONT_U3, n, LK_WHITE);
     }
     if (sil.show_manual)
-        text_c(120, 111, &FONT_U2, "K1:Form K2:Energy K3:Drums K4:Melody", LK_LABEL);
+        text_c(120, 112, &FONT_U2, "SEL+K3:Synth · SEL+K4:Variation", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_user(void)
 {
-    /* SEQ 7/7: the user's played melody as a 32-step grid; it overrides the generated Motif in USER/REC. */
+    /* SEQ 6/6: the user's played melody as a 32-step grid; it overrides the generated Motif in USER/REC. */
     const uint8_t len = sil.user_len < 1 ? 1 : (sil.user_len > SIL_USER_STEPS ? SIL_USER_STEPS : sil.user_len);
     const uint8_t cur = sil.user_step < SIL_USER_STEPS ? sil.user_step : 0;
-    text_c(120, 4, &FONT_U2, "SEQ 7/7 · USER SEQ", LK_GOLD);
+    text_c(120, 4, &FONT_U2, "SEQ 6/6 · USER SEQ", LK_GOLD);
     {
         char b[24];
         char *q = scopy(b, SIL_USER_MODE_NAME[sil.user_mode < 3 ? sil.user_mode : 0]);
@@ -3833,7 +3834,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_SIL_DIRECTOR) {
             l1 = "DIRECTEUR : Off / Arc 2m / Arc 5m / Radio";
             l2 = "K1:Forme K2:Energie K3:Drums K4:Melodie";
-            l3 = "SEL+K4:Variation · TOP: 1-4 Forme 5:Section+";
+            l3 = "SEL+K3:Synth SEL+K4:Variation · TOP: 1-4 Forme";
             l4 = "La forme avance sur les mesures, pas au hasard";
         } else if (ui.view == V_SIL_USER) {
             l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clear 5:Rec";
@@ -3940,7 +3941,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_SIL_DIRECTOR) {
             l1 = "DIRECTOR: Off / Arc 2m / Arc 5m / Radio";
             l2 = "K1:Form K2:Energy K3:Drums K4:Melody";
-            l3 = "SEL+K4:Variation · TOP: 1-4 Form 5:Next section";
+            l3 = "SEL+K3:Synth SEL+K4:Variation · TOP: 1-4 Form";
             l4 = "The form advances on bars, never at random";
         } else if (ui.view == V_SIL_USER) {
             l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clear 5:Rec";
@@ -4134,10 +4135,11 @@ static __attribute__((noinline)) void lk_values_sil(void)
         lbl[0] = "FORM"; scopy(val[0], SIL_FORM_NAME[sil.form < SIL_NFORMS ? sil.form : 0]);
         frac[0] = (float)sil.form / (float)(SIL_NFORMS - 1);
         lbl[1] = "ENERGY"; sil_fmt_int(val[1], sil.dir_energy); frac[1] = (float)(sil.dir_energy + 50) * 0.01f;
-        lbl[2] = "DRUMS"; sil_fmt_int(val[2], sil.dir_drum); frac[2] = (float)(sil.dir_drum + 50) * 0.01f;
         if (held) {
+            lbl[2] = "+SYNTH"; sil_fmt_int(val[2], sil.dir_synth); frac[2] = (float)(sil.dir_synth + 50) * 0.01f;
             lbl[3] = "+VAR"; sil_fmt_int(val[3], sil.motif_var); frac[3] = (float)sil.motif_var * 0.01f;
         } else {
+            lbl[2] = "DRUMS"; sil_fmt_int(val[2], sil.dir_drum); frac[2] = (float)(sil.dir_drum + 50) * 0.01f;
             lbl[3] = "MELODY"; sil_fmt_int(val[3], sil.dir_mel); frac[3] = (float)(sil.dir_mel + 50) * 0.01f;
         }
         gcol[0] = LK_G; gcol[1] = LK_G; gcol[2] = 1; gcol[3] = 0;

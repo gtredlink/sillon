@@ -19,7 +19,7 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 ## Why Sillage?
 
 - **Instant Inspiration, Zero Friction:** 56 generative Worlds across 7 genres (*Lo-Fi, Cinema, Games, Ambient, Electro, World, Focus*) — inspired by iconic references from Nujabes & J Dilla to Vangelis, Hans Zimmer, Brian Eno, Tangerine Dream, and Joe Hisaishi — with click-free ~1.6 s smooth Drone & FX crossfades from **any screen**.
-- **Long-form Director (`SEQ 6/6`):** a style-aware conductor for long sessions: intro / A / B / break / build / drop / outro, with energy, drum and melody biases, section skip and a form that never overwrites your stored values. Ambient/Focus/Lo-Fi return with tiny variations; Cinema/Electro can build and drop. A one-bar **breath** at phrase ends removes an element and lets the tail ring, so the form phrases instead of merely continuing.
+- **Long-form Director (`HOME 3/3`):** a style-aware conductor for long sessions: intro / A / B / break / build / drop / outro, with energy, drum, synth and melody biases, section skip and a form that never overwrites your stored values. Ambient/Focus/Lo-Fi return with tiny variations; Cinema/Electro can build and drop. A one-bar **breath** at phrase ends removes an element and lets the tail ring, so the form phrases instead of merely continuing.
 - **Independent per-part streams:** harmony, motif, kick, snare, hat, perc, arp and sound each derive from the World seed and a role-specific hash, so mutating one part cannot move another.
 - **One harmonic frame for Motif and Arp (`SEQ 1/5`, `ARP`):** chords are measured in semitones (root, third, fifth, seventh) and found back in the chosen scale, so pentatonic, Hirajoshi and whole-tone Worlds stay consonant; progression degrees are mapped by pitch class, the bass/drone root and the melody move together, and the arpeggiator uses the same chord tones as the generated line.
 - **Games/Electro motion:** two extra Motif notes per grid, and `Game Quest` is now a warm Harp Call-Response theme at 104 BPM rather than a cold Chip arpeggio.
@@ -27,7 +27,7 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 - **Reproducible World Seed (`v1.8.11` / `SEQ 1/5`):** Each World now carries a `000000–999999` seed (`SEL + K2` on Harmony). Same World + same seed = the same melody, chords, drum pockets and sound variations; selecting a new World rolls the next take, and the seed is saved with the session.
 - **Cinematic & Orchestral Phrase Composer (`v1.8.7`):** 56 generative Worlds (booting on the mystical **`Amb Mist`**, with *The Abyss*-inspired `Amb Ocean`) driven by **28 genre-master motifs** (Zimmer, Williams, Elfman, Hisaishi, Vangelis, Silvestri, Eno, Nujabes, Richter) with **common-tone harmonic gravity**, bar-locked `4/8`-bar chord progressions, true **`A → A' → B → A_cadence`** phrasing, **per-theme swing, orchestral articulation (legato/tenuto/marcato note lengths), velocity-to-timbre expression, and subtle conductor *rubato*** — plus **8 distinct Studio Drum Kits**, a **6-oscillator bronze Hi-Hat**, dual-mode acoustic Snare, and **per-element Drum Tuning (`±24 st`, Decay, Volume)** on **`SEQ 4/5 › Perc Kits`**.
 - **True 50/50 Adaptive Dual-Core AC7911 DSP (`v1.8.1`):** Both 240 MHz cores work in hardware parallel — **CPU0** renders the dual atmospheric drones, limiter, and 60 fps Midnight-Ocean UI while **CPU1** renders the entire Sillage synth/sequencer/drum engine **plus** the Stereo Delay, 8-line Hadamard FDN Reverb, Rings Sympathetic Strings, and Plaits engines (with automatic Plaits crossfade budget capping so heavy `ENV` Drone Scene transitions stay glitch-free with **both Drones active by default**, plus an optional `1 Drone ECO` mode in `GLO`). Real-time independent `CPU0` / `CPU1` telemetry lives on **`GLO 4/4 › Resources`**.
-- **Live Stem Control & Real Hit-Dispersion (`HOME 2/2 › Layers`):** Mute/unmute `DRONES`, `SYNTH`, `DRUMS`, or `FX` in one press, and sculpt **real presence & density** directly on `K1–K4` — smoothly thinning or thickening Euclidean melody and drum hits from sparse atmospheric air (`0`) to dense lively grooves (`100`), with volumes on `SEL + K1–K4`. The `DRUMS` presence edits the real Euclid `HITS` of KICK/SNARE/HAT/PERC, so the values match `SEQ 2/5 › Euclid` exactly.
+- **Live Stem Control & Real Hit-Dispersion (`HOME 2/3 › Layers`):** Mute/unmute `DRONES`, `SYNTH`, `DRUMS`, or `FX` in one press, and sculpt **real presence & density** directly on `K1–K4` — smoothly thinning or thickening Euclidean melody and drum hits from sparse atmospheric air (`0`) to dense lively grooves (`100`), with volumes on `SEL + K1–K4`. The `DRUMS` presence edits the real Euclid `HITS` of KICK/SNARE/HAT/PERC, so the values match `SEQ 2/5 › Euclid` exactly.
 - **Analog 3 (Independent 3-Oscillator Ladder Synth) + 12 Melodic Voices:** Shape `OSC 1 / OSC 2 / OSC 3` independently (Wave, Octave `-2..+2`, Fine Tune, Mix) through a lush 24 dB Ladder filter with Drive & Glide, or pick from 12 additional voices (*Tape Piano, Bowed Strings, Glass, Harp, Music Box, Organ, Chip OST, Sub Bass, FM Bell...*) — always playable on the bottom keyboard with **Smart Live Takeover**.
 - **Deep Arpeggiator & Chord Engine (`ARP 1/2 & 2/2`):** **10 algorithms** (*Off, Up, Down, Pendulum, Chord, Random, Convergence, Divergence, Converge→Diverge, Bass-Pedal Thumb*), Latch, Rate, Span, plus **Gate, Ratchet (1–4×), Accent, and 5 Chord Voicings** (*Open, Triad, 7th, Sus2, Octaves*) across `Analog 3` and all 12 voices.
 - **Refined Studio Drum Kits & 5-Track Euclidean / Groove Sequencer (`SEQ`):** 8 genre-authentic drum kits (silky brushed air hats, deep cinematic taiko/toms, warm Lo-Fi wood rims, classic 808/Dub kits, retro chiptune strictly where it belongs), single-track or **`ALL`** Euclidean editing, `ACCENT / GHOST / RATCHET / SWING`, and **timed `Evolve`** (10 s–10 min, `Mutate / Reseed / Drift`, independent `MEL / RHY / HARM / TMBR` amounts, a **`GRAVITY`** that keeps mutations near the core, an eight-take seed memory that never repeats a recent World, and optional `Auto-Journey`).
@@ -37,7 +37,7 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 
 ## Real 240×240 FM-1 Captures
 
-| Live Cockpit (`HOME 1/2`) | Presence & Mutes (`HOME 2/2`) | Analog 3 Osc (`EDIT 3/3`) | Built-in EN/FR Help (`SEL`) |
+| Live Cockpit (`HOME 1/3`) | Presence & Mutes (`HOME 2/3`) | Analog 3 Osc (`EDIT 3/3`) | Built-in EN/FR Help (`SEL`) |
 | :---: | :---: | :---: | :---: |
 | ![Sillage Cockpit](docs/screens/home.png) | ![Presence & Mutes](docs/screens/home_layers.png) | ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![Contextual Help](docs/screens/help.png) |
 
@@ -61,7 +61,7 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 Use **`m-flasher`** *(recommended on Linux instead of WebMIDI)*:
 
 ```bash
-m-flasher flash build/sillage-1.8.15.fwsc
+m-flasher flash build/sillage-1.8.16.fwsc
 ```
 
 ### 3. Build from Source
@@ -69,10 +69,10 @@ m-flasher flash build/sillage-1.8.15.fwsc
 Requires the JieLi `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_SDK`:
 
 ```bash
-./build.sh --release 1.8.15
+./build.sh --release 1.8.16
 ```
 
-The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-1.8.15.fwsc`.
+The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-1.8.16.fwsc`.
 
 ### 4. Branches, tags & releases
 

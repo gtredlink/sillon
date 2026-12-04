@@ -480,13 +480,13 @@ static int expect(const char *what, const char *val)
         got = 0;
         for (int i = 0; i < SIL_USER_STEPS; i++) got += sil.user_note[i] >= 0;
     }
-    else if (!strcmp(what, "sillage_density"))    /* HOME 2/2: the melody density macro */
+    else if (!strcmp(what, "sillage_density"))    /* HOME 2/3: the melody density macro */
         got = sil.mel_density;
     else if (!strcmp(what, "sillage_drum_density"))
         got = sil.drum_density;
     else if (!strncmp(what, "sillage_hits", 12) && what[12] >= '0' && what[12] <= '4')
         got = sil.tr[what[12] - '0'].hits;
-    else if (!strcmp(what, "sillage_layer_mute")) /* HOME 2/2: bit 1 synth, 2 drums, 3 FX (drones use P_II_OUT) */
+    else if (!strcmp(what, "sillage_layer_mute")) /* HOME 2/3: bit 1 synth, 2 drums, 3 FX (drones use P_II_OUT) */
         got = sil.lay_mute;
     else if (!strcmp(what, "sillage_arp_gate"))
         got = sil.arp_gate;
@@ -514,6 +514,8 @@ static int expect(const char *what, const char *val)
         got = sil.chord_deg;
     else if (!strcmp(what, "sillage_motif_var"))
         got = sil.motif_var;
+    else if (!strcmp(what, "sillage_dir_synth"))
+        got = sil.dir_synth;
     else if (!strcmp(what, "sillage_scale"))
         got = sil.scale;
     else if (!strcmp(what, "sillage_prog"))

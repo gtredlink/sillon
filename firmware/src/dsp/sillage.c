@@ -744,6 +744,8 @@ void sil_sanitize(void)
     if (sil.evo_drift > 100) sil.evo_drift = 25;
     if (sil.evo_grav > 100) sil.evo_grav = 60;
     if (sil.motif_var > 100) sil.motif_var = 50;
+    if (sil.dir_synth < -50) sil.dir_synth = -50;
+    if (sil.dir_synth > 50) sil.dir_synth = 50;
     if (sil.seed_hist_n > SIL_NHIST) sil.seed_hist_n = SIL_NHIST;
     if (sil.seed_hist_i >= SIL_NHIST) sil.seed_hist_i = 0;
     for (int i = 0; i < SIL_NHIST; i++)
@@ -1350,6 +1352,7 @@ void sil_init(void)
     sil.evo_drift = 35;
     sil.evo_grav = 60;  /* hold the core: mutations stay welcome, reseeds do not throw the tune away */
     sil.motif_var = 50; /* neutral trim on the World's own variation dosage */
+    sil.dir_synth = 0;  /* the Director does not push the Synth level until asked */
     sil.evo_rem_s = 30;
     sil.evo_cnt = 0;
     sil.seed_hist_n = 0;
@@ -2040,7 +2043,7 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                     start_motif_note(sil_scale_note(root, sil.scale, un), uv);
                 }
             } else if (!tr_muted) {
-                /* Melody: live macro + director offset. Drums: HOME 2/2 edits the real Euclid hits, while the
+                /* Melody: live macro + director offset. Drums: HOME 2/3 edits the real Euclid hits, while the
                  * director may thin/thicken the performance around them (50 = the stored pattern as written). */
                 int dens = (i == SIL_TR_MOTIF) ? mden : 50 + dir_d + (int)sil.dir_drum;
                 if (dens < 0) dens = 0;
@@ -2651,7 +2654,10 @@ void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint3
     sil_seq_advance(k, rm);
 
     /* Smooth Motif & Perc levels per block (eliminates zipper/crackles on knob turns) */
-    float m_tgt = (sil.lay_mute & (1u << SIL_LAY_SYNTH)) ? 0.0f : (float)sil.m_level * 0.0038f;
+    int ml = (int)sil.m_level + (int)sil.dir_synth;
+    if (ml < 0) ml = 0;
+    if (ml > 100) ml = 100;
+    float m_tgt = (sil.lay_mute & (1u << SIL_LAY_SYNTH)) ? 0.0f : (float)ml * 0.0038f;
     float p_tgt = (sil.lay_mute & (1u << SIL_LAY_DRUMS)) ? 0.0f : (float)sil.p_level * 0.0034f;
     sil_mlvl_s += (m_tgt - sil_mlvl_s) * 0.25f;
     sil_plvl_s += (p_tgt - sil_plvl_s) * 0.25f;

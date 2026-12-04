@@ -202,8 +202,8 @@ static const char *sel_job_name(int p)
 /* the page buttons: each shows its first page, pressed again the next */
 static const struct {
     uint8_t btn, first, n;
-} PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 2}, {B_ENV, V_PLAY, 5}, {B_EDIT, V_SIL_MOTIF, 3}, {B_LFO, V_LFO, 3},
-                {B_SEQ, V_SIL_GEN, 7}, {B_GLO, V_SIL_MIXER, 4}, {B_FX, V_FX, 3},
+} PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 3}, {B_ENV, V_PLAY, 5}, {B_EDIT, V_SIL_MOTIF, 3}, {B_LFO, V_LFO, 3},
+                {B_SEQ, V_SIL_GEN, 6}, {B_GLO, V_SIL_MIXER, 4}, {B_FX, V_FX, 3},
                 {B_ARP, V_SIL_ARP, 2}};
 #define NPAGE_BTN (sizeof PAGE_BTN / sizeof PAGE_BTN[0])
 /* a button's page k: its first + k; but ENV's are Noise, Noise setup, Life (Evan, 2026-11-24: the noise is more to
@@ -212,7 +212,7 @@ static const struct {
 static int pg_view(int i, int k)
 {
     if (PAGE_BTN[i].btn == B_HOME)
-        return k ? V_SIL_LAYERS : V_SIL_HOME;
+        return k == 0 ? V_SIL_HOME : (k == 1 ? V_SIL_LAYERS : V_SIL_DIRECTOR);
     if (PAGE_BTN[i].btn == B_ENV) {
         static const uint8_t DRONE_PG[5] = {V_PLAY, V_OSC, V_SOURCE, V_LIFE, V_PULSE};
         return DRONE_PG[k < 5 ? k : 0];
@@ -224,8 +224,8 @@ static int pg_view(int i, int k)
     if (PAGE_BTN[i].btn == B_ARP)
         return k ? V_SIL_ARP2 : V_SIL_ARP;
     if (PAGE_BTN[i].btn == B_SEQ) {
-        static const uint8_t SEQ_PG[7] = {V_SIL_GEN, V_SIL_EUCLID, V_SIL_GROOVE, V_SIL_PERC, V_SIL_EVOLVE, V_SIL_DIRECTOR, V_SIL_USER};
-        return SEQ_PG[k < 7 ? k : 0];
+        static const uint8_t SEQ_PG[6] = {V_SIL_GEN, V_SIL_EUCLID, V_SIL_GROOVE, V_SIL_PERC, V_SIL_EVOLVE, V_SIL_USER};
+        return SEQ_PG[k < 6 ? k : 0];
     }
     if (PAGE_BTN[i].btn == B_LFO && k)
         return k == 1 ? V_FXLFO : V_LFO2;
@@ -1144,7 +1144,7 @@ static void lay_vol_add(int l, int d)
     }
 }
 /* The drums' presence is the real Euclid HITS of the four drum tracks, averaged for the 0..100 bar. This is
- * deliberately not a second macro: Euclid's ALL / per-track HITS and HOME 2/2 must show the same number. */
+ * deliberately not a second macro: Euclid's ALL / per-track HITS and HOME 2/3 must show the same number. */
 static int sil_drum_hits_pct(void)
 {
     int sum = 0;
@@ -1345,7 +1345,10 @@ static void sil_knob_turn(int i, int32_t e)
         } else if (i == 1) {
             sil.dir_energy = (int8_t)sil_clamp_i((int)sil.dir_energy + (int)e, -50, 50);
         } else if (i == 2) {
-            sil.dir_drum = (int8_t)sil_clamp_i((int)sil.dir_drum + (int)e, -50, 50);
+            if (sel)
+                sil.dir_synth = (int8_t)sil_clamp_i((int)sil.dir_synth + (int)e, -50, 50);
+            else
+                sil.dir_drum = (int8_t)sil_clamp_i((int)sil.dir_drum + (int)e, -50, 50);
         } else if (i == 3) {
             if (sel)
                 sil.motif_var = (uint8_t)sil_clamp_i((int)sil.motif_var + d5, 0, 100);
@@ -3620,7 +3623,7 @@ static void input(void)
                     say_c("SEQ", sil.run ? "RUNNING" : "STOPPED", K_GOLD);
                 }
             } else if (ui.view == V_SIL_LAYERS) {
-                /* HOME 2/2: 1..4 mute a layer, 5 all off, 6 all on, 7/8/9 focus mute, 10 arp, 11 run */
+                /* HOME 2/3: 1..4 mute a layer, 5 all off, 6 all on, 7/8/9 focus mute, 10 arp, 11 run */
                 if (i < 4u) {
                     lay_mute_toggle((int)i);
                 } else if (i == 4u) {
