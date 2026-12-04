@@ -3672,7 +3672,7 @@ static __attribute__((noinline)) void lk_pic_sil_mixer(void)
         text_c(x + 13, 84, &FONT_U2, CN[i], on ? LK_WHITE : LK_UNLIT);
     }
     if (sil.show_manual)
-        text_c(120, 105, &FONT_U2, sil.lang ? "TOP1-8:Cat · SEL=Shift:Aide/Enrg" : "TOP1-8:Cat · SEL=Shift:Hints/Enrg", LK_GOLD);
+        text_c(120, 105, &FONT_U2, sil.lang ? "TOP1-7:Cat · SEL=Shift:Aide/Enrg" : "TOP1-7:Cat · SEL=Shift:Hints/Enrg", LK_GOLD);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_groove(void)
@@ -3855,7 +3855,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l3 = "K1:Aide  K2:Evo  K3:Swing  K4:Clock";
             l4 = "+SEL: EN/FR / 1-2 Drones / DICE / Run";
         } else if (ui.view == V_SIL_MIXER) {
-            l1 = "TOP: 1-8 Categories Mondes  9:Latch 11:All";
+            l1 = "TOP: 1-7 Categories Mondes  8:Harm 9:Lat";
             l2 = "BOT: 1-7 Mutes 8:Drums 9:Drones 12:AllOn";
             l3 = "ENC: Accord / Voix / 64 Mondes";
             l4 = "1 clic pour muter ou changer de monde!";
@@ -3962,7 +3962,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l3 = "K1:Hints  K2:Evo  K3:Swing  K4:Clock";
             l4 = "+SEL: EN/FR / 1-2 Drones / DICE / Run";
         } else if (ui.view == V_SIL_MIXER) {
-            l1 = "TOP: 1-8 World Categories  9:Latch 11:All";
+            l1 = "TOP: 1-7 World Categories  8:Harm 9:Lat";
             l2 = "BOT: 1-7 Mutes 8:Drums 9:Drones 12:AllOn";
             l3 = "ENC: Chord / Voice / 64 Worlds";
             l4 = "1 click to mute stems or switch World!";

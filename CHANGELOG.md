@@ -1,5 +1,15 @@
 # Changelog
 
+## Sillage 1.9.4 (2026-12)
+
+- **7 Pure, Coherent World Categories (64 Worlds, Zero Genre Mixing) (`sillage.h`, `sillage.c`, `ui.c`, `look.c`):**
+  - Replaced the mixed `NOCTURNE` bucket with variable-size pure categories via `SIL_CAT_START`: **`LO-FI` (11)** (`+ LoFi Jazz, LoFiSunset, Neo Soul`), **`CINEMA` (10)** (`+ Cine Inter, Cine Abyss`), **`GAMES` (8)**, **`AMBIENT` (7)** (`+ Amb Aurora, Amb Temple`, pure ambient only), **`ELECTRO` (11)** (`+ Space Rock, Mid Dub, IDM Glitch`), **`WORLD` (9)** (`+ Afro Pulse`), and **`FOCUS` (8)**.
+  - Direct 1-press category access on `GLO 1/4 › Mixer` top keys `1..7` (key `8` restores `Harm Lock`), `SEL + PRESETS` jumps cleanly between categories, and toast shows real `CAT n/total` counters (e.g. `LO-FI 9/11`, `CINEMA 10/10`).
+- **Tight Drum ↔ Lead Pocket Lock (`sillage.c`):**
+  - **Unified Swing Grid:** Binary 16th-note swing now applies strictly to 16th-note tracks (`div == 0`) so 8th-note Motifs (`div == 1`) never lag 30–50 ms behind straight-8th Drums (12-step 6/8 grooves keep their ternary lilt).
+  - **Bar-2 Downbeat Lock:** On 2-bar 8th-note rhythmic Motifs (`len = 16, div = 1`), odd hit counts ≥ 5 snap to even so Bar 2 Beat 1 (`step 8`) always locks onto the Kick downbeat instead of flipping off-beat (plus `Game Cyber` re-tuned to `10/16` locked to Kick & Snare).
+  - **Kick/Snare Accent Coupling:** Lead dynamics align directly to the Kick (Beats 1/3) and Snare backbeat (Beats 2/4) so the synth lead grooves tightly *with* the drums across all rhythmic styles.
+
 ## Sillage 1.9.3 (2026-12)
 
 - **Seed-Linked `DICE` (`sillage.c`, `ui.c`):** Pressing `DICE` now rolls a fresh `World Seed` (`000000..999999`, avoiding the last 8 takes) and derives the new theme-faithful groove, motif density (`±1` around the World's curated pocket), and contour deterministically from it — displaying `"DICE / SEED XXXXXX"` in the live toast so any great take can be noted and recalled!

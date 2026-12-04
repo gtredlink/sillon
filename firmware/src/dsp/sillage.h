@@ -58,7 +58,7 @@ enum {
 #define SIL_NDIVS 7
 #define SIL_NEVERY 5
 #define SIL_NPRESETS 64
-#define SIL_NCATS 8
+#define SIL_NCATS 7
 
 #define SIL_NARPMODES 10
 #define SIL_NEVOTIMERS 7
@@ -238,6 +238,8 @@ extern const char *const SIL_CONTOUR_NAME[SIL_NCONTOURS];
 extern const char *const SIL_DIV_NAME[SIL_NDIVS];
 extern const char *const SIL_EVERY_NAME[SIL_NEVERY];
 extern const char *const SIL_PRESET_NAME[SIL_NPRESETS];
+extern const uint8_t SIL_CAT_START[SIL_NCATS + 1];
+int sil_preset_cat(int idx);
 extern const char *const SIL_ARP_NAME[SIL_NARPMODES];
 extern const char *const SIL_VOICING_NAME[SIL_NVOICINGS];
 extern const char *const SIL_EVO_NAME[SIL_NEVOTIMERS];

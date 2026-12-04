@@ -1595,36 +1595,32 @@ static void sil_apply_world_now(int pr)
         {45, 38, 44, 36, 12,  8,  6, 62, 440, 400, 190, 24, 14, 48, 16, 3, 20, 36, 2, 50, 68, 44},
         /* 6: FOCUS — velvety dark meditative pillow + gentle Cathedral */
         { 5, 10, 54, 48,  0, 14, 10, 85, 270, 250,  75,  8, 14, 38,  8, 1, 22, 42, 2, 62, 82, 70},
-        /* 7: NOCTURNE — rich nocturnal cinema/jazz/ambient velvet bed + Cathedral */
-        {42, 34, 48, 42, 10, 10,  8, 66, 360, 330, 140, 28, 22, 48, 16, 3, 28, 48, 2, 56, 76, 42},
     };
 
     sil_reseed(plat_ms());
     sil_preset(pr);
-    int cat = (pr >= 0 && pr < SIL_NPRESETS) ? (pr >> 3) : 0;
+    int cat = sil_preset_cat(pr);
     const sil_drone_style_t *s = &STYLE[cat];
     uint16_t cut0 = s->cut0, cut1 = s->cut1, reso = s->reso;
     uint8_t lvl0 = s->lvl0, lvl1 = s->lvl1;
     uint8_t nz0 = s->nz0, chr = s->chr, age = s->age, fb = s->fb;
     uint8_t rev_t = s->rev_t, rev_mix = s->rev_mix, rev_len = s->rev_len;
 
-    if (pr == 10) { /* Cine Horror: eerie dark tension */
+    if (pr == 13) { /* Cine Horr: eerie dark tension */
         cut0 = 290; cut1 = 260; reso = 380; fb = 40; nz0 = 24; rev_t = 2; rev_len = 86;
-    } else if (pr == 12) { /* Cine SciFi: warm Vangelis / Blade Runner brass bed */
+    } else if (pr == 15) { /* Cine SciFi: warm Vangelis / Blade Runner brass bed */
         cut0 = 400; cut1 = 360; reso = 180; rev_t = 2; rev_mix = 62; rev_len = 82;
     } else if (pr == 2) { /* LoFi Vinyl: extra warm tape & subtle crackle */
         nz0 = 26; age = 68; chr = 60;
-    } else if (pr == 25 || pr == 55) { /* Amb Space / Zero Grav: deep lush hall */
+    } else if (pr == 30 || pr == 63) { /* Amb Space / Zero Grav: deep lush hall */
         rev_t = 3; rev_len = 88; rev_mix = 72;
-    } else if (pr == 40 || pr == 47 || pr == 61) { /* Nordic Ice / Tibetan / Amb Temple: deep tanpura drone */
+    } else if (pr == 47 || pr == 54 || pr == 35) { /* Nordic Ice / Tibetan / Amb Temple: deep tanpura drone */
         lvl0 = 58; lvl1 = 52; rev_len = 82;
-    } else if (pr == 56) { /* Cine Inter: Interstellar cathedral organ drone */
+    } else if (pr == 19) { /* Cine Inter: Interstellar cathedral organ drone */
         cut0 = 430; cut1 = 390; lvl0 = 58; lvl1 = 52; rev_t = 2; rev_len = 86; rev_mix = 66;
-    } else if (pr == 60) { /* Amb Aurora: icy shimmering Chorus Hall aurora */
+    } else if (pr == 34) { /* Amb Aurora: icy shimmering Chorus Hall aurora */
         lvl0 = 62; lvl1 = 56; cut0 = 420; cut1 = 460; rev_t = 3; rev_len = 88; rev_mix = 72;
-    } else if (pr == 58 || pr == 59 || pr == 62) { /* LoFi Jazz / Sunset / Neo Soul: warm dusty low-mid pad */
-        lvl0 = 32; lvl1 = 26; cut0 = 290; cut1 = 260; age = 48; chr = 42; rev_t = 0; rev_len = 50; rev_mix = 38;
-    } else if (pr == 63) { /* Space Rock: wide cosmic Pink Floyd hall */
+    } else if (pr == 44) { /* Space Rock: wide cosmic Pink Floyd hall */
         lvl0 = 44; lvl1 = 38; cut0 = 380; cut1 = 350; rev_t = 2; rev_len = 80; rev_mix = 60;
     }
 
@@ -1697,19 +1693,29 @@ static void sil_left_enc(int enc, int32_t e)
 {
     const int d = e > 0 ? 1 : -1;
     if (enc == EN_PRESET) {
-        /* PRESETS encoder on all Sillage pages: 56 Worlds in 7 Categories x 8!
-         * Turn = next/prev preset; SEL + Turn = jump straight to next Category! */
-        static const char *const CAT[SIL_NCATS] = {"LO-FI", "CINEMA", "GAMES", "AMBIENT", "ELECTRO", "WORLD", "FOCUS", "NOCTURNE"};
-        int step = (ui.btn >> B_SEL & 1u) ? (d * 8) : d;
-        if (ui.btn >> B_SEL & 1u) ui.btn_used |= 1u << B_SEL;
-        int pr = ((int)sil.preset_id + step + SIL_NPRESETS) % SIL_NPRESETS;
+        /* PRESETS encoder on all Sillage pages: 64 Worlds in 7 coherent Categories!
+         * Turn = next/prev preset; SEL + Turn = jump straight to next/prev Category! */
+        static const char *const CAT[SIL_NCATS] = {"LO-FI", "CINEMA", "GAMES", "AMBIENT", "ELECTRO", "WORLD", "FOCUS"};
+        int pr;
+        if (ui.btn >> B_SEL & 1u) {
+            ui.btn_used |= 1u << B_SEL;
+            int nc = (sil_preset_cat(sil.preset_id) + d + SIL_NCATS) % SIL_NCATS;
+            pr = (int)SIL_CAT_START[nc];
+        } else {
+            pr = ((int)sil.preset_id + d + SIL_NPRESETS) % SIL_NPRESETS;
+        }
         sil_load_world(pr);
+        int c = sil_preset_cat(pr);
+        int idx_in_c = pr - (int)SIL_CAT_START[c] + 1;
+        int cnt_in_c = (int)SIL_CAT_START[c + 1] - (int)SIL_CAT_START[c];
         char hdr[16];
-        char *q = scopy(hdr, CAT[pr >> 3]);
+        char *q = scopy(hdr, CAT[c]);
         *q++ = ' ';
-        *q++ = (char)('1' + (pr & 7));
+        if (idx_in_c >= 10) *q++ = (char)('0' + (idx_in_c / 10));
+        *q++ = (char)('0' + (idx_in_c % 10));
         *q++ = '/';
-        *q++ = '8';
+        if (cnt_in_c >= 10) *q++ = (char)('0' + (cnt_in_c / 10));
+        *q++ = (char)('0' + (cnt_in_c % 10));
         *q = 0;
         sil_glab(hdr, SIL_PRESET_NAME[pr]);
         return;
@@ -3490,7 +3496,7 @@ static void input(void)
     ui.keys = keys;
     if (is_sil_view(ui.view)) {
         /* Top row (11 black keys): 1-press quick selectors tailored to each Sillage page! */
-        static const char *const CAT7[SIL_NCATS] = {"LO-FI", "CINEMA", "GAMES", "AMBIENT", "ELECTRO", "WORLD", "FOCUS", "NOCTURNE"};
+        static const char *const CAT7[SIL_NCATS] = {"LO-FI", "CINEMA", "GAMES", "AMBIENT", "ELECTRO", "WORLD", "FOCUS"};
         for (i = 0; i < 11u; i++) {
             if (!((ch & keys) >> BLACK_K[i] & 1u))
                 continue;
@@ -3508,9 +3514,10 @@ static void input(void)
                     sil.arp_mode = (uint8_t)((sil.arp_mode + 1u) % SIL_NARPMODES);
                     say_c("ARP MODE", SIL_ARP_NAME[sil.arp_mode], K_LFO);
                 } else {
-                    int cat = (((int)sil.preset_id >> 3) + 1) % SIL_NCATS;
-                    sil_load_world(cat * 8);
-                    say_c(CAT7[cat], SIL_PRESET_NAME[cat * 8], K_GOLD);
+                    int cat = (sil_preset_cat(sil.preset_id) + 1) % SIL_NCATS;
+                    int pr = (int)SIL_CAT_START[cat];
+                    sil_load_world(pr);
+                    say_c(CAT7[cat], SIL_PRESET_NAME[pr], K_GOLD);
                 }
             } else if (ui.view == V_SIL_MOTIF) {
                 /* Direct 1-press voice select for the 11 main voices */
@@ -3604,11 +3611,14 @@ static void input(void)
                     sil_say_dice();
                 }
             } else if (ui.view == V_SIL_MIXER) {
-                /* 1..8: Direct 1-press jump to all 8 World Categories! 9: Latch, 10: Run, 11: Unmute All */
+                /* 1..7: Direct 1-press jump to all 7 World Categories! 8: Harm Lock, 9: Latch, 10: Run, 11: Unmute All */
                 if (i < SIL_NCATS) {
-                    int pr = (int)i * 8;
+                    int pr = (int)SIL_CAT_START[i];
                     sil_load_world(pr);
                     say_c(CAT7[i], SIL_PRESET_NAME[pr], K_GOLD);
+                } else if (i == 7u) {
+                    sil.harm_lock = (uint8_t)!sil.harm_lock;
+                    say_c("HARM LOCK", sil.harm_lock ? "ON" : "OFF", K_GOLD);
                 } else if (i == 8u) {
                     sil.arp_latch = (uint8_t)!sil.arp_latch;
                     say_c("ARP LATCH", sil.arp_latch ? "HOLD ON" : "OFF", K_GOLD);
@@ -4430,8 +4440,9 @@ static void leds(void)
             k[BLACK_K[9]] = sil.run ? 255 : LED_KDIM;
             k[BLACK_K[10]] = 160;
         } else if (ui.view == V_SIL_MIXER) {
-            int cur_cat = (int)(sil.preset_id >> 3);
+            int cur_cat = sil_preset_cat(sil.preset_id);
             for (i = 0; i < SIL_NCATS; i++) k[BLACK_K[i]] = ((int)i == cur_cat) ? 255 : LED_KDIM;
+            k[BLACK_K[7]] = sil.harm_lock ? 255 : LED_KDIM;
             k[BLACK_K[8]] = sil.arp_latch ? 255 : LED_KDIM;
             k[BLACK_K[9]] = sil.run ? 255 : LED_KDIM;
             k[BLACK_K[10]] = 180;
@@ -5484,7 +5495,9 @@ void ui_frame(void)
     if (sil_journey_req) {
         sil_journey_req = 0;
         int cur = sil.preset_id < SIL_NPRESETS ? (int)sil.preset_id : 0;
-        int nxt = (sil.evo_journey == 1) ? ((cur & ~7) + ((cur + 1) & 7)) : ((cur + 1) % SIL_NPRESETS);
+        int c = sil_preset_cat(cur);
+        int st = (int)SIL_CAT_START[c], en = (int)SIL_CAT_START[c + 1];
+        int nxt = (sil.evo_journey == 1) ? (cur + 1 < en ? cur + 1 : st) : ((cur + 1) % SIL_NPRESETS);
         sil_load_world(nxt);
         say_c("JOURNEY", SIL_PRESET_NAME[nxt], K_GOLD);
     }
