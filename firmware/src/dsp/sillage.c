@@ -680,24 +680,41 @@ void sil_dice(void)
     sil_busy = 0;
 }
 
+void sil_reseed(uint32_t entropy)
+{
+    sil_rng_s ^= entropy * 0x9E3779B9u + 0x517CC1B7u;
+    (void)sil_rand(&sil_rng_s);
+}
+
 void sil_preset(int idx)
 {
     sil_busy = 1;
     if (idx < 0 || idx >= SIL_NPRESETS) idx = 0;
     const sil_preset_def_t *p = &SIL_PRESETS[idx];
+    /* Advance RNG so every selection of a World generates a unique musical take within its DNA! */
+    (void)sil_rand(&sil_rng_s);
     sil.preset_id = (uint8_t)idx;
     sil.chord_ovr = -1;
-    sil.chord_idx = 0;
-    sil.bpm = p->bpm;
+    sil.chord_idx = (uint8_t)(sil_rand(&sil_rng_s) & 3u);
+    {
+        int b = (int)p->bpm + ((int)(sil_rand(&sil_rng_s) % 9u) - 4);
+        sil.bpm = (uint8_t)(b < 44 ? 44 : b > 156 ? 156 : b);
+    }
     sil.scale = p->scale;
     sil.prog = p->prog;
     sil.chord_bars = p->cbars;
     sil.harm_lock = 1;
-    sil.contour = p->contour;
-    sil.mood = p->mood;
+    sil.contour = ((sil_rand(&sil_rng_s) % 100u) < 65u) ? p->contour : (uint8_t)(sil_rand(&sil_rng_s) % SIL_NCONTOURS);
+    {
+        int md = (int)p->mood + ((int)(sil_rand(&sil_rng_s) % 13u) - 6);
+        sil.mood = (uint8_t)(md < 15 ? 15 : md > 95 ? 95 : md);
+    }
     sil.m_level = p->m_lvl;
     sil.m_voice = p->m_voice;
-    sil.m_tone = p->m_tone;
+    {
+        int mt = (int)p->m_tone + ((int)(sil_rand(&sil_rng_s) % 17u) - 8);
+        sil.m_tone = (uint8_t)(mt < 20 ? 20 : mt > 92 ? 92 : mt);
+    }
     sil.m_decay = p->m_dec;
     sil.m_send = p->m_send;
     sil.m_oct = p->m_oct;
@@ -711,20 +728,34 @@ void sil_preset(int idx)
     for (int i = 0; i < SIL_NTRACKS; i++) {
         tr_phase[i] = 0.0f;
         ratch_rem[i] = 0;
-        sil.tr[i].len     = p->tr[i][0];
-        sil.tr[i].hits    = p->tr[i][1];
-        sil.tr[i].rot     = p->tr[i][2];
+        int len = (int)p->tr[i][0];
+        int hits = (int)p->tr[i][1];
+        int rot = (int)p->tr[i][2];
+        /* Keep Kick/Snare backbone faithful; subtly vary Motif/Hat/Perc density & rotation */
+        if (i == SIL_TR_MOTIF || i == SIL_TR_HAT || i == SIL_TR_PERC) {
+            hits += (int)(sil_rand(&sil_rng_s) % 3u) - 1;
+            if (hits < 1) hits = 1;
+            if (hits >= len) hits = len > 1 ? len - 1 : 1;
+            rot = (rot + (int)(sil_rand(&sil_rng_s) % (i == SIL_TR_MOTIF ? 4u : 3u))) % (len > 0 ? len : 1);
+        }
+        sil.tr[i].len     = (uint8_t)len;
+        sil.tr[i].hits    = (uint8_t)hits;
+        sil.tr[i].rot     = (uint8_t)rot;
         sil.tr[i].div     = p->tr[i][3];
         sil.tr[i].prob    = p->tr[i][4];
         sil.tr[i].every   = (i == 0 || i == 4) ? 3 : (i == 3 ? 2 : 0);
         sil.tr[i].mute    = p->tr[i][5];
-        sil.tr[i].accent  = (i == 1 || i == 2) ? 55 : 40;
-        sil.tr[i].ghost   = (cat == 6) ? 0 : (i == 2 || i == 3 ? (cat == 0 ? 28 : 16) : (i == 0 ? 10 : 0));
-        sil.tr[i].ratchet = (idx == 31 || idx == 33 || idx == 39) ? 28 : (i == 3 ? 12 : 0);
+        int acc = ((i == 1 || i == 2) ? 55 : 40) + ((int)(sil_rand(&sil_rng_s) % 13u) - 6);
+        int gh  = ((cat == 6) ? 0 : (i == 2 || i == 3 ? (cat == 0 ? 28 : 16) : (i == 0 ? 12 : 0)));
+        if (gh > 0) gh += (int)(sil_rand(&sil_rng_s) % 11u) - 5;
+        int rt  = (idx == 31 || idx == 33 || idx == 39) ? 28 : (i == 3 ? 12 : (i == 0 && (sil_rand(&sil_rng_s) & 3u) == 0 ? 14 : 0));
+        sil.tr[i].accent  = (uint8_t)(acc < 0 ? 0 : acc > 100 ? 100 : acc);
+        sil.tr[i].ghost   = (uint8_t)(gh < 0 ? 0 : gh > 100 ? 100 : gh);
+        sil.tr[i].ratchet = (uint8_t)(rt < 0 ? 0 : rt > 100 ? 100 : rt);
         sil.tr[i].step    = 0;
-        sil.tr[i].seed    = 0x12345678u + (uint32_t)(idx * 977 + i * 313);
+        sil.tr[i].seed    = sil_rand(&sil_rng_s) ^ ((uint32_t)(idx + 1) * 0x9E3779B9u) ^ ((uint32_t)i * 0x85EBCA6Bu);
     }
-    sil.chord_deg = SIL_PROGS[sil.prog][0];
+    sil.chord_deg = SIL_PROGS[sil.prog][sil.chord_idx & 3u];
     sil_anchor_save(-1);
     sil_busy = 0;
 }

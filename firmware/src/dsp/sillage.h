@@ -167,6 +167,7 @@ extern const char *const SIL_ARP_NAME[SIL_NARPMODES];
 extern const char *const SIL_EVO_NAME[SIL_NEVOTIMERS];
 
 void sil_init(void);
+void sil_reseed(uint32_t entropy);          /* mix wall-clock entropy so every World load generates a fresh take */
 void sil_evolve_now(void);                  /* trigger one musical evolution step immediately */
 void sil_sanitize(void);                    /* clamp all fields after flash load (anti-crash) */
 void sil_preset(int idx);                   /* load one of 4 curated Ambient/LoFi/OST/Game kits */

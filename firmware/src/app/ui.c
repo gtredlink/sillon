@@ -1266,6 +1266,7 @@ static void sil_load_world(int pr)
         { 5, 10, 62, 56,  0, 18, 12, 85, 290, 270,  80, 10, 15, 40,  8, 1, 24, 44, 2, 68, 86, 68, 32},
     };
 
+    sil_reseed(plat_ms());
     sil_preset(pr);
     int cat = (pr >= 0 && pr < SIL_NPRESETS) ? (pr >> 3) : 0;
     const sil_drone_style_t *s = &STYLE[cat];
