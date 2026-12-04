@@ -136,8 +136,9 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
      {{11,5,0,0,84,0}, {13,4,0,0,88,0}, {15,4,3,0,80,0}, {11,6,1,0,68,0}, {13,5,2,0,66,0}}},
 
     /* === 32..39: ELECTRO (Kavinsky / Tangerine Dream / Massive Attack / Bonobo / Neu! / 303) === */
-    {106, 0, 1, 2, 0, 74, 64, SIL_V_ANALOG3, 66, 54, 54, 0, 48, SIL_KIT_808, 60, 56, 36,
-     {{16,8,0,0,92,0}, {16,4,0,0,96,0}, {16,2,4,0,92,0}, {16,8,1,0,72,0}, {16,3,2,1,58,0}}},
+    /* Synthwave: lyrical 8th-note Analog 3 singing lead (Drift) over driving 8th-note pulsing bass */
+    {106, 0, 1, 4, 3, 74, 64, SIL_V_ANALOG3, 66, 66, 58, 0, 48, SIL_KIT_808, 60, 56, 36,
+     {{16,6,0,1,94,0}, {16,4,0,0,96,0}, {16,2,4,0,92,0}, {16,8,1,0,72,0}, {16,3,2,1,58,0}}},
     {110, 1, 0, 4, 1, 64, 64, SIL_V_ANALOG3, 58, 58, 72, 0, 36, SIL_KIT_808, 48, 52, 54,
      {{16,11,0,0,90,0}, {16,2,0,1,80,0}, {16,2,4,1,66,0}, {16,6,0,0,58,0}, {16,3,1,1,52,0}}},
     {78, 0, 5, 4, 4, 56, 60, SIL_V_LOFI, 42, 66, 72, 0, 48, SIL_KIT_LOFI, 40, 56, 46,
@@ -381,7 +382,24 @@ static int sil_scale_is_minor(int sc)
 }
 static void sil_chord_offsets(int sc, int cd, int out[4])
 {
-    int minor = sil_scale_is_minor(sc);
+    int n = SIL_SC_N[sc];
+    if (n == 7) {
+        /* True diatonic 7th chord on 7-note scales (i, III, iv, v, VI, VII each keep their exact
+         * major/minor 3rd & 7th instead of forcing minor onto major chords like VI, III, VII!). */
+        out[0] = 0; out[1] = 2; out[2] = 4; out[3] = 6;
+        return;
+    }
+    /* On 5/6-note scales, detect whether degree cd supports a major 3rd (4 st) or minor 3rd (3 st) */
+    int c = ((cd % n) + n) % n;
+    int root = SIL_SC_INT[sc][c];
+    int has_maj3 = 0, has_min3 = 0;
+    for (int o = 1; o < n; o++) {
+        int semi = SIL_SC_INT[sc][(c + o) % n] - root;
+        if (semi < 0) semi += 12;
+        if (semi == 4) has_maj3 = 1;
+        else if (semi == 3) has_min3 = 1;
+    }
+    int minor = has_min3 ? 1 : (has_maj3 ? 0 : sil_scale_is_minor(sc));
     static const int8_t T_MIN[4] = {0, 3, 7, 10};
     static const int8_t T_MAJ[4] = {0, 4, 7, 11};
     const int8_t *tg = minor ? T_MIN : T_MAJ;
@@ -1184,7 +1202,10 @@ void sil_preset(int idx)
     if (idx == 39) { /* Acid Drift: squelchy 303 high resonance + drive */
         sil.a3_wave[0] = 0; sil.a3_wave[1] = 2; sil.a3_wave[2] = 0;
         sil.a3_cut = 44; sil.a3_reso = 74; sil.a3_drive = 58; sil.a3_glide = 24;
-    } else if (idx == 32 || idx == 33 || idx == 38) { /* Synthwave / Berlin / Krautrock: punchy saw+pulse */
+    } else if (idx == 32) { /* Synthwave: singing warm saw+pulse lead with smooth legato glide */
+        sil.a3_wave[0] = 0; sil.a3_wave[1] = 3; sil.a3_wave[2] = 2;
+        sil.a3_cut = 62; sil.a3_reso = 32; sil.a3_drive = 30; sil.a3_glide = 18;
+    } else if (idx == 33 || idx == 38) { /* Berlin / Krautrock: punchy saw+pulse */
         sil.a3_wave[0] = 0; sil.a3_wave[1] = 3; sil.a3_wave[2] = 2;
         sil.a3_cut = 64; sil.a3_reso = 36; sil.a3_drive = 34; sil.a3_glide = 8;
     } else if (idx == 17 || idx == 20) { /* Game Boss / Game Cyber: crisp arcade pulse+saw */
@@ -1214,9 +1235,9 @@ void sil_preset(int idx)
             if (hits >= len) hits = len > 1 ? len - 1 : 1;
             rot = (rot + (int)(sil_rand(&prng) % 3u)) % (len > 0 ? len : 1);
         }
-        /* Games and Electro need forward motion: two more Motif notes per grid, never a wall. */
-        if (i == SIL_TR_MOTIF && (cat == 2 || cat == 4)) {
-            hits += 2;
+        /* Keep curated Motif hit counts faithful; only add subtle forward drive on Games */
+        if (i == SIL_TR_MOTIF && cat == 2) {
+            hits += 1;
             if (hits > len - 1) hits = len - 1;
         }
         sil.tr[i].len     = (uint8_t)len;
@@ -1528,12 +1549,12 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
             {4, 2, 0, 1,  2, 4, 2, 0},
             {0, 2, 4, 1,  0,-1, 0, 2},
         },
-        /* 4: ELECTRO (Tangerine Dream / Kavinsky / Bonobo — hypnotic driving bass-arp hooks) */
+        /* 4: ELECTRO (Kavinsky / The Midnight / Timecop1983 / Tangerine Dream — lyrical neon lead hooks) */
         {
-            {0, 0, 4, 2,  0, 4, 5, 4},
-            {0, 4, 7, 4,  2, 4, 6, 4},
-            {0, 2, 4, 4,  3, 2, 0, 4},
-            {0, 7, 4, 2,  0, 4, 2, 1},
+            {0, 2, 4, 2,  5, 4, 2, 0},
+            {4, 4, 5, 4,  2, 0, 2, 4},
+            {0, 4, 2, 4,  6, 4, 2, 0},
+            {2, 4, 5, 4,  2, 1, 2, 0},
         },
         /* 5: WORLD (Wardruna / Celtic 6/8 / Desert / Gamelan — modal fifths & exotic turns) */
         {
@@ -1575,28 +1596,28 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
     if (eff_var < 0) eff_var = 0;
     if (eff_var > 100) eff_var = 100;
     const int slot = step & 7;           /* metrical slot: strong/weak beats, gravity, articulation */
-    if (step == 0 && is_amb) motif_seq = 0;
-    /* A sparse grid hears the whole shape, and the shape rotates a little each bar, so eight
-     * identical hits no longer spell the same two notes forever. Ambient/Focus keep their calm. */
-    int mel_step = motif_seq + (is_amb ? 0 : (int)(bar_count * 3u));
+    /* Always reset phrase index cleanly on Beat 1 (step == 0) so every bar unfolds seamlessly
+     * without abrupt mid-arpeggio jumps at bar boundaries! */
+    if (step == 0) motif_seq = 0;
+    int mel_step = motif_seq;
     int mel_slot = mel_step & 7;
     motif_seq++;
     int ctoff[4];
     int off;
     sil_chord_offsets(sc, cd, ctoff);
 
-    /* ChoralRoot-style Chord-Locked Arpeggiator Melody on all rhythmic/melodic Worlds (Lo-Fi, Cinema,
-     * Games, Electro, World): every note is drawn from the active chord's consonant voicing traversed
-     * by a genre-tailored arpeggiator algorithm, gated by the deterministic Euclidean/active-% mask,
-     * and anchored by the dedicated chord-locked bass voice. Ambient (3) & Focus (6) keep their
-     * spacious contemplative contour engine. */
-    if (!is_amb) {
+    /* Rhythmic/melodic Worlds (!is_amb):
+     * - Arpeggio (1) & Arp Algo (6) use the ChoralRoot-style Chord-Locked Arpeggiator
+     * - Lyrical contours (Ostinato, Pendulum, Drift, Call-Response, Fifths) play singing
+     *   chord-locked melodies that unfold naturally step-by-step over the active harmony!
+     * Ambient (3) & Focus (6) keep their spacious contemplative contour engine. */
+    if (!is_amb && (sil.contour == 1 || sil.contour == 6)) {
         static const uint8_t CAT_ARP[8][4] = {
             {SIL_ARP_THUMB, SIL_ARP_PEND,     SIL_ARP_CONVERGE, SIL_ARP_UP},       /* 0: Lo-Fi */
             {SIL_ARP_PEND,  SIL_ARP_CONVERGE, SIL_ARP_CNVDIV,   SIL_ARP_UP},       /* 1: Cinema */
             {SIL_ARP_UP,    SIL_ARP_PEND,     SIL_ARP_CNVDIV,   SIL_ARP_CONVERGE}, /* 2: Games */
             {SIL_ARP_PEND,  SIL_ARP_UP,       SIL_ARP_CONVERGE, SIL_ARP_THUMB},    /* 3: Ambient (unused) */
-            {SIL_ARP_UP,    SIL_ARP_THUMB,    SIL_ARP_DIVERGE,  SIL_ARP_CONVERGE}, /* 4: Electro */
+            {SIL_ARP_UP,    SIL_ARP_PEND,     SIL_ARP_THUMB,    SIL_ARP_CONVERGE}, /* 4: Electro (smooth, no wild leaps) */
             {SIL_ARP_PEND,  SIL_ARP_THUMB,    SIL_ARP_CONVERGE, SIL_ARP_UP},       /* 5: World */
             {SIL_ARP_PEND,  SIL_ARP_UP,       SIL_ARP_CONVERGE, SIL_ARP_THUMB},    /* 6: Focus (unused) */
             {SIL_ARP_PEND,  SIL_ARP_CONVERGE, SIL_ARP_THUMB,    SIL_ARP_CNVDIV},   /* 7: Nocturne */
@@ -1604,12 +1625,13 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
         uint8_t amode = (sil.contour == 6 && sil.arp_mode != SIL_ARP_OFF)
                             ? sil.arp_mode
                             : CAT_ARP[cat][(mid + (int)sil.contour) & 3];
-        int span = (cat == 0 || cat == 5) ? 1 : 2;
+        int is_mono = (sil.m_voice == SIL_V_ANALOG3 || sil.m_voice == SIL_V_SUBBASS);
+        int span = (cat == 0 || cat == 5 || is_mono) ? 1 : 2;
         if (sil.contour == 6) span = sil.arp_span < 1 ? 1 : (sil.arp_span > 2 ? 2 : sil.arp_span);
         int total = 4 * span;
         int astep = mel_step;
-        if (vblock > 0 && eff_var >= 30 && (vblock & 1u))
-            astep += 1; /* gentle 1-step phase shift on B phrases for melodic development */
+        if (phrase == 2) astep += 1; /* gentle Bar-3 climax lift */
+        else if (vblock > 0 && eff_var >= 35 && (vblock & 1u)) astep += 1;
         int idx;
         switch (amode) {
         case SIL_ARP_DN:
@@ -1647,11 +1669,7 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
         }
         int oct_off = (idx / 4) * sc_n;
         off = cd + ctoff[idx & 3] + oct_off;
-        /* Anchor Beat 1 cleanly with the Bass (A: Root, A': 3rd, B: 5th, Cadence: Root) */
-        if (step == 0) {
-            int pick = (phrase == 1) ? ctoff[1] : (phrase == 2 ? ctoff[2] : ctoff[0]);
-            off = cd + pick;
-        } else if (phrase == 3 && slot >= 6) {
+        if (phrase == 3 && slot >= 6) {
             /* Tender resolution onto the chord root at the end of Bar 4 */
             off = cd + (slot == 6 ? ctoff[1] : ctoff[0]);
         } else if (sil.mutated && slot != 0 && slot != 4) {
@@ -1659,6 +1677,55 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
             if (slot == mslot)
                 off = cd + ctoff[((idx + 1) & 3)] + oct_off;
         }
+    } else if (!is_amb) {
+        /* Chord-Locked Singing Lead for rhythmic/melodic Worlds (Ostinato, Pendulum, Drift, Call-Resp, Fifths):
+         * unfolds smoothly within a natural vocal range, locked to the active chord cd so every
+         * chord change (i - VI - III - VII, ii - V - I - vi, etc.) sings with true voice-leading! */
+        int rel;
+        if (sil.contour == 0) { /* Ostinato */
+            static const int8_t OST_S[4][8] = {
+                {0, 2, 4, 2,  0, 2, 5, 4},
+                {0, 4, 2, 4,  0, 4, 5, 4},
+                {0, 2, 4, 4,  2, 4, 2, 0},
+                {4, 2, 0, 2,  4, 5, 4, 2},
+            };
+            rel = OST_S[vbank & 3u][mel_slot];
+        } else if (sil.contour == 2) { /* Pendulum */
+            static const int8_t PND_S[4][8] = {
+                {0, 1, 2, 4,  3, 2, 1, 0},
+                {0, 2, 4, 5,  4, 2, 1, 0},
+                {2, 4, 5, 4,  2, 1, 2, 0},
+                {0, 2, 4, 3,  2, 1, 2, 0},
+            };
+            rel = PND_S[vbank & 3u][mel_slot];
+        } else if (sil.contour == 5) { /* Fifths */
+            static const int8_t F5_S[4][8] = {
+                {0, 4, 5, 4,  2, 4, 7, 4},
+                {0, 5, 4, 2,  4, 5, 4, 2},
+                {0, 4, 7, 5,  4, 2, 4, 0},
+                {0, 2, 4, 5,  4, 2, 1, 0},
+            };
+            rel = F5_S[vbank & 3u][mel_slot];
+        } else { /* Drift (3) & Call-Response (4) */
+            rel = MOTIFS_CAT[cat][mid][mel_slot];
+            if (sil.contour == 4 && mel_slot >= 4 && phrase == 3) {
+                static const int8_t ANS_S[4] = {4, 2, 1, 0};
+                rel = ANS_S[mel_slot - 4];
+            }
+        }
+        /* Natural 4-chord phrase arc (A -> A' -> B lift -> Cadence resolution) */
+        if (phrase == 1 && mel_slot >= 6) rel += 1;
+        else if (phrase == 2) rel += 2;
+        else if (phrase == 3 && mel_slot >= 6) rel = (mel_slot == 6) ? 2 : 0;
+        if (vblock > 0 && eff_var >= 35 && (vblock & 1u) && mel_slot == 3)
+            rel += 1;
+        if (sil.mutated && slot != 0 && slot != 4) {
+            int mslot = (int)((seed >> 12) & 7u);
+            if (slot == mslot)
+                rel += ((seed >> 15) & 1u) ? 1 : -1;
+        }
+        if (sc_n < 7) rel = sil_map_shape_deg(rel, sc);
+        off = cd + rel;
     } else {
     switch (sil.contour) {
     case 0: { /* Ostinato: hypnotic 4-step Zimmer / Berlin figure, four rotations.
@@ -1826,30 +1893,31 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
         {1.55f, 0.58f, 1.75f, 0.34f}, /* 1: CINEMA  (soaring orchestral legato + wide symphonic dynamics) */
         {1.38f, 0.60f, 1.45f, 0.24f}, /* 2: GAMES   (cantabile singing peaks + crisp pickups) */
         {1.65f, 1.05f, 1.95f, 0.22f}, /* 3: AMBIENT (melting glass legato, cathedral sustain) */
-        {1.18f, 0.46f, 1.15f, 0.26f}, /* 4: ELECTRO (tight marcato pulse + accented downbeats) */
+        {1.32f, 0.72f, 1.40f, 0.24f}, /* 4: ELECTRO (singing synthwave sustain + crisp groove) */
         {1.35f, 0.60f, 1.42f, 0.28f}, /* 5: WORLD   (living folk 6/8 lilt) */
         {1.50f, 0.82f, 1.60f, 0.20f}, /* 6: FOCUS   (intimate felt-piano pedal & soft upper touch) */
         {1.48f, 0.64f, 1.68f, 0.30f}, /* 7: NOCTURNE (velvety cinematic/jazz legato & warm swells) */
     };
     const float *art = ART[cat];
     float vm = 1.0f, gm = 1.0f;
-    int is_odd = (step & 1);
+    int mlen = sil.tr[SIL_TR_MOTIF].len;
+    int is_weak = (mlen == 12) ? ((step % 3) != 0) : ((step & 1) != 0);
     if (step == 0) {
         vm *= (1.0f + art[3] * 0.65f);
         gm *= art[0];
-    } else if (off >= 4) {
-        vm *= (1.0f + art[3] * 0.45f);
+    } else if (off >= cd + 4) {
+        vm *= (1.0f + art[3] * 0.40f);
         gm *= art[2];
     } else if (slot == 7) {
-        vm *= (1.0f - art[3] * 0.30f);
-        gm *= art[0] * 0.92f;
-    } else if (is_odd) {
-        /* Short, lighter passing/pickup note (long-short-short-LONG human phrasing!) */
-        vm *= (1.0f - art[3] * 0.78f);
-        gm *= art[1];
+        vm *= (1.0f - art[3] * 0.25f);
+        gm *= art[0] * 0.94f;
+    } else if (is_weak) {
+        /* Smooth connected passing/pickup note: gentle velocity dip without chopping fluidity */
+        vm *= (1.0f - art[3] * 0.62f);
+        gm *= (art[1] + 0.14f);
     } else {
-        vm *= (1.0f - art[3] * 0.18f);
-        gm *= 0.92f;
+        vm *= (1.0f - art[3] * 0.15f);
+        gm *= 0.96f;
     }
     /* Subtle deterministic human finger micro-variation (+-6%, consistent bar after bar!) */
     {
@@ -1869,9 +1937,9 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
         int ctpc[3];                 /* root, third, fifth: the safe strong-beat frame */
         for (int k = 0; k < 3; k++)
             ctpc[k] = SIL_SC_INT[sc][(cd + ctoff[k]) % sc_n];
-        int snap = (slot == 0 || slot == 4 || (phrase == 3 && slot == 7));
-        if (!is_amb)
-            snap = ((slot & 1u) == 0u) || (phrase == 3 && slot == 7);
+        /* Anchor only structural downbeat (Beat 1) and Bar-4 cadence so stepwise passing tones
+         * (2nds, 4ths, 6ths) flow naturally instead of being flattened into robotic arpeggios! */
+        int snap = (step == 0 || (phrase == 3 && slot == 7));
         if (snap) {
             int dmod = ((deg % sc_n) + sc_n) % sc_n;
             int pc = SIL_SC_INT[sc][dmod];
@@ -2237,9 +2305,14 @@ static void sil_seq_advance(uint32_t k, float root_midi)
             }
         }
 
-        /* Swing: even steps slightly longer, odd steps slightly shorter */
+        /* Swing: binary 4/4 pocket on 16-step grids; smooth ternary lilt on 12-step 6/8 waltz/jigs! */
         float sw = (float)sil.swing * 0.008f; /* 0..0.40 */
-        float cur_beats = step_beats * ((t->step & 1u) ? (1.0f - sw) : (1.0f + sw));
+        float cur_beats;
+        if (t->len == 12) {
+            cur_beats = step_beats * (((t->step % 3u) == 0u) ? (1.0f + sw * 0.25f) : (1.0f - sw * 0.125f));
+        } else {
+            cur_beats = step_beats * ((t->step & 1u) ? (1.0f - sw) : (1.0f + sw));
+        }
         if (cur_beats < 0.05f) cur_beats = 0.05f;
         tr_phase[i] += beats_per_blk / cur_beats;
         if (tr_phase[i] >= 1.0f) {
@@ -2283,14 +2356,8 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                     ghost_amt += ((dens - 50) * (i == SIL_TR_MOTIF ? 70 : 45)) / 50;
                     if (ghost_amt > 95) ghost_amt = 95;
                 }
-                /* Subtle loop-to-loop melodic density breathing (0, -1 air, +1 lift, 0 return):
-                 * keeps the core whistleable motif locked while gently adding/dropping 1 note between loops! */
-                if (i == SIL_TR_MOTIF && dens > 15 && eff_hits >= 3 && len >= 8) {
-                    static const int8_t LOOP_BREATH[4] = {0, -1, 1, 0};
-                    eff_hits += LOOP_BREATH[bar_count & 3u];
-                    if (eff_hits < 2) eff_hits = 2;
-                    if (eff_hits > len) eff_hits = len;
-                }
+                /* Keep the Motif's Euclidean rhythmic pocket rock-solid bar-to-bar so the lead hook
+                 * settles naturally into the groove (melodic arc evolves via A/A'/B/Cadence + Evolve). */
                 int is_hit = (eff_hits > 0) ? sil_euclid_hit(st, len, eff_hits, t->rot) : 0;
                 int is_ghost = 0;
                 if (!is_hit && ghost_amt > 0 && dens > 0) {

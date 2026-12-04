@@ -1,5 +1,13 @@
 # Changelog
 
+## Sillage 1.9.2 (2026-12)
+
+- **Natural, Fluid Singing Leads & True Diatonic Chords (`sillage.c`):**
+  - **Chord-Locked Singing Melody Engine:** Rhythmic/melodic Worlds using lyrical contours (`Ostinato`, `Pendulum`, `Drift`, `Call-Response`, `Fifths`) now unfold smooth, vocal chord-locked melodies with stepwise passing tones (2nds, 4ths, 6ths) instead of robotic bare-chord arpeggios; `Arpeggio` & `Arp Algo` keep the ChoralRoot arpeggiator (with smooth `span = 1` on mono leads like `Analog 3` / `Sub Bass`).
+  - **True Diatonic Chord Quality (`sil_chord_offsets`):** Fixed 7-note scales (`Minor`, `Dorian`, `Lydian`, `Harmonic Minor`) to use exact diatonic 3rds & 7ths (`{0, 2, 4, 6}`) so major chords `VI`, `III`, `VII` in `i - VI - III - VII` play real major triads instead of `sus2`.
+  - **Seamless Bar-to-Bar Flow & 6/8 Ternary Lilt:** Reset phrase index cleanly on Beat 1 (removing the jarring `+3` bar jump), removed mid-loop Euclidean `LOOP_BREATH` reshuffling, anchored chord-tone snapping strictly to Beat 1 & Bar-4 cadence so passing notes breathe fluidly, and added native ternary 6/8 lilt & phrasing on 12-step Worlds (`Celtic`, `Cine Walt`, `Cine Inter`, `LoFi Jazz`).
+  - **`Synthwave` Lead Overhaul:** Re-voiced `Synthwave` (`#32`) with a lyrical 8th-note `Analog 3` singing lead (`Drift`, `6/16` tresillo phrasing, `glide = 18`, smoother `Electro` articulation) floating effortlessly over the driving 8th-note pulsing bassline.
+
 ## Sillage 1.9.1 (2026-12)
 
 - **Clear `SEL=Shift` On-Screen Hints Across All Pages (`look.c`):** Updated every screen footer hint so pages with secondary `SEL + K1..4` functions explicitly display `SEL=Shift:...` (while holding `SEL` > 0.45 s opens the full EN/FR Help card).
