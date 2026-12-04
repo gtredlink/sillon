@@ -55,7 +55,7 @@ static uint8_t sil_help_on;
 static const char *const VIEW_NAME[NVIEWS] = {"Drones Mix", "Drones Pitch", "Drones Life", "Drones Noise", "Drones Wave", "Drones Sub", "LFO Matrix",
                                               "Cross Mod", "Partner", "Glide", "System", "Room", "Drone Pulse", "Space", "FX Tone",
                                               "Strings", "Noise FX", "MIDI", "FX LFO",
-                                              "Euclid", "Harmony", "Osc Synth", "Perc Kits", "Sillage", "Analog 3", "Arp · Chord", "Evolve", "Mixer", "Groove"};
+                                              "Euclid", "Harmony", "Synth Voices", "Perc Kits", "Sillage", "Analog 3", "Arp · Chord", "Evolve", "Mixer", "Groove"};
 /* what each knob moves on each page: a drone's parameter (g 0 or 1, GP_*), a global one (g G, P_*), or
  * nothing (g NONE) */
 #define G 2
@@ -178,15 +178,6 @@ static const struct {
  * no page's number moved) */
 static int pg_view(int i, int k)
 {
-#if OM_PLAITS
-    static const uint8_t ENV_PG[3] = {V_TONE, V_NOISE2, V_LIFE};
-    if (PAGE_BTN[i].btn == B_ENV)
-        return ENV_PG[k];
-#endif
-    if (PAGE_BTN[i].btn == B_GLO) {
-        static const uint8_t GLO_PG[4] = {V_SIL_MIXER, V_SETUP, V_SETUP2, V_MIDI};
-        return GLO_PG[k < 4 ? k : 0];
-    }
     if (PAGE_BTN[i].btn == B_HOME)
         return V_SIL_HOME;
     if (PAGE_BTN[i].btn == B_ENV) {
@@ -205,9 +196,12 @@ static int pg_view(int i, int k)
         static const uint8_t SEQ_PG[5] = {V_SIL_GEN, V_SIL_EUCLID, V_SIL_GROOVE, V_SIL_PERC, V_SIL_EVOLVE};
         return SEQ_PG[k < 5 ? k : 0];
     }
-    if (PAGE_BTN[i].btn == B_LFO && k)         /* LFO's: LFO sends, FX LFO, Mods (Evan, 2026-11-29: FX LFO sends as
-                                                * LFO sends does; Mods, the setup, last) */
+    if (PAGE_BTN[i].btn == B_LFO && k)
         return k == 1 ? V_FXLFO : V_LFO2;
+    if (PAGE_BTN[i].btn == B_GLO) {
+        static const uint8_t GLO_PG[4] = {V_SIL_MIXER, V_SETUP, V_SETUP2, V_MIDI};
+        return GLO_PG[k < 4 ? k : 0];
+    }
     return PAGE_BTN[i].first + k;
 }
 static int pg_of(int i, int v)                         /* which of button i's pages v is, or -1 */
