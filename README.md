@@ -6,16 +6,28 @@
 
 ---
 
-## Highlights (v1.4)
+## Highlights (v1.5.1)
 
-- **100% Unified Sillage Look & Feel & 1-Engine = 1-Button Map:** Midnight-Ocean glass-card UI across all 26 screens — `HOME` (1/1 Sillage Cockpit) · `ENV` (1/8–8/8 All Drones: Mix/Pitch/Wave/Sub/Life/Noise/Pulse/Tune) · `EDIT` (1/3–3/3 Synth Voices / Analog 3 / Independent Analog 3 Osc) · `ARP` (1/1 Synth Arp & Chord) · `SEQ` (1/5–5/5 Harmony / Euclid `ALL` / Groove `ALL` / Perc Kits / Evolve 30s) · `LFO` (1/3–3/3) · `FX` (1/3–3/3) · `GLO` (1/3–3/3 Mixer / Sillage Cfg / MIDI·Clock).
-- **Harmonic Brain & Smart Live Takeover:** 8 musical scales, 7 chord progressions, live `I–VII` chord steering, `HARM LOCK`, and automatic **Live Synth Takeover** (playing any white key or latching the Arpeggiator seamlessly yields the auto-melody to your hands while Drones & Drums keep playing).
-- **56 Generative Worlds (7 Categories × 8):** `LO-FI`, `CINEMA`, `GAMES`, `AMBIENT`, `ELECTRO`, `WORLD`, and `FOCUS` — each selection rolls a fresh musical seed within the theme's DNA and automatically adapts Drones & FX to match the style.
+- **100% Unified Sillage Look & Feel (24 Screens, Max 5 Pages per Button):** Midnight-Ocean glass-card UI across every single screen, header, and popup — `HOME` (1/1 Sillage Cockpit) · `ENV` (1/5–5/5 All Drones: Mix, Wave, Sub, Life, Pulse — with Pitch/Reso, Noise/Color, Tuning/Stereo via `+SEL`) · `EDIT` (1/3–3/3 Synth Voices / Analog 3 / Independent Analog 3 Osc) · `ARP` (1/1 Synth Arp & Chord) · `SEQ` (1/5–5/5 Harmony / Euclid `ALL` / Groove `ALL` / Perc Kits / Evolve + Auto-Journey) · `LFO` (1/3–3/3) · `FX` (1/3–3/3) · `GLO` (1/3–3/3 Mixer / Sillage Cfg / MIDI·Clock).
+- **Immediate & Simple Playability + Deep Customization:** Turn **`PRESETS`** on **any screen** to browse all **56 Generative Worlds** (with debounced, glitch-free ~1.6 s smooth Drone/FX crossfades), and play the **synth keyboard** (bottom row) across `HOME`, `EDIT`, `ARP`, `SEQ`, `FX`, and `LFO` with **Smart Live Takeover**.
+- **Ambient Auto-Journey & Smooth Evolution (`SEQ 5 › Evolve`):** Progressive instrument-by-instrument seed evolution active by default (`30s`), single-track or `ALL` targeting, plus optional **`Auto-Journey`** (`Off / Cat / All`) to glide smoothly from World to World!
 - **Analog 3 (Independent 3-Oscillator Ladder Synth) + 12 Melodic Voices:** Independent Wave, Octave (`-2..+2`), Fine Tune, and Mix for `OSC 1 / OSC 2 / OSC 3`, 24 dB Ladder resonance, Drive, Glide, 8 instant patches, plus 12 additional melodic voices.
 - **Arpeggiator & Permanent Chord Hold:** Works across `Analog 3` and all 12 voices (`Off, Arp Up, Arp Dn, Pendulum, Chord` + `Latch`).
-- **5-Track Euclidean & Groove Sequencer (`SEQ`):** Single-track or **`ALL`** editing for `LEN, HITS, ROT, DIV, PROB, EVERY`, plus **`SEQ › Groove`** (`ACCENT, GHOST, RATCHET, SWING`), **8 Drum Kits**, and smooth instrument-by-instrument **`Evolve`** (default `30s`, target `ALL` or single track).
+- **5-Track Euclidean & Groove Sequencer (`SEQ`):** Single-track or **`ALL`** editing for `LEN, HITS, ROT, DIV, PROB, EVERY`, plus **`SEQ › Groove`** (`ACCENT, GHOST, RATCHET, SWING`) and **8 Drum Kits**.
 - **Full MIDI Clock Sync & Built-in Help:** Sample-accurate external MIDI Clock (`0xF8`) + Start/Continue/Stop (`0xFA/FB/FC`), toggleable on-screen shortcut hints (`GLO › Sillage Cfg`), and full-screen contextual **HELP** on long-press **`SEL`** (> 0.45 s).
 - **Dual-Core DSP & Atomic A/B Flash Persistence:** Runs on both AC7911 cores with CRC-32 atomic Flash save (`SAVE`) and full anti-brick build checks.
+
+---
+
+## Screenshots (Actual 240×240 FM-1 Captures)
+
+| Live Cockpit (`HOME`) | Drones Mix (`ENV 1/5`) | Analog 3 Osc (`EDIT 3/3`) | Built-in Help (`SEL` hold) |
+| :---: | :---: | :---: | :---: |
+| ![Sillage Cockpit](docs/screens/home.png) | ![Drones Mix](docs/screens/drones_mix.png) | ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![Contextual Help](docs/screens/help.png) |
+
+| Euclid (`SEQ 2/5`) | Groove (`SEQ 3/5`) | Evolve (`SEQ 5/5`) | Live Mixer (`GLO 1/3`) |
+| :---: | :---: | :---: | :---: |
+| ![Euclid](docs/screens/euclid.png) | ![Groove](docs/screens/groove.png) | ![Evolve](docs/screens/evolve.png) | ![Live Mixer](docs/screens/mixer.png) |
 
 ---
 
@@ -27,7 +39,7 @@ Requires the Jieli `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_S
 ./build.sh
 ```
 
-The verified `.fwsc` package is written to `build/omni.fwsc` (and copied to `build/sillage-1.4.fwsc` / `web-sim/sillage-1.4.fwsc`).
+The verified `.fwsc` package is written to `build/omni.fwsc` (and copied to `build/sillage-1.5.1.fwsc` / `web-sim/sillage-1.5.1.fwsc`).
 
 ## Run the Local Hardware Simulator
 
@@ -41,7 +53,7 @@ The verified `.fwsc` package is written to `build/omni.fwsc` (and copied to `bui
 Use **`m-flasher`** (do not use WebMIDI under Linux):
 
 ```bash
-m-flasher flash web-sim/sillage-1.4.fwsc
+m-flasher flash web-sim/sillage-1.5.1.fwsc
 ```
 
 ---

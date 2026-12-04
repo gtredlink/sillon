@@ -51,6 +51,11 @@ enum { V_PLAY, V_PLAY2, V_LIFE, V_TONE, V_OSC, V_SOURCE, V_LFO, V_LFO2, V_PARTNE
        V_PULSE, V_FX, V_FX2, V_STRINGS, V_NOISE2, V_MIDI, V_FXLFO,
        V_SIL_EUCLID, V_SIL_GEN, V_SIL_MOTIF, V_SIL_PERC, V_SIL_HOME, V_SIL_A3, V_SIL_ARP, V_SIL_EVOLVE, V_SIL_MIXER, V_SIL_GROOVE, V_SIL_CFG, V_SIL_A3_OSC, NVIEWS };
 static inline int is_sil_view(int v) { return v >= V_SIL_EUCLID && v <= V_SIL_A3_OSC; }
+static inline int is_kbd_view(int v) {
+    return (is_sil_view(v) && v != V_SIL_MIXER && v != V_SIL_PERC)
+        || v == V_FX || v == V_FX2 || v == V_STRINGS
+        || v == V_LFO || v == V_LFO2 || v == V_FXLFO;
+}
 static uint8_t sil_help_on;
 static const char *const VIEW_NAME[NVIEWS] = {"Drones Mix", "Drones Pitch", "Drones Life", "Drones Noise", "Drones Wave", "Drones Sub", "LFO Matrix",
                                               "Cross Mod", "Partner", "Glide", "System", "Drones Tune", "Drone Pulse", "Space", "FX Tone",
@@ -124,6 +129,18 @@ static int pl_shown(int g);
 #endif
 static int sel_job(int v, int i)
 {
+    if (v == V_PLAY) {                         /* Drones Mix +SEL: Pitch I, Reso I, Pitch II, Reso II */
+        static const uint8_t PJ[4] = {DR_GP(0, GP_PITCH), DR_GP(0, GP_RESO), DR_GP(1, GP_PITCH), DR_GP(1, GP_RESO)};
+        return PJ[i];
+    }
+    if (v == V_LIFE) {                         /* Drones Life +SEL: Noise I, Color I, Noise II, Color II */
+        static const uint8_t LJ[4] = {DR_GP(0, GP_NOISE), DR_GP(0, GP_NCOLOR), DR_GP(1, GP_NOISE), DR_GP(1, GP_NCOLOR)};
+        return LJ[i];
+    }
+    if (v == V_PULSE) {                        /* Drone Pulse +SEL: Tuning, Tune 440, Stereo, Pressure */
+        static const uint8_t SJ[4] = {P_TUNING, P_TUNE, P_WIDTH, P_PRESS_SENS};
+        return SJ[i];
+    }
     if (v == V_FX2 && (i == 1 || i == 3))      /* Details: the delay's type by its Time, Into by the reverb's Type */
         return i == 1 ? P_DLY_TYPE : P_DLY_ROUTE;
     if (v == V_SOURCE && (i == 0 || i == 2))
@@ -166,12 +183,18 @@ static const char *sel_job_name(int p)
 #endif
     return p == P_DLY_ROUTE ? "Into" : p == P_DLY_TYPE ? "Type" : p == P_ST_HOLLOW ? "Hollow"
          : p == P_NZ_SRC_0 || p == P_NZ_SRC_1 ? "Source" : p == P_NZ_OCT_0 || p == P_NZ_OCT_1 ? "Octave"
-         : p == P_NZ_LFO_0 || p == P_NZ_LFO_1 ? "Noise" : "Wave";
+         : p == P_NZ_LFO_0 || p == P_NZ_LFO_1 ? "Noise"
+         : p == DR_GP(0, GP_PITCH) || p == DR_GP(1, GP_PITCH) ? "Pitch"
+         : p == DR_GP(0, GP_RESO)  || p == DR_GP(1, GP_RESO)  ? "Reso"
+         : p == DR_GP(0, GP_NOISE) || p == DR_GP(1, GP_NOISE) ? "Noise"
+         : p == DR_GP(0, GP_NCOLOR)|| p == DR_GP(1, GP_NCOLOR)? "Color"
+         : p == P_TUNING ? "Tuning" : p == P_TUNE ? "440Hz" : p == P_WIDTH ? "Stereo" : p == P_PRESS_SENS ? "Press"
+         : "Wave";
 }
 /* the page buttons: each shows its first page, pressed again the next */
 static const struct {
     uint8_t btn, first, n;
-} PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 1}, {B_ENV, V_PLAY, 8}, {B_EDIT, V_SIL_MOTIF, 3}, {B_LFO, V_LFO, 3},
+} PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 1}, {B_ENV, V_PLAY, 5}, {B_EDIT, V_SIL_MOTIF, 3}, {B_LFO, V_LFO, 3},
                 {B_SEQ, V_SIL_GEN, 5}, {B_GLO, V_SIL_MIXER, 3}, {B_FX, V_FX, 3},
                 {B_ARP, V_SIL_ARP, 1}};
 #define NPAGE_BTN (sizeof PAGE_BTN / sizeof PAGE_BTN[0])
@@ -183,8 +206,8 @@ static int pg_view(int i, int k)
     if (PAGE_BTN[i].btn == B_HOME)
         return V_SIL_HOME;
     if (PAGE_BTN[i].btn == B_ENV) {
-        static const uint8_t DRONE_PG[8] = {V_PLAY, V_PLAY2, V_OSC, V_SOURCE, V_LIFE, V_TONE, V_PULSE, V_SETUP2};
-        return DRONE_PG[k < 8 ? k : 0];
+        static const uint8_t DRONE_PG[5] = {V_PLAY, V_OSC, V_SOURCE, V_LIFE, V_PULSE};
+        return DRONE_PG[k < 5 ? k : 0];
     }
     if (PAGE_BTN[i].btn == B_EDIT) {
         static const uint8_t OSC_PG[3] = {V_SIL_MOTIF, V_SIL_A3, V_SIL_A3_OSC};
@@ -1199,7 +1222,12 @@ static void sil_knob_turn(int i, int32_t e)
                 sil.evo_timer = (uint8_t)((sil.evo_timer + d + SIL_NEVOTIMERS) % SIL_NEVOTIMERS);
             }
         } else if (i == 1) {
-            sil.evo_mel = (uint8_t)sil_clamp_i((int)sil.evo_mel + d5, 0, 100);
+            if (sel) {
+                sil.evo_journey = (uint8_t)((sil.evo_journey + d + 3) % 3);
+                say_c("AUTO JOURNEY", SIL_JRNY_NAME[sil.evo_journey], K_GOLD);
+            } else {
+                sil.evo_mel = (uint8_t)sil_clamp_i((int)sil.evo_mel + d5, 0, 100);
+            }
         } else if (i == 2) {
             sil.evo_perc = (uint8_t)sil_clamp_i((int)sil.evo_perc + d5, 0, 100);
         } else if (i == 3) {
@@ -1302,32 +1330,50 @@ static void sil_glab(const char *a, const char *b)
     mark_dirty();
 }
 
-/* Style-coherent Drone & FX Sound-Design Profiles for all 7 World Categories (0 extra RAM: static const in Flash) */
-static void sil_load_world(int pr)
+/* Smooth ~1.8 s Drone & FX morpher on World transitions (zero clicks, rate-limited 45 ms, zero CPU spikes) */
+#define SIL_NMORPH 18
+static const uint8_t SIL_MPAR[SIL_NMORPH] = {
+    DR_GP(0, GP_WAVE), DR_GP(1, GP_WAVE), DR_GP(0, GP_LEVEL), DR_GP(1, GP_LEVEL),
+    DR_GP(0, GP_CUTOFF), DR_GP(1, GP_CUTOFF), DR_GP(0, GP_RESO), DR_GP(1, GP_RESO),
+    DR_GP(0, GP_DRIVE), DR_GP(1, GP_DRIVE), DR_GP(0, GP_NOISE), DR_GP(1, GP_NOISE),
+    DR_GP(0, GP_NCOLOR), DR_GP(1, GP_NCOLOR), P_CHAR, P_AGE, P_DRIFT, P_FEEDBACK
+};
+static const uint8_t SIL_FXPAR[5] = {P_DLY_MIX, P_DLY_REPEATS, P_REV_MIX, P_REV_LEN, P_REV_DAMP};
+static struct {
+    uint8_t active;
+    uint32_t t0, last_t;
+    int16_t src[SIL_NMORPH], tgt[SIL_NMORPH];
+    int16_t fx_src[5], fx_tgt[5];
+    int8_t  pend_pr;       /* debounced World switch (-1 = none) to prevent audio spikes when spinning PRESETS */
+    uint32_t pend_t;
+} sil_morph = {.pend_pr = -1};
+
+static void sil_apply_world_now(int pr)
 {
     typedef struct {
         uint8_t w0, w1, lvl0, lvl1, drv, nz0, nz1, ncol;
         uint16_t cut0, cut1, reso;
         uint8_t chr, age, drift, fb;
         uint8_t dly_t, dly_mix, dly_rep;
-        uint8_t rev_t, rev_mix, rev_len, rev_dmp, st_mix;
+        uint8_t rev_t, rev_mix, rev_len, rev_dmp;
     } sil_drone_style_t;
 
+    /* CPU-safe, click-free Drone & FX profiles (no auto Rings Strings / Grain / Shimmer CPU spikes!) */
     static const sil_drone_style_t STYLE[SIL_NCATS] = {
         /* 0: LO-FI — warm dusty tape pad + subtle vinyl noise + Tape delay + cozy Room */
-        {32, 20, 56, 50, 14, 22, 14, 78, 360, 320, 120, 55, 58, 45, 12, 3, 24, 40, 0, 38, 48, 65, 18},
-        /* 1: CINEMA — rich orchestral saw/strings swell + Wide delay + Cathedral + Strings */
-        {64, 54, 64, 60, 18,  8,  6, 60, 460, 420, 180, 25, 15, 55, 22, 1, 28, 48, 2, 62, 78, 35, 48},
-        /* 2: GAMES — crisp pulse/retro pad + clean space + Hall */
-        {82, 70, 50, 46, 15,  0,  0, 50, 540, 480, 200, 12,  5, 18, 10, 0, 26, 42, 1, 36, 52, 30, 22},
-        /* 3: AMBIENT — silky ethereal sine/tri + mist + Grain delay + Shimmer + Strings */
-        {12, 24, 66, 62,  6, 16, 18, 50, 420, 460, 160, 20, 22, 65, 28, 4, 38, 62, 4, 72, 88, 25, 55},
-        /* 4: ELECTRO — punchy resonant analog saw/pulse + Drive + Ping-pong + Chorus hall */
-        {72, 85, 54, 52, 38,  4,  0, 40, 580, 520, 320, 35, 18, 25, 24, 2, 32, 54, 3, 42, 58, 45, 16},
-        /* 5: WORLD — organic reed/tanpura drone + warm breath + prominent sympathetic Strings */
-        {45, 38, 62, 58, 14, 10,  8, 62, 480, 440, 240, 28, 14, 50, 18, 3, 22, 38, 1, 56, 72, 42, 62},
+        {32, 20, 56, 50, 14, 22, 14, 78, 360, 320, 120, 55, 58, 45, 12, 3, 24, 40, 0, 38, 48, 65},
+        /* 1: CINEMA — rich orchestral saw/strings swell + Wide delay + Cathedral */
+        {64, 54, 64, 60, 18,  8,  6, 60, 460, 420, 180, 25, 15, 55, 22, 1, 28, 48, 2, 60, 76, 35},
+        /* 2: GAMES — crisp pulse/retro pad + Clean delay + Hall */
+        {82, 70, 50, 46, 15,  0,  0, 50, 540, 480, 200, 12,  5, 18, 10, 0, 26, 42, 1, 36, 52, 30},
+        /* 3: AMBIENT — silky ethereal sine/tri + mist + Tape delay + Chorus hall */
+        {12, 24, 64, 60,  6, 14, 16, 50, 420, 460, 160, 20, 22, 65, 26, 3, 36, 58, 3, 68, 84, 28},
+        /* 4: ELECTRO — punchy resonant analog saw/pulse + Drive + Ping-pong + Hall */
+        {72, 85, 54, 52, 36,  4,  0, 40, 580, 520, 300, 35, 18, 25, 22, 2, 30, 52, 1, 42, 58, 45},
+        /* 5: WORLD — organic reed/tanpura drone + warm breath + Cathedral */
+        {45, 38, 62, 58, 14, 10,  8, 62, 480, 440, 220, 28, 14, 50, 18, 3, 22, 38, 2, 54, 70, 42},
         /* 6: FOCUS — ultra-smooth dark meditative pillow + soft rain + velvety Cathedral */
-        { 5, 10, 62, 56,  0, 18, 12, 85, 290, 270,  80, 10, 15, 40,  8, 1, 24, 44, 2, 68, 86, 68, 32},
+        { 5, 10, 62, 56,  0, 18, 12, 85, 290, 270,  80, 10, 15, 40,  8, 1, 24, 44, 2, 64, 82, 68},
     };
 
     sil_reseed(plat_ms());
@@ -1339,26 +1385,74 @@ static void sil_load_world(int pr)
     uint8_t rev_t = s->rev_t, rev_mix = s->rev_mix, rev_len = s->rev_len;
 
     if (pr == 10) { /* Cine Horror: eerie dark tension */
-        cut0 = 300; cut1 = 280; reso = 420; fb = 48; nz0 = 30; rev_t = 2; rev_len = 90;
+        cut0 = 300; cut1 = 280; reso = 400; fb = 44; nz0 = 28; rev_t = 2; rev_len = 86;
     } else if (pr == 2) { /* LoFi Vinyl: extra warm tape & crackle */
-        nz0 = 34; age = 72; chr = 65;
-    } else if (pr == 25 || pr == 55) { /* Amb Space / Zero Grav: deep shimmer */
-        rev_t = 4; rev_len = 94; rev_mix = 78;
+        nz0 = 32; age = 70; chr = 64;
+    } else if (pr == 25 || pr == 55) { /* Amb Space / Zero Grav: deep lush hall */
+        rev_t = 3; rev_len = 88; rev_mix = 72;
     }
 
-    param_set(DR_GP(0, GP_WAVE), s->w0);       param_set(DR_GP(1, GP_WAVE), s->w1);
-    param_set(DR_GP(0, GP_LEVEL), s->lvl0);    param_set(DR_GP(1, GP_LEVEL), s->lvl1);
-    param_set(DR_GP(0, GP_CUTOFF), cut0);      param_set(DR_GP(1, GP_CUTOFF), cut1);
-    param_set(DR_GP(0, GP_RESO), reso);        param_set(DR_GP(1, GP_RESO), reso);
-    param_set(DR_GP(0, GP_DRIVE), s->drv);     param_set(DR_GP(1, GP_DRIVE), s->drv);
-    param_set(DR_GP(0, GP_NOISE), nz0);        param_set(DR_GP(1, GP_NOISE), s->nz1);
-    param_set(DR_GP(0, GP_NCOLOR), s->ncol);   param_set(DR_GP(1, GP_NCOLOR), s->ncol);
-    param_set(P_CHAR, chr);                    param_set(P_AGE, age);
-    param_set(P_DRIFT, s->drift);              param_set(P_FEEDBACK, fb);
-    param_set(P_DLY_TYPE, s->dly_t);           param_set(P_DLY_MIX, s->dly_mix);
-    param_set(P_DLY_REPEATS, s->dly_rep);      param_set(P_REV_TYPE, rev_t);
-    param_set(P_REV_MIX, rev_mix);             param_set(P_REV_LEN, rev_len);
-    param_set(P_REV_DAMP, s->rev_dmp);         param_set(P_ST_MIX, s->st_mix);
+    if (proj.par[P_DLY_TYPE] != s->dly_t) param_set(P_DLY_TYPE, s->dly_t);
+    if (proj.par[P_REV_TYPE] != rev_t)    param_set(P_REV_TYPE, rev_t);
+
+    const int16_t tgts[SIL_NMORPH] = {
+        s->w0, s->w1, s->lvl0, s->lvl1, (int16_t)cut0, (int16_t)cut1, (int16_t)reso, (int16_t)reso,
+        s->drv, s->drv, nz0, s->nz1, s->ncol, s->ncol, chr, age, s->drift, fb
+    };
+    const int16_t fxt[5] = {s->dly_mix, s->dly_rep, rev_mix, rev_len, s->rev_dmp};
+    for (int k = 0; k < SIL_NMORPH; k++) {
+        sil_morph.src[k] = (int16_t)proj.par[SIL_MPAR[k]];
+        sil_morph.tgt[k] = tgts[k];
+    }
+    for (int k = 0; k < 5; k++) {
+        sil_morph.fx_src[k] = (int16_t)proj.par[SIL_FXPAR[k]];
+        sil_morph.fx_tgt[k] = fxt[k];
+    }
+    sil_morph.t0 = sil_morph.last_t = plat_ms();
+    sil_morph.active = 1;
+}
+
+static void sil_load_world(int pr)
+{
+    /* Update UI preset id immediately, debounce actual DSP switch by 160 ms so rapid knob spins never glitch audio! */
+    if (pr < 0 || pr >= SIL_NPRESETS) pr = 0;
+    sil.preset_id = (uint8_t)pr;
+    sil_morph.pend_pr = (int8_t)pr;
+    sil_morph.pend_t = plat_ms();
+}
+
+static void sil_morph_tick(void)
+{
+    uint32_t now = plat_ms();
+    if (sil_morph.pend_pr >= 0 && (now - sil_morph.pend_t >= 160u)) {
+        int pr = sil_morph.pend_pr;
+        sil_morph.pend_pr = -1;
+        sil_apply_world_now(pr);
+        return;
+    }
+    if (!sil_morph.active || (now - sil_morph.last_t < 45u)) return;
+    sil_morph.last_t = now;
+    uint32_t dt = now - sil_morph.t0;
+    const uint32_t dur = 1600u;
+    int32_t f = dt >= dur ? 256 : (int32_t)(dt * 256u / dur);
+    for (int k = 0; k < SIL_NMORPH; k++) {
+        int v = sil_morph.src[k] + ((sil_morph.tgt[k] - sil_morph.src[k]) * f >> 8);
+        if (proj.par[SIL_MPAR[k]] != v) {
+            proj.par[SIL_MPAR[k]] = (int16_t)v;
+            dr_set(SIL_MPAR[k], v);
+        }
+    }
+    for (int k = 0; k < 5; k++) {
+        int v = sil_morph.fx_src[k] + ((sil_morph.fx_tgt[k] - sil_morph.fx_src[k]) * f >> 8);
+        if (proj.par[SIL_FXPAR[k]] != v) {
+            proj.par[SIL_FXPAR[k]] = (int16_t)v;
+            dr_set(SIL_FXPAR[k], v);
+        }
+    }
+    if (dt >= dur) {
+        sil_morph.active = 0;
+        mark_dirty();
+    }
 }
 
 static void sil_left_enc(int enc, int32_t e)
@@ -1452,6 +1546,7 @@ static void knob_turn(int i, int32_t e)
         sil_knob_turn(i, e);
         return;
     }
+    sil_morph.active = 0; /* user's hand always wins over World morph! */
     int p = knob_param(i);
     knob_t k = VIEW_KNOB[ui.view][i];
 #if OM_PLAITS
@@ -3327,7 +3422,7 @@ static void input(void)
             ui.sig[1] = 0;
         }
     }
-    if (is_sil_view(ui.view)) {
+    if (is_sil_view(ui.view) || is_kbd_view(ui.view)) {
         for (i = 0; i < NWHITE; i++) {
             if (!((ch & keys) >> WHITE_K[i] & 1u))
                 continue;
@@ -3394,7 +3489,7 @@ static void input(void)
             }
         }
         /* Track whether any white key is held for Arp / Chord Hold on all keyboard views */
-        if (ui.view != V_SIL_MIXER && ui.view != V_SIL_PERC) {
+        if (is_kbd_view(ui.view)) {
             uint8_t any = 0;
             for (i = 0; i < NWHITE; i++)
                 if (keys >> WHITE_K[i] & 1u) any = 1;
@@ -3481,10 +3576,8 @@ static void input(void)
             global_turn(EN_ALGO, P_MOVE, "MOVEMENT", e);
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {
-        if (is_sil_view(ui.view))
-            sil_left_enc(EN_PRESET, e);
-        else
-            mtime_turn(e);
+        /* Unified everywhere: PRESETS always browses Sillage's 56 Worlds (SEL + PRESETS = Category)! */
+        sil_left_enc(EN_PRESET, e);
     }
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
@@ -3951,6 +4044,9 @@ static void leds(void)
             for (i = 0; i < NWHITE; i++)
                 k[WHITE_K[i]] = (ui.keys >> WHITE_K[i] & 1u) ? 255 : ((i % 7 == 0) ? 140 : LED_KDIM);
         }
+    } else if (is_kbd_view(ui.view)) {
+        for (i = 0; i < NWHITE; i++)
+            k[WHITE_K[i]] = (ui.keys >> WHITE_K[i] & 1u) ? 255 : ((i % 7 == 0) ? 140 : LED_KDIM);
     }
     boxed_blink(b, k);
     plat_leds(b, k);
@@ -4110,7 +4206,7 @@ static void draw_splash(uint32_t t0)
             text_c(120, 44 + rise, &FONT_L, "SILLAGE", C_ICE);
             text_c(120, 84 + rise, &FONT_U1, "HARMONIC · AMBIENT · OST", C_TEAL);
         } else {
-            text_c(120, 214 - y0, &FONT_U2, "v1.4", C_GOLD);
+            text_c(120, 214 - y0, &FONT_U2, "v1.5.1", C_GOLD);
         }
         if (lit < 16) {
             uint32_t i, n = cv_w * cv_h;
@@ -4912,6 +5008,14 @@ void ui_frame(void)
             return;
         }
     }
+    if (sil_journey_req) {
+        sil_journey_req = 0;
+        int cur = sil.preset_id < SIL_NPRESETS ? (int)sil.preset_id : 0;
+        int nxt = (sil.evo_journey == 1) ? ((cur & ~7) + ((cur + 1) & 7)) : ((cur + 1) % SIL_NPRESETS);
+        sil_load_world(nxt);
+        say_c("JOURNEY", SIL_PRESET_NAME[nxt], K_GOLD);
+    }
+    sil_morph_tick();
     lk_frame();
     leds();
     speak();

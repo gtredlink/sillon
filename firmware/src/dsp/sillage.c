@@ -205,7 +205,9 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
 };
 const char *const SIL_ARP_NAME[SIL_NARPMODES] = {"Off", "Arp Up", "Arp Dn", "Pendul", "Chord"};
 const char *const SIL_EVO_NAME[SIL_NEVOTIMERS] = {"Off", "10s", "30s", "1 min", "2 min", "5 min", "10 min"};
+const char *const SIL_JRNY_NAME[3] = {"Off", "Cat", "All"};
 const char *const SIL_A3W_NAME[5] = {"Saw", "Tri", "Square", "Pulse", "Sine"};
+volatile uint8_t sil_journey_req = 0;
 static const uint16_t SIL_EVO_SEC[SIL_NEVOTIMERS] = {0, 10, 30, 60, 120, 300, 600};
 
 /* Scale tables in Flash (intervals in semitones, count per scale) */
@@ -514,6 +516,7 @@ void sil_sanitize(void)
     if (sil.preset_id >= SIL_NPRESETS) sil.preset_id = 0;
     if (sil.show_manual > 1) sil.show_manual = 1;
     if (sil.evo_target > SIL_TR_ALL) sil.evo_target = SIL_TR_ALL;
+    if (sil.evo_journey > 2) sil.evo_journey = 0;
     if (sil.m_level > 100) sil.m_level = 58;
     if (sil.m_voice >= SIL_NVOICES) sil.m_voice = 0;
     if (sil.m_tone > 100) sil.m_tone = 50;
@@ -660,6 +663,8 @@ void sil_evolve_now(void)
 
     if (changed) {
         sil.evo_cnt++;
+        if (sil.evo_journey > 0 && (sil.evo_cnt % 3u) == 0u)
+            sil_journey_req = 1;
     }
     evo_acc_s = 0.0f;
 }
@@ -814,6 +819,7 @@ void sil_init(void)
     sil.arp_held = 0;
     sil.evo_timer = 2;  /* Smooth 30s default progressive evolution (configurable Off, 10s..10m on SEQ > Evolve) */
     sil.evo_target = SIL_TR_ALL; /* ALL tracks by default (or pick a single track on SEQ > Evolve) */
+    sil.evo_journey = 0; /* Off by default; turn to Cat or All on SEQ > Evolve (SEL+K2) */
     sil.evo_mel = 45;
     sil.evo_perc = 35;
     sil.evo_drift = 35;

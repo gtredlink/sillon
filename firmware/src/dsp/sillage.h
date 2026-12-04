@@ -134,6 +134,7 @@ typedef struct {
     /* Timed Musical Evolution (Aisling-inspired: 10s, 30s, 1m, 2m, 5m, 10m) */
     uint8_t evo_timer;  /* 0:Off, 1:10s, 2:30s, 3:1m, 4:2m, 5:5m, 6:10m */
     uint8_t evo_target; /* 0..4 = single track, 5 (SIL_TR_ALL) = all tracks */
+    uint8_t evo_journey;/* 0:Off, 1:Same Category auto-journey, 2:All 56 Worlds */
     uint8_t evo_mel;    /* 0..100% melody/harmony variation amount */
     uint8_t evo_perc;   /* 0..100% percussion/rhythm variation amount */
     uint8_t evo_drift;  /* 0..100% slow organic energy breathing */
@@ -173,7 +174,9 @@ extern const char *const SIL_EVERY_NAME[SIL_NEVERY];
 extern const char *const SIL_PRESET_NAME[SIL_NPRESETS];
 extern const char *const SIL_ARP_NAME[SIL_NARPMODES];
 extern const char *const SIL_EVO_NAME[SIL_NEVOTIMERS];
+extern const char *const SIL_JRNY_NAME[3];
 extern const char *const SIL_A3W_NAME[5];
+extern volatile uint8_t sil_journey_req;
 
 void sil_init(void);
 void sil_reseed(uint32_t entropy);          /* mix wall-clock entropy so every World load generates a fresh take */

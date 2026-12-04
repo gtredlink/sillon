@@ -1,0 +1,68 @@
+# Sillage v1.5 Documentation Screenshots (240x240 pixel-perfect captures)
+plainstart
+notips
+tap PLAY
+wait 600
+shot home.png
+
+# ENV 1/5: Drones Mix (unified Sillage Glass-Card look!)
+tap ENV
+wait 200
+shot drones_mix.png
+
+# EDIT 2/3 & 3/3: Analog 3 + Independent 3 Oscillators
+tap EDIT
+wait 150
+tap EDIT
+wait 200
+shot analog3.png
+tap EDIT
+wait 200
+shot analog3_osc.png
+
+# ARP 1/1: Arp & Permanent Chord Hold
+tap ARP
+wait 150
+tapkey b1
+wait 150
+tapkey b5
+wait 200
+shot arp.png
+wait 2600
+
+# SEQ 2/5, 3/5, 5/5: Euclid, Groove, Evolve
+tap SEQ
+wait 150
+tap SEQ
+wait 250
+shot euclid.png
+tap SEQ
+wait 250
+shot groove.png
+tap SEQ
+wait 150
+tap SEQ
+wait 250
+shot evolve.png
+
+# FX 1/3: Space (unified Sillage Glass-Card look!)
+tap FX
+wait 200
+shot fx_space.png
+
+# GLO 1/3 & 2/3: Live Mixer & Sillage Cfg
+tap GLO
+wait 250
+shot mixer.png
+tap GLO
+wait 200
+shot cfg.png
+
+# Built-in Contextual HELP (hold SEL > 0.45 s on HOME!)
+tap HOME
+wait 150
+press SEL
+wait 600
+shot help.png
+release SEL
+wait 100

@@ -3217,10 +3217,14 @@ static __attribute__((noinline)) void lk_pic_sil_evolve(void)
     /* Timed Musical Evolution visualiser (10s .. 10m + live countdown + target ALL/single) */
     cv_round(12, 8, 216, 48, 5, LK_BAND);
     {
-        char eh[28];
+        char eh[32];
         char *q = scopy(eh, "EVOLVE · ");
-        scopy(q, sil.evo_target == SIL_TR_ALL ? "ALL TRACKS" : SIL_TR_NAME[sil.evo_target < SIL_NTRACKS ? sil.evo_target : 0]);
-        text_c(120, 12, &FONT_U2, eh, sil.evo_target == SIL_TR_ALL ? LK_GOLD : LK_DRONE[1]);
+        q = scopy(q, sil.evo_target == SIL_TR_ALL ? "ALL" : SIL_TR_NAME[sil.evo_target < SIL_NTRACKS ? sil.evo_target : 0]);
+        if (sil.evo_journey > 0) {
+            q = scopy(q, " · JRNY:");
+            scopy(q, SIL_JRNY_NAME[sil.evo_journey < 3 ? sil.evo_journey : 0]);
+        }
+        text_c(120, 12, &FONT_U2, eh, sil.evo_journey > 0 ? LK_GOLD : (sil.evo_target == SIL_TR_ALL ? LK_GOLD : LK_DRONE[1]));
     }
     if (sil.evo_timer == 0) {
         text_c(120, 30, &FONT_H22, "OFF", LK_UNLIT);
@@ -3394,7 +3398,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
     const char *l3 = "ENC: LFO Rate / Move / Gest Time";
     const char *l4 = "OCT: LFO I/II  SAVE: Sauve Tout";
     if (ui.view == V_SIL_HOME) {
-        l1 = "TOP: 1-7 Accords 8:Auto 9:Lock 10:Arp 11:Cat";
+        l1 = "TOP:1-7:Chd 8:Auto 9:Lock 10:Arp 11:Cat";
         l2 = "BOT: Clavier Synthe (gamme active)";
         l3 = "ENC: Accord / Voix / 56 Mondes";
         l4 = "OCT+:Mut  SEL+OCT+:DICE  OCT-:Anc";
@@ -3421,7 +3425,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
     } else if (ui.view == V_SIL_EVOLVE) {
         l1 = "TOP: 1-5 Cible (x2=ALL) 6-10:Mute 11:Run";
         l2 = "BOT: Clavier Synthe jouable en live!";
-        l3 = "K1:Timer (+SEL:Cible) K2:Mel% K3:Prc%";
+        l3 = "SEL+K1:Cible  SEL+K2:Auto-Journey";
         l4 = "OCT+:Evolve Now  SEL+OCT+:DICE";
     } else if (ui.view == V_SIL_GEN || ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) {
         l1 = "TOP: 1-5 Piste (x2=ALL) 6-10:Mute 11:Run";
@@ -3445,14 +3449,14 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         l4 = "1 clic pour muter ou changer de monde!";
     } else if (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) {
         l1 = "TOP: Routage LFO I / II / I+II";
-        l2 = "BOT: Scenes 1-8 + Gestes 9-16";
-        l3 = "ENC: LFO Rate / Movement / Gest";
+        l2 = "BOT: Clavier Synthe jouable en live!";
+        l3 = "ENC: LFO Rate / Move / 56 Mondes";
         l4 = "OCT-/+: Forme d'onde LFO I / II";
     } else if (ui.view == V_FX || ui.view == V_FX2 || ui.view == V_STRINGS) {
-        l1 = "TOP: Switches Drones · BOT: Scenes";
+        l1 = "TOP: Switches Drones · BOT: Synthe!";
         l2 = "K1-4: Delay / Reverb / Strings";
         l3 = "SEL+K2/K4: Type Delay / Route Rev";
-        l4 = "OCT-/+: LFO I/II · SAVE: Sauve";
+        l4 = "PRESETS: 56 Mondes (fondu doux)";
     } else if (ui.view == V_MIDI) {
         l1 = "MIDI IN: Notes + Clock (0xF8/FA/FC)";
         l2 = "K1:Mode K2:Ch K3:Split K4:ClockSync";
@@ -3460,9 +3464,14 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         l4 = "GLO: 1:Mixer 2:Cfg 3:MIDI·Clock";
     } else if (ui.view == V_PULSE) {
         l1 = "SEL+ENV: Active/Coupe Drone Pulse";
-        l2 = "K1:Rate K2:Depth K3:Shape K4:Swing";
-        l3 = "ENV 1-8: Tout le moteur Drones";
-        l4 = "SAVE: Sauvegarde tout en Flash";
+        l2 = "K1-4: Rate / Depth / Shape / Swing";
+        l3 = "+SEL: Tuning / 440Hz / Stereo / Press";
+        l4 = "ENV 1-5: Tout le moteur Drones";
+    } else {
+        l1 = "ENV 1-5: Mix / Wave / Sub / Life / Pulse";
+        l2 = "+SEL: Pitch/Reso (1) · Noise/Col (4)";
+        l3 = "ENC: LFO Rate / Move / 56 Mondes";
+        l4 = "TOP: Drone Sw  BOT: Scenes  SAVE: Tout";
     }
     cv_round(4, 3, 232, 114, 6, LK_GOLD);
     cv_round(5, 4, 230, 112, 5, LK_BG);
@@ -3576,13 +3585,15 @@ static __attribute__((noinline)) void lk_values_sil(void)
         if (held) {
             lbl[0] = "+TGT"; scopy(val[0], sil.evo_target == SIL_TR_ALL ? "ALL" : SIL_TR_NAME[sil.evo_target < SIL_NTRACKS ? sil.evo_target : 0]);
             frac[0] = (float)sil.evo_target / (float)SIL_TR_ALL;
+            lbl[1] = "+JRNY"; scopy(val[1], SIL_JRNY_NAME[sil.evo_journey < 3 ? sil.evo_journey : 0]);
+            frac[1] = (float)sil.evo_journey * 0.5f;
             lbl[3] = "+NOW"; scopy(val[3], "EVO!"); frac[3] = 1.0f;
         } else {
             lbl[0] = "TIMER"; scopy(val[0], SIL_EVO_NAME[sil.evo_timer < SIL_NEVOTIMERS ? sil.evo_timer : 0]);
             frac[0] = (float)sil.evo_timer / (float)(SIL_NEVOTIMERS - 1);
+            lbl[1] = "MEL%";  sil_fmt_int(val[1], sil.evo_mel);  frac[1] = (float)sil.evo_mel * 0.01f;
             lbl[3] = "DRIFT"; sil_fmt_int(val[3], sil.evo_drift); frac[3] = (float)sil.evo_drift * 0.01f;
         }
-        lbl[1] = "MEL%";  sil_fmt_int(val[1], sil.evo_mel);  frac[1] = (float)sil.evo_mel * 0.01f;
         lbl[2] = "PRC%";  sil_fmt_int(val[2], sil.evo_perc); frac[2] = (float)sil.evo_perc * 0.01f;
         gcol[0] = LK_G; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_MIXER) {
@@ -3674,11 +3685,13 @@ static __attribute__((noinline)) void lk_pic_sil_engine(void)
         cv_text(226 - vw, y, &FONT_U2, val, LK_WHITE);
     }
     if (sil.show_manual) {
-        const char *hint = (ui.view == V_PULSE) ? "SEL+ENV:Pulse On/Off · SEL:Aide"
+        const char *hint = (ui.view == V_PULSE) ? "SEL+ENV:Pulse · SEL:Tune/Stereo"
                          : (ui.view == V_MIDI)  ? "MIDI CLOCK AUTO-SYNCS SILLAGE"
-                         : (ui.view == V_FX || ui.view == V_FX2 || ui.view == V_STRINGS) ? "SEL+K2/K4:Type/Route · SEL:Aide"
-                         : (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) ? "TOP:LFO Route  OCT:Waves · SEL:Aide"
-                         : "TOP:Drone Sw  BOT:Scenes · SEL:Aide";
+                         : (ui.view == V_FX || ui.view == V_FX2 || ui.view == V_STRINGS) ? "BOT:Synthe · SEL+K2/K4:Type"
+                         : (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) ? "BOT:Synthe · TOP:LFO Route"
+                         : (ui.view == V_PLAY)  ? "SEL:Pitch/Reso · PRESETS:Mondes"
+                         : (ui.view == V_LIFE)  ? "SEL:Noise/Color · PRESETS:Mondes"
+                         : "TOP:Drone Sw · PRESETS:Mondes";
         text_c(120, 105, &FONT_U2, hint, LK_LABEL);
     }
 }
@@ -4279,9 +4292,8 @@ static int lk_list_pop(void)
         two = in->hi - in->lo == 1 ? (v == in->lo ? 1 : -1) : 0;
     }
     cv_begin(240, LK_VAL_H, LK_BG);
-    cv_rect(8, 0, 224, 1, LK_RULE);
-    cv_round(9, 4, 222, 81, 5, LK_VIOLET);
-    cv_round(10, 5, 220, 79, 4, LK_BG);
+    cv_round(6, 5, 228, 78, 6, LK_DRONE[1]);
+    cv_round(7, 6, 226, 76, 5, LK_BAND);
     if (ui.ls_n1) {                            /* why it isn't heard, gray under the name, where the eye is (Evan,
                                                 * 2026-11-29); the name moves up for it */
         const int n = ui.ls_n2 ? 2 : 1, y0 = n == 2 ? 24 : 32;
@@ -4350,12 +4362,11 @@ static int lk_readout(void)
         return 1;
     ui.sig[2] = h;
     cv_begin(240, LK_VAL_H, LK_BG);
-    cv_rect(8, 0, 224, 1, LK_RULE);
-    cv_round(9, 4, 222, 81, 5, LK_VIOLET);
-    cv_round(10, 5, 220, 79, 4, LK_BG);
-    text_c(120, 9, &FONT_T20, ui.glab[0], LK_VIOLET);
+    cv_round(6, 5, 228, 78, 6, LK_GOLD);
+    cv_round(7, 6, 226, 76, 5, LK_BAND);
+    text_c(120, 11, &FONT_U1, ui.glab[0], LK_GOLD);
     fb = text_w(&FONT_N1, ui.glab[1]) <= 210 ? &FONT_N1 : &FONT_N2;
-    text_c(120, 9 + (int32_t)FONT_T20.h + (62 - (int32_t)FONT_T20.h - (int32_t)fb->h) / 2, fb, ui.glab[1], LK_WHITE);
+    text_c(120, 34, fb, ui.glab[1], LK_WHITE);
     cv_blit(0, LK_VAL_Y);
     return 1;
 }

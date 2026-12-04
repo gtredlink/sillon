@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#define _POSIX_C_SOURCE 199309L
 /* Niagara Drift on the host (FoMni's simulator): the whole app (UI, project, engine) against a simulated FM-1 driven by a script.
  * Audio goes to a WAV, the screen to PNGs, the lights to text, MIDI out to a log. The device-only
  * parts (HAL, USB, OTA, flash driver) are replaced by plat.h implemented here. (From X0X's x0x_host.)
@@ -136,8 +137,8 @@ void plat_midi_out(uint32_t pkt)
 
 /* flash: one buffer per object, kept across a simulated reboot */
 static uint8_t store[OBJ_NOBJ][PLAT_STORE_MAX];
-static int store_len[OBJ_NOBJ] = {-1, -1, -1, -1, -1, -1, -1, -1};   /* -1: never written */
-_Static_assert(OBJ_NOBJ == 8, "store_len: one -1 an object");
+static int store_len[OBJ_NOBJ] = {-1, -1, -1, -1, -1, -1, -1, -1, -1};   /* -1: never written */
+_Static_assert(OBJ_NOBJ == 9, "store_len: one -1 an object");
 static uint32_t store_writes;
 static int save_cut, save_cut_due;   /* "savecut 1": each save cuts the next audio block to silence, as the FM-1's erase
                                       * does (main.c audio_silence: the DMA buffer zeroed for a block, ~5.8 ms) */
