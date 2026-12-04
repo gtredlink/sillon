@@ -1,5 +1,9 @@
 # Changelog
 
+## Sillage 1.9.7 (2026-12)
+
+- **64-World Drum & Downbeat Coherence Audit (`sillage.c`):** Fixed Snare-on-Beat-1 / overcrowded drum pockets on **`Game Boss`** (`#22`: Kick `4/16`, Snare backbeat `2/16 rot=4`, Hat `8/16`, Perc `3/16`), **`Cine Actn`** (`#16`: Kick `4/16`, Snare `2/16 rot=4`), **`Krautrock`** (`#42`: motorik Snare `2/16 rot=4`), and **`Gamelan`** (`#50`: aligned Kick/Snare `div=0` with clean backbeat), plus anchored **`LoFi Tokyo`** (`#3`) & **`Trip-Hop`** (`#38`) Motifs on Beat 1 (`rot = 0`).
+
 ## Sillage 1.9.6 (2026-12)
 
 - **Tight 1/8 Arcade Arpeggios on `Game Boss` & `Game Retro` (`sillage.c`):** Fixed `Game Boss` (`#22`) and `Game Retro` (`#27`) from `8/16` on 8th-notes (effectively slow 1/4 quarter-note arps) to crisp **`8/16` on 16th-notes = true driving 1/8 eighth-note arpeggios**, tuned `Game Quest` to `10/16`, and removed the hidden `+1` hit offset on `GAMES` so every curated rhythm plays exactly as written.
