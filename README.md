@@ -48,6 +48,30 @@ m-flasher flash web-sim/sillage-1.3.fwsc
 
 ---
 
-## License & Credits
+## License, Credits & Open-Source Attribution
 
-Licensed under **GPL-3.0-only** (see [LICENSE](LICENSE)). Built on the open-source FM-1 HAL, dual-drone engine, and `fm1-emu` ecosystem.
+**Sillage** is free and open-source software licensed under the **GNU General Public License v3.0 only (`GPL-3.0-only`)** — see [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md) for full file-by-file provenance and third-party license texts.
+
+### Direct Code Origins & Libraries
+
+| Component | Project & Author | License |
+| :--- | :--- | :--- |
+| **Base Firmware, Dual-Drone Engine, UI & Build System** | [Niagara Drift](https://github.com/evanyerburgh/niagara-drift) by Evan Yerburgh | GPL-3.0-only |
+| **FM-1 HAL, Bootloader, LCD/USB/Storage/OTA & Tools** | [Felucca](https://github.com/hugelton/Felucca) & [felucca-bsp](https://github.com/hugelton/felucca-bsp) by Leo Kuroshita (@kurogedelic, Hügelton Instruments) & Charles Vestal | GPL-3.0-only / MPL-2.0 |
+| **App Framework, Pressure Sensing, Safe Restore, Stack Checks & CPU1 Bring-Up** | [FoMni](https://github.com/charlesvestal/fm1-fomni), [X0X](https://github.com/charlesvestal/fm1-x0x), [MONK-1](https://github.com/charlesvestal/fm1-monk) / [Velo](https://github.com/charlesvestal/fm1-velocity), and [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (static stack tools by Henri David) | GPL-3.0-only / MPL-2.0 |
+| **Dual-Core CPU1 Audio Worker** | [Melodee](https://github.com/keremimo/melodee) by Kerem Kilic (Ellic Studio) | MPL-2.0 |
+| **Plaits Synth/Noise Engines, Rings Sympathetic Strings & `stmlib`** | [Mutable Instruments Eurorack](https://github.com/pichenettes/eurorack) & [stmlib](https://github.com/pichenettes/stmlib) by Émilie Gillet | MIT |
+| **Plaits DSP Performance Optimizations** | [JamesOS](https://github.com/aarongrando/JamesOS) by aarongrando | GPL-3.0-only |
+| **Stereo Delay & 8-Line Hadamard FDN Reverb Design** | [ChoralRootFM1](https://github.com/Quixotic7/ChoralRootFM1) by Quixotic7 | GPL-3.0-only |
+| **WebAssembly Hardware Simulator (`web-sim/`) & `fm1-live` Emulator** | [fm1-emu](https://github.com/joakimeriksson/fm1-emu) by Joakim Eriksson | Open Source |
+| **Build-Time AC79 Boot/Config Blobs** *(not committed in repo)* | [JieLi AC79 AIoT SDK](https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK) | Apache-2.0 |
+| **UI Fonts & Icons** | Barlow Semi Condensed (SIL OFL 1.1) · [Phosphor Icons](https://github.com/phosphor-icons/core) (MIT) | SIL OFL 1.1 / MIT |
+| **Sillage Engine (`sillage.h`, `sillage.c`), Analog 3, Harmonic Brain, 56 Worlds, Groove/Evolve, Mixer & Contextual Help** | Sillage by Damien (`gtredlink`) | GPL-3.0-only |
+
+### Community & Conceptual Inspirations *(ideas only — no code copied)*
+
+- **Aisling** — Inspiration for timed autonomous musical evolution (`Evolve` 10s–10min).
+- **JIANT FM** — Inspiration for 1-press live layer mutes (`GLO › Mixer`) and per-track expressive groove controls (`Accent`, `Ghost`, `Ratchet`, `Swing`).
+- **Groove OS** by Peter Gombos — Inspiration for running FM-1 firmwares directly in a web browser emulator.
+
+*M-VAVE and FM-1 are trademarks of their respective owners. Sillage is an independent community firmware and is not affiliated with or endorsed by M-VAVE.*
