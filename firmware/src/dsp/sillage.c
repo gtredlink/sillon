@@ -61,17 +61,17 @@ typedef struct {
 static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
     /* === 0..7: LO-FI (Nujabes / J Dilla / Lofi Girl: 72..88 BPM) === */
     {78, 1, 2, 2, 4, 52, 62, SIL_V_TAPE_PNO, 48, 64, 62, 1, 46, SIL_KIT_LOFI, 42, 45, 25,
-     {{16,5,0,1,82,0}, {16,3,0,0,90,0}, {16,2,4,0,85,0}, {16,5,1,0,62,0}, {12,3,2,1,52,0}}},
+     {{16,5,0,1,82,0}, {16,3,0,0,90,0}, {16,2,4,0,85,0}, {16,5,1,0,62,0}, {16,3,2,1,52,0}}},
     {84, 5, 3, 2, 0, 55, 60, SIL_V_LOFI, 52, 58, 52, 1, 48, SIL_KIT_LOFI, 46, 42, 20,
      {{16,6,0,1,84,0}, {16,4,0,0,92,0}, {16,2,4,0,90,0}, {16,7,0,0,66,0}, {16,3,3,1,48,0}}},
     {74, 0, 4, 4, 3, 44, 60, SIL_V_ORGAN, 42, 76, 68, 0, 42, SIL_KIT_JAZZ, 40, 52, 32,
      {{12,4,0,1,78,0}, {12,2,0,1,80,0}, {12,2,3,1,72,0}, {12,5,1,1,58,0}, {12,3,2,1,48,0}}},
     {82, 3, 2, 2, 4, 50, 62, SIL_V_MBOX, 54, 68, 64, 1, 44, SIL_KIT_LOFI, 44, 46, 28,
-     {{16,5,1,1,82,0}, {16,3,0,0,88,0}, {16,2,4,0,84,0}, {16,6,2,0,60,0}, {12,3,1,1,54,0}}},
+     {{16,5,1,1,82,0}, {16,3,0,0,88,0}, {16,2,4,0,84,0}, {16,6,2,0,60,0}, {16,3,1,1,54,0}}},
     {80, 5, 2, 2, 2, 48, 64, SIL_V_LOFI, 48, 66, 56, 1, 42, SIL_KIT_JAZZ, 46, 48, 26,
      {{16,6,0,1,82,0}, {16,3,0,0,84,0}, {16,2,4,0,80,0}, {16,6,1,0,62,0}, {16,3,2,1,50,0}}},
     {72, 1, 4, 4, 3, 40, 62, SIL_V_TAPE_PNO, 40, 78, 72, 0, 40, SIL_KIT_LOFI, 36, 54, 34,
-     {{16,4,0,1,78,0}, {16,2,0,0,84,0}, {16,2,4,0,78,0}, {16,5,2,0,54,0}, {12,2,3,1,46,0}}},
+     {{16,4,0,1,78,0}, {16,2,0,0,84,0}, {16,2,4,0,78,0}, {16,5,2,0,54,0}, {16,2,3,1,46,0}}},
     {78, 4, 2, 2, 4, 54, 64, SIL_V_ORGAN, 50, 70, 58, 0, 46, SIL_KIT_JAZZ, 48, 52, 24,
      {{12,5,0,1,84,0}, {12,3,0,0,88,0}, {12,2,3,0,84,0}, {12,6,1,0,66,0}, {12,3,2,1,54,0}}},
     {88, 4, 1, 2, 0, 65, 62, SIL_V_ANALOG3, 54, 62, 38, 0, 52, SIL_KIT_808, 56, 68, 20,
@@ -85,7 +85,7 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
     {62, 7, 5, 4, 3, 40, 62, SIL_V_MBOX, 48, 88, 88, 1, 38, SIL_KIT_CINE, 34, 76, 74,
      {{12,5,0,1,84,0}, {12,2,0,1,78,0}, {12,1,6,1,58,0}, {12,4,2,1,44,0}, {12,3,1,1,62,0}}},
     {74, 7, 5, 4, 4, 46, 60, SIL_V_BOWED, 46, 74, 76, 0, 42, SIL_KIT_JAZZ, 44, 56, 48,
-     {{16,5,0,1,84,0}, {16,3,0,0,82,0}, {16,3,4,0,76,0}, {16,6,2,0,60,0}, {12,2,3,1,50,0}}},
+     {{16,5,0,1,84,0}, {16,3,0,0,82,0}, {16,3,4,0,76,0}, {16,6,2,0,60,0}, {16,2,3,1,50,0}}},
     /* Cine SciFi: Blade Runner / Vangelis atmospheric analog brass + deep cinematic pulse */
     {66, 1, 4, 4, 3, 52, 64, SIL_V_ANALOG3, 52, 82, 86, 0, 36, SIL_KIT_CINE, 38, 64, 62,
      {{16,5,0,1,86,0}, {16,2,0,1,84,0}, {16,1,8,1,72,0}, {16,4,2,1,44,0}, {16,3,2,1,54,0}}},
@@ -94,25 +94,25 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
     {92, 7, 5, 4, 5, 60, 64, SIL_V_HARP, 62, 66, 68, 1, 46, SIL_KIT_OST, 54, 50, 46,
      {{12,5,0,1,88,0}, {12,4,0,0,90,0}, {12,2,3,0,84,0}, {12,6,1,0,66,0}, {12,4,2,0,70,0}}},
     {96, 0, 6, 4, 5, 76, 66, SIL_V_BOWED, 64, 78, 74, 1, 48, SIL_KIT_CINE, 54, 70, 52,
-     {{16,6,0,1,92,0}, {16,4,0,0,94,0}, {16,3,4,0,86,0}, {16,7,0,0,66,0}, {12,4,2,1,70,0}}},
+     {{16,6,0,1,92,0}, {16,4,0,0,94,0}, {16,3,4,0,86,0}, {16,7,0,0,66,0}, {16,4,2,1,70,0}}},
 
     /* === 16..23: GAMES (Zelda / Celeste / Chrono Trigger / Cyberpunk / Hisaishi — whistleable leads!) === */
     {104, 0, 6, 4, 4, 68, 54, SIL_V_HARP, 60, 64, 58, 0, 50, SIL_KIT_OST, 54, 52, 36,
-     {{16,8,0,1,92,0}, {16,4,0,0,92,0}, {16,2,4,0,85,0}, {16,7,0,0,70,0}, {12,4,1,0,68,0}}},
+     {{16,8,0,1,92,0}, {16,4,0,0,92,0}, {16,2,4,0,85,0}, {16,7,0,0,70,0}, {16,4,1,0,68,0}}},
     {136, 7, 5, 4, 1, 86, 62, SIL_V_ANALOG3, 74, 40, 36, 0, 50, SIL_KIT_CHIP, 66, 46, 24,
-     {{16,8,0,1,95,0}, {16,6,0,0,96,0}, {16,4,4,0,92,0}, {16,10,0,0,78,0}, {14,5,1,0,74,0}}},
+     {{16,8,0,1,95,0}, {16,6,0,0,96,0}, {16,4,4,0,92,0}, {16,10,0,0,78,0}, {16,4,1,0,74,0}}},
     {96, 2, 3, 4, 2, 52, 62, SIL_V_MBOX, 64, 68, 64, 2, 38, SIL_KIT_JAZZ, 54, 50, 34,
-     {{16,6,0,1,90,0}, {16,3,0,0,80,0}, {16,2,4,0,76,0}, {16,6,1,0,60,0}, {12,4,2,1,62,0}}},
+     {{16,6,0,1,90,0}, {16,3,0,0,80,0}, {16,2,4,0,76,0}, {16,6,1,0,60,0}, {16,3,2,1,62,0}}},
     {68, 0, 5, 4, 3, 36, 60, SIL_V_BELL, 50, 86, 88, 1, 40, SIL_KIT_CINE, 36, 78, 72,
-     {{16,5,0,1,84,0}, {16,2,0,1,78,0}, {16,1,7,1,58,0}, {16,3,2,1,44,0}, {13,3,1,1,62,0}}},
+     {{16,5,0,1,84,0}, {16,2,0,1,78,0}, {16,1,7,1,58,0}, {16,3,2,1,44,0}, {16,3,1,1,62,0}}},
     {116, 1, 1, 4, 0, 74, 62, SIL_V_ANALOG3, 68, 50, 52, 0, 46, SIL_KIT_808, 60, 48, 34,
      {{16,7,0,1,92,0}, {16,4,0,0,100,0}, {16,2,4,0,100,0}, {16,8,0,0,90,0}, {16,2,4,0,65,0}}},
     {76, 2, 3, 4, 2, 46, 64, SIL_V_MBOX, 62, 76, 76, 2, 36, SIL_KIT_JAZZ, 52, 58, 38,
      {{12,6,0,1,90,0}, {12,2,0,1,76,0}, {12,2,3,1,70,0}, {12,5,1,1,58,0}, {12,3,2,1,54,0}}},
     {124, 1, 1, 4, 1, 72, 60, SIL_V_CHIP, 60, 50, 40, 0, 48, SIL_KIT_CHIP, 60, 46, 24,
-     {{16,7,0,1,92,0}, {16,4,0,0,94,0}, {16,2,4,0,90,0}, {16,8,0,0,74,0}, {16,5,2,0,70,0}}},
+     {{16,7,0,1,92,0}, {16,4,0,0,94,0}, {16,2,4,0,90,0}, {16,8,0,0,74,0}, {16,4,2,0,70,0}}},
     {96, 0, 5, 4, 0, 52, 60, SIL_V_SUBBASS, 46, 56, 54, -1, 44, SIL_KIT_MICRO, 52, 40, 42,
-     {{16,6,0,1,88,0}, {16,3,0,0,86,0}, {16,2,6,0,74,0}, {16,8,1,0,62,0}, {13,3,2,0,58,0}}},
+     {{16,6,0,1,88,0}, {16,3,0,0,86,0}, {16,2,6,0,74,0}, {16,8,1,0,62,0}, {16,3,2,0,58,0}}},
 
     /* === 24..31: AMBIENT (Eno / Stars of the Lid / Silvestri The Abyss / Dub / Afrobeat / Aphex) === */
     {58, 3, 4, 8, 3, 28, 60, SIL_V_GLASS, 50, 92, 90, 1, 24, SIL_KIT_MICRO, 48, 38, 72,
@@ -137,15 +137,15 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
     {106, 0, 1, 2, 0, 74, 64, SIL_V_ANALOG3, 66, 54, 54, 0, 48, SIL_KIT_808, 60, 56, 36,
      {{16,8,0,0,92,0}, {16,4,0,0,96,0}, {16,2,4,0,92,0}, {16,8,1,0,72,0}, {16,3,2,1,58,0}}},
     {110, 1, 0, 4, 1, 64, 64, SIL_V_ANALOG3, 58, 58, 72, 0, 36, SIL_KIT_808, 48, 52, 54,
-     {{16,11,0,0,90,0}, {16,2,0,1,80,0}, {16,2,4,1,66,0}, {16,6,0,0,58,0}, {12,3,1,1,52,0}}},
+     {{16,11,0,0,90,0}, {16,2,0,1,80,0}, {16,2,4,1,66,0}, {16,6,0,0,58,0}, {16,3,1,1,52,0}}},
     {78, 0, 5, 4, 4, 56, 60, SIL_V_LOFI, 42, 66, 72, 0, 48, SIL_KIT_LOFI, 40, 56, 46,
      {{16,4,1,1,80,0}, {16,3,0,0,92,0}, {16,2,4,0,88,0}, {16,6,1,0,60,0}, {16,3,3,1,54,0}}},
     {92, 1, 4, 4, 2, 58, 62, SIL_V_ORGAN, 50, 72, 68, 0, 44, SIL_KIT_DUB, 48, 52, 44,
-     {{16,6,0,1,84,0}, {16,3,0,0,90,0}, {16,2,4,0,84,0}, {16,7,1,0,64,0}, {12,4,2,1,60,0}}},
+     {{16,6,0,1,84,0}, {16,3,0,0,90,0}, {16,2,4,0,84,0}, {16,7,1,0,64,0}, {16,4,2,1,60,0}}},
     {98, 2, 3, 4, 5, 52, 64, SIL_V_BOWED, 60, 82, 82, 1, 40, SIL_KIT_JAZZ, 54, 62, 54,
-     {{16,6,0,1,86,0}, {16,3,0,0,82,0}, {16,2,4,0,76,0}, {16,7,0,0,60,0}, {12,3,1,1,54,0}}},
+     {{16,6,0,1,86,0}, {16,3,0,0,82,0}, {16,2,4,0,76,0}, {16,7,0,0,60,0}, {16,3,1,1,54,0}}},
     {74, 5, 2, 4, 3, 42, 62, SIL_V_LOFI, 42, 80, 82, 0, 40, SIL_KIT_JAZZ, 38, 60, 52,
-     {{16,5,0,1,80,0}, {16,2,0,0,84,0}, {16,2,4,0,78,0}, {16,5,2,0,56,0}, {12,3,1,1,52,0}}},
+     {{16,5,0,1,80,0}, {16,2,0,0,84,0}, {16,2,4,0,78,0}, {16,5,2,0,56,0}, {16,3,1,1,52,0}}},
     {122, 1, 0, 4, 0, 72, 64, SIL_V_ANALOG3, 62, 48, 52, 0, 48, SIL_KIT_LOFI, 58, 44, 32,
      {{16,8,0,0,90,0}, {16,4,0,0,96,0}, {16,4,2,0,90,0}, {16,8,0,0,76,0}, {16,4,1,0,58,0}}},
     {124, 0, 1, 2, 1, 78, 64, SIL_V_ANALOG3, 72, 44, 48, -1, 48, SIL_KIT_808, 62, 62, 28,
@@ -153,11 +153,11 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
 
     /* === 40..47: WORLD (Wardruna / Celtic / Desert / Gamelan / Jobim Bossa / Balkan / Tibetan) === */
     {64, 0, 4, 4, 5, 44, 62, SIL_V_BOWED, 48, 86, 84, 0, 44, SIL_KIT_CINE, 36, 78, 62,
-     {{12,4,0,3,80,0}, {16,2,0,1,88,0}, {16,1,8,1,68,0}, {16,3,2,1,44,0}, {12,3,1,1,62,0}}},
+     {{16,4,0,3,80,0}, {16,2,0,1,88,0}, {16,1,8,1,68,0}, {16,3,2,1,44,0}, {16,3,1,1,62,0}}},
     {92, 1, 1, 2, 2, 58, 64, SIL_V_HARP, 62, 68, 62, 1, 44, SIL_KIT_OST, 54, 54, 42,
      {{12,7,0,1,88,0}, {12,3,0,0,88,0}, {12,2,3,0,80,0}, {12,6,1,0,64,0}, {12,4,2,1,66,0}}},
     {96, 7, 5, 4, 3, 62, 62, SIL_V_HARP, 60, 62, 64, 1, 46, SIL_KIT_OST, 56, 52, 46,
-     {{16,6,0,1,86,0}, {16,4,0,0,90,0}, {16,3,3,0,82,0}, {16,7,1,0,66,0}, {12,5,2,0,70,0}}},
+     {{16,6,0,1,86,0}, {16,4,0,0,90,0}, {16,3,3,0,82,0}, {16,7,1,0,66,0}, {16,4,2,0,70,0}}},
     {102, 3, 0, 4, 1, 64, 62, SIL_V_BELL, 66, 68, 66, 1, 44, SIL_KIT_OST, 60, 62, 48,
      {{16,7,0,0,88,0}, {16,3,0,1,82,0}, {12,4,1,0,76,0}, {16,7,2,0,64,0}, {12,7,0,0,80,0}}},
     {116, 5, 2, 2, 4, 56, 62, SIL_V_TAPE_PNO, 56, 64, 54, 1, 42, SIL_KIT_JAZZ, 54, 48, 30,
@@ -486,9 +486,9 @@ static sil_mvoice_t mvoice[SIL_MV];
 static uint8_t mvoice_rr = 0;
 static sil_pvoice_t pvoice[4];
 
-/* Dedicated ChoralRoot-style Chord-Locked Bass Voice (~36 bytes RAM, tight low end synced to melody!) */
+/* Dedicated ChoralRoot-style Chord-Locked Bass Voice (~40 bytes RAM, tight low end locked to Kick!) */
 typedef struct {
-    float ph, freq, env, fenv, lp, vel, dec_c;
+    float ph, freq, env, fenv, atk, lp, vel, dec_c;
     uint8_t active;
 } sil_bass_t;
 static sil_bass_t bvoice;
@@ -592,18 +592,19 @@ static void start_motif_note(int midi_note, float vel)
 
 static void start_bass_note(int midi_note, float vel, float dec_s)
 {
-    /* Keep dedicated bass in warm, punchy register C2..E3 (MIDI 36..52) */
+    /* Keep dedicated bass strictly in tight sub/bass register C2..C3 (MIDI 36..48) below Drones & Lead! */
     while (midi_note < 36) midi_note += 12;
-    while (midi_note > 52) midi_note -= 12;
+    while (midi_note > 48) midi_note -= 12;
     bvoice.freq = sil_midi_hz((float)midi_note);
     if (!bvoice.active) {
         bvoice.ph = 0.0f;
         bvoice.lp = 0.0f;
     }
+    bvoice.atk = 0.0f; /* 6 ms soft attack = natural micro-sidechain letting Kick transient punch through! */
     bvoice.env = 1.0f;
-    bvoice.fenv = 0.40f + 0.60f * fm_clampf(vel, 0.15f, 1.0f);
+    bvoice.fenv = 0.38f + 0.62f * fm_clampf(vel, 0.15f, 1.0f);
     bvoice.vel = fm_clampf(vel, 0.15f, 1.0f);
-    bvoice.dec_c = fm_exp2f(-1.4427f / (fm_clampf(dec_s, 0.12f, 2.2f) * DR_SR));
+    bvoice.dec_c = fm_exp2f(-1.4427f / (fm_clampf(dec_s, 0.14f, 2.2f) * DR_SR));
     bvoice.active = 1;
 }
 
@@ -2253,12 +2254,30 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                             float mgate = 1.0f;
                             deg = pick_motif_degree(st, t->seed, &vel, &mgate);
                             int root = (int)(root_midi + 0.5f) + (int)sil.m_oct * 12;
+                            int mnote = sil_scale_note(root, sil.scale, deg);
+                            /* Orchestral register separation: on rhythmic/melodic Worlds where the dedicated
+                             * Bass (C2..C3) & Drones (D3..A3) hold the low-mid, keep the Lead singing cleanly
+                             * above A3 (MIDI 57+) unless Sub Bass is explicitly chosen! */
+                            if (scat != 3 && scat != 6 && sil.m_voice != SIL_V_SUBBASS && sil.m_oct >= 0) {
+                                while (mnote < 57) mnote += 12;
+                                while (mnote > 84) mnote -= 12;
+                            }
                             next_dec_mul = mgate;
-                            start_motif_note(sil_scale_note(root, sil.scale, deg), vel);
+                            start_motif_note(mnote, vel);
                             next_dec_mul = 1.0f;
                         } else {
                             deg = (int)((sil_rand(&srng) ^ t->seed) % 7u);
                             start_perc_hit(i, deg, vel);
+                            /* Kick <-> Bass Pocket Lock: whenever Kick hits on rhythmic/melodic Worlds,
+                             * lock the dedicated Chord-Root Bass right onto the Kick with soft 6 ms attack! */
+                            if (i == SIL_TR_KICK && scat != 3 && scat != 6 &&
+                                sil.m_level > 0 && !(sil.lay_mute & (1u << SIL_LAY_SYNTH)) &&
+                                !((dir_mute | dir_rest) & DM_SYNTH) && sil.user_mode == 0) {
+                                float b_dec = (scat == 1) ? 1.50f : (scat == 0 || scat == 5 ? 0.62f : 0.36f);
+                                int b_root = (int)(root_midi + 0.5f) - 12;
+                                start_bass_note(sil_scale_note(b_root, sil.scale, (int)sil.chord_deg),
+                                                st == 0 ? 0.84f : 0.72f, b_dec);
+                            }
                         }
 
                         /* Ratchet roll check on main hits */
@@ -2269,30 +2288,25 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                         }
                     }
                 }
-                /* Dedicated ChoralRoot-style Chord-Locked Bass Voice on non-Ambient/Focus Worlds:
-                 * locks the exact active chord root underneath the arpeggiated melody with zero clash! */
-                if (i == SIL_TR_MOTIF && scat != 3 && scat != 6 && sil.m_level > 0 && sil.user_mode == 0) {
-                    int b_trig = 0, b_oct = 0;
-                    float b_vel = 0.72f, b_dec = 0.45f;
-                    if (st == 0) {
-                        b_trig = 1;
-                        b_vel = (scat == 1) ? 0.68f : 0.84f;
-                        b_dec = (scat == 1) ? 1.65f : (scat == 0 || scat == 5 ? 0.68f : 0.36f);
-                    } else if (scat == 4 || scat == 2) { /* Electro / Games: driving root + octave pickup */
-                        if ((st & 3) == 0) { b_trig = 1; b_vel = 0.74f; b_dec = 0.32f; }
-                        else if ((len == 16 && (st == 6 || st == 14)) || (len == 12 && (st == 3 || st == 9))) {
-                            b_trig = 1; b_oct = 12; b_vel = 0.56f; b_dec = 0.22f;
-                        }
-                    } else if (scat == 0 || scat == 5) { /* Lo-Fi / World: warm pocket root + syncopated pickup */
-                        if ((len == 16 && (st == 6 || st == 10)) || (len == 12 && st == 6)) {
-                            b_trig = 1; b_vel = 0.62f; b_dec = 0.52f;
-                        }
-                    } else if (scat == 1 && st == (len >> 1)) { /* Cinema: sustained half-bar contrabass */
-                        b_trig = 1; b_vel = 0.58f; b_dec = 1.45f;
-                    }
-                    if (b_trig) {
-                        int b_root = (int)(root_midi + 0.5f) - 12 + b_oct;
-                        start_bass_note(sil_scale_note(b_root, sil.scale, (int)sil.chord_deg), b_vel, b_dec);
+                /* Kick-off / Break Fallback Bass & Electro/Games Octave Pickup:
+                 * Beat 1 always gets the chord root even when Kick is muted (breaks/Cinema);
+                 * Electro/Games add a tight octave pickup on off-beats of the Kick grid! */
+                if (scat != 3 && scat != 6 && sil.m_level > 0 && sil.user_mode == 0 &&
+                    !(sil.lay_mute & (1u << SIL_LAY_SYNTH)) && !((dir_mute | dir_rest) & DM_SYNTH)) {
+                    if (i == SIL_TR_MOTIF && st == 0 &&
+                        (sil.tr[SIL_TR_KICK].mute || (sil.lay_mute & (1u << SIL_LAY_DRUMS)) || ((dir_mute | dir_rest) & DM_DRUMS))) {
+                        int b_root = (int)(root_midi + 0.5f) - 12;
+                        float b_dec = (scat == 1) ? 1.65f : 0.72f;
+                        start_bass_note(sil_scale_note(b_root, sil.scale, (int)sil.chord_deg), 0.76f, b_dec);
+                    } else if (i == SIL_TR_KICK && !is_hit && scat == 4 && len == 16 && (st & 1) == 0) {
+                        /* Synthwave / Electro driving 8th-note pulsing bass between Kicks! */
+                        int b_root = (int)(root_midi + 0.5f) - 12;
+                        start_bass_note(sil_scale_note(b_root, sil.scale, (int)sil.chord_deg), 0.58f, 0.20f);
+                    } else if (i == SIL_TR_KICK && !is_hit && scat == 2 &&
+                               ((len == 16 && (st == 6 || st == 14)) || (len == 12 && (st == 3 || st == 9)))) {
+                        /* Games: crisp syncopated octave-up bass pickup */
+                        int b_root = (int)(root_midi + 0.5f);
+                        start_bass_note(sil_scale_note(b_root, sil.scale, (int)sil.chord_deg), 0.54f, 0.22f);
                     }
                 }
                 /* AUTO ARP fills long Motif rests only on sparse phrases (<= 4 hits) so it never steals
@@ -2786,17 +2800,21 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
             }
         }
 
-        /* Dedicated Chord-Locked Bass Voice (tight warm sub+analog lowpass, mostly dry so low end never muddies) */
+        /* Dedicated Chord-Locked Bass Voice (6 ms micro-sidechain attack, tight warm sub+analog LP) */
         float bl = 0.0f;
         if (bvoice.active && bp->m_lvl > 0.0001f) {
+            if (bvoice.atk < 1.0f) {
+                bvoice.atk += (1.0f / (0.006f * DR_SR));
+                if (bvoice.atk > 1.0f) bvoice.atk = 1.0f;
+            }
             bvoice.ph += bvoice.freq * (1.0f / DR_SR);
             if (bvoice.ph >= 1.0f) bvoice.ph -= 1.0f;
             float sub = sil_sin1(bvoice.ph);
             float saw = 2.0f * bvoice.ph - 1.0f;
-            float raw = 0.72f * sub + 0.28f * saw;
-            float bfc = 0.055f + 0.16f * bvoice.fenv;
+            float raw = 0.74f * sub + 0.26f * saw;
+            float bfc = 0.052f + 0.15f * bvoice.fenv;
             bvoice.lp += bfc * (raw - bvoice.lp);
-            bl = sil_tanh_fast(bvoice.lp * 1.35f) * bvoice.env * bvoice.vel * bp->m_lvl * 0.92f;
+            bl = sil_tanh_fast(bvoice.lp * 1.32f) * bvoice.atk * bvoice.env * bvoice.vel * bp->m_lvl * 0.90f;
             bvoice.env *= bvoice.dec_c;
             bvoice.fenv *= 0.9994f;
             if (bvoice.env < 0.0008f) bvoice.active = 0;

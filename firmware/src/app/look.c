@@ -3397,15 +3397,15 @@ static __attribute__((noinline)) void lk_pic_sil_director(void)
     const uint8_t len = sil_dir_len(sec);
     const uint8_t nxt = sil_dir_next();
 
-    /* 1. Hero Section Card (y = 3..45) */
+    /* 1. Hero Section Card (y = 3..45) — uses FONT_U2 everywhere (full ASCII: upper, lower, digits, signs) */
     cv_round(8, 3, 224, 42, 5, LK_BAND);
     {
         /* Top-left: Form badge + Current Section */
         const char *fn = SIL_FORM_NAME[sil.form < SIL_NFORMS ? sil.form : 0];
         const char *sn = SIL_SEC_NAME[typ < SIL_NSECT ? typ : 0];
-        int32_t fw = text_w(&FONT_U3, fn) + 10;
-        cv_round(14, 9, fw, 16, 3, sil.form ? LK_GOLD : LK_RULE);
-        cv_text(19, 10, &FONT_U3, fn, sil.form ? LK_BG : LK_LABEL);
+        int32_t fw = text_w(&FONT_U2, fn) + 10;
+        cv_round(14, 8, fw, 17, 3, sil.form ? LK_GOLD : LK_RULE);
+        cv_text(19, 9, &FONT_U2, fn, sil.form ? LK_BG : LK_LABEL);
         cv_text(14 + fw + 6, 7, &FONT_U1, sn, sil.form ? LK_WHITE : LK_UNLIT);
 
         /* Top-right: NEXT section + BAR X/Y */
@@ -3413,7 +3413,7 @@ static __attribute__((noinline)) void lk_pic_sil_director(void)
         char *q = scopy(nb, "> ");
         scopy(q, SIL_SEC_NAME[nxt < SIL_NSECT ? nxt : 0]);
         int32_t nw = text_w(&FONT_U2, nb);
-        cv_text(224 - nw, 7, &FONT_U2, nb, LK_DRONE[1]);
+        cv_text(224 - nw, 6, &FONT_U2, nb, LK_DRONE[1]);
 
         q = scopy(bb, "BAR ");
         sil_fmt_int(n1, (int)sil.dir_bar + 1);
@@ -3421,8 +3421,8 @@ static __attribute__((noinline)) void lk_pic_sil_director(void)
         q = scopy(q, n1);
         *q++ = '/';
         scopy(q, n2);
-        int32_t bw = text_w(&FONT_U3, bb);
-        cv_text(224 - bw, 22, &FONT_U3, bb, LK_LABEL);
+        int32_t bw = text_w(&FONT_U2, bb);
+        cv_text(224 - bw, 20, &FONT_U2, bb, LK_LABEL);
     }
     /* Smooth section progress bar at bottom of hero card */
     cv_round(14, 36, 212, 4, 2, LK_RULE);
@@ -3432,31 +3432,31 @@ static __attribute__((noinline)) void lk_pic_sil_director(void)
         if (w > 2) cv_round(14, 36, w, 4, 2, sil.form ? LK_GOLD : LK_UNLIT);
     }
 
-    /* 2. Status Pills Row (y = 49..65): AUTO ARP toggle (TOP7) + VARIATION dosage (SEL+K4) */
-    cv_round(8, 49, 108, 16, 3, LK_BAND);
-    cv_text(15, 50, &FONT_U3, "AUTO ARP", LK_LABEL);
-    cv_text(74, 50, &FONT_U3, sil.auto_arp ? "ON" : "OFF", sil.auto_arp ? LK_GOLD : LK_UNLIT);
+    /* 2. Status Pills Row (y = 49..66): AUTO ARP toggle (TOP7) + VARIATION dosage (SEL+K4) */
+    cv_round(8, 49, 108, 17, 3, LK_BAND);
+    cv_text(14, 50, &FONT_U2, "AUTO ARP", LK_LABEL);
+    cv_text(82, 50, &FONT_U2, sil.auto_arp ? "ON" : "OFF", sil.auto_arp ? LK_GOLD : LK_UNLIT);
 
-    cv_round(124, 49, 108, 16, 3, LK_BAND);
+    cv_round(124, 49, 108, 17, 3, LK_BAND);
     {
         char vb[8];
         sil_fmt_int(vb, (int)sil.motif_var);
         char *q = vb; while (*q) q++; *q++ = '%'; *q = 0;
-        cv_text(131, 50, &FONT_U3, "VARIATION", LK_LABEL);
-        int32_t vw = text_w(&FONT_U3, vb);
-        cv_text(225 - vw, 50, &FONT_U3, vb, LK_DRONE[0]);
+        cv_text(130, 50, &FONT_U2, "VAR", LK_LABEL);
+        int32_t vw = text_w(&FONT_U2, vb);
+        cv_text(226 - vw, 50, &FONT_U2, vb, LK_DRONE[0]);
     }
 
-    /* 3. Bipolar Center-Zero Bias Meters (2x2 clean grid, y = 69..107, zero overlap!) */
-    static const char *const BN[4] = {"ENRGY", "DRUMS", "SYNTH", "MELOD"};
+    /* 3. Bipolar Center-Zero Bias Meters (2x2 clean grid, y = 70..106, zero overlap!) */
+    static const char *const BN[4] = {"ENG", "DRM", "SYN", "MEL"};
     int bv[4] = {sil.dir_energy, sil.dir_drum, sil.dir_synth, sil.dir_mel};
     const uint16_t bc[4] = {LK_GOLD, LK_DRONE[1], LK_DRONE[0], LK_WHITE};
     for (int i = 0; i < 4; i++) {
         int col = i & 1, row = i >> 1;
         int x = 8 + col * 116, y = 70 + row * 19;
-        cv_text(x, y, &FONT_U3, BN[i], bc[i]);
-        /* Bipolar track (x+36..x+82, width 46, center tick at x+59) */
-        int bx = x + 37, bw_tot = 44, mid = bx + bw_tot / 2;
+        cv_text(x, y, &FONT_U2, BN[i], bc[i]);
+        /* Bipolar track (x+30..x+76, width 46, center tick at x+53) */
+        int bx = x + 31, bw_tot = 46, mid = bx + bw_tot / 2;
         cv_round(bx, y + 4, bw_tot, 6, 2, LK_RULE);
         cv_rect(mid, y + 2, 1, 10, LK_LABEL);
         int v = bv[i];
@@ -3472,15 +3472,13 @@ static __attribute__((noinline)) void lk_pic_sil_director(void)
         char n[8];
         if (v > 0) { n[0] = '+'; sil_fmt_int(n + 1, v); }
         else sil_fmt_int(n, v);
-        int32_t nw = text_w(&FONT_U3, n);
-        cv_text(x + 108 - nw, y, &FONT_U3, n, v == 0 ? LK_LABEL : LK_WHITE);
+        int32_t nw = text_w(&FONT_U2, n);
+        cv_text(x + 108 - nw, y, &FONT_U2, n, v == 0 ? LK_LABEL : LK_WHITE);
     }
 
-    /* 4. Compact Footer Shortcut Hint (y = 110) */
+    /* 4. Compact Footer Shortcut Hint (y = 109) */
     if (sil.show_manual)
-        text_c(120, 110, &FONT_U3,
-               sil.lang ? "TOP7:AutoArp · SEL+K3:Syn · SEL+K4:Var" : "TOP7:AutoArp · SEL+K3:Syn · SEL+K4:Var",
-               LK_LABEL);
+        text_c(120, 109, &FONT_U2, "TOP7:Arp · SEL+K3:Syn · K4:Var", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_user(void)

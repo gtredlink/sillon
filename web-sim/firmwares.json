@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.19",
+      "version": "1.8.20",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.19 — ChoralRoot-inspired Chord-Locked Bass & Arpeggiator Melodic Engine (100% consonant active-% gate), deterministic Games/Electro drums (clean Game Cyber 808), redesigned HOME 3/3 Director (AUTO ARP / VAR pills & bipolar meters), User Seq and 1M reproducible seeds.",
+      "about": "Sillage v1.8.20 — Studio arrangement cohesion: Kick<->Bass pocket lock + 6ms micro-sidechain, 3-tier register separation (Bass C2..C3 / velvety Drones / Lead A3..A5), 4/4 metric alignment, ChoralRoot chord-locked arp melodies & crystal-clear HOME 3/3 Director.",
       "package": "./sillage-current.fwsc"
     }
   ]

@@ -1,5 +1,13 @@
 # Changelog
 
+## Sillage 1.8.20 (2026-12)
+
+- **Studio Arrangement Cohesion (Lead / Bass / Drums / Drones) (`sillage.c`, `ui.c`):**
+  - **Kick ↔ Bass Pocket Lock + 6 ms Micro-Sidechain:** On all rhythmic/melodic Worlds, the dedicated Chord-Root Bass now locks directly onto the Kick hits with a soft 6 ms attack (letting the Kick transient punch through cleanly), driving 8th-note Synthwave/Electro pulsing bass between kicks, and Beat-1 fallback when drums are muted.
+  - **3-Tier Orchestral Register Separation:** Strictly separates Bass (`C2..C3`), velvety Drones (`D3..A3`, warmer cutoff on Games/Electro), and singing Lead (`A3..A5`, MIDI 57+ unless `Sub Bass` is chosen) so instruments never fight in the same octave.
+  - **4/4 Metric Alignment:** Aligned `Perc` track lengths to `16` on all 4/4 grooves (eliminating accidental 12/13/14-step polyrhythmic drift on Lo-Fi, Cinema, Games, Electro, and World, while preserving 6/8 waltzes, Balkan 7/8, and IDM Glitch).
+- **`HOME 3/3 › Director` Font Fix (`look.c`):** Replaced `FONT_U3` (uppercase-only) with `FONT_U2` (full ASCII) across the Director screen so `Arc 2m`, `Arc 5m`, `BAR X/Y`, `VAR %`, and signed bias numbers render crystal-clear with zero garbled glyphs.
+
 ## Sillage 1.8.19 (2026-12)
 
 - **ChoralRoot-Inspired Chord-Locked Bass & Arpeggiator Melodic Engine (`sillage.c`):**

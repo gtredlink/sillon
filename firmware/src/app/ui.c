@@ -1575,12 +1575,12 @@ static void sil_apply_world_now(int pr)
         {32, 20, 36, 28, 12, 18, 12, 78, 310, 270, 110, 52, 58, 42, 10, 3, 22, 36, 0, 34, 46, 68},
         /* 1: CINEMA — rich orchestral / Vangelis strings & brass bed + Cathedral */
         {64, 54, 56, 50, 14,  6,  5, 62, 420, 380, 160, 22, 14, 52, 18, 1, 26, 46, 2, 58, 76, 38},
-        /* 2: GAMES — clean subtle synth pad behind crisp melodies & drums */
-        {78, 66, 30, 24, 12,  0,  0, 50, 400, 350, 160, 10,  4, 16,  8, 0, 22, 38, 1, 32, 48, 34},
+        /* 2: GAMES — velvety warm pad tucked cleanly between Bass and bright Lead */
+        {78, 66, 28, 22, 10,  0,  0, 50, 340, 300, 140, 10,  4, 16,  8, 0, 22, 38, 1, 32, 48, 34},
         /* 3: AMBIENT — silky ethereal sine/tri pads as the centerpiece + Chorus hall */
         {12, 24, 64, 58,  6, 12, 14, 52, 400, 440, 150, 18, 20, 65, 24, 3, 34, 56, 3, 66, 84, 30},
-        /* 4: ELECTRO — tight warm analog bed letting Analog 3 bass/arp & 808 punch through */
-        {70, 82, 34, 26, 16,  2,  0, 42, 380, 340, 220, 24, 14, 22, 14, 2, 26, 46, 1, 38, 54, 48},
+        /* 4: ELECTRO — velvety analog bed letting Kick+Bass & Lead shine with zero mud */
+        {70, 82, 30, 24, 14,  2,  0, 42, 330, 295, 190, 22, 14, 22, 14, 2, 26, 46, 1, 38, 54, 48},
         /* 5: WORLD — warm organic tanpura/reed drone + Cathedral */
         {45, 38, 44, 36, 12,  8,  6, 62, 440, 400, 190, 24, 14, 48, 16, 3, 20, 36, 2, 50, 68, 44},
         /* 6: FOCUS — velvety dark meditative pillow + gentle Cathedral */
