@@ -1,5 +1,11 @@
 # Changelog
 
+## Sillage 1.9.8 (2026-12)
+
+- **Bar-Locked Motif Phase Resync on `SYNTH PRESENCE` (0.5× / 1× / 2×) & Manual Arp → Auto Return (`sillage.c`):**
+  - Returning from Manual Arp (`arp_mode != OFF` held/latched) back to Auto mode now immediately clears the 2.5 s takeover delay, restores `SYNTH PRESENCE` (`mel_density`) cleanly to its default **`50`**, and snaps the Motif phase & step straight back onto `bar_phase`.
+  - Crossing the `2×` (`≥ 76%`) or `0.5×` (`≤ 20%`) speed thresholds on `HOME 2/3 › Layers` now resynchronizes `tr_phase[MOTIF]` and `step` directly from `bar_phase` to the millisecond — doubling note frequency stays 100 % locked onto the Drums without ever needing to dial down to `0` first!
+
 ## Sillage 1.9.7 (2026-12)
 
 - **64-World Drum & Downbeat Coherence Audit (`sillage.c`):** Fixed Snare-on-Beat-1 / overcrowded drum pockets on **`Game Boss`** (`#22`: Kick `4/16`, Snare backbeat `2/16 rot=4`, Hat `8/16`, Perc `3/16`), **`Cine Actn`** (`#16`: Kick `4/16`, Snare `2/16 rot=4`), **`Krautrock`** (`#42`: motorik Snare `2/16 rot=4`), and **`Gamelan`** (`#50`: aligned Kick/Snare `div=0` with clean backbeat), plus anchored **`LoFi Tokyo`** (`#3`) & **`Trip-Hop`** (`#38`) Motifs on Beat 1 (`rot = 0`).

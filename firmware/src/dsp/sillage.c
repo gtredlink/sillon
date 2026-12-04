@@ -818,7 +818,7 @@ void sil_sanitize(void)
     if (sil.arp_accent > 100) sil.arp_accent = 45;
     if (sil.arp_voicing >= SIL_NVOICINGS) sil.arp_voicing = 1;
     sil.lay_mute &= (1u << SIL_NLAYERS) - 1u;
-    if (sil.mel_density > 100) sil.mel_density = 45;
+    if (sil.mel_density > 100) sil.mel_density = 50;
     if (sil.drum_density > 100) sil.drum_density = 50;
     if (sil.evo_timer >= SIL_NEVOTIMERS) sil.evo_timer = 0;
     if (sil.evo_mel > 100) sil.evo_mel = 40;
@@ -1518,7 +1518,7 @@ void sil_init(void)
     sil.arp_root = 0;
     sil.arp_held = 0;
     sil.lay_mute = 0;
-    sil.mel_density = 45;
+    sil.mel_density = 50;
     sil.drum_density = 50;
     sil.evo_timer = 2;  /* Smooth 30s default progressive evolution (configurable Off, 10s..10m on SEQ > Evolve) */
     sil.evo_target = SIL_TR_ALL; /* ALL tracks by default (or pick a single track on SEQ > Evolve) */
@@ -2164,7 +2164,11 @@ static void sil_seq_advance(uint32_t k, float root_midi)
     }
 
     /* Dedicated Oscillator Arpeggiator & Permanent Chord Engine (runs even if EUCLID seq is stopped!) */
-    if (sil.arp_mode != SIL_ARP_OFF && (sil.arp_held || sil.arp_latch)) {
+    static uint8_t prev_arp_active = 0;
+    static uint8_t prev_mspd = 1;
+    uint8_t arp_now = (sil.arp_mode != SIL_ARP_OFF && (sil.arp_held || sil.arp_latch)) ? 1u : 0u;
+    uint8_t motif_resync = 0;
+    if (arp_now) {
         live_motif_s = 2.5f;
         uint8_t adv = sil.arp_div < SIL_NDIVS ? sil.arp_div : 1;
         uint8_t ratchet = sil.arp_ratchet < 1 ? 1 : sil.arp_ratchet > 4 ? 4 : sil.arp_ratchet;
@@ -2227,11 +2231,19 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                 arp_step = (uint8_t)((arp_step + 1u) % 240u);
         }
     } else {
+        if (prev_arp_active) {
+            /* Returning from manual Arp -> Auto mode: restore clean default Synth presence (50),
+             * end takeover immediately (no 2.5s dead air), and snap Motif phase back onto bar_phase! */
+            live_motif_s = 0.0f;
+            sil.mel_density = 50;
+            motif_resync = 1;
+        }
         arp_phase = 0.99f; /* trigger immediately on next key press / latch */
         arp_step = 0;
         arp_rep = 0;
         arp_rep_ph = 0.0f;
     }
+    prev_arp_active = arp_now;
 
     if (!sil.run) {
         sil.evo_rem_s = SIL_EVO_SEC[sil.evo_timer < SIL_NEVOTIMERS ? sil.evo_timer : 0];
@@ -2329,8 +2341,20 @@ static void sil_seq_advance(uint32_t k, float root_midi)
         if (mden < 0) mden = 0;
         if (mden > 100) mden = 100;
         if (i == SIL_TR_MOTIF) {
-            if (mden >= 76) step_beats *= 0.5f;
-            else if (mden > 0 && mden <= 20) step_beats *= 2.0f;
+            uint8_t mspd = (mden >= 76) ? 2u : ((mden > 0 && mden <= 20) ? 0u : 1u);
+            if (mspd == 2u) step_beats *= 0.5f;
+            else if (mspd == 0u) step_beats *= 2.0f;
+            if (mspd != prev_mspd || motif_resync) {
+                /* Instant bar-locked phase resync when toggling 0.5x/1x/2x or returning from manual Arp:
+                 * keeps doubled/halved synth notes locked to the millisecond onto the Drum grid! */
+                int len0 = t->len < 1 ? 16 : (int)t->len;
+                float spb = (step_beats > 0.05f) ? (4.0f / step_beats) : 16.0f;
+                float exact = bar_phase * spb;
+                int s_bar = (int)exact;
+                tr_phase[SIL_TR_MOTIF] = exact - (float)s_bar;
+                t->step = (uint8_t)(s_bar % len0);
+                prev_mspd = mspd;
+            }
         }
 
         /* Sub-step Ratchet retriggers (2x / 3x micro-rolls!) */
