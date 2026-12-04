@@ -8,7 +8,7 @@
 
 ## Highlights (v1.4)
 
-- **Crystal-Clear 8-Button Hierarchy (1 Engine = 1 Button, Zero Duplicates):** `HOME` (Sillage Cockpit) · `ENV` (All 7 Drone pages: Mix/Pitch/Wave/Sub/Life/Noise/Pulse) · `EDIT` (Synth Voices / Analog 3 / Independent Analog 3 Osc) · `ARP` (100% Synth Arp & Chord) · `SEQ` (Harmony / Euclid `ALL` / Groove `ALL` / Perc Kits / Evolve 30s) · `LFO` · `FX` · `GLO` (Mixer / Sillage Cfg / Tuning·Audio / MIDI Clock Sync).
+- **100% Unified Sillage Look & Feel & 1-Engine = 1-Button Map:** Midnight-Ocean glass-card UI across all 26 screens — `HOME` (1/1 Sillage Cockpit) · `ENV` (1/8–8/8 All Drones: Mix/Pitch/Wave/Sub/Life/Noise/Pulse/Tune) · `EDIT` (1/3–3/3 Synth Voices / Analog 3 / Independent Analog 3 Osc) · `ARP` (1/1 Synth Arp & Chord) · `SEQ` (1/5–5/5 Harmony / Euclid `ALL` / Groove `ALL` / Perc Kits / Evolve 30s) · `LFO` (1/3–3/3) · `FX` (1/3–3/3) · `GLO` (1/3–3/3 Mixer / Sillage Cfg / MIDI·Clock).
 - **Harmonic Brain & Smart Live Takeover:** 8 musical scales, 7 chord progressions, live `I–VII` chord steering, `HARM LOCK`, and automatic **Live Synth Takeover** (playing any white key or latching the Arpeggiator seamlessly yields the auto-melody to your hands while Drones & Drums keep playing).
 - **56 Generative Worlds (7 Categories × 8):** `LO-FI`, `CINEMA`, `GAMES`, `AMBIENT`, `ELECTRO`, `WORLD`, and `FOCUS` — each selection rolls a fresh musical seed within the theme's DNA and automatically adapts Drones & FX to match the style.
 - **Analog 3 (Independent 3-Oscillator Ladder Synth) + 12 Melodic Voices:** Independent Wave, Octave (`-2..+2`), Fine Tune, and Mix for `OSC 1 / OSC 2 / OSC 3`, 24 dB Ladder resonance, Drive, Glide, 8 instant patches, plus 12 additional melodic voices.

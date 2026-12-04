@@ -53,7 +53,7 @@ enum { V_PLAY, V_PLAY2, V_LIFE, V_TONE, V_OSC, V_SOURCE, V_LFO, V_LFO2, V_PARTNE
 static inline int is_sil_view(int v) { return v >= V_SIL_EUCLID && v <= V_SIL_A3_OSC; }
 static uint8_t sil_help_on;
 static const char *const VIEW_NAME[NVIEWS] = {"Drones Mix", "Drones Pitch", "Drones Life", "Drones Noise", "Drones Wave", "Drones Sub", "LFO Matrix",
-                                              "Cross Mod", "Partner", "Glide", "System", "Tuning · Audio", "Drone Pulse", "Space", "FX Tone",
+                                              "Cross Mod", "Partner", "Glide", "System", "Drones Tune", "Drone Pulse", "Space", "FX Tone",
                                               "Strings", "Noise FX", "MIDI · Clock", "FX LFO",
                                               "Euclid", "Harmony", "Synth Voices", "Perc Kits", "Sillage", "Analog 3", "Arp · Chord", "Evolve", "Mixer", "Groove", "Sillage Cfg", "Analog 3 Osc"};
 /* what each knob moves on each page: a drone's parameter (g 0 or 1, GP_*), a global one (g G, P_*), or
@@ -171,8 +171,8 @@ static const char *sel_job_name(int p)
 /* the page buttons: each shows its first page, pressed again the next */
 static const struct {
     uint8_t btn, first, n;
-} PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 1}, {B_ENV, V_PLAY, 7}, {B_EDIT, V_SIL_MOTIF, 3}, {B_LFO, V_LFO, 3},
-                {B_SEQ, V_SIL_GEN, 5}, {B_GLO, V_SIL_MIXER, 4}, {B_FX, V_FX, 3},
+} PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 1}, {B_ENV, V_PLAY, 8}, {B_EDIT, V_SIL_MOTIF, 3}, {B_LFO, V_LFO, 3},
+                {B_SEQ, V_SIL_GEN, 5}, {B_GLO, V_SIL_MIXER, 3}, {B_FX, V_FX, 3},
                 {B_ARP, V_SIL_ARP, 1}};
 #define NPAGE_BTN (sizeof PAGE_BTN / sizeof PAGE_BTN[0])
 /* a button's page k: its first + k; but ENV's are Noise, Noise setup, Life (Evan, 2026-11-24: the noise is more to
@@ -183,8 +183,8 @@ static int pg_view(int i, int k)
     if (PAGE_BTN[i].btn == B_HOME)
         return V_SIL_HOME;
     if (PAGE_BTN[i].btn == B_ENV) {
-        static const uint8_t DRONE_PG[7] = {V_PLAY, V_PLAY2, V_OSC, V_SOURCE, V_LIFE, V_TONE, V_PULSE};
-        return DRONE_PG[k < 7 ? k : 0];
+        static const uint8_t DRONE_PG[8] = {V_PLAY, V_PLAY2, V_OSC, V_SOURCE, V_LIFE, V_TONE, V_PULSE, V_SETUP2};
+        return DRONE_PG[k < 8 ? k : 0];
     }
     if (PAGE_BTN[i].btn == B_EDIT) {
         static const uint8_t OSC_PG[3] = {V_SIL_MOTIF, V_SIL_A3, V_SIL_A3_OSC};
@@ -199,8 +199,8 @@ static int pg_view(int i, int k)
     if (PAGE_BTN[i].btn == B_LFO && k)
         return k == 1 ? V_FXLFO : V_LFO2;
     if (PAGE_BTN[i].btn == B_GLO) {
-        static const uint8_t GLO_PG[4] = {V_SIL_MIXER, V_SIL_CFG, V_SETUP2, V_MIDI};
-        return GLO_PG[k < 4 ? k : 0];
+        static const uint8_t GLO_PG[3] = {V_SIL_MIXER, V_SIL_CFG, V_MIDI};
+        return GLO_PG[k < 3 ? k : 0];
     }
     return PAGE_BTN[i].first + k;
 }

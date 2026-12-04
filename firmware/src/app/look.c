@@ -233,6 +233,56 @@ static int lk_glide(uint32_t now, float *line, int *bank)
  * the page's name never */
 static void lk_bar(void)
 {
+    /* Unified 100% Sillage Header across ALL pages: Page Name + X/N in Cyan + Active World / Status in Gold */
+    const int peek = ui.hold_btn >= 0 && !ui.hold_cycle && (ui.hold_turned || plat_ms() - ui.hold_t >= HOLD_MS);
+    char name[24], half[6];
+    int i;
+    half[0] = 0;
+    for (i = 0; i < (int)NPAGE_BTN; i++)
+        if (on_pages(i) && PAGE_BTN[i].n > 1) {
+            half[0] = (char)('1' + pg_of(i, ui.view));
+            half[1] = '/';
+            half[2] = (char)('0' + PAGE_BTN[i].n);
+            half[3] = 0;
+            break;
+        }
+    uint32_t h = hash(2166136261u, 0x534Cu ^ (uint32_t)ui.view ^ ((uint32_t)ui.playing << 8) ^
+                                   ((uint32_t)sil.preset_id << 10) ^ ((uint32_t)ui.loop << 18) ^
+                                   ((uint32_t)peek << 21) ^ ((uint32_t)sil.run << 22));
+    if (h == ui.sig[0])
+        return;
+    ui.sig[0] = h;
+
+    lk_page_name(ui.view, name);
+    cv_begin(240, LK_BAR_H, LK_BG);
+    cv_rect(8, LK_BAR_H - 1, 224, 1, LK_RULE);
+
+    /* Left: Page title + X/N badge (always visible!) */
+    int32_t x = 8;
+    cv_text(x, 6, &FONT_U1, name, LK_WHITE);
+    x += text_w(&FONT_U1, name) + 6;
+    if (peek) {
+        cv_round(x, 6, 36, 15, 3, LK_GOLD);
+        text_c(x + 18, 7, &FONT_U2, "PEEK", LK_BG);
+    } else if (half[0]) {
+        cv_text(x, 7, &FONT_U2, half, LK_DRONE[1]);
+    }
+
+    /* Right: REC/LOOP, [PLAY], or Active Sillage World name */
+    const char *rt = ui.loop == L_REC ? "REC" : ui.loop == L_PLAY ? "LOOP"
+                   : !ui.playing ? "[PLAY]"
+                   : SIL_PRESET_NAME[sil.preset_id < SIL_NPRESETS ? sil.preset_id : 0];
+    uint16_t rc = ui.loop == L_REC ? LK_RED : ui.loop == L_PLAY ? LK_WHITE
+                : !ui.playing ? LK_LABEL : LK_GOLD;
+    int32_t rw = text_w(&FONT_U2, rt);
+    if (232 - rw > x + 22)
+        cv_text(232 - rw, 7, &FONT_U2, rt, rc);
+
+    cv_blit(0, 0);
+    return;
+}
+static void lk_bar_legacy_unused(void)
+{
     const uint32_t now = plat_ms();
     uint32_t rec_s = ui.loop == L_REC ? (now - ui.loop_t0) / 1000u : 0u;
     int i, drop, gest, glide, gbank = 0, gest_pct = -1;
@@ -3398,6 +3448,21 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         l2 = "BOT: Scenes 1-8 + Gestes 9-16";
         l3 = "ENC: LFO Rate / Movement / Gest";
         l4 = "OCT-/+: Forme d'onde LFO I / II";
+    } else if (ui.view == V_FX || ui.view == V_FX2 || ui.view == V_STRINGS) {
+        l1 = "TOP: Switches Drones · BOT: Scenes";
+        l2 = "K1-4: Delay / Reverb / Strings";
+        l3 = "SEL+K2/K4: Type Delay / Route Rev";
+        l4 = "OCT-/+: LFO I/II · SAVE: Sauve";
+    } else if (ui.view == V_MIDI) {
+        l1 = "MIDI IN: Notes + Clock (0xF8/FA/FC)";
+        l2 = "K1:Mode K2:Ch K3:Split K4:ClockSync";
+        l3 = "Clock Sync cale tout Sillage au BPM";
+        l4 = "GLO: 1:Mixer 2:Cfg 3:MIDI·Clock";
+    } else if (ui.view == V_PULSE) {
+        l1 = "SEL+ENV: Active/Coupe Drone Pulse";
+        l2 = "K1:Rate K2:Depth K3:Shape K4:Swing";
+        l3 = "ENV 1-8: Tout le moteur Drones";
+        l4 = "SAVE: Sauvegarde tout en Flash";
     }
     cv_round(4, 3, 232, 114, 6, LK_GOLD);
     cv_round(5, 4, 230, 112, 5, LK_BG);
@@ -3579,6 +3644,45 @@ static __attribute__((noinline)) void lk_values_sil(void)
     cv_blit(0, LK_VAL_Y);
 }
 
+static __attribute__((noinline)) void lk_pic_sil_engine(void)
+{
+    /* Unified Sillage Glass-Card Dashboard for Drones (ENV), LFO, FX, and MIDI pages */
+    const int held = (int)(ui.btn >> B_SEL & 1u);
+    cv_round(8, 6, 224, 92, 6, LK_BAND);
+    for (int i = 0; i < 4; i++) {
+        int y = 14 + i * 21;
+        const int p = knob_param(i);
+        const knob_t kn = VIEW_KNOB[ui.view][i];
+        const int second = held && sel_job(ui.view, i) >= 0;
+        if (p < 0) {
+            cv_text(16, y, &FONT_U2, "---", LK_UNLIT);
+            continue;
+        }
+        const int v = proj.par[p];
+        const dr_param_t *in = dr_param_info(p);
+        const float frac = in->hi > in->lo ? fm_clampf((float)(v - in->lo) / (float)(in->hi - in->lo), 0.0f, 1.0f) : 0.0f;
+        const uint16_t col = second ? LK_GOLD
+                           : (kn.g == 0 ? LK_DRONE[0] : kn.g == 1 ? LK_DRONE[1] : LK_GOLD);
+        const char *nm = second ? sel_job_name(p) : card_name(p);
+        char val[16];
+        lk_text(p, v, val);
+        cv_text(14, y, &FONT_U2, nm, col);
+        cv_round(78, y + 3, 94, 8, 3, LK_RULE);
+        int bw = (int)(frac * 94.0f + 0.5f);
+        if (bw > 2) cv_round(78, y + 3, bw, 8, 3, col);
+        int32_t vw = text_w(&FONT_U2, val);
+        cv_text(226 - vw, y, &FONT_U2, val, LK_WHITE);
+    }
+    if (sil.show_manual) {
+        const char *hint = (ui.view == V_PULSE) ? "SEL+ENV:Pulse On/Off · SEL:Aide"
+                         : (ui.view == V_MIDI)  ? "MIDI CLOCK AUTO-SYNCS SILLAGE"
+                         : (ui.view == V_FX || ui.view == V_FX2 || ui.view == V_STRINGS) ? "SEL+K2/K4:Type/Route · SEL:Aide"
+                         : (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) ? "TOP:LFO Route  OCT:Waves · SEL:Aide"
+                         : "TOP:Drone Sw  BOT:Scenes · SEL:Aide";
+        text_c(120, 105, &FONT_U2, hint, LK_LABEL);
+    }
+}
+
 static void lk_pic(void)
 {
     const int msg = plat_ms() < ui.msg_until;
@@ -3594,38 +3698,24 @@ static void lk_pic(void)
         lk_pic_sil_help();
     } else
     switch (ui.view) {
-    case V_PLAY2: lk_pic_drones1(); break;
-    case V_LIFE: lk_pic_life(); break;
-    case V_TONE: lk_pic_tone(); break;
-    case V_NOISE2: lk_pic_noise2(); break;
-    case V_OSC: lk_pic_osc(); break;
-    case V_SOURCE: lk_pic_source(); break;
-    case V_PARTNER: lk_pic_partner(); break;
-    case V_MOVES: lk_pic_moves(); break;
-    case V_LFO: lk_pic_lfo(); break;
-    case V_LFO2: lk_pic_mods(); break;
-    case V_PULSE: lk_pic_swell(); break;
-    case V_SETUP: lk_pic_setup1(); break;
-    case V_SETUP2: lk_pic_setup2(); break;
-    case V_MIDI: lk_pic_midi(); break;
-    case V_FXLFO: lk_pic_fxlfo(); break;
-    case V_FX:
-    case V_FX2: lk_pic_space(); break;
-    case V_STRINGS: lk_pic_strings(); break;
     case V_SIL_EUCLID: lk_pic_sil_euclid(); break;
     case V_SIL_GEN: lk_pic_sil_gen(); break;
     case V_SIL_MOTIF: lk_pic_sil_motif(); break;
     case V_SIL_PERC: lk_pic_sil_perc(); break;
     case V_SIL_HOME: lk_pic_sil_home(); break;
     case V_SIL_A3: lk_pic_sil_a3(); break;
+    case V_SIL_A3_OSC: lk_pic_sil_a3_osc(); break;
     case V_SIL_ARP: lk_pic_sil_arp(); break;
     case V_SIL_EVOLVE: lk_pic_sil_evolve(); break;
     case V_SIL_MIXER: lk_pic_sil_mixer(); break;
     case V_SIL_GROOVE: lk_pic_sil_groove(); break;
     case V_SIL_CFG: lk_pic_sil_cfg(); break;
-    case V_SIL_A3_OSC: lk_pic_sil_a3_osc(); break;
-    default: lk_pic_drones2(); break;
+    default: lk_pic_sil_engine(); break;
     }
+    if (msg)
+        lk_banner();
+    cv_blit(0, LK_PIC_Y);
+    return;
     if (ui.view == V_FX2 && !msg) {            /* Details' second jobs, on the rule above Time and Type: the delay's
                                                 * type, what goes into the reverb; SEL held, the value they return to */
         int c;
@@ -4276,6 +4366,45 @@ static void lk_values(void)
         lk_values_sil();
         return;
     }
+    /* Unified Sillage 4-Card Glass Values Row for Drones (ENV), LFO, FX, and MIDI pages! */
+    const int held = (int)(ui.btn >> B_SEL & 1u);
+    uint32_t h = hash(2166136261u, 0x5356u ^ ((uint32_t)ui.view << 8) ^ ((uint32_t)held << 16));
+    for (int i = 0; i < 4; i++) {
+        const int p = knob_param(i);
+        h = hash(h, p < 0 ? 0xFFFFu : (uint32_t)(uint16_t)proj.par[p]);
+    }
+    if (h == ui.sig[2])
+        return;
+    ui.sig[2] = h;
+
+    cv_begin(240, LK_VAL_H, LK_BG);
+    for (int i = 0; i < 4; i++) {
+        int x0 = 2 + i * 60;
+        int cx = x0 + 28;
+        const int p = knob_param(i);
+        const knob_t kn = VIEW_KNOB[ui.view][i];
+        const int second = held && sel_job(ui.view, i) >= 0;
+        cv_round(x0, 5, 56, 78, 5, LK_BAND);
+        if (p < 0) continue;
+        const int v = proj.par[p];
+        const dr_param_t *in = dr_param_info(p);
+        const float frac = in->hi > in->lo ? fm_clampf((float)(v - in->lo) / (float)(in->hi - in->lo), 0.0f, 1.0f) : 0.0f;
+        const int gcol = second ? LK_G : (kn.g < G ? kn.g : LK_G);
+        const char *nm = second ? sel_job_name(p) : card_name(p);
+        char val[16];
+        lk_text(p, v, val);
+        if (second)
+            cv_rect(x0 + 8, 5, 40, 2, LK_GOLD);
+        text_c(cx, 11, &FONT_U2, nm, second ? LK_GOLD : (kn.g == 0 ? LK_DRONE[0] : kn.g == 1 ? LK_DRONE[1] : LK_LABEL));
+        const felucca_font_t *fv = text_w(&FONT_N2, val) <= 50 ? &FONT_N2 : &FONT_U2;
+        text_c(cx, 33, fv, val, LK_WHITE);
+        lk_dots(cx, 69, frac, gcol, 0);
+    }
+    cv_blit(0, LK_VAL_Y);
+    return;
+}
+static void lk_values_legacy_unused(void)
+{
     const int held = (int)(ui.btn >> B_SEL & 1u);
     uint32_t h = hash(2166136261u, 0x4C56u | ui.view << 16 | (uint32_t)(proj.par[P_PLOCK] != 0) << 21 |
                                        (uint32_t)proj.par[P_PLINK] << 22 | (uint32_t)held << 23), i;
