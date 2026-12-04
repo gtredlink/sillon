@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.6.2",
+      "version": "1.6.3",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.6.2 — Identité USB 100 % Sillage (gtredlink Sillage FM-1), équilibrage Dual-Core 50/50 (CPU0 Drones+Limiter / CPU1 Sillage+Delay+Reverb+Strings+Plaits), présence & dispersion réelle de hits sur HOME 2/2 (K1-4 direct), 56 Mondes aux tempos/mixages/kits batterie raffinés, Arp Detail 2/2, Evolve fin, moniteur CPU/RAM/Batterie GLO 4/4 et aide EN/FR.",
+      "about": "Sillage v1.6.3 — Correctif critique Arpégiateur (enveloppe Gate exponentielle exacte + Ratchet 2-4x + Chord 2 voix sur Analog 3), identité USB gtredlink Sillage FM-1, équilibrage Dual-Core 50/50, HOME 2/2 présence/dispersion réelle, 56 Mondes & 8 Drum Kits raffinés, Evolve fin, moniteur GLO 4/4 et aide EN/FR.",
       "package": "./sillage-current.fwsc"
     }
   ]

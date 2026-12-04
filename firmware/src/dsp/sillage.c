@@ -967,10 +967,13 @@ static void arp_fire(int idx, int first)
         {0, 1, 4, 1},   /* Sus2: root + second, then fifth + second */
         {0, 7, 4, 11},  /* Octaves: root + octave, then third + octave */
     };
+    if (sil.lay_mute & (1u << SIL_LAY_SYNTH))
+        return;
     const int span = arp_span_lock < 1 ? 1 : arp_span_lock > 3 ? 3 : arp_span_lock;
     const int total = 4 * span;
     float acc = 1.0f + (first ? (float)sil.arp_accent * 0.0035f : 0.0f);
-    float gate = 0.45f + (float)sil.arp_gate * 0.0065f;   /* 5 -> short, 100 -> long */
+    /* Scale note duration cleanly: gate 5 -> 0.18x staccato, 70 -> 0.96x full, 100 -> 1.32x legato */
+    float gate = 0.12f + (float)sil.arp_gate * 0.012f;
     if (idx < 0 || idx >= total) idx = 0;
     next_dec_mul = gate;
     if (sil.arp_mode == SIL_ARP_CHORD) {
@@ -980,8 +983,7 @@ static void arp_fire(int idx, int first)
         int d2 = arp_base_lock + VOI[v][pair + 1];
         start_motif_note(sil_scale_note(arp_root_lock, sil.scale, d1), fm_minf(0.86f * acc, 1.0f));
         next_dec_mul = gate;
-        if (sil.m_voice != SIL_V_ANALOG3)
-            start_motif_note(sil_scale_note(arp_root_lock, sil.scale, d2), fm_minf(0.70f * acc, 1.0f));
+        start_motif_note(sil_scale_note(arp_root_lock, sil.scale, d2), fm_minf(0.70f * acc, 1.0f));
         next_dec_mul = 1.0f;
     } else {
         int oct = idx / 4;
@@ -1043,9 +1045,9 @@ static void sil_seq_advance(uint32_t k, float root_midi)
         int span = sil.arp_span < 1 ? 1 : sil.arp_span > 3 ? 3 : sil.arp_span;
         int total = 4 * span;
 
-        /* ratchet: the same note re-strikes at 1/N of the step, like the drums' rolls */
+        /* ratchet: re-strike at 1/N of the step (multiply rate by ratchet!) */
         if (arp_rep > 0) {
-            arp_rep_ph += beats_per_blk / (SIL_DIV_BEATS[adv] * (float)ratchet);
+            arp_rep_ph += (beats_per_blk * (float)ratchet) / SIL_DIV_BEATS[adv];
             if (arp_rep_ph >= 1.0f) {
                 arp_rep_ph -= 1.0f;
                 arp_rep--;
@@ -1290,7 +1292,7 @@ typedef struct {
     float k_dec, k_dec_long, k_pdec, s_dec, h_dec, h_dec_long, tp_dec;
     float a3_gc, a3_drv, a3_r[3], a3_m[3];
     uint8_t a3_w[3];
-    float mv_fcoef[SIL_MV], mv_q[SIL_MV];
+    float mv_fcoef[SIL_MV], mv_q[SIL_MV], mv_dec_c[SIL_MV];
 } sil_blk_p_t;
 
 static inline float sil_osc_wave(float ph, uint8_t w)
@@ -1446,7 +1448,7 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
                     v->atk += atk_rate;
                     if (v->atk > 1.0f) v->atk = 1.0f;
                 }
-                v->env *= fm_minf(bp->m_dec_c * v->dec_mul, 0.9999f);
+                v->env *= bp->mv_dec_c[vi];
                 v->fenv *= bp->m_fdec_c;
                 if (v->env < 0.0005f) {
                     v->active = 0;
@@ -1668,7 +1670,9 @@ void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint3
 
     for (int vi = 0; vi < SIL_MV; vi++) {
         sil_mvoice_t *v = &mvoice[vi];
-        if (!v->active) { bp.mv_fcoef[vi] = 0.2f; bp.mv_q[vi] = 0.8f; continue; }
+        if (!v->active) { bp.mv_fcoef[vi] = 0.2f; bp.mv_q[vi] = 0.8f; bp.mv_dec_c[vi] = bp.m_dec_c; continue; }
+        float gmul = v->dec_mul > 0.05f ? v->dec_mul : 1.0f;
+        bp.mv_dec_c[vi] = fm_clampf(1.0f - (1.0f - bp.m_dec_c) / gmul, 0.9900f, 0.99998f);
         if (v->voice == SIL_V_ANALOG3) {
             float lfc = fm_clampf(a3_cut_base * (0.32f + 2.4f * v->fenv), 60.0f, 12000.0f);
             bp.mv_fcoef[vi] = fm_minf(2.0f * fm_sinf(FM_PI * lfc * (1.0f / DR_SR)), 0.68f);

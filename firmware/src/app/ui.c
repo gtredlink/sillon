@@ -3498,8 +3498,7 @@ static void input(void)
                     sil.arp_voicing = (uint8_t)((sil.arp_voicing + 1u) % SIL_NVOICINGS);
                     say_c("VOICING", SIL_VOICING_NAME[sil.arp_voicing], K_GOLD);
                 } else if (i == 8u) {
-                    sil.arp_gate = (uint8_t)sil_clamp_i((int)sil.arp_gate + 25, 5, 100);
-                    if (sil.arp_gate == 5) sil.arp_gate = 25;
+                    sil.arp_gate = (uint8_t)(sil.arp_gate >= 100u ? 25u : (sil.arp_gate + 25u > 100u ? 100u : sil.arp_gate + 25u));
                     char b[6];
                     itoa_u(sil.arp_gate, b);
                     say_c("ARP GATE", b, K_GOLD);

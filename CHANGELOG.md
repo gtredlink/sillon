@@ -1,5 +1,9 @@
 # Changelog
 
+## Sillage 1.6.3 (2026-12)
+
+- **Critical Arpeggiator Fix:** Fixed per-sample envelope decay multiplication bug (`bp->m_dec_c * v->dec_mul`) that killed arpeggiator notes in ~1.7 ms at `gate < 85`, fixed inverted ratchet sub-step timing (`* ratchet` instead of `/ ratchet` so 2–4× rolls fire cleanly inside each step), fixed `ARP 2/2` Gate top-key wrap, respected `SYNTH` layer mute, and enabled 2-voice Permanent Chord on `Analog 3`.
+
 ## Sillage 1.6.2 (2026-12)
 
 - **Clean USB Identity (`FM-1_8010602`):** Replaced leftover USB Manufacturer (`STR1`) and screen-reader (`ANN_NAME`) strings with `gtredlink` / `Sillage FM-1` so Linux/macOS/Windows detect the device cleanly without any upstream name.
