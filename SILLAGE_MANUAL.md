@@ -107,6 +107,6 @@ Tournez **`PRESETS`** pour parcourir, ou **`SEL` + `PRESETS`** pour sauter direc
 2. **Solo Analog 3 (Minimoog) sur progression cinématique** :
    - `EDIT` → `Analog 3` (2e appui).
    - Main gauche sur les **touches noires 1–7** (`i → VI → III → VII`), main droite sur les **touches blanches** avec `GLIDE` (`SEL` + KNOB 4) à 35 et `LADDR` (KNOB 3) balayé en direct !
-3. **Arpège / Accord permanent mains libres pour sculpter le son** :
-   - `ARP` → `MODE = Arp Up` (ou `Chord`), `RATE = 1/8`, `LATCH = HOLD`.
-   - Appuie sur une touche blanche pour lancer l'arpège, puis passe sur `EDIT` (`Analog 3`) ou `FX` (`Space` / `Strings`) pour sculpter le filtre Ladder, le Tape Delay et la Reverb Shimmer à deux mains !
+3. **Arpège / Accord permanent & Reprise en main live** :
+   - Dès que tu joues sur les touches blanches (ou actives `ARP › Latch`), la mélodie automatique s'efface automatiquement pour te laisser la main sur les oscillateurs pendant que les Drones et les percussions continuent de tourner, puis revient en douceur ~4 s après avoir lâché le clavier !
+   - `ARP` → `MODE = Arp Up` (ou `Chord`), `RATE = 1/8`, `LATCH = HOLD` : appuie sur une touche blanche pour lancer l'arpège, puis passe sur `EDIT` (`Analog 3` / `Analog 3 Osc`) ou `FX` pour sculpter à deux mains !

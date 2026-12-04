@@ -105,7 +105,8 @@ Every time you select a World, Sillage rolls a **fresh generative seed** within 
 1. **Self-Evolving Ambient / OST Jam (Zero Hands Needed)**:
    - Press **`PLAY`**, go to **`GLO › Mixer`**, tap any **black key 1–7** to pick a World Category (or turn `PRESETS`).
    - Because **`Evolve`** is active by default at `30s`, Sillage smoothly morphs **one instrument at a time** (`Hat → Motif → Perc → Snare → Kick`) while keeping your key, scale, and atmosphere intact. Adjust the pace anytime on **`SEQ 5 › Evolve`** (`Off, 10s, 30s, 1m, 2m, 5m, 10m`).
-2. **Analog 3 (3-Oscillator Ladder) Live Solo + Arpeggiator**:
-   - Press **`EDIT`** twice (`Analog 3`), tap **black keys 1–8** to try the 8 instant analog patches, tap **black key 9** (`Arp Mode`) + **10** (`Latch`), and play the **white keys** while sweeping **KNOB 3 (`LADDR`)** and **KNOB 4 (`DRIVE` / `+GLID`)**!
+2. **Analog 3 (Independent 3-Oscillator Ladder) Live Solo + Smart Live Takeover**:
+   - Simply touch any **white key** at any time while a World is playing: the automatic melody **instantly yields to your hands** while the Drones, Chord Progression, and Drums keep grooving behind you (and resumes ~4 s after you lift your hands)!
+   - Press **`EDIT`** twice (`Analog 3`) for the 8 instant patches & Ladder Filter, or 3 times (`Analog 3 Osc`) to dial in `OSC 1 / OSC 2 / OSC 3` independently (`Wave`, `Octave`, `Tune`, `Mix`)!
 3. **Live Breakdowns & Drops (`GLO › Mixer`)**:
    - Press **`GLO`** (`Mixer`): tap **white key 8** to drop all drums for an atmospheric drone breakdown, sweep the filter on **`HOME`**, then tap **white key 8** again to slam the beat back in!

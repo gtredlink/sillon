@@ -6,17 +6,15 @@
 
 ---
 
-## Highlights (v1.3)
+## Highlights (v1.4)
 
-- **Harmonic Brain (Zero Wrong Notes):** 8 musical scales, 7 chord progressions, live `I–VII` chord steering, and `HARM LOCK` so Drones + Strings + Arpeggiator + Motif Synth stay harmonically glued together.
-- **56 Curated Worlds (7 Categories × 8):** `LO-FI`, `CINEMA`, `GAMES`, `AMBIENT`, `ELECTRO`, `WORLD`, and `FOCUS` — browse smoothly with `PRESETS`, jump categories with `SEL + PRESETS`, or 1-press direct category jump on `GLO › Mixer`.
-- **Analog 3 (3-Oscillator 24 dB Ladder Synth) + 12 Melodic Voices:** 3-oscillator virtual-analog synth with Sub-Osc, Ladder resonance, Drive, Glide, and 8 instant 1-press patches, plus 12 additional melodic voices (*Pluck, Bell FM, LoFi Key, Warm Ld, Chip OST, Glass, Tape Pno, Bowed, MusicBox, Organ, Harp, Sub Bass*).
+- **Crystal-Clear 8-Button Hierarchy (Zero Duplicates):** `HOME` (Sillage Cockpit + Drones Mix/Pitch) · `ENV` (5 Drone pages incl. Pulse) · `EDIT` (Synth Voices / Analog 3 / Independent Analog 3 Osc) · `ARP` (100% Synth Arp & Chord) · `SEQ` (Harmony / Euclid `ALL` / Groove `ALL` / Perc Kits / Evolve 30s) · `LFO` · `FX` · `GLO` (Mixer / Sillage Cfg / Tuning·Audio / MIDI Clock Sync).
+- **Harmonic Brain & Smart Live Takeover:** 8 musical scales, 7 chord progressions, live `I–VII` chord steering, `HARM LOCK`, and automatic **Live Synth Takeover** (playing any white key or latching the Arpeggiator seamlessly yields the auto-melody to your hands while Drones & Drums keep playing).
+- **56 Generative Worlds (7 Categories × 8):** `LO-FI`, `CINEMA`, `GAMES`, `AMBIENT`, `ELECTRO`, `WORLD`, and `FOCUS` — each selection rolls a fresh musical seed within the theme's DNA and automatically adapts Drones & FX to match the style.
+- **Analog 3 (Independent 3-Oscillator Ladder Synth) + 12 Melodic Voices:** Independent Wave, Octave (`-2..+2`), Fine Tune, and Mix for `OSC 1 / OSC 2 / OSC 3`, 24 dB Ladder resonance, Drive, Glide, 8 instant patches, plus 12 additional melodic voices.
 - **Arpeggiator & Permanent Chord Hold:** Works across `Analog 3` and all 12 voices (`Off, Arp Up, Arp Dn, Pendulum, Chord` + `Latch`).
-- **5-Track Euclidean & Groove Sequencer (`SEQ`):** Per-track `LEN`, `HITS`, `ROT`, `DIV`, `PROB`, `EVERY`, plus **`SEQ › Groove`** (`ACCENT`, `GHOST`, `RATCHET`, and global `SWING`) on both the **Motif Synth** and **4 Percussion tracks**, with **8 Drum Kits** and timed **`Evolve`** (`10s` to `10m`).
-- **1-Press Ergonomics & Built-in Contextual Help:**
-  - **Top row (11 black keys):** 1-press quick selectors for the active page (11 voices, 8 Analog 3 patches, 5 Arp modes, 8 Drum Kits, 7 World categories, SEQ track select/mute).
-  - **Bottom row (16 white keys):** Playable synth keyboard across `HOME`, `EDIT`, `ARP`, and `SEQ` (or live drum pads on `Perc Kits` and 1-press mutes on `GLO › Mixer`).
-  - **Long-press `SEL` (> 0.45 s) on any page:** Opens the built-in on-screen contextual **HELP** card for that exact module.
+- **5-Track Euclidean & Groove Sequencer (`SEQ`):** Single-track or **`ALL`** editing for `LEN, HITS, ROT, DIV, PROB, EVERY`, plus **`SEQ › Groove`** (`ACCENT, GHOST, RATCHET, SWING`), **8 Drum Kits**, and smooth instrument-by-instrument **`Evolve`** (default `30s`, target `ALL` or single track).
+- **Full MIDI Clock Sync & Built-in Help:** Sample-accurate external MIDI Clock (`0xF8`) + Start/Continue/Stop (`0xFA/FB/FC`), toggleable on-screen shortcut hints (`GLO › Sillage Cfg`), and full-screen contextual **HELP** on long-press **`SEL`** (> 0.45 s).
 - **Dual-Core DSP & Atomic A/B Flash Persistence:** Runs on both AC7911 cores with CRC-32 atomic Flash save (`SAVE`) and full anti-brick build checks.
 
 ---
@@ -29,7 +27,7 @@ Requires the Jieli `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_S
 ./build.sh
 ```
 
-The verified `.fwsc` package is written to `build/omni.fwsc` (and copied to `build/sillage-1.3.fwsc` / `web-sim/sillage-1.3.fwsc`).
+The verified `.fwsc` package is written to `build/omni.fwsc` (and copied to `build/sillage-1.4.fwsc` / `web-sim/sillage-1.4.fwsc`).
 
 ## Run the Local Hardware Simulator
 
@@ -43,7 +41,7 @@ The verified `.fwsc` package is written to `build/omni.fwsc` (and copied to `bui
 Use **`m-flasher`** (do not use WebMIDI under Linux):
 
 ```bash
-m-flasher flash web-sim/sillage-1.3.fwsc
+m-flasher flash web-sim/sillage-1.4.fwsc
 ```
 
 ---
