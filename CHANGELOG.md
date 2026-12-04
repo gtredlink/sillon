@@ -1,5 +1,12 @@
 # Changelog
 
+## Sillage 1.8.13 (2026-12)
+
+- **Per-World variation dosage:** each style now has its own amount of melodic movement (Lo-Fi 45, Cinema 35, Games 55, Ambient 20, Electro 75, World 50, Focus 20, with a ±10 seed offset). `SEL + K4` on `SEQ 6/6 Director` trims it from `0` to `100`, so a World can be held still or pushed to develop. Ambient/Focus keep one contour and only receive a sparse passing-note change every eight bars.
+- **Kit label fixed:** the orchestral `SIL_KIT_OST` is now shown as **Studio OST** instead of the inherited "Tribal", which did not match its acoustic sidestick/cabasa sound.
+- **Games/Electro forward motion:** two extra Motif notes per grid on every Games/Electro World, and **Game Quest** is rebuilt as a warm Harp quest theme at 104 BPM with a Call-Response contour and the OST kit, instead of a cold Chip arpeggio at 112 BPM. No more one-note-per-second linearity on that World.
+- **Variation is now probability-based**, not a fixed 5-in-8 rule: high-dosage Worlds change most passing notes, low-dosage Worlds only a few, always within the scale and the current chord frame.
+
 ## Sillage 1.8.12 (2026-12)
 
 - **One harmonic frame for Motif and Arpeggiator:** chords are now measured in semitones (root, third, fifth, seventh) and found back in the chosen scale, instead of assuming `degree + 2 / + 4` is a triad. Pentatonic, Hirajoshi and whole-tone Worlds stay consonant, and the live arp uses the same frame as the melody.

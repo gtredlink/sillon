@@ -18,7 +18,7 @@ const char *const SIL_VOICE_NAME[SIL_NVOICES] = {
     "MusicBox", "Organ", "Harp", "Sub Bass"
 };
 const char *const SIL_KIT_NAME[SIL_NKITS] = {
-    "LoFi Tape", "Cinematic", "Micro IDM", "Tribal", "Analog 808", "Vinyl Jazz", "Dark Dub", "Chiptune"
+    "LoFi Tape", "Cinematic", "Micro IDM", "Studio OST", "Analog 808", "Vinyl Jazz", "Dark Dub", "Chiptune"
 };
 const char *const SIL_SCALE_NAME[SIL_NSCALES] = {
     "Minor", "Dorian", "Lydian", "Hirajoshi", "Pent Min", "Pent Maj", "Whole", "Harm Min"
@@ -97,8 +97,8 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
      {{16,6,0,1,92,0}, {16,4,0,0,94,0}, {16,3,4,0,86,0}, {16,7,0,0,66,0}, {12,4,2,1,70,0}}},
 
     /* === 16..23: GAMES (Zelda / Celeste / Chrono Trigger / Cyberpunk / Hisaishi — whistleable leads!) === */
-    {112, 0, 6, 4, 1, 70, 62, SIL_V_CHIP, 64, 48, 45, 1, 46, SIL_KIT_CHIP, 56, 50, 32,
-     {{16,6,0,1,92,0}, {16,4,0,0,92,0}, {16,2,4,0,85,0}, {16,7,0,0,70,0}, {12,4,1,0,68,0}}},
+    {104, 0, 6, 4, 4, 68, 54, SIL_V_HARP, 60, 64, 58, 0, 50, SIL_KIT_OST, 54, 52, 36,
+     {{16,8,0,1,92,0}, {16,4,0,0,92,0}, {16,2,4,0,85,0}, {16,7,0,0,70,0}, {12,4,1,0,68,0}}},
     {136, 7, 5, 4, 1, 86, 62, SIL_V_ANALOG3, 74, 40, 36, 0, 50, SIL_KIT_CHIP, 66, 46, 24,
      {{16,8,0,1,95,0}, {16,6,0,0,96,0}, {16,4,4,0,92,0}, {16,10,0,0,78,0}, {14,5,1,0,74,0}}},
     {96, 2, 3, 4, 2, 52, 62, SIL_V_MBOX, 64, 68, 64, 2, 38, SIL_KIT_JAZZ, 54, 50, 34,
@@ -725,6 +725,7 @@ void sil_sanitize(void)
     if (sil.evo_mode > SIL_EVO_DRIFT) sil.evo_mode = SIL_EVO_MUTATE;
     if (sil.evo_drift > 100) sil.evo_drift = 25;
     if (sil.evo_grav > 100) sil.evo_grav = 60;
+    if (sil.motif_var > 100) sil.motif_var = 50;
     if (sil.seed_hist_n > SIL_NHIST) sil.seed_hist_n = SIL_NHIST;
     if (sil.seed_hist_i >= SIL_NHIST) sil.seed_hist_i = 0;
     for (int i = 0; i < SIL_NHIST; i++)
@@ -1091,6 +1092,11 @@ void sil_preset(int idx)
             if (hits >= len) hits = len > 1 ? len - 1 : 1;
             rot = (rot + (int)(sil_rand(&prng) % 3u)) % (len > 0 ? len : 1);
         }
+        /* Games and Electro need forward motion: two more Motif notes per grid, never a wall. */
+        if (i == SIL_TR_MOTIF && (cat == 2 || cat == 4)) {
+            hits += 2;
+            if (hits > len - 1) hits = len - 1;
+        }
         sil.tr[i].len     = (uint8_t)len;
         sil.tr[i].hits    = (uint8_t)hits;
         sil.tr[i].rot     = (uint8_t)rot;
@@ -1324,6 +1330,7 @@ void sil_init(void)
     sil.evo_mode = SIL_EVO_MUTATE;
     sil.evo_drift = 35;
     sil.evo_grav = 60;  /* hold the core: mutations stay welcome, reseeds do not throw the tune away */
+    sil.motif_var = 50; /* neutral trim on the World's own variation dosage */
     sil.evo_rem_s = 30;
     sil.evo_cnt = 0;
     sil.seed_hist_n = 0;
@@ -1417,6 +1424,12 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
     /* The form breathes in phrases: two bars on the fast styles, eight in Cinema/Ambient/Focus. */
     uint32_t vperiod = (cat == 1 || cat == 3 || cat == 6) ? 8u : 2u;
     uint32_t vblock = bar_count / vperiod;
+    uint32_t vbank = (cat == 3 || cat == 6) ? 0u : vblock;   /* Ambient/Focus keep one contour */
+    static const uint8_t VAR_BASE[7] = {45, 35, 55, 20, 75, 50, 20};
+    int eff_var = (int)VAR_BASE[cat] + (int)((seed >> 24) % 21u) - 10 +
+                  ((int)sil.motif_var - 50);
+    if (eff_var < 0) eff_var = 0;
+    if (eff_var > 100) eff_var = 100;
     int mid = (int)((seed >> 4) & 3u);
     /* The four curated motifs of a genre are a bank, not one loop: cycle them every eight bars. */
     if (cat != 3 && cat != 6 && bar_count >= 8)
@@ -1440,13 +1453,13 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
             int span = sil.arp_span < 1 ? 1 : sil.arp_span > 3 ? 3 : sil.arp_span;
             int total = 4 * span;
             int idx = mel_step % total;
-            if (vblock & 1u) idx = total - 1 - idx;
+            if (vbank & 1u) idx = total - 1 - idx;
             off = ctoff[idx & 3] + (idx / 4) * sc_n;
         } else {
             static const int8_t OST[4][4] = {
                 {0, 4, 2, 4}, {0, 2, 4, 2}, {0, 4, 5, 4}, {0, 3, 2, 4},
             };
-            off = OST[vblock & 3u][mel_slot & 3];
+            off = OST[vbank & 3u][mel_slot & 3];
             if (phrase == 2 && (mel_slot & 3) == 3) off += 2;
             if (phrase == 3 && (mel_slot & 3) == 3) off = 0;
         }
@@ -1459,7 +1472,7 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
             {0, 2, 4, 2, 1, 4, 6, 4},
             {0, 4, 6, 4, 2, 4, 2, 0},
         };
-        off = ARP[vblock & 3u][mel_slot];
+        off = ARP[vbank & 3u][mel_slot];
         if (phrase == 2 && mel_slot == 3) off += 2;
         break;
     }
@@ -1470,7 +1483,7 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
             {0, 1, 4, 2, 3, 4, 2, 0},
             {0, 2, 4, 3, 2, 1, 2, 0},
         };
-        off = PND[vblock & 3u][mel_slot];
+        off = PND[vbank & 3u][mel_slot];
         if (phrase == 2) off += 2;
         break;
     }
@@ -1549,7 +1562,7 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
             {0, 4, 7, 4, 5, 4, 2, 4},
             {0, 2, 4, 5, 4, 7, 4, 0},
         };
-        off = F5[vblock & 3u][mel_slot];
+        off = F5[vbank & 3u][mel_slot];
         if (phrase == 1 && mel_slot == 6) off += 1;
         else if (phrase == 3 && mel_slot >= 6) off = (mel_slot == 6) ? 2 : 0;
         break;
@@ -1595,16 +1608,13 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
      * Cinema) a deterministic hand changes most of the passing notes by one degree, and every
      * fourth phrase opens the tail by two. The rhythm, the head and the chord tones stay put, so
      * it develops instead of looping: the difference between a sequence and a player. */
-    if (cat != 3 && cat != 6) {
-        uint32_t block = vblock;
-        if (block > 0) {
-            uint32_t h = sil_hash32(seed ^ (block * 0x9E3779B9u) ^
-                                    ((uint32_t)step * 0x85EBCA6Bu) ^ 0x51ED270Bu);
-            if (step != 0 && (h & 7u) < 5u)
-                off += (int)((h >> 8) % 3u) - 1;
-            if ((block & 3u) == 3u && slot >= 5 && ((h >> 12) & 1u))
-                off += ((h >> 13) & 1u) ? 2 : -2;
-        }
+    if (vblock > 0) {
+        uint32_t h = sil_hash32(seed ^ (vblock * 0x9E3779B9u) ^
+                                ((uint32_t)step * 0x85EBCA6Bu) ^ 0x51ED270Bu);
+        if (step != 0 && (int)((h >> 8) % 100u) < eff_var)
+            off += (int)((h >> 16) % 3u) - 1;
+        if (eff_var > 35 && (vblock & 3u) == 3u && slot >= 5 && ((h >> 12) & 1u))
+            off += ((h >> 13) & 1u) ? 2 : -2;
     }
 
     /* Per-genre orchestral articulation & human phrasing profile (0 bytes RAM, Flash table):

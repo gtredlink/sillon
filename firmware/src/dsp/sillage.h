@@ -212,6 +212,9 @@ typedef struct {
     uint32_t seed_hist[SIL_NHIST];    /* the last World takes, so an automatic roll never repeats one */
     uint8_t  seed_hist_n;             /* valid entries (0..SIL_NHIST) */
     uint8_t  seed_hist_i;             /* next slot to overwrite once full */
+
+    /* Appended in state version 19: the player's trim on the World's own variation dosage. */
+    uint8_t  motif_var;               /* 0..100, 50 neutral */
 } sil_state_t;
 
 extern sil_state_t sil;

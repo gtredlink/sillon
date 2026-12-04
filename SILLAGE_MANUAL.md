@@ -1,4 +1,4 @@
-# SILLAGE v1.8.12 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLAGE v1.8.13 — Manuel complet d'utilisation (M-VAVE FM-1)
 
 > **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -154,7 +154,8 @@ session, donc un take qui t'a plu peut être rappelé à l'identique.
 
 ### SEQ 6/6 — Directeur de forme longue
 Un chef d’orchestre adapté au style pour les longues sessions. `K1` choisit la forme (`Off`, `Arc 2m`, `Arc 5m`,
-`Radio`), `K2` dose l’énergie, `K3` la batterie et `K4` la mélodie. Les touches du haut `1–4` choisissent la forme,
+`Radio`), `K2` dose l’énergie, `K3` la batterie et `K4` la mélodie ; maintiens `SEL` et tourne `K4` pour doser la
+**variation** (0–100, 50 neutre). Les touches du haut `1–4` choisissent la forme,
 `5` passe à la section suivante et `6` relance la forme. L’écran montre la section courante, la suivante et le
 compte à rebours en mesures. Ambient/Focus/Lo-Fi reviennent avec des variations infimes ; Cinema/Electro peuvent
 construire et lâcher un drop. Le directeur n’applique que des offsets : tes réglages stockés ne sont jamais écrasés.
@@ -176,8 +177,10 @@ même tout le contour, et le contour tourne légèrement à chaque mesure. Chaqu
 l’accord (fondamentale, tierce ou quinte, comme une union de basses), la banque de motifs curés tourne avec la
 forme, et toutes les deux mesures sur les styles rapides ou huit en Cinema une main déterministe change la
 plupart des notes de passage d’un degré de gamme. Toutes les quatre phrases, la queue s’ouvre de deux degrés.
-Le rythme, la tête et les notes d’accord restent en place. Ambient et Focus gardent leur variation plus lente
-et plus calme.
+Le rythme, la tête et les notes d’accord restent en place. Chaque Monde a son propre dosage — Lo-Fi 45,
+Cinema 35, Games 55, Ambient 20, Electro 75, World 50, Focus 20, avec ±10 selon la graine — et `SEL + K4` sur le
+Directeur le règle. Ambient et Focus gardent un seul contour et ne reçoivent qu’un changement de note de passage
+rare, toutes les huit mesures.
 
 ### SEQ 7/7 — User Seq
 Un séquenceur/éditeur de 32 pas pour ta propre mélodie. `K1` choisit `AUTO` (le Motif généré), `USER` (ta boucle) ou

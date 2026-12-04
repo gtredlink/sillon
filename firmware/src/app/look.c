@@ -3833,7 +3833,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_SIL_DIRECTOR) {
             l1 = "DIRECTEUR : Off / Arc 2m / Arc 5m / Radio";
             l2 = "K1:Forme K2:Energie K3:Drums K4:Melodie";
-            l3 = "TOP: 1-4 Forme 5:Section+ 6:Reset";
+            l3 = "SEL+K4:Variation · TOP: 1-4 Forme 5:Section+";
             l4 = "La forme avance sur les mesures, pas au hasard";
         } else if (ui.view == V_SIL_USER) {
             l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clear 5:Rec";
@@ -3940,7 +3940,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_SIL_DIRECTOR) {
             l1 = "DIRECTOR: Off / Arc 2m / Arc 5m / Radio";
             l2 = "K1:Form K2:Energy K3:Drums K4:Melody";
-            l3 = "TOP: 1-4 Form 5:Next section 6:Reset";
+            l3 = "SEL+K4:Variation · TOP: 1-4 Form 5:Next section";
             l4 = "The form advances on bars, never at random";
         } else if (ui.view == V_SIL_USER) {
             l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clear 5:Rec";
@@ -4135,7 +4135,11 @@ static __attribute__((noinline)) void lk_values_sil(void)
         frac[0] = (float)sil.form / (float)(SIL_NFORMS - 1);
         lbl[1] = "ENERGY"; sil_fmt_int(val[1], sil.dir_energy); frac[1] = (float)(sil.dir_energy + 50) * 0.01f;
         lbl[2] = "DRUMS"; sil_fmt_int(val[2], sil.dir_drum); frac[2] = (float)(sil.dir_drum + 50) * 0.01f;
-        lbl[3] = "MELODY"; sil_fmt_int(val[3], sil.dir_mel); frac[3] = (float)(sil.dir_mel + 50) * 0.01f;
+        if (held) {
+            lbl[3] = "+VAR"; sil_fmt_int(val[3], sil.motif_var); frac[3] = (float)sil.motif_var * 0.01f;
+        } else {
+            lbl[3] = "MELODY"; sil_fmt_int(val[3], sil.dir_mel); frac[3] = (float)(sil.dir_mel + 50) * 0.01f;
+        }
         gcol[0] = LK_G; gcol[1] = LK_G; gcol[2] = 1; gcol[3] = 0;
     } else if (ui.view == V_SIL_USER) {
         int c = sil.user_step < SIL_USER_STEPS ? (int)sil.user_step : 0;

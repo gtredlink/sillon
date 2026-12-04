@@ -98,7 +98,10 @@ A loop repeats; a player develops. Sillage now does both, with rules:
 - **Phrase starts on the chord frame.** Root, then third, then fifth, then root at the cadence: the melody
   states the same foundation as the bass/drone without repeating one note forever.
 - **Variation periods.** Two bars on the fast styles, eight in Cinema. Most passing notes move by one scale
-  degree; every fourth phrase opens the tail by two. Ambient/Focus stay calm.
+  degree; every fourth phrase opens the tail by two.
+- **Per-World dosage.** Each style has its own amount (Lo-Fi 45, Cinema 35, Games 55, Ambient 20, Electro 75,
+  World 50, Focus 20, ±10 by seed); `SEL + K4` on the Director trims it. Ambient/Focus keep one contour and
+  only a sparse passing-note change every eight bars.
 - **The arp is the reference.** The live arpeggiator already sounded coherent; the melody now uses the same
   chord-tone offsets, and Electro's ostinato is an actual chord-tone arp.
 

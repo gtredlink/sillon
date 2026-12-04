@@ -143,6 +143,12 @@ spin K1 1
 wait 80
 expect sillage_form 1
 expect sillage_dir_sec 0
+press SEL
+spin K4 2
+wait 50
+release SEL
+wait 80
+expect sillage_motif_var >50
 expect sillage_dir_type 0
 wait 4500
 expect sillage_dir_bar >0

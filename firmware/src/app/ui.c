@@ -1347,7 +1347,10 @@ static void sil_knob_turn(int i, int32_t e)
         } else if (i == 2) {
             sil.dir_drum = (int8_t)sil_clamp_i((int)sil.dir_drum + (int)e, -50, 50);
         } else if (i == 3) {
-            sil.dir_mel = (int8_t)sil_clamp_i((int)sil.dir_mel + (int)e, -50, 50);
+            if (sel)
+                sil.motif_var = (uint8_t)sil_clamp_i((int)sil.motif_var + d5, 0, 100);
+            else
+                sil.dir_mel = (int8_t)sil_clamp_i((int)sil.dir_mel + (int)e, -50, 50);
         }
     } else if (ui.view == V_SIL_USER) {
         int c = sil.user_step < SIL_USER_STEPS ? (int)sil.user_step : 0;

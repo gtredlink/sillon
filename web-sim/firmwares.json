@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.12",
+      "version": "1.8.13",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.12 — one harmonic frame for Motif and Arp (semitone chord tones found back in the scale), progression degrees mapped by pitch class, phrase variation every 2/4/8 bars, a bass union on chord roots, plus the 1.8.11 Evolve GRAVITY, seed memory and Director breath.",
+      "about": "Sillage v1.8.13 — per-World variation dosage (SEL+K4 on the Director), probability-based phrase development, one harmonic frame for Motif and Arp, corrected bass lock, plus Evolve GRAVITY, seed memory and Director breath.",
       "package": "./sillage-current.fwsc"
     }
   ]

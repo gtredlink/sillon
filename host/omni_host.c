@@ -512,6 +512,8 @@ static int expect(const char *what, const char *val)
         got = sil.last_note;
     else if (!strcmp(what, "sillage_chord_deg"))
         got = sil.chord_deg;
+    else if (!strcmp(what, "sillage_motif_var"))
+        got = sil.motif_var;
     else if (!strcmp(what, "dirty"))
         got = ui.dirty;
     else if (!strcmp(what, "loop"))                /* the motion loop: 0 idle, 1 recording, 2 playing */

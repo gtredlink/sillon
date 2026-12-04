@@ -1621,7 +1621,7 @@ int project_load(void)
         n = plat_store_load(OBJ_SILLAGE, &ss, sizeof ss);
         if (n >= 8 && ss.magic == 0x314C4953u &&
             (ss.ver == 13u || ss.ver == 14u || ss.ver == 15u || ss.ver == 16u ||
-             ss.ver == 17u || ss.ver == 18u)) {
+             ss.ver == 17u || ss.ver == 18u || ss.ver == 19u)) {
             sil = ss.st;
             if (ss.ver < 17u) {                /* User Seq arrived in 17: old states start with no user melody */
                 sil.user_mode = 0;
@@ -1638,6 +1638,8 @@ int project_load(void)
                 sil.seed_hist_i = 0;
                 for (int h = 0; h < SIL_NHIST; h++) sil.seed_hist[h] = 0xFFFFFFFFu;
             }
+            if (ss.ver < 19u)                  /* the World variation trim arrived in 19 */
+                sil.motif_var = 50;
             sil_sanitize();                    /* v13 keeps its prefix; world_seed defaults to 0000 */
         }
     }
@@ -1689,7 +1691,7 @@ int project_save(void)                         /* the banks first, then the proj
     {
         struct { uint32_t magic, ver; sil_state_t st; } ss;
         ss.magic = 0x314C4953u;
-        ss.ver = 18u;
+        ss.ver = 19u;
         ss.st = sil;
         rc = plat_store_save(OBJ_SILLAGE, &ss, sizeof ss);
         if (rc)
