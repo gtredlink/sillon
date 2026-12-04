@@ -1090,6 +1090,16 @@ static const char *xw_dest(int g, int up)
 }
 
 static int sil_clamp_i(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+static void sil_say_dice(void)
+{
+    char sb[12] = "SEED 000000";
+    uint32_t v = sil.world_seed;
+    for (int d = 10; d >= 5; d--) {
+        sb[d] = (char)('0' + (v % 10u));
+        v /= 10u;
+    }
+    say_c("DICE", sb, K_GOLD);
+}
 static void sil_glab(const char *a, const char *b);
 static void sil_seed_text(char *b, uint32_t s)
 {
@@ -1474,7 +1484,7 @@ static void sil_knob_turn(int i, int32_t e)
             if (sel) {
                 sil_reseed(plat_ms());
                 sil_dice();
-                say_c("SILLAGE", "NEW SEED!", K_GOLD);
+                sil_say_dice();
             } else {
                 sil.swing = (uint8_t)sil_clamp_i((int)sil.swing + d * 2, 0, 50);
             }
@@ -3405,7 +3415,7 @@ static void input(void)
                             say_c("EVOLVE", "NOW!", K_GOLD);
                         } else if (back) {
                             sil_dice();
-                            say_c("SILLAGE", "DICE!", K_GOLD);
+                            sil_say_dice();
                         } else {
                             int single = (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) && (sil.sel_tr < SIL_NTRACKS);
                             sil_mutate(single ? (int)sil.sel_tr : -1);
@@ -3591,7 +3601,7 @@ static void input(void)
                     say_c("SEQ", sil.run ? "RUNNING" : "STOPPED", K_GOLD);
                 } else {
                     sil_dice();
-                    say_c("DICE", "NEW GROOVE", K_GOLD);
+                    sil_say_dice();
                 }
             } else if (ui.view == V_SIL_MIXER) {
                 /* 1..8: Direct 1-press jump to all 8 World Categories! 9: Latch, 10: Run, 11: Unmute All */

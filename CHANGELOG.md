@@ -1,5 +1,9 @@
 # Changelog
 
+## Sillage 1.9.3 (2026-12)
+
+- **Seed-Linked `DICE` (`sillage.c`, `ui.c`):** Pressing `DICE` now rolls a fresh `World Seed` (`000000..999999`, avoiding the last 8 takes) and derives the new theme-faithful groove, motif density (`±1` around the World's curated pocket), and contour deterministically from it — displaying `"DICE / SEED XXXXXX"` in the live toast so any great take can be noted and recalled!
+
 ## Sillage 1.9.2 (2026-12)
 
 - **Natural, Fluid Singing Leads & True Diatonic Chords (`sillage.c`):**

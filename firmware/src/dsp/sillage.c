@@ -1048,14 +1048,19 @@ void sil_evolve_now(void)
     evo_acc_s = 0.0f;
 }
 
+static uint32_t sil_part_rng(uint8_t role, uint8_t use);
+
 void sil_dice(void)
 {
-    /* Mathematically safe musical DICE:
-     * preserves the World's meter (16 for 4/4, 12 for 6/8, 14 for 7/8) across ALL 5 tracks,
-     * keeps Beat 1 anchored (Motif & Kick rot=0) and Snare on the backbeat (rot=len/4),
-     * bounds hit counts to musical sweet spots, and re-aligns all 5 track phases together! */
+    /* Mathematically safe, seed-linked musical DICE:
+     * rolls a fresh World Seed (000000..999999, avoiding the last 8 takes) and derives a new
+     * theme-faithful groove/contour deterministically from it — preserving the World's meter,
+     * Beat-1 downbeat (Motif & Kick rot=0), Snare backbeat (rot=len/4), and curated density! */
     sil_busy = 1;
-    uint32_t r = sil_rand(&sil_rng_s);
+    sil_seed_roll();
+    uint32_t drng = sil_part_rng(SIL_RNG_EVOLVE, 2);
+    uint32_t r = sil_rand(&drng);
+    const sil_preset_def_t *p = &SIL_PRESETS[sil.preset_id < SIL_NPRESETS ? sil.preset_id : 0];
     int m = sil.mood;
     uint8_t base_len = sil.tr[0].len;
     if (base_len != 12 && base_len != 14 && base_len != 8) base_len = 16;
@@ -1063,7 +1068,8 @@ void sil_dice(void)
 
     sil.tr[0].len  = base_len;
     {
-        int mh = 4 + ((m * (base_len - 6)) / 130) + (int)((r >> 3) % 2u);
+        /* Stay faithful to the selected World's curated motif density (+-1..2 breathing room) */
+        int mh = (int)p->tr[0][1] + ((int)((r >> 3) % 3u) - 1);
         if (mh < 3) mh = 3;
         if (mh > (int)base_len - 2) mh = (int)base_len - 2;
         sil.tr[0].hits = (uint8_t)mh;
@@ -1071,19 +1077,21 @@ void sil_dice(void)
     sil.tr[0].rot  = 0;
     sil.tr[0].prob = (uint8_t)(84 + (m / 7));
     if (sil.tr[0].prob > 98) sil.tr[0].prob = 98;
-    sil.tr[0].seed = sil_rand(&sil_rng_s);
+    sil.tr[0].seed = sil_part_rng(SIL_TR_MOTIF, 1);
 
     sil.tr[1].len  = base_len;
     sil.tr[1].hits = (uint8_t)(m < 30 ? 2 : (m < 70 ? 3 : 4));
     sil.tr[1].rot  = 0;
     sil.tr[1].prob = (uint8_t)(86 + (m / 8));
     if (sil.tr[1].prob > 100) sil.tr[1].prob = 100;
+    sil.tr[1].seed = sil_part_rng(SIL_TR_KICK, 1);
 
     sil.tr[2].len  = base_len;
     sil.tr[2].hits = (uint8_t)(m < 28 ? 1 : 2);
     sil.tr[2].rot  = backbeat;
     sil.tr[2].prob = (uint8_t)(82 + (m / 6));
     if (sil.tr[2].prob > 100) sil.tr[2].prob = 100;
+    sil.tr[2].seed = sil_part_rng(SIL_TR_SNARE, 1);
 
     sil.tr[3].len  = base_len;
     {
@@ -1094,15 +1102,17 @@ void sil_dice(void)
     sil.tr[3].rot  = (uint8_t)((r >> 13) & 1u);
     sil.tr[3].prob = (uint8_t)(65 + (m / 4));
     if (sil.tr[3].prob > 95) sil.tr[3].prob = 95;
+    sil.tr[3].seed = sil_part_rng(SIL_TR_HAT, 1);
 
     sil.tr[4].len  = base_len;
     sil.tr[4].hits = (uint8_t)(2 + (m / 36));
     if (sil.tr[4].hits > 4) sil.tr[4].hits = 4;
     sil.tr[4].rot  = (uint8_t)(1u + ((r >> 18) % (uint32_t)(base_len > 2 ? base_len - 2 : 1)));
     sil.tr[4].prob = (uint8_t)(58 + (m / 4));
-    sil.tr[4].seed = sil_rand(&sil_rng_s);
+    sil.tr[4].seed = sil_part_rng(SIL_TR_PERC, 1);
 
-    sil.contour = (uint8_t)((r >> 21) % SIL_NCONTOURS);
+    /* Pick a musical contour (0..5: Ostinato, Arpeggio, Pendulum, Drift, Call-Resp, Fifths) */
+    sil.contour = (uint8_t)((r >> 21) % 6u);
     for (int i = 0; i < SIL_NTRACKS; i++) {
         sil.tr[i].step = 0;
         tr_phase[i] = 0.0f;
@@ -1110,6 +1120,7 @@ void sil_dice(void)
     bar_phase = 0.0f;
     bar_count = 0;
     motif_seq = 0;
+    sil_rng_s = sil_part_rng(SIL_RNG_EVOLVE, 0);
     sil_anchor_save(-1);
     sil_busy = 0;
 }
