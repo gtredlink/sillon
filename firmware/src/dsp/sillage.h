@@ -11,6 +11,7 @@
 #include <stdint.h>
 
 #define SIL_NTRACKS 5
+#define SIL_TR_ALL  5      /* target all 5 tracks at once (Euclid, Groove, Evolve) */
 enum {
     SIL_TR_MOTIF = 0,
     SIL_TR_KICK  = 1,
@@ -127,6 +128,7 @@ typedef struct {
 
     /* Timed Musical Evolution (Aisling-inspired: 10s, 30s, 1m, 2m, 5m, 10m) */
     uint8_t evo_timer;  /* 0:Off, 1:10s, 2:30s, 3:1m, 4:2m, 5:5m, 6:10m */
+    uint8_t evo_target; /* 0..4 = single track, 5 (SIL_TR_ALL) = all tracks */
     uint8_t evo_mel;    /* 0..100% melody/harmony variation amount */
     uint8_t evo_perc;   /* 0..100% percussion/rhythm variation amount */
     uint8_t evo_drift;  /* 0..100% slow organic energy breathing */

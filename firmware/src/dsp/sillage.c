@@ -506,9 +506,10 @@ void sil_sanitize(void)
     sil.harm_lock = sil.harm_lock ? 1 : 0;
     if (sil.contour >= SIL_NCONTOURS) sil.contour = 0;
     if (sil.mood > 100) sil.mood = 50;
-    if (sil.sel_tr >= SIL_NTRACKS) sil.sel_tr = 0;
+    if (sil.sel_tr > SIL_TR_ALL) sil.sel_tr = 0;
     if (sil.preset_id >= SIL_NPRESETS) sil.preset_id = 0;
     if (sil.show_manual > 1) sil.show_manual = 1;
+    if (sil.evo_target > SIL_TR_ALL) sil.evo_target = SIL_TR_ALL;
     if (sil.m_level > 100) sil.m_level = 58;
     if (sil.m_voice >= SIL_NVOICES) sil.m_voice = 0;
     if (sil.m_tone > 100) sil.m_tone = 50;
@@ -601,20 +602,27 @@ static uint8_t evo_turn = 0;
 
 void sil_evolve_now(void)
 {
-    /* Smooth instrument-by-instrument progressive seed evolution:
-     * only ONE track evolves per cycle so transitions feel organic and musical! */
+    /* Smooth instrument-by-instrument progressive seed evolution (ALL),
+     * or targeted single-track evolution when evo_target is 0..4! */
     static const uint8_t EVO_ORDER[SIL_NTRACKS] = {
         SIL_TR_HAT, SIL_TR_MOTIF, SIL_TR_PERC, SIL_TR_SNARE, SIL_TR_KICK
     };
     uint32_t r = sil_rand(&sil_rng_s);
     int changed = 0;
+    int single = (sil.evo_target < SIL_NTRACKS);
+    int max_tries = single ? 1 : SIL_NTRACKS;
 
-    for (int tries = 0; tries < SIL_NTRACKS && !changed; tries++) {
-        int ti = EVO_ORDER[evo_turn % SIL_NTRACKS];
-        evo_turn = (uint8_t)((evo_turn + 1u) % SIL_NTRACKS);
+    for (int tries = 0; tries < max_tries && !changed; tries++) {
+        int ti;
+        if (single) {
+            ti = (int)sil.evo_target;
+        } else {
+            ti = EVO_ORDER[evo_turn % SIL_NTRACKS];
+            evo_turn = (uint8_t)((evo_turn + 1u) % SIL_NTRACKS);
+        }
 
         if (ti == SIL_TR_MOTIF) {
-            if (sil.evo_mel > 0 && (int)(r % 100u) < (int)sil.evo_mel) {
+            if (single || (sil.evo_mel > 0 && (int)(r % 100u) < (int)sil.evo_mel)) {
                 sil_mutate(SIL_TR_MOTIF);
                 sil.tr[SIL_TR_MOTIF].seed = sil_rand(&sil_rng_s);
                 if (sil.evo_mel >= 40 && ((r >> 8) % 100u) < (uint32_t)sil.evo_mel) {
@@ -627,7 +635,7 @@ void sil_evolve_now(void)
                 changed = 1;
             }
         } else {
-            if (sil.evo_perc > 0 && !sil.tr[ti].mute && (int)((r >> 4) % 100u) < (int)sil.evo_perc) {
+            if (single || (sil.evo_perc > 0 && !sil.tr[ti].mute && (int)((r >> 4) % 100u) < (int)sil.evo_perc)) {
                 sil_mutate(ti);
                 sil.tr[ti].seed = sil_rand(&sil_rng_s);
                 /* Gentle groove breath on that single instrument */
@@ -789,6 +797,7 @@ void sil_init(void)
     sil.arp_root = 0;
     sil.arp_held = 0;
     sil.evo_timer = 2;  /* Smooth 30s default progressive evolution (configurable Off, 10s..10m on SEQ > Evolve) */
+    sil.evo_target = SIL_TR_ALL; /* ALL tracks by default (or pick a single track on SEQ > Evolve) */
     sil.evo_mel = 45;
     sil.evo_perc = 35;
     sil.evo_drift = 35;

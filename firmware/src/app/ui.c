@@ -1067,30 +1067,33 @@ static void sil_knob_turn(int i, int32_t e)
     const int d = e > 0 ? 1 : -1;
     const int d5 = (int)e * 3;
     if (ui.view == V_SIL_EUCLID) {
-        sil_track_t *t = &sil.tr[sil.sel_tr < SIL_NTRACKS ? sil.sel_tr : 0];
-        if (i == 0) {
-            t->len = (uint8_t)sil_clamp_i((int)t->len + d, 1, 32);
-            if (t->hits > t->len) t->hits = t->len;
-            if (t->rot >= t->len) t->rot = 0;
-            sil_anchor_save(sil.sel_tr);
-        } else if (i == 1) {
-            t->hits = (uint8_t)sil_clamp_i((int)t->hits + d, 0, (int)t->len);
-            sil_anchor_save(sil.sel_tr);
-        } else if (i == 2) {
-            if (sel) {
-                t->div = (uint8_t)((t->div + d + SIL_NDIVS) % SIL_NDIVS);
-            } else {
-                int len = t->len < 1 ? 1 : t->len;
-                t->rot = (uint8_t)(((int)t->rot + d + len) % len);
-                sil_anchor_save(sil.sel_tr);
-            }
-        } else if (i == 3) {
-            if (sel) {
-                t->every = (uint8_t)((t->every + d + SIL_NEVERY) % SIL_NEVERY);
-            } else {
-                t->prob = (uint8_t)sil_clamp_i((int)t->prob + d5, 0, 100);
+        int t0 = sil.sel_tr < SIL_NTRACKS ? (int)sil.sel_tr : 0;
+        int t1 = sil.sel_tr == SIL_TR_ALL ? (SIL_NTRACKS - 1) : t0;
+        int new_len = sil_clamp_i((int)sil.tr[t0].len + d, 1, 32);
+        int new_div = ((int)sil.tr[t0].div + d + SIL_NDIVS) % SIL_NDIVS;
+        int new_ev  = ((int)sil.tr[t0].every + d + SIL_NEVERY) % SIL_NEVERY;
+        for (int ti = t0; ti <= t1; ti++) {
+            sil_track_t *t = &sil.tr[ti];
+            if (i == 0) {
+                t->len = (uint8_t)new_len;
+                if (t->hits > t->len) t->hits = t->len;
+                if (t->rot >= t->len) t->rot = 0;
+            } else if (i == 1) {
+                t->hits = (uint8_t)sil_clamp_i((int)t->hits + d, 0, (int)t->len);
+            } else if (i == 2) {
+                if (sel) {
+                    t->div = (uint8_t)new_div;
+                } else {
+                    int len = t->len < 1 ? 1 : t->len;
+                    t->rot = (uint8_t)(((int)t->rot + d + len) % len);
+                }
+            } else if (i == 3) {
+                if (sel) t->every = (uint8_t)new_ev;
+                else t->prob = (uint8_t)sil_clamp_i((int)t->prob + d5, 0, 100);
             }
         }
+        if (i == 0 || i == 1 || (i == 2 && !sel))
+            sil_anchor_save(sil.sel_tr == SIL_TR_ALL ? -1 : t0);
     } else if (ui.view == V_SIL_GEN) {
         if (i == 0) {
             if (sel) {
@@ -1178,7 +1181,12 @@ static void sil_knob_turn(int i, int32_t e)
         }
     } else if (ui.view == V_SIL_EVOLVE) {
         if (i == 0) {
-            sil.evo_timer = (uint8_t)((sil.evo_timer + d + SIL_NEVOTIMERS) % SIL_NEVOTIMERS);
+            if (sel) {
+                sil.evo_target = (uint8_t)(((int)sil.evo_target + d + (SIL_NTRACKS + 1)) % (SIL_NTRACKS + 1));
+                say_c("EVO TARGET", sil.evo_target == SIL_TR_ALL ? "ALL TRACKS" : SIL_TR_NAME[sil.evo_target], K_GOLD);
+            } else {
+                sil.evo_timer = (uint8_t)((sil.evo_timer + d + SIL_NEVOTIMERS) % SIL_NEVOTIMERS);
+            }
         } else if (i == 1) {
             sil.evo_mel = (uint8_t)sil_clamp_i((int)sil.evo_mel + d5, 0, 100);
         } else if (i == 2) {
@@ -1243,11 +1251,18 @@ static void sil_knob_turn(int i, int32_t e)
             }
         }
     } else if (ui.view == V_SIL_GROOVE) {
-        sil_track_t *t = &sil.tr[sil.sel_tr < SIL_NTRACKS ? sil.sel_tr : 0];
-        if (i == 0) t->accent = (uint8_t)sil_clamp_i((int)t->accent + d5, 0, 100);
-        else if (i == 1) t->ghost = (uint8_t)sil_clamp_i((int)t->ghost + d5, 0, 100);
-        else if (i == 2) t->ratchet = (uint8_t)sil_clamp_i((int)t->ratchet + d5, 0, 100);
-        else if (i == 3) sil.swing = (uint8_t)sil_clamp_i((int)sil.swing + d * 2, 0, 50);
+        if (i == 3) {
+            sil.swing = (uint8_t)sil_clamp_i((int)sil.swing + d * 2, 0, 50);
+        } else {
+            int t0 = sil.sel_tr < SIL_NTRACKS ? (int)sil.sel_tr : 0;
+            int t1 = sil.sel_tr == SIL_TR_ALL ? (SIL_NTRACKS - 1) : t0;
+            for (int ti = t0; ti <= t1; ti++) {
+                sil_track_t *t = &sil.tr[ti];
+                if (i == 0) t->accent = (uint8_t)sil_clamp_i((int)t->accent + d5, 0, 100);
+                else if (i == 1) t->ghost = (uint8_t)sil_clamp_i((int)t->ghost + d5, 0, 100);
+                else if (i == 2) t->ratchet = (uint8_t)sil_clamp_i((int)t->ratchet + d5, 0, 100);
+            }
+        }
     } else if (ui.view == V_SIL_PERC) {
         if (i == 0) {
             if (sel) sil.p_kit = (uint8_t)((sil.p_kit + d + SIL_NKITS) % SIL_NKITS);
@@ -1358,8 +1373,8 @@ static void sil_left_enc(int enc, int32_t e)
     }
     if (enc == EN_SELECT) {
         if (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) {
-            sil.sel_tr = (uint8_t)(((int)sil.sel_tr + d + SIL_NTRACKS) % SIL_NTRACKS);
-            sil_glab("TRACK", SIL_TR_NAME[sil.sel_tr]);
+            sil.sel_tr = (uint8_t)(((int)sil.sel_tr + d + (SIL_NTRACKS + 1)) % (SIL_NTRACKS + 1));
+            sil_glab("TRACK", sil.sel_tr == SIL_TR_ALL ? "ALL TRACKS" : SIL_TR_NAME[sil.sel_tr]);
         } else if (ui.view == V_SIL_GEN) {
             sil.prog = (uint8_t)(((int)sil.prog + d + SIL_NPROGS) % SIL_NPROGS);
             sil_glab("CHORD PROG", SIL_PROG_NAME[sil.prog]);
@@ -2994,7 +3009,7 @@ static void input(void)
                             sil_dice();
                             say_c("SILLAGE", "DICE!", K_GOLD);
                         } else {
-                            int single = (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE);
+                            int single = (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) && (sil.sel_tr < SIL_NTRACKS);
                             sil_mutate(single ? (int)sil.sel_tr : -1);
                             say_c("MUTATE", single ? SIL_TR_NAME[sil.sel_tr] : "ALL TRACKS", K_GOLD);
                         }
@@ -3003,7 +3018,7 @@ static void input(void)
                             sil_anchor_save(-1);
                             say_c("ANCHOR", "SAVED", K_LFO);
                         } else {
-                            int single = (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE);
+                            int single = (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) && (sil.sel_tr < SIL_NTRACKS);
                             sil_anchor_restore(single ? (int)sil.sel_tr : -1);
                             say_c("ANCHOR", "RESTORED", K_LFO);
                         }
@@ -3175,11 +3190,34 @@ static void input(void)
                     for (int ti = 0; ti < SIL_NTRACKS; ti++) sil.tr[ti].mute = 0;
                     say_c("MIXER", "ALL UNMUTED", K_GOLD);
                 }
-            } else {
-                /* SEQ (Harmony / Euclid / Groove / Evolve): 1..5 Select Track, 6..10 Mute Track, 11 Run/Stop */
+            } else if (ui.view == V_SIL_EVOLVE) {
+                /* Evolve: 1..5 = Target single track (press again = ALL!), 6..10 = Mute Track, 11 = Run/Stop */
                 if (i < 5u) {
-                    sil.sel_tr = (uint8_t)i;
-                    say_c("TRACK", SIL_TR_NAME[i], K_DRONE[i == 0 ? 0 : 1]);
+                    if (sil.evo_target == i) {
+                        sil.evo_target = SIL_TR_ALL;
+                        say_c("EVO TARGET", "ALL TRACKS", K_GOLD);
+                    } else {
+                        sil.evo_target = (uint8_t)i;
+                        say_c("EVO TARGET", SIL_TR_NAME[i], K_DRONE[i == 0 ? 0 : 1]);
+                    }
+                } else if (i < 10u) {
+                    int ti = (int)(i - 5u);
+                    sil.tr[ti].mute = (uint8_t)!sil.tr[ti].mute;
+                    say_c(SIL_TR_NAME[ti], sil.tr[ti].mute ? "MUTED" : "ON", K_LFO);
+                } else {
+                    sil.run = (uint8_t)!sil.run;
+                    say_c("SEQ", sil.run ? "RUNNING" : "STOPPED", K_GOLD);
+                }
+            } else {
+                /* SEQ (Harmony / Euclid / Groove / Cfg): 1..5 Select Track (press again = ALL!), 6..10 Mute Track, 11 Run/Stop */
+                if (i < 5u) {
+                    if (sil.sel_tr == i) {
+                        sil.sel_tr = SIL_TR_ALL;
+                        say_c("TRACK", "ALL TRACKS", K_GOLD);
+                    } else {
+                        sil.sel_tr = (uint8_t)i;
+                        say_c("TRACK", SIL_TR_NAME[i], K_DRONE[i == 0 ? 0 : 1]);
+                    }
                 } else if (i < 10u) {
                     int ti = (int)(i - 5u);
                     sil.tr[ti].mute = (uint8_t)!sil.tr[ti].mute;
@@ -3829,9 +3867,16 @@ static void leds(void)
             k[BLACK_K[8]] = sil.arp_latch ? 255 : LED_KDIM;
             k[BLACK_K[9]] = sil.run ? 255 : LED_KDIM;
             k[BLACK_K[10]] = 180;
-        } else { /* SEQ: Harmony / Euclid / Groove / Evolve */
+        } else if (ui.view == V_SIL_EVOLVE) {
             for (i = 0; i < 5u; i++) {
-                uint8_t base = (sil.sel_tr == i) ? 255 : LED_KDIM;
+                uint8_t base = (sil.evo_target == SIL_TR_ALL || sil.evo_target == i) ? 255 : LED_KDIM;
+                k[BLACK_K[i]] = base;
+                k[BLACK_K[i + 5u]] = sil.tr[i].mute ? 0 : 180;
+            }
+            k[BLACK_K[10]] = sil.run ? 255 : LED_KDIM;
+        } else { /* SEQ: Harmony / Euclid / Groove / Cfg */
+            for (i = 0; i < 5u; i++) {
+                uint8_t base = (sil.sel_tr == SIL_TR_ALL || sil.sel_tr == i) ? 255 : LED_KDIM;
                 if (sil.trig_flash[i] > base) base = sil.trig_flash[i];
                 k[BLACK_K[i]] = base;
                 k[BLACK_K[i + 5u]] = sil.tr[i].mute ? 0 : 180;

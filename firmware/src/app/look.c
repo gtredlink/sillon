@@ -2931,11 +2931,12 @@ static void sil_fmt_int(char *b, int v)
 
 static __attribute__((noinline)) void lk_pic_sil_euclid(void)
 {
+    const int is_all = (sil.sel_tr == SIL_TR_ALL);
     const int tr = sil.sel_tr < SIL_NTRACKS ? sil.sel_tr : 0;
     const sil_track_t *t = &sil.tr[tr];
     const int len = t->len < 1 ? 1 : t->len;
     const int cx = 62, cy = 62, rad = 44;
-    const uint16_t acc = tr == 0 ? LK_DRONE[0] : LK_DRONE[1];
+    const uint16_t acc = is_all ? LK_GOLD : (tr == 0 ? LK_DRONE[0] : LK_DRONE[1]);
 
     /* Euclidean Ring */
     for (int s = 0; s < len; s++) {
@@ -2961,13 +2962,13 @@ static __attribute__((noinline)) void lk_pic_sil_euclid(void)
         *q++ = '/';
         scopy(q, b2);
         text_c(cx, cy - 15, &FONT_N2, buf, LK_WHITE);
-        text_c(cx, cy + 7, &FONT_U2, SIL_TR_NAME[tr], acc);
+        text_c(cx, cy + 7, &FONT_U2, is_all ? "ALL" : SIL_TR_NAME[tr], acc);
     }
 
     /* Right side: 5 Track status rows */
     for (int i = 0; i < SIL_NTRACKS; i++) {
         int y = 10 + i * 20;
-        int sel_i = (i == tr);
+        int sel_i = is_all || (i == tr);
         uint16_t c = sil.tr[i].mute ? LK_UNLIT : (i == 0 ? LK_DRONE[0] : LK_DRONE[1]);
         if (sel_i)
             cv_round(124, y - 2, 108, 17, 3, LK_BAND);
@@ -3163,9 +3164,14 @@ static __attribute__((noinline)) void lk_pic_sil_arp(void)
 
 static __attribute__((noinline)) void lk_pic_sil_evolve(void)
 {
-    /* Timed Musical Evolution visualiser (10s .. 10m + live countdown) */
+    /* Timed Musical Evolution visualiser (10s .. 10m + live countdown + target ALL/single) */
     cv_round(12, 8, 216, 48, 5, LK_BAND);
-    text_c(120, 12, &FONT_U2, "TIMED EVOLUTION", LK_LABEL);
+    {
+        char eh[28];
+        char *q = scopy(eh, "EVOLVE · ");
+        scopy(q, sil.evo_target == SIL_TR_ALL ? "ALL TRACKS" : SIL_TR_NAME[sil.evo_target < SIL_NTRACKS ? sil.evo_target : 0]);
+        text_c(120, 12, &FONT_U2, eh, sil.evo_target == SIL_TR_ALL ? LK_GOLD : LK_DRONE[1]);
+    }
     if (sil.evo_timer == 0) {
         text_c(120, 30, &FONT_H22, "OFF", LK_UNLIT);
     } else {
@@ -3229,17 +3235,28 @@ static __attribute__((noinline)) void lk_pic_sil_mixer(void)
 
 static __attribute__((noinline)) void lk_pic_sil_groove(void)
 {
+    const int is_all = (sil.sel_tr == SIL_TR_ALL);
     const int ti = sil.sel_tr < SIL_NTRACKS ? sil.sel_tr : 0;
     const sil_track_t *t = &sil.tr[ti];
     char hdr[32];
     char *q = scopy(hdr, "GROOVE · ");
-    q = scopy(q, SIL_TR_NAME[ti]);
-    if (t->mute) scopy(q, " (MUTE)");
-    text_c(120, 6, &FONT_U2, hdr, t->mute ? LK_UNLIT : (ti == 0 ? LK_DRONE[0] : LK_DRONE[1]));
+    q = scopy(q, is_all ? "ALL TRACKS" : SIL_TR_NAME[ti]);
+    if (!is_all && t->mute) scopy(q, " (MUTE)");
+    text_c(120, 6, &FONT_U2, hdr, is_all ? LK_GOLD : (t->mute ? LK_UNLIT : (ti == 0 ? LK_DRONE[0] : LK_DRONE[1])));
 
     /* 4 horizontal luminous meters: ACCENT, GHOST, RATCHET, SWING */
     static const char *const GN[4] = {"ACCNT", "GHOST", "RTCHT", "SWING"};
-    const int gv[4] = {t->accent, t->ghost, t->ratchet, (int)sil.swing * 2};
+    int acc_v = t->accent, gh_v = t->ghost, rt_v = t->ratchet;
+    if (is_all) {
+        acc_v = gh_v = rt_v = 0;
+        for (int k = 0; k < SIL_NTRACKS; k++) {
+            acc_v += sil.tr[k].accent;
+            gh_v  += sil.tr[k].ghost;
+            rt_v  += sil.tr[k].ratchet;
+        }
+        acc_v /= SIL_NTRACKS; gh_v /= SIL_NTRACKS; rt_v /= SIL_NTRACKS;
+    }
+    const int gv[4] = {acc_v, gh_v, rt_v, (int)sil.swing * 2};
     const uint16_t gc[4] = {LK_GOLD, LK_DRONE[1], LK_DRONE[0], LK_WHITE};
     for (int i = 0; i < 4; i++) {
         int y = 26 + i * 19;
@@ -3316,11 +3333,16 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         l2 = "BOT: Note racine Arp / Accord Hold";
         l3 = "ENC: Mode Arp / Voix / 56 Mondes";
         l4 = "Marche avec Analog 3 & 12 voix!";
-    } else if (ui.view == V_SIL_GEN || ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE || ui.view == V_SIL_EVOLVE) {
-        l1 = "TOP: 1-5 Piste (Motif..Perc) 6-10:Mute 11:Run";
+    } else if (ui.view == V_SIL_EVOLVE) {
+        l1 = "TOP: 1-5 Cible (x2=ALL) 6-10:Mute 11:Run";
         l2 = "BOT: Clavier Synthe jouable en live!";
-        l3 = "ENC: Piste/Prog / Shape/Enrg / Mondes";
-        l4 = "OCT+: Mutate (+SEL:Dice)  OCT-: Anchor";
+        l3 = "K1:Timer (+SEL:Cible) K2:Mel% K3:Prc%";
+        l4 = "OCT+:Evolve Now  SEL+OCT+:DICE";
+    } else if (ui.view == V_SIL_GEN || ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) {
+        l1 = "TOP: 1-5 Piste (x2=ALL) 6-10:Mute 11:Run";
+        l2 = "BOT: Clavier Synthe jouable en live!";
+        l3 = "ENC: Piste/ALL / Shape/Enrg / Mondes";
+        l4 = "OCT+:Mutate  SEL+OCT+:DICE  OCT-:Anc";
     } else if (ui.view == V_SIL_PERC) {
         l1 = "TOP: 1-8 Drum Kits  9:Mute 10:Run 11:Dice";
         l2 = "BOT: 1-4 Pads  5-11 Perc  12-16 Mutes";
@@ -3379,7 +3401,7 @@ static __attribute__((noinline)) void lk_values_sil(void)
             lbl[2] = "ROT"; sil_fmt_int(val[2], t->rot); frac[2] = t->len > 1 ? (float)t->rot / (float)(t->len - 1) : 0.0f;
             lbl[3] = "PROB"; sil_fmt_int(val[3], t->prob); frac[3] = (float)t->prob * 0.01f;
         }
-        int cg = sil.sel_tr == 0 ? 0 : 1;
+        int cg = sil.sel_tr == SIL_TR_ALL ? LK_G : (sil.sel_tr == 0 ? 0 : 1);
         gcol[0] = gcol[1] = gcol[2] = gcol[3] = cg;
     } else if (ui.view == V_SIL_GEN) {
         if (held) {
@@ -3439,14 +3461,17 @@ static __attribute__((noinline)) void lk_values_sil(void)
         }
         gcol[0] = gcol[1] = gcol[2] = gcol[3] = LK_G;
     } else if (ui.view == V_SIL_EVOLVE) {
-        lbl[0] = "TIMER"; scopy(val[0], SIL_EVO_NAME[sil.evo_timer < SIL_NEVOTIMERS ? sil.evo_timer : 0]); frac[0] = (float)sil.evo_timer / (float)(SIL_NEVOTIMERS - 1);
-        lbl[1] = "MEL%";  sil_fmt_int(val[1], sil.evo_mel);  frac[1] = (float)sil.evo_mel * 0.01f;
-        lbl[2] = "PRC%";  sil_fmt_int(val[2], sil.evo_perc); frac[2] = (float)sil.evo_perc * 0.01f;
         if (held) {
+            lbl[0] = "+TGT"; scopy(val[0], sil.evo_target == SIL_TR_ALL ? "ALL" : SIL_TR_NAME[sil.evo_target < SIL_NTRACKS ? sil.evo_target : 0]);
+            frac[0] = (float)sil.evo_target / (float)SIL_TR_ALL;
             lbl[3] = "+NOW"; scopy(val[3], "EVO!"); frac[3] = 1.0f;
         } else {
+            lbl[0] = "TIMER"; scopy(val[0], SIL_EVO_NAME[sil.evo_timer < SIL_NEVOTIMERS ? sil.evo_timer : 0]);
+            frac[0] = (float)sil.evo_timer / (float)(SIL_NEVOTIMERS - 1);
             lbl[3] = "DRIFT"; sil_fmt_int(val[3], sil.evo_drift); frac[3] = (float)sil.evo_drift * 0.01f;
         }
+        lbl[1] = "MEL%";  sil_fmt_int(val[1], sil.evo_mel);  frac[1] = (float)sil.evo_mel * 0.01f;
+        lbl[2] = "PRC%";  sil_fmt_int(val[2], sil.evo_perc); frac[2] = (float)sil.evo_perc * 0.01f;
         gcol[0] = LK_G; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_MIXER) {
         int dl = (proj.par[DR_GP(0, GP_LEVEL)] + proj.par[DR_GP(1, GP_LEVEL)]) / 2;
@@ -3478,7 +3503,7 @@ static __attribute__((noinline)) void lk_values_sil(void)
         lbl[1] = "GHOST"; sil_fmt_int(val[1], t->ghost);   frac[1] = (float)t->ghost * 0.01f;
         lbl[2] = "RTCHT"; sil_fmt_int(val[2], t->ratchet); frac[2] = (float)t->ratchet * 0.01f;
         lbl[3] = "SWING"; sil_fmt_int(val[3], sil.swing);  frac[3] = (float)sil.swing * 0.02f;
-        int cg = sil.sel_tr == 0 ? 0 : 1;
+        int cg = sil.sel_tr == SIL_TR_ALL ? LK_G : (sil.sel_tr == 0 ? 0 : 1);
         gcol[0] = gcol[1] = gcol[2] = cg; gcol[3] = LK_G;
     } else { /* V_SIL_PERC */
         if (held) {

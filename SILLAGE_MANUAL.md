@@ -63,7 +63,8 @@ La **ligne du haut** (11 touches noires) sert de **barre de sélection rapide en
 | **`EDIT 1` (`Osc Synth`)** | **1–11** : **Choix direct en 1 clic des 11 voix synthé** (`Analog 3, Pluck, Bell FM, LoFi Key, Warm Ld, Chip OST, Glass, Tape Pno, Bowed, MusicBox, Harp`) |
 | **`EDIT 2` (`Analog 3`)** | **1–8** : **8 Patchs Analog 3 instantanés** *(Moog Bass, Warm Lead, Brass Pad, Acid Sq, Sub Drone, Pluck Ld, 5ths Lead, Space Gld)* · **9** : Mode Arp · **10** : Arp Latch · **11** : Harm Lock |
 | **`ARP 1` (`Arp · Chord`)** | **1–5** : **Mode Arp/Chord en 1 clic** *(Off, Arp Up, Arp Dn, Pendul, Chord)* · **6** : Latch · **7** : Harm Lock · **8–11** : Accords rapides `I, IV, V, VI` |
-| **`SEQ` (`Harmony / Euclid / Groove / Evolve`)** | **1–5** : Sélection piste (`Motif, Kick, Snare, Hat, Perc`) · **6–10** : Mute/Unmute piste (`Motif..Perc`) · **11** : **Seq Run / Stop** |
+| **`SEQ` (`Harmony / Euclid / Groove`)** | **1–5** : Sélection piste (`Motif..Perc` — **2e appui = `ALL`** !) · **6–10** : Mute/Unmute piste (`Motif..Perc`) · **11** : **Seq Run / Stop** |
+| **`SEQ 5` (`Evolve`)** | **1–5** : Cible d'évolution (`Motif..Perc` — **2e appui = `ALL`** !) · **6–10** : Mute/Unmute piste · **11** : **Seq Run / Stop** |
 | **`SEQ 4` (`Perc Kits`)** | **1–8** : **Choix direct des 8 Drum Kits en 1 clic** · **9** : Mute All Drums · **10** : Seq Run / Stop · **11** : **DICE** *(nouveau groove)* |
 | **`GLO 1` (`Mixer`)** | **1–7** : **Saut direct en 1 clic vers les 7 catégories de Mondes** (`LO-FI, CINEMA, GAMES, AMBIENT, ELECTRO, WORLD, FOCUS`) · **8** : Monde suivant · **9** : Arp Latch · **10** : Seq Run · **11** : Unmute All |
 | **`ENV` (Drones) / `FX` / `GLO 2–4`** | Commutateurs Drones (`Partner, Sub, Filtre I/II, Pitch Lock, LFO Reset, Pitch Link, Hard Sync, Cross-Mod`) |
