@@ -1,5 +1,13 @@
 # Changelog
 
+## Sillage 1.8.21 (2026-12)
+
+- **Mathematical Musicality Guarantees Across All 56 Worlds (`sillage.c`):**
+  - **Pure Consonant Chord-Tone Arpeggios:** Removed the `<= 2`-degree stepwise clamp from ChoralRoot rhythmic/melodic Worlds (`cat != 3 && cat != 6`), which previously pulled pure chord fifths/octaves onto non-chord tones; stepwise continuity now applies strictly to Ambient/Focus contours.
+  - **Meter-Safe `DICE` (`sil_dice`):** Preserves the World's exact meter (`16` for 4/4, `12` for 6/8, `14` for 7/8) across all 5 tracks, anchors Motif & Kick on Beat 1 (`rot = 0`), locks Snare to the backbeat (`rot = len/4`), bounds hit counts to musical ranges, and re-aligns all 5 track phases together (zero phase drift on DICE!).
+  - **Musical `Evolve` & `Mutate` Guardrails (`sil_evolve_now`, `sil_mutate`):** `RESEED` keeps Motif hits within `±2` of the anchor (no sudden drops to 1 or jumps to 16), `DRIFT` breathes hits `±1` without shifting Beat 1 off the downbeat, and `MUTATE` protects Snare backbeat rotation.
+  - **Full 56-World Metric Audit (`0 issues`):** Aligned `Gamelan` (`#43`) and `Alpha Flow` (`#53`) to `16` steps across all tracks.
+
 ## Sillage 1.8.20 (2026-12)
 
 - **Studio Arrangement Cohesion (Lead / Bass / Drums / Drones) (`sillage.c`, `ui.c`):**

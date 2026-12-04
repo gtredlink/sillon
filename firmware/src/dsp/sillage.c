@@ -159,7 +159,7 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
     {96, 7, 5, 4, 3, 62, 62, SIL_V_HARP, 60, 62, 64, 1, 46, SIL_KIT_OST, 56, 52, 46,
      {{16,6,0,1,86,0}, {16,4,0,0,90,0}, {16,3,3,0,82,0}, {16,7,1,0,66,0}, {16,4,2,0,70,0}}},
     {102, 3, 0, 4, 1, 64, 62, SIL_V_BELL, 66, 68, 66, 1, 44, SIL_KIT_OST, 60, 62, 48,
-     {{16,7,0,0,88,0}, {16,3,0,1,82,0}, {12,4,1,0,76,0}, {16,7,2,0,64,0}, {12,7,0,0,80,0}}},
+     {{16,7,0,0,88,0}, {16,3,0,1,82,0}, {16,4,4,0,76,0}, {16,7,2,0,64,0}, {16,6,0,0,80,0}}},
     {116, 5, 2, 2, 4, 56, 62, SIL_V_TAPE_PNO, 56, 64, 54, 1, 42, SIL_KIT_JAZZ, 54, 48, 30,
      {{16,5,0,1,86,0}, {16,4,0,0,90,0}, {16,5,2,0,84,0}, {16,8,0,0,70,0}, {16,3,3,1,56,0}}},
     {122, 7, 5, 2, 0, 74, 62, SIL_V_PLUCK, 64, 50, 48, 1, 48, SIL_KIT_OST, 60, 50, 34,
@@ -181,7 +181,7 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
     {54, 0, 4, 8, 3, 22, 58, SIL_V_SUBBASS, 32, 88, 86, -1, 28, SIL_KIT_CINE, 26, 74, 78,
      {{16,3,0,3,72,0}, {16,1,0,3,62,0}, {16,1,8,3,38,1}, {16,2,3,3,38,0}, {13,2,1,3,50,0}}},
     {70, 5, 3, 4, 1, 38, 60, SIL_V_PLUCK, 50, 74, 72, 1, 34, SIL_KIT_LOFI, 44, 48, 44,
-     {{16,5,0,1,82,0}, {16,2,0,0,76,0}, {16,2,4,0,68,0}, {16,5,1,0,52,0}, {12,3,2,1,52,0}}},
+     {{16,5,0,1,82,0}, {16,2,0,0,76,0}, {16,2,4,0,68,0}, {16,5,1,0,52,0}, {16,3,2,1,52,0}}},
     {58, 5, 3, 4, 5, 30, 60, SIL_V_HARP, 54, 86, 86, 1, 28, SIL_KIT_JAZZ, 46, 62, 62,
      {{12,4,0,3,78,0}, {12,1,0,3,50,1}, {12,2,4,3,48,0}, {12,4,2,1,44,0}, {12,3,1,3,52,0}}},
     {48, 2, 0, 8, 5, 16, 58, SIL_V_GLASS, 42, 96, 94, 1, 22, SIL_KIT_CINE, 32, 84, 86,
@@ -846,8 +846,8 @@ void sil_mutate(int tr_idx)
         if (nh < 1 && t->anc_hits > 0) nh = 1;
         if (nh > len) nh = len;
         t->hits = (uint8_t)nh;
-        /* Never shift Beat 1 off the downbeat for Motif (0) or Kick (1)! */
-        if (i != SIL_TR_MOTIF && i != SIL_TR_KICK) {
+        /* Never shift Beat 1 off the downbeat (Motif/Kick) or Snare off the backbeat! */
+        if (i != SIL_TR_MOTIF && i != SIL_TR_KICK && i != SIL_TR_SNARE) {
             int nr = (int)t->rot + dr;
             if (nr < 0) nr += len;
             if (nr >= len) nr %= len;
@@ -905,13 +905,21 @@ void sil_evolve_now(void)
                     mode = SIL_EVO_MUTATE;             /* stay near home instead of a new hook */
                 if (mode == SIL_EVO_RESEED) {
                     int mlen = sil.tr[SIL_TR_MOTIF].len < 1 ? 1 : sil.tr[SIL_TR_MOTIF].len;
+                    int ah = sil.tr[SIL_TR_MOTIF].anc_hits > 0 ? sil.tr[SIL_TR_MOTIF].anc_hits : 5;
+                    int nh = ah + (int)(sil_rand(&erng) % 5u) - 2; /* stay within +-2 of anchor */
+                    if (nh < 3) nh = 3;
+                    if (nh > mlen - 2) nh = mlen - 2;
                     sil.tr[SIL_TR_MOTIF].seed = sil_rand(&erng);
-                    sil.tr[SIL_TR_MOTIF].hits = (uint8_t)(1u + sil_rand(&erng) % (uint32_t)mlen);
+                    sil.tr[SIL_TR_MOTIF].hits = (uint8_t)nh;
                 } else if (mode == SIL_EVO_DRIFT) {
                     if ((r % 100u) < grav) {
-                        /* Gravity keeps the hook: only its pulse breathes. */
+                        /* Gravity keeps Beat 1 anchored: gently breathe hits +-1 around anchor. */
                         int mlen = sil.tr[SIL_TR_MOTIF].len < 1 ? 1 : sil.tr[SIL_TR_MOTIF].len;
-                        sil.tr[SIL_TR_MOTIF].rot = (uint8_t)((sil.tr[SIL_TR_MOTIF].rot + 1u) % (uint32_t)mlen);
+                        int ah = sil.tr[SIL_TR_MOTIF].anc_hits > 0 ? sil.tr[SIL_TR_MOTIF].anc_hits : 5;
+                        int nh = ah + ((r & 1u) ? 1 : -1);
+                        if (nh < 2) nh = 2;
+                        if (nh > mlen - 1) nh = mlen - 1;
+                        sil.tr[SIL_TR_MOTIF].hits = (uint8_t)nh;
                     } else {
                         sil.tr[SIL_TR_MOTIF].seed ^= sil_rand(&erng) & 0x00FFFFFFu;
                     }
@@ -994,45 +1002,63 @@ void sil_evolve_now(void)
 
 void sil_dice(void)
 {
+    /* Mathematically safe musical DICE:
+     * preserves the World's meter (16 for 4/4, 12 for 6/8, 14 for 7/8) across ALL 5 tracks,
+     * keeps Beat 1 anchored (Motif & Kick rot=0) and Snare on the backbeat (rot=len/4),
+     * bounds hit counts to musical sweet spots, and re-aligns all 5 track phases together! */
     sil_busy = 1;
     uint32_t r = sil_rand(&sil_rng_s);
     int m = sil.mood;
-    static const uint8_t LENS_M[4] = {16, 16, 12, 8}; /* strictly bar-aligned lengths for Motif! */
-    static const uint8_t LENS_P[4] = {16, 12, 16, 8};
+    uint8_t base_len = sil.tr[0].len;
+    if (base_len != 12 && base_len != 14 && base_len != 8) base_len = 16;
+    uint8_t backbeat = (uint8_t)(base_len / 4u);
 
-    sil.tr[0].len  = LENS_M[r & 3u];
-    sil.tr[0].hits = (uint8_t)(3 + ((m * (sil.tr[0].len - 5)) / 140) + ((r >> 3) % 2u));
-    if (sil.tr[0].hits > sil.tr[0].len - 2) sil.tr[0].hits = (uint8_t)(sil.tr[0].len - 2);
-    sil.tr[0].rot  = 0; /* Motif always anchors cleanly on Beat 1! */
-    sil.tr[0].prob = (uint8_t)(82 + (m / 6));
+    sil.tr[0].len  = base_len;
+    {
+        int mh = 4 + ((m * (base_len - 6)) / 130) + (int)((r >> 3) % 2u);
+        if (mh < 3) mh = 3;
+        if (mh > (int)base_len - 2) mh = (int)base_len - 2;
+        sil.tr[0].hits = (uint8_t)mh;
+    }
+    sil.tr[0].rot  = 0;
+    sil.tr[0].prob = (uint8_t)(84 + (m / 7));
     if (sil.tr[0].prob > 98) sil.tr[0].prob = 98;
     sil.tr[0].seed = sil_rand(&sil_rng_s);
-    sil.tr[0].step = 0;
 
-    sil.tr[1].len  = (m < 35) ? 16 : 8;
-    sil.tr[1].hits = (uint8_t)(m < 25 ? 2 : (2 + (m / 35)));
+    sil.tr[1].len  = base_len;
+    sil.tr[1].hits = (uint8_t)(m < 30 ? 2 : (m < 70 ? 3 : 4));
     sil.tr[1].rot  = 0;
-    sil.tr[1].prob = (uint8_t)(82 + (m / 6));
+    sil.tr[1].prob = (uint8_t)(86 + (m / 8));
+    if (sil.tr[1].prob > 100) sil.tr[1].prob = 100;
 
-    sil.tr[2].len  = 16;
-    sil.tr[2].hits = (uint8_t)(m < 30 ? 1 : 2);
-    sil.tr[2].rot  = 4; /* classic backbeat on 2 & 4 */
-    sil.tr[2].prob = (uint8_t)(78 + (m / 6));
+    sil.tr[2].len  = base_len;
+    sil.tr[2].hits = (uint8_t)(m < 28 ? 1 : 2);
+    sil.tr[2].rot  = backbeat;
+    sil.tr[2].prob = (uint8_t)(82 + (m / 6));
+    if (sil.tr[2].prob > 100) sil.tr[2].prob = 100;
 
-    sil.tr[3].len  = (r & 1u) ? 16 : 12;
-    sil.tr[3].hits = (uint8_t)(3 + (m / 14));
-    if (sil.tr[3].hits > sil.tr[3].len) sil.tr[3].hits = sil.tr[3].len;
-    sil.tr[3].rot  = (uint8_t)((r >> 13) % 2u);
-    sil.tr[3].prob = (uint8_t)(60 + (m / 3));
+    sil.tr[3].len  = base_len;
+    {
+        int hh = 4 + (m / 18);
+        if (hh > (int)base_len / 2) hh = (int)base_len / 2;
+        sil.tr[3].hits = (uint8_t)hh;
+    }
+    sil.tr[3].rot  = (uint8_t)((r >> 13) & 1u);
+    sil.tr[3].prob = (uint8_t)(65 + (m / 4));
+    if (sil.tr[3].prob > 95) sil.tr[3].prob = 95;
 
-    sil.tr[4].len  = LENS_P[(r >> 15) & 3u];
-    sil.tr[4].hits = (uint8_t)(2 + (m / 28));
-    if (sil.tr[4].hits > sil.tr[4].len) sil.tr[4].hits = sil.tr[4].len;
-    sil.tr[4].rot  = (uint8_t)((r >> 18) % sil.tr[4].len);
-    sil.tr[4].prob = (uint8_t)(60 + (m / 3));
+    sil.tr[4].len  = base_len;
+    sil.tr[4].hits = (uint8_t)(2 + (m / 36));
+    if (sil.tr[4].hits > 4) sil.tr[4].hits = 4;
+    sil.tr[4].rot  = (uint8_t)(1u + ((r >> 18) % (uint32_t)(base_len > 2 ? base_len - 2 : 1)));
+    sil.tr[4].prob = (uint8_t)(58 + (m / 4));
     sil.tr[4].seed = sil_rand(&sil_rng_s);
 
     sil.contour = (uint8_t)((r >> 21) % SIL_NCONTOURS);
+    for (int i = 0; i < SIL_NTRACKS; i++) {
+        sil.tr[i].step = 0;
+        tr_phase[i] = 0.0f;
+    }
     bar_phase = 0.0f;
     bar_count = 0;
     motif_seq = 0;
@@ -1716,15 +1742,15 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
     }
     } /* end Ambient/Focus branch */
 
-    /* Stepwise melodic continuity. Strong beats keep the motif's leaps; fast connecting notes
-     * walk by at most two degrees, on every style, so a quick line stays singable. */
-    {
+    /* Stepwise melodic continuity on Ambient/Focus contours ONLY!
+     * Rhythmic/melodic Worlds (cat != 3 && cat != 6) already generate pure consonant chord-tone
+     * arpeggios; clamping them to <= 2 degrees would pull chord 5ths/octaves onto non-chord tones! */
+    if (cat == 3 || cat == 6) {
         static int8_t last_mdeg = 0;
         if (step == 0) {
             last_mdeg = (int8_t)off;
         } else {
-            int dense = (sil.tr[0].hits >= 6 || sil.mel_density >= 65);
-            int lim = (slot == 0 || slot == 4) ? 5 : (dense ? 2 : 3);
+            int lim = (slot == 0 || slot == 4) ? 5 : 3;
             int diff = off - (int)last_mdeg;
             if (diff > lim) off = (int)last_mdeg + lim;
             else if (diff < -lim) off = (int)last_mdeg - lim;

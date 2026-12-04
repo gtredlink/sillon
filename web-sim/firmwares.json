@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.20",
+      "version": "1.8.21",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.20 — Studio arrangement cohesion: Kick<->Bass pocket lock + 6ms micro-sidechain, 3-tier register separation (Bass C2..C3 / velvety Drones / Lead A3..A5), 4/4 metric alignment, ChoralRoot chord-locked arp melodies & crystal-clear HOME 3/3 Director.",
+      "about": "Sillage v1.8.21 — Mathematically guaranteed musicality across all 56 Worlds: pure consonant ChoralRoot chord-tone arpeggios, Kick<->Bass pocket lock + 3-tier registers, meter-safe DICE/Evolve/Mutate guardrails & crisp HOME 3/3 Director.",
       "package": "./sillage-current.fwsc"
     }
   ]
