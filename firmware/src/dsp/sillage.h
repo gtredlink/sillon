@@ -107,6 +107,7 @@ typedef struct {
     uint8_t preset_id;  /* last loaded quick preset 0..55 */
     uint8_t show_manual;/* 1 = show on-screen shortcut hints on every page (GLO > Cfg K1) */
     uint8_t lang;       /* 0 = EN (default), 1 = FR (GLO > Cfg SEL+K1) */
+    uint8_t drone_cnt;  /* 0 = 1 Drone ECO (default, optimal CPU), 1 = 2 Drones (high CPU warning) */
 
     /* Motif synth */
     uint8_t m_level;    /* 0..100 */

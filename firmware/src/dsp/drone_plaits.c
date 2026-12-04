@@ -140,6 +140,8 @@ static int nz_quiet(int g)
 static int nz_want(int g)                   /* drone g's source as saved, as an engine (PL_OURS: ours; asleep, ours) */
 {
     const int v = par[P_NZ_SRC_0 + (g & 1)];
+    if (dr_single_drone && (g & 1))
+        return PL_OURS;
     return !OM_PLAITS || nz_quiet(g) ? PL_OURS
          : v == DR_NZ_FILTERED ? PL_NOISE : v == DR_NZ_PARTICLE ? PL_PARTICLE : PL_OURS;
 }
@@ -284,14 +286,17 @@ static uint8_t pl_old[2];                   /* CPU0's: the engine pl_last crossf
 static uint32_t pl_load(void)               /* the job as it stands: every engine it renders, crossfades' both */
 {
     uint32_t c = 0;
+    const int ng = dr_single_drone ? 1 : 2;
     int g;
-    for (g = 0; g < 2; g++)
+    for (g = 0; g < ng; g++)
         c += PL_ECOST[pl_last[g]] + PL_ECOST[pl_old[g]] + PL_ECOST[nz_last[g]] + PL_ECOST[nz_old[g]];
     return c;
 }
 static int pl_want(int g)                   /* drone g's engine as saved (P_PL_ENG_0 + g; PL_OURS: ours, or none built) */
 {
     const int e = par[P_PL_ENG_0 + (g & 1)];
+    if (dr_single_drone && (g & 1))
+        return PL_OURS;
     return !OM_PLAITS || e < 0 || e >= PL_NENG ? PL_OURS : e;
 }
 static int pl_sel(int g)                    /* ... as heard: ours while a change goes through ours */
@@ -301,6 +306,8 @@ static int pl_sel(int g)                    /* ... as heard: ours while a change
 
 static int pl_active(void)
 {
+    if (dr_single_drone)
+        return pl_sel(0) || pl_x[0] > 0.0f || nz_sel(0) || pl_nzx1[0] > 0.0f;
     return pl_sel(0) || pl_sel(1) || pl_x[0] > 0.0f || pl_x[1] > 0.0f || nz_sel(0) || nz_sel(1) || pl_nzx1[0] > 0.0f ||
            pl_nzx1[1] > 0.0f;
 }
@@ -390,6 +397,18 @@ static void nz_after(int g, int ran)        /* (CPU0, no job out) drone g's nois
     int s;
     if (ran)
         pl_fill[z] += pl_job_in.want[z];
+    if (dr_single_drone && g == 1) {        /* Single-Drone ECO: immediately park Drone II noise slot (0 CPU1 cycles) */
+        pl_nzx1[1] = 0.0f;
+        nz_last[1] = nz_old[1] = PL_OURS;
+        nz_thru[1] = 0;
+        nz_wake[1] = 0;
+        pl_r[z] += pl_fill[z];
+        pl_fill[z] = 0;
+        pl_job_in.want[z] = 0;
+        q->eng = PL_OURS;
+        q->old = PL_OURS;
+        return;
+    }
     if (nz_thru[g] && (nz_last[g] == PL_OURS || nz_last[g] == nz_want(g)))
         nz_thru[g] = 0;                     /* through ours: there (the new one fades in now), or back to where it was */
     s = nz_sel(g);
@@ -450,6 +469,18 @@ static void pl_after(int ran)               /* (CPU0, no job out) what the job m
         if (ran)
             pl_fill[g] += pl_job_in.want[g];
         pl_req_t *q = &pl_job_in.q[g];
+        if (dr_single_drone && g == 1) {    /* Single-Drone ECO: immediately park Drone II engine slot (0 CPU1 cycles) */
+            pl_x[1] = 0.0f;
+            pl_last[1] = pl_old[1] = PL_OURS;
+            pl_thru[1] = 0;
+            pl_wait[1] = 0.0f;
+            pl_r[1] += pl_fill[1];
+            pl_fill[1] = 0;
+            pl_job_in.want[1] = 0;
+            q->eng = PL_OURS;
+            q->old = PL_OURS;
+            continue;
+        }
         const int h = g ^ 1;
         int s;
         if (pl_thru[g] && (pl_last[g] == PL_OURS || pl_last[g] == pl_want(g)))

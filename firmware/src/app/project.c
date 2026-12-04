@@ -1617,7 +1617,7 @@ int project_load(void)
         struct { uint32_t magic, ver; sil_state_t st; } ss;
         _Static_assert(sizeof ss <= PLAT_STORE_MAX, "the Sillage state must fit one flash object");
         if (plat_store_load(OBJ_SILLAGE, &ss, sizeof ss) == (int)sizeof ss &&
-            ss.magic == 0x314C4953u && ss.ver == 8u) {
+            ss.magic == 0x314C4953u && ss.ver == 9u) {
             sil = ss.st;
             sil_sanitize();
         }
@@ -1670,7 +1670,7 @@ int project_save(void)                         /* the banks first, then the proj
     {
         struct { uint32_t magic, ver; sil_state_t st; } ss;
         ss.magic = 0x314C4953u;
-        ss.ver = 8u;
+        ss.ver = 9u;
         ss.st = sil;
         rc = plat_store_save(OBJ_SILLAGE, &ss, sizeof ss);
         if (rc)
@@ -1684,4 +1684,5 @@ void project_apply(void)
     int i;
     for (i = 0; i < DR_NPARAMS; i++)
         dr_set(i, proj.par[i]);
+    dr_single_drone = (uint8_t)(sil.drone_cnt == 0);
 }

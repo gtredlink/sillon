@@ -1,5 +1,13 @@
 # Changelog
 
+## Sillage 1.7.0 (2026-12)
+
+- **1 / 2 Drones Engine Option (Single-Drone ECO Default + High-CPU Warning):** Added a persistent engine option (`sil.drone_cnt`, saved in flash via `SAVE`) to run either **1 Drone (ECO, active by default)** or **2 Drones (Full Dual-Drone)**, accessible from **three synchronized places**:
+  - **`GLO 1/4 › Mixer`**: White key **2 (`D2`)** directly powers Drone II's DSP engine **ON ↔ OFF** (shows `OFF` when parked in ECO mode).
+  - **`GLO 2/4 › Sillage Cfg`**: `SEL + K2` (`+DRNS`: `1 ECO` / `2 DRN!`) with live status bar (`ENGINE: 1 DRONE (ECO · OPT CPU)` / `ENGINE: 2 DRONES (! HIGH CPU !)`).
+  - **`GLO 4/4 › Resources`**: **`K1`** or **Top Key 1** toggles `1 ECO` ↔ `2 CPU!` directly alongside the live CPU0/CPU1 meters.
+- **Zero-Cost Drone II Parking & Automatic Balance:** In **1 Drone (ECO)** mode, `render_group(1)` on CPU0 and Drone II's Plaits oscillator + Plaits noise slots on CPU1 are completely bypassed (`0` cycles), Drone I automatically centers in stereo (`pan = 0.5`) with `+2.2 dB` make-up gain so it remains full and warm, and rapid `ENV` Drone Scene transitions stay glitch-free with ample CPU headroom. Activating **2 Drones** displays a 3-second bilingual warning banner (`2 DRONES: HIGH CPU! / Scenes may hit 100%!` · `2 DRONES: CPU ELEVE! / Scenes = pic 100% CPU!`).
+
 ## Sillage 1.6.4 (2026-12)
 
 - **Adaptive Dual-Core Load Balancer (Anti-CPU1-Retire on Heavy Drone Scenes):** Automatically keeps Stereo Delay + FDN Reverb (`fx_run`) on **CPU1** during normal Sillage playback (~45%/45% split), and dynamically moves `fx_run` onto **CPU0** whenever heavy Drone scenes activate Plaits engines or Rings Sympathetic Strings — preventing CPU1 from exceeding the block deadline and retiring onto CPU0 (which caused CPU0 to spike to 100%). Also raised `FM1_CPU1_TIMEOUT_US` from 5.0 ms to 7.5 ms for extra scene-crossfade margin.

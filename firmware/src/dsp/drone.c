@@ -1004,6 +1004,8 @@ static float fade_rate(void)                      /* per sample: 0.05 s * 1200^(
 
 static void fx_clear(void);                      /* drone_fx.c, included below */
 static uint32_t fx_pipe_k, fx_job_k;             /* dual-core FX pipeline block length */
+volatile uint8_t dr_single_drone;                /* 1 = Single-Drone ECO mode (Drone I only); 0 = 2 Drones */
+static uint8_t single_was;                       /* last block's dr_single_drone (to clear Drone II scope once) */
 static void macro_reset(void);                   /* the macros' moves at rest (below) */
 static void st_init(void);                       /* the strings (drone_strings.c, included below) */
 void sil_init(void);                             /* Sillage: Motif + Perc + Euclidean sequencer */
@@ -1039,6 +1041,8 @@ void dr_init(void)
     dr_fade = 0.0f;
     st_init();
     sil_init();
+    dr_single_drone = 0;                         /* standalone DSP tests expect 2 drones; UI/project_apply syncs sil.drone_cnt */
+    single_was = 0;
     fx_pipe_k = 0;
     rng = 0x12345678u;                           /* the random ones from the same start: every init sounds the same */
     lfo_seed = 0x9E3779B9u;
@@ -3128,8 +3132,28 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             sbuf[j] = 0;
         }
         if (fade > 0.0f || fade_target > 0.0f) {
-            for (g = 0; g < DR_NGROUPS; g++)
+            const int single = (dr_single_drone != 0);
+            const int ng = single ? 1 : DR_NGROUPS;
+            if (single) {
+                grp[1].gf = 0.0f;                /* centers Drone I stereo pan automatically (P_WIDTH * grp[1].gf) */
+                grp[1].peak = 0.0f;
+                dr_level[1] = 0.0f;
+                if (!single_was) {
+                    int q;
+                    for (q = 0; q < DR_SCOPE_N; q++)
+                        dr_scope[1][q] = 0.0f;
+                }
+            }
+            single_was = (uint8_t)single;
+            for (g = 0; g < ng; g++)
                 DR_FAR(render_group)(g, k);
+            if (single) {
+                /* +2.2 dB make-up so 1 Drone stays warm and balanced against Motif/Perc/Strings */
+                for (j = 0; j < k; j++) {
+                    mixl[j] *= 1.28f;
+                    mixr[j] *= 1.28f;
+                }
+            }
             sc_clk += k;
         } else {                                 /* stopped: the pitches go straight where they're set, */
             pulse_a = par[P_PULSE] ? 1.0f : 0.0f;    /* and the switches are where they're set */

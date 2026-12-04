@@ -522,6 +522,7 @@ void sil_sanitize(void)
     if (sil.preset_id >= SIL_NPRESETS) sil.preset_id = 0;
     if (sil.show_manual > 1) sil.show_manual = 1;
     if (sil.lang > 1) sil.lang = 0;
+    if (sil.drone_cnt > 1) sil.drone_cnt = 0;
     if (sil.evo_target > SIL_TR_ALL) sil.evo_target = SIL_TR_ALL;
     if (sil.evo_journey > 2) sil.evo_journey = 0;
     if (sil.m_level > 100) sil.m_level = 58;
@@ -860,6 +861,7 @@ void sil_init(void)
     sil.sel_tr = SIL_TR_MOTIF;
     sil.show_manual = 1; /* on-screen shortcut hints ON by default (toggle in GLO > Cfg) */
     sil.lang = 0;        /* 0 = EN (default), 1 = FR (toggle in GLO > Cfg SEL+K1) */
+    sil.drone_cnt = 0;   /* 0 = 1 Drone ECO (default, optimal CPU), 1 = 2 Drones (high CPU warning) */
     sil.a3_detune = 32;
     sil.a3_sub = 55;
     sil.a3_cut = 62;

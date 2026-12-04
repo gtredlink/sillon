@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.6.4",
+      "version": "1.7.0",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.6.4 — Ordonnanceur Dual-Core adaptatif anti-saturation sur scènes lourdes (Plaits/Strings : bascule auto des FX sur CPU0 pour empêcher tout timeout CPU1), correctif Arpégiateur (Gate + Ratchet 2-4x), identité USB gtredlink Sillage FM-1, HOME 2/2 présence/dispersion réelle et 56 Mondes raffinés.",
+      "about": "Sillage v1.7.0 — Option moteur 1 / 2 Drones (1 Drone ECO actif par défaut pour une marge CPU optimale sur les scènes lourdes, 2e Drone activable à la volée via GLO 1/4 Mixer D2, GLO 2/4 Cfg SEL+K2 ou GLO 4/4 Resources K1 avec avertissement CPU élevé), ordonnanceur Dual-Core adaptatif 50/50, Arpégiateur corrigé, identité USB gtredlink Sillage FM-1 et 56 Mondes raffinés.",
       "package": "./sillage-current.fwsc"
     }
   ]

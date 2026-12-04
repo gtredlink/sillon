@@ -3212,31 +3212,34 @@ static __attribute__((noinline)) void lk_pic_sil_arp2(void)
 
 static __attribute__((noinline)) void lk_pic_sil_info(void)
 {
-    /* GLO 4/4: live CPU, RAM, pool, battery and uptime */
+    /* GLO 4/4: live CPU, RAM, pool, battery, uptime & 1/2 Drones engine mode */
     uint32_t c0 = plat_cpu_pct(), c1 = plat_cpu1_pct();
     uint32_t ru = plat_ram_used(), rt = plat_ram_total();
     uint32_t pu = plat_pool_used();
     int mv = plat_battery_mv(), bp = plat_battery_pct();
     uint32_t up = plat_ms() / 1000u;
-    char b[20], n[10];
-    text_c(120, 5, &FONT_U2, "GLO 4/4 · LIVE RESOURCES", LK_GOLD);
+    char b[24], n[10];
+    cv_text(10, 4, &FONT_U2, "GLO 4/4 · RESOURCES", LK_GOLD);
+    cv_round(160, 2, 72, 14, 3, LK_BAND);
+    text_c(196, 4, &FONT_U2, sil.drone_cnt ? "2 DRN !CPU" : "1 DRN ECO",
+           sil.drone_cnt ? LK_DRONE[0] : LK_DRONE[1]);
 
     /* CPU 0 / CPU 1 */
     for (int i = 0; i < 2; i++) {
-        int y = 20 + i * 22;
+        int y = 19 + i * 19;
         int v = i ? (int)c1 : (int)c0;
         if (v < 0) v = 0;
         if (v > 100) v = 100;
         cv_text(12, y, &FONT_U2, i ? "CPU1" : "CPU0", i ? LK_DRONE[0] : LK_DRONE[1]);
-        cv_round(50, y + 3, 164, 8, 3, LK_RULE);
-        if (v > 0) cv_round(50, y + 3, v * 164 / 100, 8, 3, v > 85 ? LK_GOLD : (i ? LK_DRONE[1] : LK_DRONE[0]));
+        cv_round(50, y + 3, 158, 8, 3, LK_RULE);
+        if (v > 0) cv_round(50, y + 3, v * 158 / 100, 8, 3, v > 85 ? LK_GOLD : (i ? LK_DRONE[1] : LK_DRONE[0]));
         sil_fmt_int(n, v);
         char *q = scopy(b, n);
         scopy(q, "%");
-        cv_text(220, y, &FONT_U2, b, LK_WHITE);
+        cv_text(213, y, &FONT_U2, b, v > 85 ? LK_GOLD : LK_WHITE);
     }
     /* RAM / pool */
-    cv_round(10, 66, 108, 22, 4, LK_BAND);
+    cv_round(10, 56, 108, 19, 4, LK_BAND);
     sil_fmt_int(n, (int)(ru / 1024u));
     char *q = scopy(b, "RAM ");
     q = scopy(q, n);
@@ -3244,15 +3247,15 @@ static __attribute__((noinline)) void lk_pic_sil_info(void)
     sil_fmt_int(n, (int)(rt / 1024u));
     q = scopy(q, n);
     scopy(q, "K");
-    text_c(64, 73, &FONT_U2, b, ru * 100u / (rt ? rt : 1u) > 90u ? LK_GOLD : LK_WHITE);
-    cv_round(122, 66, 108, 22, 4, LK_BAND);
+    text_c(64, 61, &FONT_U2, b, ru * 100u / (rt ? rt : 1u) > 90u ? LK_GOLD : LK_WHITE);
+    cv_round(122, 56, 108, 19, 4, LK_BAND);
     sil_fmt_int(n, (int)(pu / 1024u));
     q = scopy(b, "POOL ");
     q = scopy(q, n);
     q = scopy(q, "K");
-    text_c(176, 73, &FONT_U2, b, LK_WHITE);
+    text_c(176, 61, &FONT_U2, b, LK_WHITE);
     /* battery */
-    cv_round(10, 92, 108, 22, 4, LK_BAND);
+    cv_round(10, 79, 108, 19, 4, LK_BAND);
     if (mv > 0) {
         sil_fmt_int(n, mv / 1000);
         q = scopy(b, n);
@@ -3266,9 +3269,9 @@ static __attribute__((noinline)) void lk_pic_sil_info(void)
     } else {
         scopy(b, "BAT --");
     }
-    text_c(64, 99, &FONT_U2, b, bp >= 0 && bp < 15 ? LK_GOLD : LK_WHITE);
+    text_c(64, 84, &FONT_U2, b, bp >= 0 && bp < 15 ? LK_GOLD : LK_WHITE);
     /* uptime + xruns */
-    cv_round(122, 92, 108, 22, 4, LK_BAND);
+    cv_round(122, 79, 108, 19, 4, LK_BAND);
     q = scopy(b, "UP ");
     sil_fmt_int(n, (int)(up / 60u));
     q = scopy(q, n);
@@ -3278,7 +3281,15 @@ static __attribute__((noinline)) void lk_pic_sil_info(void)
     q = scopy(q, "s X");
     sil_fmt_int(n, (int)plat_xruns());
     scopy(q, n);
-    text_c(176, 99, &FONT_U2, b, plat_xruns() ? LK_GOLD : LK_WHITE);
+    text_c(176, 84, &FONT_U2, b, plat_xruns() ? LK_GOLD : LK_WHITE);
+    /* Engine drone count bar (K1 / Top Key 1 toggles 1 Drone ECO <-> 2 Drones HIGH CPU) */
+    cv_round(10, 102, 220, 15, 3, LK_BAND);
+    text_c(120, 105, &FONT_U2,
+           sil.drone_cnt ? (sil.lang ? "! 2 DRONES: CPU ELEVE ! (K1=ECO)"
+                                     : "! 2 DRONES: HIGH CPU ! (K1=ECO)")
+                         : (sil.lang ? "K1: 1 DRONE ECO  (Tourner=2 DRN)"
+                                     : "K1: 1 DRONE ECO  (Turn = 2 DRN)"),
+           sil.drone_cnt ? LK_GOLD : LK_DRONE[1]);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_a3(void)
@@ -3404,8 +3415,8 @@ static __attribute__((noinline)) void lk_pic_sil_mixer(void)
         int on, lvl;
         uint16_t col;
         if (i < 2) {
-            on = !DR_OUT(proj.par[P_II_OUT], i);
-            lvl = (int)(fm_clampf(dr_level[i] * 1.4f, 0.0f, 1.0f) * 52.0f);
+            on = (i == 1 && sil.drone_cnt == 0) ? 0 : !DR_OUT(proj.par[P_II_OUT], i);
+            lvl = on ? (int)(fm_clampf(dr_level[i] * 1.4f, 0.0f, 1.0f) * 52.0f) : 0;
             if (on && lvl < 8) lvl = proj.par[DR_GP(i, GP_LEVEL)] * 48 / 100;
             col = LK_DRONE[i];
         } else {
@@ -3418,6 +3429,8 @@ static __attribute__((noinline)) void lk_pic_sil_mixer(void)
         cv_round(x, 24, 26, 56, 4, LK_BAND);
         if (on && lvl > 2)
             cv_round(x + 3, 78 - lvl, 20, lvl, 3, col);
+        else if (i == 1 && sil.drone_cnt == 0)
+            text_c(x + 13, 46, &FONT_U2, "OFF", LK_UNLIT);
         text_c(x + 13, 84, &FONT_U2, CN[i], on ? LK_WHITE : LK_UNLIT);
     }
     if (sil.show_manual)
@@ -3465,9 +3478,9 @@ static __attribute__((noinline)) void lk_pic_sil_groove(void)
 
 static __attribute__((noinline)) void lk_pic_sil_cfg(void)
 {
-    /* GLO 2 > Sillage Cfg: Firmware Settings + Live MIDI Clock Telemetry */
-    text_c(120, 6, &FONT_U2, "SILLAGE SETTINGS & CLOCK", LK_GOLD);
-    cv_round(10, 24, 220, 36, 5, LK_BAND);
+    /* GLO 2 > Sillage Cfg: Firmware Settings, Drone Engine Mode & Live MIDI Clock */
+    text_c(120, 4, &FONT_U2, "SILLAGE SETTINGS & ENGINE", LK_GOLD);
+    cv_round(10, 19, 220, 28, 5, LK_BAND);
     {
         char cbuf[32], nb[8];
         if (proj.par[P_CLK_SYNC] && clk.following) {
@@ -3475,31 +3488,38 @@ static __attribute__((noinline)) void lk_pic_sil_cfg(void)
             sil_fmt_int(nb, (int)clk.shown);
             q = scopy(q, nb);
             scopy(q, " BPM (EXT)");
-            text_c(120, 34, &FONT_U1, cbuf, LK_DRONE[1]);
+            text_c(120, 27, &FONT_U1, cbuf, LK_DRONE[1]);
         } else if (proj.par[P_CLK_SYNC]) {
-            text_c(120, 34, &FONT_U1, "MIDI CLOCK: WAITING...", LK_GOLD);
+            text_c(120, 27, &FONT_U1, "MIDI CLOCK: WAITING...", LK_GOLD);
         } else {
             char *q = scopy(cbuf, "INT CLOCK: ");
             sil_fmt_int(nb, (int)sil.bpm);
             q = scopy(q, nb);
             scopy(q, " BPM");
-            text_c(120, 34, &FONT_U1, cbuf, LK_WHITE);
+            text_c(120, 27, &FONT_U1, cbuf, LK_WHITE);
         }
     }
-    cv_round(10, 66, 106, 30, 4, LK_BAND);
-    text_c(63, 73, &FONT_U2,
+    cv_round(10, 52, 106, 23, 4, LK_BAND);
+    text_c(63, 59, &FONT_U2,
            sil.show_manual ? (sil.lang ? "AIDE: FR ON" : "HELP: EN ON")
                            : (sil.lang ? "AIDE: FR OFF" : "HELP: EN OFF"),
            sil.show_manual ? LK_GOLD : LK_UNLIT);
-    cv_round(124, 66, 106, 30, 4, LK_BAND);
+    cv_round(124, 52, 106, 23, 4, LK_BAND);
     {
         char eb[20];
         scopy(scopy(eb, "EVOLVE: "), SIL_EVO_NAME[sil.evo_timer < SIL_NEVOTIMERS ? sil.evo_timer : 0]);
-        text_c(177, 73, &FONT_U2, eb, sil.evo_timer ? LK_DRONE[0] : LK_UNLIT);
+        text_c(177, 59, &FONT_U2, eb, sil.evo_timer ? LK_DRONE[0] : LK_UNLIT);
     }
+    cv_round(10, 79, 220, 22, 4, LK_BAND);
+    text_c(120, 86, &FONT_U2,
+           sil.drone_cnt ? (sil.lang ? "MOTEUR: 2 DRONES (! CPU ELEVE !)"
+                                     : "ENGINE: 2 DRONES (! HIGH CPU !)")
+                         : (sil.lang ? "MOTEUR: 1 DRONE (ECO · OPT CPU)"
+                                     : "ENGINE: 1 DRONE (ECO · OPT CPU)"),
+           sil.drone_cnt ? LK_DRONE[0] : LK_DRONE[1]);
     if (sil.show_manual)
-        text_c(120, 105, &FONT_U2, sil.lang ? "K1:Aide  SEL+K1:EN/FR  SAVE:Tout"
-                                            : "K1:Hints  SEL+K1:EN/FR  SAVE:All", LK_LABEL);
+        text_c(120, 106, &FONT_U2, sil.lang ? "SEL+K1:EN/FR  SEL+K2:1/2 DRN  SAVE"
+                                            : "SEL+K1:EN/FR  SEL+K2:1/2 DRN  SAVE", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_a3_osc(void)
@@ -3595,18 +3615,18 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_SIL_CFG) {
             l1 = "TOP: 1-5 Piste  6-10:Mute  11:Run";
             l2 = "BOT: Clavier Synthe (toujours jouable)";
-            l3 = "K1:Aide  SEL+K1:EN/FR  K2:Evo K4:Clk";
-            l4 = "+SEL: Lang / HarmLock / DICE / Run";
+            l3 = "K1:Aide  K2:Evo  K3:Swing  K4:Clock";
+            l4 = "+SEL: EN/FR / 1-2 Drones / DICE / Run";
         } else if (ui.view == V_SIL_MIXER) {
             l1 = "TOP: 1-7 Categories Mondes  8:Next 11:AllOn";
             l2 = "BOT: 1-7 Mutes 8:Drums 9:Drones 12:AllOn";
             l3 = "ENC: Accord / Voix / 56 Mondes";
             l4 = "1 clic pour muter ou changer de monde!";
         } else if (ui.view == V_SIL_INFO) {
-            l1 = "Ressources en temps réel : CPU0 / CPU1";
+            l1 = "Ressources temps reel : CPU0 / CPU1";
             l2 = "RAM · Pool · Batterie · Uptime · Xruns";
-            l3 = "Lecture seule : aucun réglage ici";
-            l4 = "GLO encore : retour au Mixer 1/4";
+            l3 = "K1 ou Top1: 1 Drone ECO / 2 Drones (!CPU)";
+            l4 = "2 Drones peut atteindre 100% en scenes";
         } else if (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) {
             l1 = "TOP: Routage LFO I / II / I+II";
             l2 = "BOT: Clavier Synthe jouable en live!";
@@ -3692,8 +3712,8 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_SIL_CFG) {
             l1 = "TOP: 1-5 Track  6-10:Mute  11:Run";
             l2 = "BOT: Live Playable Synth Keyboard";
-            l3 = "K1:Hints SEL+K1:EN/FR K2:Evo K4:Clock";
-            l4 = "+SEL: Lang / HarmLock / DICE / Run";
+            l3 = "K1:Hints  K2:Evo  K3:Swing  K4:Clock";
+            l4 = "+SEL: EN/FR / 1-2 Drones / DICE / Run";
         } else if (ui.view == V_SIL_MIXER) {
             l1 = "TOP: 1-7 World Categories  8:Next 11:All";
             l2 = "BOT: 1-7 Mutes 8:Drums 9:Drones 12:AllOn";
@@ -3702,8 +3722,8 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_SIL_INFO) {
             l1 = "Live resources: CPU0 / CPU1";
             l2 = "RAM · Pool · Battery · Uptime · Xruns";
-            l3 = "Read-only: no setting on this page";
-            l4 = "GLO again: back to Mixer 1/4";
+            l3 = "K1 or Top1: 1 Drone ECO / 2 Drones (!CPU)";
+            l4 = "2 Drones may hit 100% on heavy scenes";
         } else if (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) {
             l1 = "TOP: LFO Routing I / II / I+II";
             l2 = "BOT: Live Playable Synth Keyboard!";
@@ -3803,7 +3823,8 @@ static __attribute__((noinline)) void lk_values_sil(void)
             lbl[2] = "+KIT";  scopy(val[2], SIL_KIT_NAME[sil.p_kit < SIL_NKITS ? sil.p_kit : 0]); frac[2] = (float)sil.p_kit / (float)(SIL_NKITS - 1);
             lbl[3] = "+LOCK"; scopy(val[3], sil.harm_lock ? "ON" : "OFF"); frac[3] = sil.harm_lock ? 1.0f : 0.0f;
         } else {
-            int dl = (proj.par[DR_GP(0, GP_LEVEL)] + proj.par[DR_GP(1, GP_LEVEL)]) / 2;
+            int dl = sil.drone_cnt == 0 ? proj.par[DR_GP(0, GP_LEVEL)]
+                                        : (proj.par[DR_GP(0, GP_LEVEL)] + proj.par[DR_GP(1, GP_LEVEL)]) / 2;
             lbl[0] = "DRONE"; sil_fmt_int(val[0], dl); frac[0] = (float)dl * 0.01f;
             lbl[1] = "MOTIF"; sil_fmt_int(val[1], sil.m_level); frac[1] = (float)sil.m_level * 0.01f;
             lbl[2] = "PERC";  sil_fmt_int(val[2], sil.p_level); frac[2] = (float)sil.p_level * 0.01f;
@@ -3881,13 +3902,14 @@ static __attribute__((noinline)) void lk_values_sil(void)
         frac[3] = (float)sil.arp_voicing / (float)(SIL_NVOICINGS - 1);
         gcol[0] = 0; gcol[1] = LK_G; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_INFO) {
-        lbl[0] = "CPU0"; sil_fmt_int(val[0], (int)plat_cpu_pct()); frac[0] = (float)plat_cpu_pct() * 0.01f;
-        lbl[1] = "CPU1"; sil_fmt_int(val[1], (int)plat_cpu1_pct()); frac[1] = (float)plat_cpu1_pct() * 0.01f;
-        lbl[2] = "BATT"; sil_fmt_int(val[2], plat_battery_pct()); frac[2] = (float)plat_battery_pct() * 0.01f;
+        lbl[0] = "DRNS"; scopy(val[0], sil.drone_cnt ? "2 CPU!" : "1 ECO"); frac[0] = sil.drone_cnt ? 1.0f : 0.0f;
+        lbl[1] = "CPU0"; sil_fmt_int(val[1], (int)plat_cpu_pct()); frac[1] = (float)plat_cpu_pct() * 0.01f;
+        lbl[2] = "CPU1"; sil_fmt_int(val[2], (int)plat_cpu1_pct()); frac[2] = (float)plat_cpu1_pct() * 0.01f;
         lbl[3] = "XRUN"; sil_fmt_int(val[3], (int)plat_xruns()); frac[3] = 0.0f;
-        gcol[0] = 0; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
+        gcol[0] = sil.drone_cnt ? 0 : 1; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_MIXER) {
-        int dl = (proj.par[DR_GP(0, GP_LEVEL)] + proj.par[DR_GP(1, GP_LEVEL)]) / 2;
+        int dl = sil.drone_cnt == 0 ? proj.par[DR_GP(0, GP_LEVEL)]
+                                    : (proj.par[DR_GP(0, GP_LEVEL)] + proj.par[DR_GP(1, GP_LEVEL)]) / 2;
         if (held) {
             lbl[0] = "+MANU"; scopy(val[0], sil.show_manual ? "ON" : "OFF"); frac[0] = sil.show_manual ? 1.0f : 0.0f;
             lbl[3] = "+ENRG"; sil_fmt_int(val[3], sil.mood); frac[3] = (float)sil.mood * 0.01f;
@@ -3901,7 +3923,7 @@ static __attribute__((noinline)) void lk_values_sil(void)
     } else if (ui.view == V_SIL_CFG) {
         if (held) {
             lbl[0] = "+LANG"; scopy(val[0], sil.lang ? "FR" : "EN"); frac[0] = sil.lang ? 1.0f : 0.0f;
-            lbl[1] = "+LOCK"; scopy(val[1], sil.harm_lock ? "ON" : "OFF"); frac[1] = sil.harm_lock ? 1.0f : 0.0f;
+            lbl[1] = "+DRNS"; scopy(val[1], sil.drone_cnt ? "2 DRN!" : "1 ECO"); frac[1] = sil.drone_cnt ? 1.0f : 0.0f;
             lbl[2] = "+DICE"; scopy(val[2], "ROLL!"); frac[2] = 1.0f;
             lbl[3] = "+SEQ";  scopy(val[3], sil.run ? "RUN" : "STOP"); frac[3] = sil.run ? 1.0f : 0.0f;
         } else {
@@ -3910,7 +3932,7 @@ static __attribute__((noinline)) void lk_values_sil(void)
             lbl[2] = "SWING"; sil_fmt_int(val[2], sil.swing); frac[2] = (float)sil.swing * 0.02f;
             lbl[3] = "CLOCK"; scopy(val[3], proj.par[P_CLK_SYNC] ? "SYNC" : "INT"); frac[3] = proj.par[P_CLK_SYNC] ? 1.0f : 0.0f;
         }
-        gcol[0] = LK_G; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
+        gcol[0] = LK_G; gcol[1] = sil.drone_cnt ? 0 : 1; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_GROOVE) {
         lbl[0] = "ACCNT"; sil_fmt_int(val[0], t->accent);  frac[0] = (float)t->accent * 0.01f;
         lbl[1] = "GHOST"; sil_fmt_int(val[1], t->ghost);   frac[1] = (float)t->ghost * 0.01f;

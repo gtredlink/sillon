@@ -1,4 +1,4 @@
-# SILLAGE v1.6.4 — Complete User Manual (M-VAVE FM-1)
+# SILLAGE v1.7.0 — Complete User Manual (M-VAVE FM-1)
 
 > **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -20,7 +20,7 @@ Tap a button to open its section; tap again to cycle through its sub-pages. Hold
 | **`SEQ`** | **HARMONY · EUCLID · GROOVE · PERC · EVOLVE** | **1. `Harmony`**<br>**2. `Euclid`**<br>**3. `Groove`**<br>**4. `Perc Kits`**<br>**5. `Evolve`** | `BPM` / `+BARS`<br>`LEN` *(1–32)*<br>`ACCNT` *(0–100%)*<br>`LEVEL` / `+KIT` *(8)*<br>`TIMER` / `+TGT` *(ALL/track)* | `SCALE` *(8 scales)*<br>`HITS` *(0–LEN)*<br>`GHOST` *(0–100%)*<br>`TONE`<br>`MEL%` / `+MODE` *(Mutate/Reseed/Drift)* | `PROG` *(7)* / `+SHP`<br>`ROT` / `+DIV`<br>`RTCHT` *(0–100%)*<br>`DECAY`<br>`RHY%` *(0–100%)* | `ENERGY` *(0–100)*<br>`PROB` / `+EVRY`<br>`SWING` *(0–50%)*<br>`FX`<br>`HARM%` / `+TMBR` |
 | **`LFO`** | **MODULATION** | **1. `LFO Matrix`**<br>**2. `FX LFO`**<br>**3. `Cross Mod`** | Osc LFO I<br>Dly Time LFO<br>Speed Mod | Filt LFO I / `+Nz`<br>Dly Rep LFO<br>Source | Osc LFO II<br>Rev Mix LFO<br>*(empty)* | Filt LFO II / `+Nz`<br>Rev Damp LFO<br>Cross-Mod Amt |
 | **`FX`** | **SPACE & STRINGS** | **1. `Space`**<br>**2. `FX Tone`**<br>**3. `Strings`** | Dly Repeats<br>Dly Drive<br>Strings Mix | Dly Mix<br>Dly Time / `+Type`<br>Strings Chord | Rev Length *(→Inf)*<br>Rev Damp<br>Strings Tone / `+Hol` | Rev Mix<br>Rev Type / `+Route`<br>Strings Length |
-| **`GLO`** | **MIXER, SETTINGS & SYSTEM** *(1/4 → 4/4)* | **1. `Mixer`** *(mutes + 7 cat.)*<br>**2. `Sillage Cfg`** *(settings)*<br>**3. `MIDI · Clock`**<br>**4. `Resources`** | `DRONE` / `+MANU`<br>`HINTS` *(ON/OFF)* / `+LANG` *(EN/FR)*<br>MIDI Mode<br>*(read-only)* | `OSC`<br>`EVOLV` *(30s)* / `+LOCK`<br>Channel<br>*(read-only)* | `PERC`<br>`SWING` / `+DICE`<br>Split Note<br>*(read-only)* | `BPM` / `+ENRG`<br>`CLOCK` *(INT/SYNC)* / `+SEQ`<br>Clock Sync<br>*(read-only)* |
+| **`GLO`** | **MIXER, SETTINGS & SYSTEM** *(1/4 → 4/4)* | **1. `Mixer`** *(mutes + D2 ON/OFF + 7 cat.)*<br>**2. `Sillage Cfg`** *(settings)*<br>**3. `MIDI · Clock`**<br>**4. `Resources`** | `DRONE` / `+MANU`<br>`HINTS` *(ON/OFF)* / `+LANG` *(EN/FR)*<br>MIDI Mode<br>**`DRNS` (`1 ECO` / `2 CPU!`)** | `OSC`<br>`EVOLV` *(30s)* / **`+DRNS` (`1/2 DRN`)**<br>Channel<br>*(live CPU0)* | `PERC`<br>`SWING` / `+DICE`<br>Split Note<br>*(live CPU1)* | `BPM` / `+ENRG`<br>`CLOCK` *(INT/SYNC)* / `+SEQ`<br>Clock Sync<br>*(live XRUN)* |
 
 ---
 
@@ -72,7 +72,7 @@ The **top row** (11 black keys `1` to `11`, left-to-right `F#3 → F#5`) provide
 | **`SEQ 1–3, 5` / `GLO 2`** | Sel `Motif`* | Sel `Kick`* | Sel `Snare`* | Sel `Hat`* | Sel `Perc`* | Mute `Mot` | Mute `Kck` | Mute `Snr` | Mute `Hat` | Mute `Prc` | `RUN/STP` |
 | **`SEQ 4` (`Perc Kits`)** | `LoFi` | `808` | `Jazz` | `Dub` | `OST` | `Micro` | `Chip` | `Cine` | `MuteDr` | `RUN/STP` | `DICE` |
 | **`GLO 1` (`Mixer`)** | `LO-FI` | `CINEMA` | `GAMES` | `AMBIENT` | `ELECTRO` | `WORLD` | `FOCUS` | `NextWld` | `LATCH` | `RUN/STP` | `AllOn` |
-| **`GLO 4` (`Resources`)** | — | — | — | — | — | — | — | — | — | — | — |
+| **`GLO 4` (`Resources`)** | **`1/2 DRN`** | — | — | — | — | — | — | — | — | — | — |
 | **`ENV 1–5` / `FX 1–3` / `GLO 3`** | `Part I` | `Sub I` | `Filt I` | `PLock` | `LFOLck` | `Part II` | `Sub II` | `Filt II` | `PLink` | `HSync` | `XMod` |
 | **`LFO 1–3`** | `OscI LFO` | `OscI Dst` | `FltI LFO` | `FltI Dst` | `LFOLck` | `Osc2 LFO` | `Osc2 Dst` | `Flt2 LFO` | `Flt2 Dst` | `Dly LFO` | `XMod` |
 
@@ -86,7 +86,7 @@ The **top row** (11 black keys `1` to `11`, left-to-right `F#3 → F#5`) provide
 | :--- | :--- | :--- | :--- |
 | **`HOME` · `EDIT` · `ARP` · `SEQ` (`1–3, 5`) · `FX` · `LFO` · `GLO` (`2–3`)** | **Always-playable Synth Keyboard** locked to the active scale *(with Smart Live Takeover on `Analog 3` or any of the 12 voices + Arp/Chord!)* | Upper octave of the synth keyboard | High octave of the synth keyboard |
 | **`SEQ 4` (`Perc Kits`)** | **1–4**: **Live Drum Pads** (`Kick, Snare, Hat, Perc`)<br>**5–8**: Chord-tuned Perc | **9–11**: Chord-tuned Perc<br>**12**: Mute `Motif` | **13–16**: Mute `Kick, Snare, Hat, Perc` |
-| **`GLO 1` (`Mixer`)** | **1**: Drone I · **2**: Drone II · **3**: Osc/Motif · **4**: Kick · **5**: Snare · **6**: Hat · **7**: Perc · **8**: **ALL DRUMS** | **9**: **ALL DRONES** · **10**: Arp Latch · **11**: Seq Run/Stop · **12**: **UNMUTE ALL** | **13–16**: Quick Presets 1–4 (`SEL`: 5–8) |
+| **`GLO 1` (`Mixer`)** | **1**: Drone I · **2**: **Drone II Engine ON/OFF** *(ECO OFF by default, CPU warning on enable)* · **3**: Osc/Motif · **4**: Kick · **5**: Snare · **6**: Hat · **7**: Perc · **8**: **ALL DRUMS** | **9**: **ALL DRONES** · **10**: Arp Latch · **11**: Seq Run/Stop · **12**: **UNMUTE ALL** | **13–16**: Quick Presets 1–4 (`SEL`: 5–8) |
 | **`ENV` (Drones 1–5)** | **Scenes 1–8** *(tap = morph, pressure = blend, `SAVE` + key = store)* | **Pressure Gestures**: `Tick, Chord, Snarl, Stutter` *(`SEL` + key = change bank)* | **Timed Gestures**: `Weight, Shift, Clean, Wash` *(`SEL` + key = change bank)* |
 
 ---
@@ -110,9 +110,14 @@ Tap `ARP` again. The second page adds `GATE` (short/long notes), `RATCHET` (1–
 `K1` timer, `K2` melody, `K3` rhythm, `K4` harmony; `SEL + K4` sets the timbre amount. `SEL + K1` targets one track or
 ALL, `SEL + K2` chooses `Mutate / Reseed / Drift`, `SEL + K3` the auto-journey. `OCT+` triggers one evolution now.
 
-### GLO 4/4 — Live Resources
-Tap `GLO` four times. Real-time CPU0 and CPU1 load, RAM and pool use, battery voltage/charge, uptime and xruns. The
-page is read-only; the other GLO pages keep the mixer, settings and MIDI clock.
+### GLO 4/4 — Live Resources & 1 / 2 Drones Engine Option
+Tap `GLO` four times to monitor real-time **CPU0 / CPU1** load, RAM and pool use, battery voltage/charge, uptime, and xruns.
+- **`1 DRONE (ECO)` default mode**: Drone II's DSP engine is completely bypassed (zero CPU0/CPU1 cycles, including its Plaits oscillator and Plaits noise slots), while Drone I automatically centers in stereo with `+2.2 dB` make-up gain for ample CPU headroom even on heavy `ENV` Drone Scene transitions.
+- **Toggle 1 ↔ 2 Drones** (3 synchronized places, persisted via `SAVE`):
+  1. **`GLO 1/4 › Mixer`**: White key **2 (`D2`)**.
+  2. **`GLO 2/4 › Sillage Cfg`**: **`SEL + K2`** (`+DRNS`).
+  3. **`GLO 4/4 › Resources`**: **`K1`** or **Top Key 1** (right next to the live CPU0/CPU1 meters).
+  Enabling **2 Drones** displays a 3-second warning banner (`2 DRONES: HIGH CPU! / Scenes may hit 100%!`).
 
 ## 5. The 56 Generative Worlds (7 Categories × 8)
 

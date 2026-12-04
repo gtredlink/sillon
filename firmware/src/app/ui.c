@@ -1089,13 +1089,34 @@ static const char *xw_dest(int g, int up)
 
 static int sil_clamp_i(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 static void sil_glab(const char *a, const char *b);
+static void sil_set_drone_cnt(uint8_t cnt)
+{
+    sil.drone_cnt = cnt ? 1u : 0u;
+    dr_single_drone = (uint8_t)(sil.drone_cnt == 0u);
+    if (sil.drone_cnt) {
+        if (DR_OUT(proj.par[P_II_OUT], 1))
+            param_set(P_II_OUT, proj.par[P_II_OUT] & ~1);
+        if (sil.lang)
+            say_c("2 DRONES: CPU ELEVE!", "Scenes = pic 100% CPU!", K_DRONE[0]);
+        else
+            say_c("2 DRONES: HIGH CPU!", "Scenes may hit 100%!", K_DRONE[0]);
+        ui.msg_until = plat_ms() + 3000u; /* hold high-CPU warning banner for 3 s */
+    } else {
+        if (sil.lang)
+            say_c("1 DRONE (ECO)", "Marge CPU optimale", K_DRONE[1]);
+        else
+            say_c("1 DRONE (ECO)", "Optimal CPU headroom", K_DRONE[1]);
+    }
+    ui.sig[0] = ui.sig[1] = ui.sig[2] = 0;
+}
 
 /* HOME > Layers: four live stems, volume and presence, without leaving the cockpit. The presence macro keeps
  * the layer's own values (the parameter it leans on) so switching Worlds/pages never loses the player's edit. */
 static int lay_vol_get(int l)
 {
     switch (l) {
-    case SIL_LAY_DRONE: return (proj.par[DR_GP(0, GP_LEVEL)] + proj.par[DR_GP(1, GP_LEVEL)]) / 2;
+    case SIL_LAY_DRONE: return sil.drone_cnt == 0 ? proj.par[DR_GP(0, GP_LEVEL)]
+                                                  : (proj.par[DR_GP(0, GP_LEVEL)] + proj.par[DR_GP(1, GP_LEVEL)]) / 2;
     case SIL_LAY_SYNTH: return sil.m_level;
     case SIL_LAY_DRUMS: return sil.p_level;
     default:            return (proj.par[P_DLY_MIX] + proj.par[P_REV_MIX]) / 2;
@@ -1120,7 +1141,8 @@ static void lay_vol_add(int l, int d)
 static int lay_pres_get(int l)
 {
     switch (l) {
-    case SIL_LAY_DRONE: return (proj.par[DR_GP(0, GP_CUTOFF)] + proj.par[DR_GP(1, GP_CUTOFF)]) / 20;   /* two 0..1000 -> 0..100 */
+    case SIL_LAY_DRONE: return sil.drone_cnt == 0 ? proj.par[DR_GP(0, GP_CUTOFF)] / 10
+                                                  : (proj.par[DR_GP(0, GP_CUTOFF)] + proj.par[DR_GP(1, GP_CUTOFF)]) / 20;
     case SIL_LAY_SYNTH: return sil.mel_density;
     case SIL_LAY_DRUMS: return sil.drum_density;
     default:            return (proj.par[P_REV_LEN] + proj.par[P_DLY_REPEATS]) / 2;
@@ -1145,15 +1167,16 @@ static void lay_pres_add(int l, int d)
 static int lay_muted(int l)
 {
     if (l == SIL_LAY_DRONE)
-        return DR_OUT(proj.par[P_II_OUT], 0) && DR_OUT(proj.par[P_II_OUT], 1);
+        return sil.drone_cnt == 0 ? DR_OUT(proj.par[P_II_OUT], 0)
+                                  : (DR_OUT(proj.par[P_II_OUT], 0) && DR_OUT(proj.par[P_II_OUT], 1));
     return (sil.lay_mute >> l) & 1u;
 }
 static void lay_mute_toggle(int l)
 {
     if (l == SIL_LAY_DRONE) {
-        int both_out = DR_OUT(proj.par[P_II_OUT], 0) && DR_OUT(proj.par[P_II_OUT], 1);
+        int both_out = lay_muted(SIL_LAY_DRONE);
         param_set(P_II_OUT, both_out ? (proj.par[P_II_OUT] & ~3) : (proj.par[P_II_OUT] | 3));
-        say_c("DRONES", both_out ? "ON" : "MUTED", K_DRONE[0]);
+        say_c(sil.drone_cnt == 0 ? "DRONE I" : "DRONES", both_out ? "ON" : "MUTED", K_DRONE[0]);
     } else {
         sil.lay_mute ^= (uint8_t)(1u << l);
         say_c(SIL_LAY_NAME[l], (sil.lay_mute >> l & 1u) ? "MUTED" : "ON",
@@ -1273,7 +1296,8 @@ static void sil_knob_turn(int i, int32_t e)
             else sil.arp_voicing = (uint8_t)(((int)sil.arp_voicing + d + SIL_NVOICINGS) % SIL_NVOICINGS);
         }
     } else if (ui.view == V_SIL_INFO) {
-        /* read-only telemetry: the knobs have nothing to move */
+        if (i == 0)
+            sil_set_drone_cnt((uint8_t)!sil.drone_cnt);
     } else if (ui.view == V_SIL_A3_OSC) {
         sil.m_voice = SIL_V_ANALOG3;
         int o = sil.a3_sel <= 2 ? (int)sil.a3_sel : 0;
@@ -1369,8 +1393,7 @@ static void sil_knob_turn(int i, int32_t e)
             }
         } else if (i == 1) {
             if (sel) {
-                sil.harm_lock = (uint8_t)!sil.harm_lock;
-                say_c("HARM LOCK", sil.harm_lock ? "ON" : "OFF", K_GOLD);
+                sil_set_drone_cnt((uint8_t)!sil.drone_cnt);
             } else {
                 sil.evo_timer = (uint8_t)((sil.evo_timer + d + SIL_NEVOTIMERS) % SIL_NEVOTIMERS);
             }
@@ -3515,8 +3538,8 @@ static void input(void)
                     say_c("ARP ACCENT", b, K_LFO);
                 }
             } else if (ui.view == V_SIL_INFO) {
-                /* read-only: the top row does nothing here */
-                (void)0;
+                if (i == 0u)
+                    sil_set_drone_cnt((uint8_t)!sil.drone_cnt);
             } else {
                 /* SEQ (Harmony / Euclid / Groove / Cfg): 1..5 Select Track (press again = ALL!), 6..10 Mute Track, 11 Run/Stop */
                 if (i < 5u) {
@@ -3610,8 +3633,12 @@ static void input(void)
                     param_set(P_II_OUT, proj.par[P_II_OUT] ^ 2);
                     say_c("DRONE I", DR_OUT(proj.par[P_II_OUT], 0) ? "MUTED" : "ON", K_DRONE[0]);
                 } else if (i == 1) {
-                    param_set(P_II_OUT, proj.par[P_II_OUT] ^ 1);
-                    say_c("DRONE II", DR_OUT(proj.par[P_II_OUT], 1) ? "MUTED" : "ON", K_DRONE[1]);
+                    if (sil.drone_cnt == 0) {
+                        param_set(P_II_OUT, proj.par[P_II_OUT] & ~1);
+                        sil_set_drone_cnt(1);
+                    } else {
+                        sil_set_drone_cnt(0);
+                    }
                 } else if (i >= 2 && i <= 6) {
                     int ti = (int)(i - 2);
                     sil.tr[ti].mute = (uint8_t)!sil.tr[ti].mute;
@@ -3621,9 +3648,7 @@ static void input(void)
                     for (int ti = 1; ti < SIL_NTRACKS; ti++) sil.tr[ti].mute = (uint8_t)any_on;
                     say_c("ALL DRUMS", any_on ? "MUTED" : "ON", K_DRONE[1]);
                 } else if (i == 8) {
-                    int both_out = DR_OUT(proj.par[P_II_OUT], 0) && DR_OUT(proj.par[P_II_OUT], 1);
-                    param_set(P_II_OUT, both_out ? (proj.par[P_II_OUT] & ~3) : (proj.par[P_II_OUT] | 3));
-                    say_c("ALL DRONES", both_out ? "ON" : "MUTED", K_DRONE[0]);
+                    lay_mute_toggle(SIL_LAY_DRONE);
                 } else if (i == 9) {
                     sil.arp_latch = (uint8_t)!sil.arp_latch;
                     say_c("ARP LATCH", sil.arp_latch ? "HOLD ON" : "OFF", K_GOLD);
@@ -4166,7 +4191,8 @@ static void leds(void)
             k[BLACK_K[9]] = (uint8_t)(sil.arp_ratchet * 55);
             k[BLACK_K[10]] = (uint8_t)(sil.arp_accent * 2 > 255 ? 255 : sil.arp_accent * 2);
         } else if (ui.view == V_SIL_INFO) {
-            for (i = 0; i < 11u; i++) k[BLACK_K[i]] = LED_KDIM;
+            k[BLACK_K[0]] = sil.drone_cnt ? 255 : 160;
+            for (i = 1u; i < 11u; i++) k[BLACK_K[i]] = LED_KDIM;
         } else if (ui.view == V_SIL_MOTIF) {
             for (i = 0; i < 11u; i++) k[BLACK_K[i]] = (sil.m_voice == i) ? 255 : LED_KDIM;
         } else if (ui.view == V_SIL_A3_OSC) {
@@ -4218,11 +4244,11 @@ static void leds(void)
         /* Bottom row (16 white keys) LEDs */
         if (ui.view == V_SIL_MIXER) {
             k[WHITE_K[0]] = DR_OUT(proj.par[P_II_OUT], 0) ? 0 : 255;
-            k[WHITE_K[1]] = DR_OUT(proj.par[P_II_OUT], 1) ? 0 : 255;
+            k[WHITE_K[1]] = (sil.drone_cnt == 0 || DR_OUT(proj.par[P_II_OUT], 1)) ? 0 : 255;
             for (i = 0; i < SIL_NTRACKS; i++)
                 k[WHITE_K[2 + i]] = sil.tr[i].mute ? 0 : (sil.trig_flash[i] > 180 ? 255 : 180);
             int drums_on = !(sil.tr[1].mute && sil.tr[2].mute && sil.tr[3].mute && sil.tr[4].mute);
-            int drones_on = !(DR_OUT(proj.par[P_II_OUT], 0) && DR_OUT(proj.par[P_II_OUT], 1));
+            int drones_on = !lay_muted(SIL_LAY_DRONE);
             k[WHITE_K[7]] = drums_on ? 220 : LED_KDIM;
             k[WHITE_K[8]] = drones_on ? 220 : LED_KDIM;
             k[WHITE_K[9]] = sil.arp_latch ? 255 : LED_KDIM;
@@ -4291,6 +4317,7 @@ void ui_init(void)
         ui.scene_at = (int8_t)((proj.snd_at - 1u) & 15u);   /* power-on on a scene, unmoved: still that scene (the
                                                           * header's "P5", "changed" at the first hand on it) */
     ui.jack = dr_phones = (uint8_t)plat_headphones();
+    dr_single_drone = (uint8_t)(sil.drone_cnt == 0u);
     ui.save_q = -2;
     ui.splash_t0 = plat_ms();
     lcd_fill(0, 0, 240, 240, K_BG);
