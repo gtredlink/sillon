@@ -5,11 +5,11 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.3",
+      "version": "1.4",
       "author": "Damien",
       "license": "GPL-3.0",
-      "about": "Sillage v1.3 — Ligne du haut (touches noires) = sélections rapides en 1 clic (11 voix, 8 patchs Analog 3, 5 modes Arp, 8 Drum Kits, 7 catégories de Mondes, pistes/mutes SEQ), Ligne du bas (touches blanches) = clavier synthé toujours jouable (+ Arp/Chord), Aide contextuelle intégrée à l'écran sur appui long SEL (> 0,45 s), 56 Mondes en 7 catégories, SEQ › Groove (Accent/Ghost/Ratchet/Swing) sur Motif & Percussions, Analog 3 + Arpégiateur et sauvegarde Flash A/B CRC-32.",
-      "package": "./sillage-1.3.fwsc"
+      "about": "Sillage v1.4 — Hiérarchie 8 boutons limpide (HOME: Sillage + Drones Mix/Pitch · ENV: Drones Wave/Sub/Life/Noise/Pulse · EDIT: 1/3 Synth Voices, 2/3 Analog 3, 3/3 Analog 3 Osc indépendants · ARP: 1/1 Arp·Chord · SEQ: Harmony/Euclid(ALL)/Groove(ALL)/Perc/Evolve(30s, ALL ou piste) · GLO: Mixer/Sillage Cfg/Audio/MIDI Clock), 56 Mondes à seed & Drones/FX cohérents, reprise en main live du synthé et aide SEL.",
+      "package": "./sillage-1.4.fwsc"
     }
   ]
 }

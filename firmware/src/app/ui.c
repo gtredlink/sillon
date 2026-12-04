@@ -171,29 +171,29 @@ static const char *sel_job_name(int p)
 /* the page buttons: each shows its first page, pressed again the next */
 static const struct {
     uint8_t btn, first, n;
-} PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 1}, {B_ENV, V_PLAY, 6}, {B_EDIT, V_SIL_MOTIF, 3}, {B_LFO, V_LFO, 3},
+} PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 3}, {B_ENV, V_OSC, 5}, {B_EDIT, V_SIL_MOTIF, 3}, {B_LFO, V_LFO, 3},
                 {B_SEQ, V_SIL_GEN, 5}, {B_GLO, V_SIL_MIXER, 4}, {B_FX, V_FX, 3},
-                {B_ARP, V_SIL_ARP, 2}};
+                {B_ARP, V_SIL_ARP, 1}};
 #define NPAGE_BTN (sizeof PAGE_BTN / sizeof PAGE_BTN[0])
 /* a button's page k: its first + k; but ENV's are Noise, Noise setup, Life (Evan, 2026-11-24: the noise is more to
  * play than Life, where only Feedback is; Noise setup behind the page it sets up; Noise setup last in the list, so
  * no page's number moved) */
 static int pg_view(int i, int k)
 {
-    if (PAGE_BTN[i].btn == B_HOME)
-        return V_SIL_HOME;
+    if (PAGE_BTN[i].btn == B_HOME) {
+        static const uint8_t HOME_PG[3] = {V_SIL_HOME, V_PLAY, V_PLAY2};
+        return HOME_PG[k < 3 ? k : 0];
+    }
     if (PAGE_BTN[i].btn == B_ENV) {
-        static const uint8_t DRONE_PG[6] = {V_PLAY, V_PLAY2, V_OSC, V_SOURCE, V_LIFE, V_TONE};
-        return DRONE_PG[k < 6 ? k : 0];
+        static const uint8_t DRONE_PG[5] = {V_OSC, V_SOURCE, V_LIFE, V_TONE, V_PULSE};
+        return DRONE_PG[k < 5 ? k : 0];
     }
     if (PAGE_BTN[i].btn == B_EDIT) {
         static const uint8_t OSC_PG[3] = {V_SIL_MOTIF, V_SIL_A3, V_SIL_A3_OSC};
         return OSC_PG[k < 3 ? k : 0];
     }
-    if (PAGE_BTN[i].btn == B_ARP) {
-        static const uint8_t ARP_PG[2] = {V_SIL_ARP, V_PULSE};
-        return ARP_PG[k < 2 ? k : 0];
-    }
+    if (PAGE_BTN[i].btn == B_ARP)
+        return V_SIL_ARP;
     if (PAGE_BTN[i].btn == B_SEQ) {
         static const uint8_t SEQ_PG[5] = {V_SIL_GEN, V_SIL_EUCLID, V_SIL_GROOVE, V_SIL_PERC, V_SIL_EVOLVE};
         return SEQ_PG[k < 5 ? k : 0];
@@ -1667,7 +1667,7 @@ static void page_up(int b)
     if (ui.hold_btn != b)
         return;
     peek = ui.hold_turned || plat_ms() - ui.hold_t >= HOLD_MS;
-    if (b == B_ARP && !peek && ui.hold_cycle && ui.view == V_PULSE && (ui.btn >> B_SEL & 1u)) {
+    if (b == B_ENV && !peek && ui.hold_cycle && ui.view == V_PULSE && (ui.btn >> B_SEL & 1u)) {
         param_set(P_PULSE, !proj.par[P_PULSE]);
         say("DRONE PULSE", proj.par[P_PULSE] ? "ON" : "OFF");
         ui.hold_btn = -1;
@@ -4112,7 +4112,7 @@ static void draw_splash(uint32_t t0)
             text_c(120, 44 + rise, &FONT_L, "SILLAGE", C_ICE);
             text_c(120, 84 + rise, &FONT_U1, "HARMONIC · AMBIENT · OST", C_TEAL);
         } else {
-            text_c(120, 214 - y0, &FONT_U2, "v1.3", C_GOLD);
+            text_c(120, 214 - y0, &FONT_U2, "v1.4", C_GOLD);
         }
         if (lit < 16) {
             uint32_t i, n = cv_w * cv_h;

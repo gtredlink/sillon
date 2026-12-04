@@ -345,7 +345,7 @@ static void lk_bar(void)
                 q++;
             scopy(q, " bpm");
         }
-        sw = !proj.par[P_PULSE] ? "off \xC2\xB7 tap [ARP]" : dr_ext_spb > 0.0f ? bpm : "on";
+        sw = !proj.par[P_PULSE] ? "off \xC2\xB7 SEL+ENV" : dr_ext_spb > 0.0f ? bpm : "on";
         sw_short = proj.par[P_PULSE] ? "on" : "off";
         sw_col = proj.par[P_PULSE] ? LK_SWELL : LK_LABEL;
         name_col = LK_CORAL;
