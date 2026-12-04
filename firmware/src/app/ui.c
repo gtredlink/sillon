@@ -1238,6 +1238,64 @@ static void sil_glab(const char *a, const char *b)
     mark_dirty();
 }
 
+/* Style-coherent Drone & FX Sound-Design Profiles for all 7 World Categories (0 extra RAM: static const in Flash) */
+static void sil_load_world(int pr)
+{
+    typedef struct {
+        uint8_t w0, w1, lvl0, lvl1, drv, nz0, nz1, ncol;
+        uint16_t cut0, cut1, reso;
+        uint8_t chr, age, drift, fb;
+        uint8_t dly_t, dly_mix, dly_rep;
+        uint8_t rev_t, rev_mix, rev_len, rev_dmp, st_mix;
+    } sil_drone_style_t;
+
+    static const sil_drone_style_t STYLE[SIL_NCATS] = {
+        /* 0: LO-FI — warm dusty tape pad + subtle vinyl noise + Tape delay + cozy Room */
+        {32, 20, 56, 50, 14, 22, 14, 78, 360, 320, 120, 55, 58, 45, 12, 3, 24, 40, 0, 38, 48, 65, 18},
+        /* 1: CINEMA — rich orchestral saw/strings swell + Wide delay + Cathedral + Strings */
+        {64, 54, 64, 60, 18,  8,  6, 60, 460, 420, 180, 25, 15, 55, 22, 1, 28, 48, 2, 62, 78, 35, 48},
+        /* 2: GAMES — crisp pulse/retro pad + clean space + Hall */
+        {82, 70, 50, 46, 15,  0,  0, 50, 540, 480, 200, 12,  5, 18, 10, 0, 26, 42, 1, 36, 52, 30, 22},
+        /* 3: AMBIENT — silky ethereal sine/tri + mist + Grain delay + Shimmer + Strings */
+        {12, 24, 66, 62,  6, 16, 18, 50, 420, 460, 160, 20, 22, 65, 28, 4, 38, 62, 4, 72, 88, 25, 55},
+        /* 4: ELECTRO — punchy resonant analog saw/pulse + Drive + Ping-pong + Chorus hall */
+        {72, 85, 54, 52, 38,  4,  0, 40, 580, 520, 320, 35, 18, 25, 24, 2, 32, 54, 3, 42, 58, 45, 16},
+        /* 5: WORLD — organic reed/tanpura drone + warm breath + prominent sympathetic Strings */
+        {45, 38, 62, 58, 14, 10,  8, 62, 480, 440, 240, 28, 14, 50, 18, 3, 22, 38, 1, 56, 72, 42, 62},
+        /* 6: FOCUS — ultra-smooth dark meditative pillow + soft rain + velvety Cathedral */
+        { 5, 10, 62, 56,  0, 18, 12, 85, 290, 270,  80, 10, 15, 40,  8, 1, 24, 44, 2, 68, 86, 68, 32},
+    };
+
+    sil_preset(pr);
+    int cat = (pr >= 0 && pr < SIL_NPRESETS) ? (pr >> 3) : 0;
+    const sil_drone_style_t *s = &STYLE[cat];
+    uint16_t cut0 = s->cut0, cut1 = s->cut1, reso = s->reso;
+    uint8_t nz0 = s->nz0, chr = s->chr, age = s->age, fb = s->fb;
+    uint8_t rev_t = s->rev_t, rev_mix = s->rev_mix, rev_len = s->rev_len;
+
+    if (pr == 10) { /* Cine Horror: eerie dark tension */
+        cut0 = 300; cut1 = 280; reso = 420; fb = 48; nz0 = 30; rev_t = 2; rev_len = 90;
+    } else if (pr == 2) { /* LoFi Vinyl: extra warm tape & crackle */
+        nz0 = 34; age = 72; chr = 65;
+    } else if (pr == 25 || pr == 55) { /* Amb Space / Zero Grav: deep shimmer */
+        rev_t = 4; rev_len = 94; rev_mix = 78;
+    }
+
+    param_set(DR_GP(0, GP_WAVE), s->w0);       param_set(DR_GP(1, GP_WAVE), s->w1);
+    param_set(DR_GP(0, GP_LEVEL), s->lvl0);    param_set(DR_GP(1, GP_LEVEL), s->lvl1);
+    param_set(DR_GP(0, GP_CUTOFF), cut0);      param_set(DR_GP(1, GP_CUTOFF), cut1);
+    param_set(DR_GP(0, GP_RESO), reso);        param_set(DR_GP(1, GP_RESO), reso);
+    param_set(DR_GP(0, GP_DRIVE), s->drv);     param_set(DR_GP(1, GP_DRIVE), s->drv);
+    param_set(DR_GP(0, GP_NOISE), nz0);        param_set(DR_GP(1, GP_NOISE), s->nz1);
+    param_set(DR_GP(0, GP_NCOLOR), s->ncol);   param_set(DR_GP(1, GP_NCOLOR), s->ncol);
+    param_set(P_CHAR, chr);                    param_set(P_AGE, age);
+    param_set(P_DRIFT, s->drift);              param_set(P_FEEDBACK, fb);
+    param_set(P_DLY_TYPE, s->dly_t);           param_set(P_DLY_MIX, s->dly_mix);
+    param_set(P_DLY_REPEATS, s->dly_rep);      param_set(P_REV_TYPE, rev_t);
+    param_set(P_REV_MIX, rev_mix);             param_set(P_REV_LEN, rev_len);
+    param_set(P_REV_DAMP, s->rev_dmp);         param_set(P_ST_MIX, s->st_mix);
+}
+
 static void sil_left_enc(int enc, int32_t e)
 {
     const int d = e > 0 ? 1 : -1;
@@ -1248,7 +1306,7 @@ static void sil_left_enc(int enc, int32_t e)
         int step = (ui.btn >> B_SEL & 1u) ? (d * 8) : d;
         if (ui.btn >> B_SEL & 1u) ui.btn_used |= 1u << B_SEL;
         int pr = ((int)sil.preset_id + step + SIL_NPRESETS) % SIL_NPRESETS;
-        sil_preset(pr);
+        sil_load_world(pr);
         char hdr[16];
         char *q = scopy(hdr, CAT[pr >> 3]);
         *q++ = ' ';
@@ -2983,7 +3041,7 @@ static void input(void)
                     say_c("ARP MODE", SIL_ARP_NAME[sil.arp_mode], K_LFO);
                 } else {
                     int cat = (((int)sil.preset_id >> 3) + 1) % SIL_NCATS;
-                    sil_preset(cat * 8);
+                    sil_load_world(cat * 8);
                     say_c(CAT7[cat], SIL_PRESET_NAME[cat * 8], K_GOLD);
                 }
             } else if (ui.view == V_SIL_MOTIF) {
@@ -3055,11 +3113,11 @@ static void input(void)
                 /* 1..7: Direct 1-press jump to all 7 World Categories! 8: Next World, 9: Latch, 10: Run, 11: Unmute All */
                 if (i < SIL_NCATS) {
                     int pr = (int)i * 8;
-                    sil_preset(pr);
+                    sil_load_world(pr);
                     say_c(CAT7[i], SIL_PRESET_NAME[pr], K_GOLD);
                 } else if (i == 7u) {
                     int pr = ((int)sil.preset_id + 1) % SIL_NPRESETS;
-                    sil_preset(pr);
+                    sil_load_world(pr);
                     say_c(CAT7[pr >> 3], SIL_PRESET_NAME[pr], K_GOLD);
                 } else if (i == 8u) {
                     sil.arp_latch = (uint8_t)!sil.arp_latch;
@@ -3187,7 +3245,7 @@ static void input(void)
                 } else {
                     int pr = (int)(i - 12) + ((btn >> B_SEL & 1u) ? 4 : 0);
                     if (btn >> B_SEL & 1u) ui.btn_used |= 1u << B_SEL;
-                    sil_preset(pr);
+                    sil_load_world(pr);
                     say_c("PRESET", SIL_PRESET_NAME[pr], K_GOLD);
                 }
                 ui.sig[1] = ui.sig[2] = 0;
