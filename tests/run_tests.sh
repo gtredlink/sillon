@@ -84,15 +84,25 @@ if command -v emcc >/dev/null 2>&1; then
 fi
 run manual python3 tools/make_manual.py --check
 run lcd-seq python3 tests/lcd_seq_test.py
-for s in docs/manual/renders/*.omni; do       # the recipes' renders still play through (keys and pages moved?)
-    n=$(basename "$s" .omni)
-    mkdir -p "build/recipes/$n"
-    run "recipe-$n" build/host/omni_host "$s" "build/recipes/$n"
-done
-for s in tests/scenarios/*.omni; do
+# Sillage's own scenarios: the pages, the layer mixer, the arp detail, Evolve and the resource page.
+# The legacy Niagara Drift recipes/scenarios stay in the tree for reference but are not part of the Sillage
+# suite (OM_LEGACY_SCENARIOS=1 runs them, to compare an inherited behaviour).
+for s in tests/sillage/*.omni tests/scenarios/sillage_screens.omni; do
     n=$(basename "$s" .omni)
     mkdir -p "build/scenarios/$n"
     run "scenario-$n" build/host/omni_host "$s" "build/scenarios/$n"
 done
+if [ "${OM_LEGACY_SCENARIOS:-0}" = 1 ]; then
+    for s in docs/manual/renders/*.omni; do
+        n=$(basename "$s" .omni)
+        mkdir -p "build/recipes/$n"
+        run "recipe-$n" build/host/omni_host "$s" "build/recipes/$n"
+    done
+    for s in tests/scenarios/*.omni; do
+        n=$(basename "$s" .omni)
+        mkdir -p "build/scenarios/$n"
+        run "scenario-$n" build/host/omni_host "$s" "build/scenarios/$n"
+    done
+fi
 [ $FAIL -eq 0 ] && echo "all tests passed" || echo "TESTS FAILED"
 exit $FAIL

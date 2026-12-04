@@ -57,15 +57,20 @@ enum {
 #define SIL_NPRESETS 56
 #define SIL_NCATS 7
 
-#define SIL_NARPMODES 5
+#define SIL_NARPMODES 6
 #define SIL_NEVOTIMERS 7
+#define SIL_NVOICINGS 5
+#define SIL_NLAYERS 4
 enum {
     SIL_ARP_OFF = 0,
     SIL_ARP_UP,
     SIL_ARP_DN,
     SIL_ARP_PEND,
-    SIL_ARP_CHORD
+    SIL_ARP_CHORD,
+    SIL_ARP_RANDOM
 };
+enum { SIL_LAY_DRONE = 0, SIL_LAY_SYNTH, SIL_LAY_DRUMS, SIL_LAY_FX };
+enum { SIL_EVO_MUTATE = 0, SIL_EVO_RESEED, SIL_EVO_DRIFT };
 
 typedef struct {
     uint8_t len;        /* 1..32 */
@@ -125,10 +130,14 @@ typedef struct {
     uint8_t a3_lvl[3];  /* 0..100 independent mix level per oscillator */
 
     /* Oscillator Arpeggiator & Permanent Chord Hold */
-    uint8_t arp_mode;   /* 0:Off, 1:Up, 2:Down, 3:Pendulum, 4:Chord */
+    uint8_t arp_mode;   /* 0:Off, 1:Up, 2:Down, 3:Pendulum, 4:Chord, 5:Random */
     uint8_t arp_div;    /* 0..6 (SIL_DIV_NAME) */
     uint8_t arp_span;   /* 1..3 octaves */
     uint8_t arp_latch;  /* 0:Off, 1:Permanent Hold (keeps playing hands-free) */
+    uint8_t arp_gate;   /* 5..100: how long each arp note rings (into its decay) */
+    uint8_t arp_ratchet;/* 1..4: repeats of each arp step */
+    uint8_t arp_accent; /* 0..100: velocity lift on the first note of each group */
+    uint8_t arp_voicing;/* 0..SIL_NVOICINGS-1: Chord mode voicing */
     int8_t  arp_root;   /* last keyboard degree played for Arp/Chord */
     uint8_t arp_held;   /* 1 while a white key is held on Osc/Home/Arp page */
 
@@ -136,8 +145,11 @@ typedef struct {
     uint8_t evo_timer;  /* 0:Off, 1:10s, 2:30s, 3:1m, 4:2m, 5:5m, 6:10m */
     uint8_t evo_target; /* 0..4 = single track, 5 (SIL_TR_ALL) = all tracks */
     uint8_t evo_journey;/* 0:Off, 1:Same Category auto-journey, 2:All 56 Worlds */
-    uint8_t evo_mel;    /* 0..100% melody/harmony variation amount */
+    uint8_t evo_mel;    /* 0..100% melody variation amount */
     uint8_t evo_perc;   /* 0..100% percussion/rhythm variation amount */
+    uint8_t evo_harm;   /* 0..100% harmony (contour, progression) variation amount */
+    uint8_t evo_sound;  /* 0..100% timbre (motif/percussion/drone colour) variation amount */
+    uint8_t evo_mode;   /* SIL_EVO_MUTATE / RESEED / DRIFT */
     uint8_t evo_drift;  /* 0..100% slow organic energy breathing */
     uint16_t evo_rem_s; /* seconds remaining until next evolution (UI telemetry) */
     uint16_t evo_cnt;   /* total evolutions triggered */
@@ -148,6 +160,11 @@ typedef struct {
     uint8_t p_tone;     /* 0..100 */
     uint8_t p_decay;    /* 0..100 */
     uint8_t p_send;     /* 0..100 */
+
+    /* HOME > Layers: the four live stems, their mutes and the two density macros */
+    uint8_t lay_mute;    /* bit n: SIL_LAY_* muted */
+    uint8_t mel_density; /* 0..100: extra Motif notes on empty Euclidean steps */
+    uint8_t drum_density;/* 0..100: 50 neutral; pushes the drums' ghost/accent life */
 
     sil_track_t tr[SIL_NTRACKS];
 
@@ -174,14 +191,18 @@ extern const char *const SIL_DIV_NAME[SIL_NDIVS];
 extern const char *const SIL_EVERY_NAME[SIL_NEVERY];
 extern const char *const SIL_PRESET_NAME[SIL_NPRESETS];
 extern const char *const SIL_ARP_NAME[SIL_NARPMODES];
+extern const char *const SIL_VOICING_NAME[SIL_NVOICINGS];
 extern const char *const SIL_EVO_NAME[SIL_NEVOTIMERS];
+extern const char *const SIL_EVO_MODE_NAME[3];
 extern const char *const SIL_JRNY_NAME[3];
 extern const char *const SIL_A3W_NAME[5];
+extern const char *const SIL_LAY_NAME[SIL_NLAYERS];
 extern volatile uint8_t sil_journey_req;
 
 void sil_init(void);
 void sil_reseed(uint32_t entropy);          /* mix wall-clock entropy so every World load generates a fresh take */
 void sil_evolve_now(void);                  /* trigger one musical evolution step immediately */
+uint8_t sil_evo_next(void);                 /* the track the next ALL evolution will touch (SIL_TR_*) */
 void sil_sanitize(void);                    /* clamp all fields after flash load (anti-crash) */
 void sil_preset(int idx);                   /* load one of 4 curated Ambient/LoFi/OST/Game kits */
 void sil_dice(void);                        /* generate a fresh cohesive pattern across all tracks */

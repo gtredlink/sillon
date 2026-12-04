@@ -1,12 +1,13 @@
 {
-  "what": "Two drones you play by shaping them, from a glowing hum to harsh, self-oscillating sound: virtual-analog waves or six Mutable Instruments Plaits engines, with Rings strings ringing in sympathy. Presets for instant textures, macros to play over them, and an LFO, Swell and Drift that keep them moving.",
-  "author": "Evan Yerburgh",
+  "what": "Sillage — a harmonic ambient, lo-fi and film/game-score instrument for the FM-1: dual drones, a 3-oscillator Analog 3, 12 synth voices, 8 drum kits, a 5-track Euclidean/Groove sequencer, 56 generative Worlds, an arpeggiator with chord hold, and a harmonic brain that keeps every layer coherent.",
+  "author": "Damien (gtredlink)",
   "kinds": [
-    "synth"
+    "synth",
+    "sequencer"
   ],
-  "play": "https://evanyerburgh.github.io/niagara-drift/",
-  "cheat": "https://evanyerburgh.github.io/niagara-drift/cheatsheet/niagara-drift-cheatsheet.pdf",
-  "image": "docs/img/card.png",
-  "color": "#FF2A2A",
-  "sounds": "licensed: Mutable Instruments Plaits wavetables, MIT"
+  "play": "https://github.com/gtredlink/sillage",
+  "cheat": "https://github.com/gtredlink/sillage/blob/main/SILLAGE_MANUAL_EN.md",
+  "image": "docs/screens/home.png",
+  "color": "#5EC8FF",
+  "sounds": "GPL-3.0-only; Mutable Instruments Plaits/Rings and stmlib are MIT"
 }

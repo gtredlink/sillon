@@ -1,15 +1,15 @@
 {
-  "note": "Sillage local FM-1 hardware simulator",
+  "note": "Sillage local FM-1 hardware simulator (run-sim.sh copies the newest build/sillage-*.fwsc here as sillage-current.fwsc)",
   "default": "sillage",
   "firmwares": [
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.5.2",
-      "author": "Damien",
+      "version": "1.6.0",
+      "author": "Damien (gtredlink)",
       "license": "GPL-3.0",
-      "about": "Sillage v1.5.2 — Vrai DSP Dual-Core AC7911 : tout le moteur Sillage (séquenceur 5 pistes + Analog 3 + 12 voix synthé + 4 voix perc) est désormais déporté sur CPU1 en parallèle des Drones et FX sur CPU0 (élimine la saturation CPU0 et les micro-coupures audio) + aide intégrée bilingue EN/FR (EN par défaut, sélecteur +LANG dans GLO > Sillage Cfg).",
-      "package": "./sillage-1.5.2.fwsc"
+      "about": "Sillage v1.6 — harmonic ambient / lo-fi / OST engine: dual drones, Analog 3, 12 synth voices, 8 drum kits, 5-track Euclidean/Groove, 56 Worlds, arp/chord detail, Evolve, HOME layer mixer and GLO live resources. Bilingual EN/FR help.",
+      "package": "./sillage-current.fwsc"
     }
   ]
 }

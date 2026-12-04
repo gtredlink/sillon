@@ -20,6 +20,28 @@ uint32_t plat_buttons(void)
 int plat_headphones(void) { return fm1_jack_phones(); }
 uint32_t plat_keys(void) { return look_keys & ((1u << NKEYS) - 1u); }
 
+/* the battery divider, as the input scan reads it (ADC ch3, PB1) */
+int plat_battery_mv(void)
+{
+    uint32_t r = fm1_batt_raw();
+    return r ? (int)((r * 6600u + 511u) / 1023u) : 0;
+}
+int plat_battery_pct(void)
+{
+    int mv = plat_battery_mv();
+    if (!mv)
+        return -1;
+    int p = (mv - 3300) * 100 / 900;             /* 3.3 V empty .. 4.2 V full (the factory's 3.4 .. 4.0 V bars) */
+    return p < 0 ? 0 : p > 100 ? 100 : p;
+}
+
+/* RAM and pool, from the linker's symbols (app.ld) */
+extern uint32_t _data_start[], _bss_end[], _pool_start[], _pool_end[];
+uint32_t plat_ram_used(void) { return (uint32_t)(_bss_end - _data_start) * 4u; }
+uint32_t plat_ram_total(void) { return 98u * 1024u; }
+uint32_t plat_pool_used(void) { return (uint32_t)(_pool_end - _pool_start) * 4u; }
+uint32_t plat_pool_total(void) { return 0x55500u; }
+
 int32_t plat_enc(int role)
 {
     if (role < 0 || role >= NE)

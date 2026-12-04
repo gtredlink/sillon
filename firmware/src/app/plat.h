@@ -59,5 +59,12 @@ enum { OBJ_PROJ, OBJ_PANEL, OBJ_BANKB, OBJ_BANKC, OBJ_BANKP, OBJ_BANKD, OBJ_BANK
 
 /* audio load in % of the render budget, and xruns since boot (device: from the ISR) */
 int plat_headphones(void);              /* 1: headphones in (the speaker off) */
-uint32_t plat_cpu_pct(void);
+uint32_t plat_cpu_pct(void);            /* CPU0's audio load, % of the block */
+uint32_t plat_cpu1_pct(void);           /* CPU1's job time, % of the same block (0 when it isn't used) */
+uint32_t plat_ram_used(void);           /* .data + .bss, bytes */
+uint32_t plat_ram_total(void);
+uint32_t plat_pool_used(void);          /* the .pool section the linker placed, bytes */
+uint32_t plat_pool_total(void);
+int plat_battery_mv(void);              /* 0 when the reading isn't there (host, or the first ~0.2 s) */
+int plat_battery_pct(void);             /* 0..100, -1 when unknown */
 uint32_t plat_xruns(void);

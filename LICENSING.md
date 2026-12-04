@@ -1,9 +1,28 @@
-# Niagara Drift licensing
+# Sillage licensing
 
-Niagara Drift is free software under the GNU General Public License, version 3 only
-(`GPL-3.0-only`, full text in `LICENSE`); the files taken from fm1-base keep their Mozilla Public License 2.0 (below). It starts from [FoMni](https://github.com/charlesvestal/fm1-fomni), which is built on Felucca's
-platform layer (through X0X), and keeps their licence. If you distribute Niagara Drift, or firmware derived from it, you must give
-your recipients its complete corresponding source under the same licence.
+**Sillage** is free software under the GNU General Public License, version 3 only (`GPL-3.0-only`, full text in
+`LICENSE`); the files taken from fm1-base keep their Mozilla Public License 2.0 (below). If you distribute Sillage, or
+firmware derived from it, you must give your recipients its complete corresponding source under the same licence.
+
+## Lineage (please keep this credit when you fork)
+
+Sillage is a firmware for the M-VAVE FM-1 built on a long chain of community work:
+
+1. **[Felucca](https://github.com/hugelton/Felucca) / [felucca-bsp](https://github.com/hugelton/felucca-bsp)** by Leo
+   Kuroshita (Hügelton Instruments) and Charles Vestal: the hardware layer, USB, update loader, storage, installer and
+   the reference sound-engine architecture.
+2. **[X0X](https://github.com/charlesvestal/fm1-x0x) / [FoMni](https://github.com/charlesvestal/fm1-fomni)** by Charles
+   Vestal: the platform reshaped for one instrument, the host simulator and the browser emulator. Niagara Drift started
+   from FoMni's code.
+3. **[Niagara Drift](https://github.com/evanyerburgh/niagara-drift)** by Evan Yerburgh: the direct base of Sillage
+   (dual drones, effects, scenes, UI, build system). Sillage keeps its GPL-3.0-only licence and its provenance.
+4. **Sillage** by Damien (`gtredlink`): the Harmonic Brain, 56 Worlds, Motif/Analog 3 voices, Euclidean and Groove
+   sequencer, Evolve, layer mixer, resource page, bilingual help and the Sillage look.
+
+Other work used along the chain (MONK-1/Velo pressure, ChoralRoot delay/reverb, Mutable Instruments Plaits/Rings,
+fm1-base restore/reader, Melodee's CPU1 bring-up, JamesOS optimisations) is credited file by file below and in the
+README. The rows below keep the upstream wording where the file is unchanged; Sillage's own files are marked
+`SPDX-License-Identifier: GPL-3.0-only` in their header.
 
 ## Where the code comes from
 
@@ -23,9 +42,11 @@ your recipients its complete corresponding source under the same licence.
 | The screen reader's firmware side: `firmware/src/announce.c`, `tools/gen_words.py`, unchanged; what the screen says (`ui.c`, the words in `firmware/words.tsv`) is Niagara Drift's, its hookup after FoMni's | [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (`device/announce.c`, `tools/gen_words.py`, commit b0976f2), copied by [fm1-reader](https://github.com/charlesvestal/fm1-reader)'s `tools/sync_announce.sh` | MPL-2.0 (`LICENSES/MPL-2.0.txt`; MPL-2.0 joins a GPL work, §3.3, the files not marked otherwise) |
 | The stacks' static worst: `tools/stack_depth.py` and `tools/stack_ir.py`, unchanged; how the build runs them and sizes the stacks (`stack_check` and `memory_regions` in `tools/build.py`, the bands in `firmware/app.ld`) after fm1-base's `tools/build.py` | [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (the tools by Henri David, commit ee3595d) | MPL-2.0 (`LICENSES/MPL-2.0.txt`; the files keep their headers; MPL-2.0 joins a GPL work, §3.3) |
 | The idea of a browser emulator for FM-1 firmware (`web/emu/`) | [Groove OS](https://www.groove-os.com/) by Peter Gombos, whose site runs its firmware in the browser; no code from it | credit only |
+| The Arp Detail workflow (gate, ratchet, accent, chord voicing) and the idea of an arpeggiator that behaves like a small sequencer | [Clipper](https://github.com/isod89/clipper-fm1) / SLOOP by isod89; ideas only, no code | credit only |
 | NOINIT's spare room: the `.spare` section in `firmware/app.ld`, its zeroing in `main_fm1.c`, `OM_SPARE` in `firmware/src/app/plat.h` (the saved banks' copies moved into it) | [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (`PLAT_SPARE`, commit 3039770) | MPL-2.0 for the lines taken (`LICENSES/MPL-2.0.txt`; MPL-2.0 joins a GPL work, §3.3) |
-| Everything else in `firmware/src/{app,dsp}`, `tests/`, unless its header says otherwise | [FoMni](https://github.com/charlesvestal/fm1-fomni) by Charles Vestal | GPL-3.0-only |
-| New files added by Niagara Drift (marked in their headers) | Niagara Drift | GPL-3.0-only |
+| Everything else in `firmware/src/{app,dsp}`, `tests/`, unless its header says otherwise | [FoMni](https://github.com/charlesvestal/fm1-fomni) by Charles Vestal, through Niagara Drift | GPL-3.0-only |
+| New files added by Niagara Drift (marked in their headers) | Niagara Drift by Evan Yerburgh | GPL-3.0-only |
+| Sillage's own engine/UI pages (`sillage.{c,h}`, the Layers, Evolve, Arp Detail and Resources pages, the Sillage manuals and tests) | Sillage by Damien (`gtredlink`) | GPL-3.0-only |
 
 ## Third-party material
 
@@ -40,9 +61,9 @@ your recipients its complete corresponding source under the same licence.
 
 Omnichord is a trademark of Suzuki Musical Instrument Corporation, named here only because FoMni,
 whose code is still in this tree, was inspired by it. "Felucca" and "Hügelton Instruments" are names of Hügelton Instruments.
-"M-VAVE" and "FM-1" are trademarks of their respective owners. Niagara Drift is independent firmware; it is
+"M-VAVE" and "FM-1" are trademarks of their respective owners. Sillage is independent firmware; it is
 not affiliated with, endorsed by or supported by any of them.
 
 ## Radio
 
-Niagara Drift never enables the Bluetooth / Wi-Fi radio of the hardware.
+Sillage never enables the Bluetooth / Wi-Fi radio of the hardware.

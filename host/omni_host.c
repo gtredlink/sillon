@@ -169,6 +169,13 @@ int plat_store_save(uint32_t obj, const void *src, uint32_t len)
 
 static uint32_t cpu_pct;
 uint32_t plat_cpu_pct(void) { return cpu_pct; }
+uint32_t plat_cpu1_pct(void) { return cpu_pct / 2u; }   /* a plausible second core in the simulator */
+uint32_t plat_ram_used(void) { return 96u * 1024u; }
+uint32_t plat_ram_total(void) { return 98u * 1024u; }
+uint32_t plat_pool_used(void) { return 312u * 1024u; }
+uint32_t plat_pool_total(void) { return 0x55500u; }
+int plat_battery_mv(void) { return 3960; }
+int plat_battery_pct(void) { return 73; }
 uint32_t plat_xruns(void) { return 0; }
 
 /* -------------------------------------------------------------- app --- */
@@ -455,6 +462,26 @@ static int expect(const char *what, const char *val)
         got = ui.view;
     else if (!strcmp(what, "mtime"))              /* Gesture time, 0..100 (PRESETS; 50 as set, higher slower) */
         got = proj.mtime;
+    else if (!strcmp(what, "sillage_density"))    /* HOME 2/2: the melody density macro */
+        got = sil.mel_density;
+    else if (!strcmp(what, "sillage_drum_density"))
+        got = sil.drum_density;
+    else if (!strcmp(what, "sillage_layer_mute")) /* HOME 2/2: bit 1 synth, 2 drums, 3 FX (drones use P_II_OUT) */
+        got = sil.lay_mute;
+    else if (!strcmp(what, "sillage_arp_gate"))
+        got = sil.arp_gate;
+    else if (!strcmp(what, "sillage_arp_ratchet"))
+        got = sil.arp_ratchet;
+    else if (!strcmp(what, "sillage_arp_voice"))
+        got = sil.arp_voicing;
+    else if (!strcmp(what, "sillage_evo_mode"))
+        got = sil.evo_mode;
+    else if (!strcmp(what, "sillage_evo_target"))
+        got = sil.evo_target;
+    else if (!strcmp(what, "sillage_evo_harm"))
+        got = sil.evo_harm;
+    else if (!strcmp(what, "sillage_evo_sound"))
+        got = sil.evo_sound;
     else if (!strcmp(what, "dirty"))
         got = ui.dirty;
     else if (!strcmp(what, "loop"))                /* the motion loop: 0 idle, 1 recording, 2 playing */

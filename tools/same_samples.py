@@ -6,7 +6,7 @@
     tools/same_samples.py BASE HEAD       two trees (CI: the PR's base and the PR)
 
 Builds the host simulator and the engine's renderer in both trees, plays the scripts (tests/golden/*.omni,
-tests/scenarios/*.omni) and host/drone_render's scenes through both, and compares everything they write: every WAV
+tests/scenarios/*.omni, tests/sillage/*.omni) and host/drone_render's scenes through both, and compares everything they write: every WAV
 sample by sample, every screenshot pixel by pixel. The host is deterministic, so a change that keeps the sound gives
 the same samples. Each file is:
     same        identical
@@ -146,7 +146,7 @@ def main():
                                stdout=subprocess.DEVNULL)
             else:
                 subprocess.run(["git", "checkout", "-q", "--detach", "main"], cwd=base, check=True)
-    rel = sorted(p.relative_to(head) for d in ("golden", "scenarios") for p in (head / "tests" / d).glob("*.omni"))
+    rel = sorted(p.relative_to(head) for d in ("golden", "scenarios", "sillage") for p in (head / "tests" / d).glob("*.omni"))
     changed = {r for r in rel if (base / r).exists() and (base / r).read_bytes() != (head / r).read_bytes()}
     scripts = [head / r for r in rel if r not in changed]   # the same script (or a new one) played by both
     tmp = Path(tempfile.mkdtemp(prefix="same-"))

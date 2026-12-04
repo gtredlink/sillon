@@ -1,9 +1,15 @@
-# Sillage v1.5 Documentation Screenshots (240x240 pixel-perfect captures)
+# Sillage v1.6 Documentation Screenshots (240x240 pixel-perfect captures)
 plainstart
 notips
 tap PLAY
 wait 600
 shot home.png
+# HOME 2/2: the four live stems
+tap HOME
+wait 1800
+shot home_layers.png
+tap HOME
+wait 300
 
 # ENV 1/5: Drones Mix (unified Sillage Glass-Card look!)
 tap ENV
@@ -25,10 +31,13 @@ tap ARP
 wait 150
 tapkey b1
 wait 150
-tapkey b5
+tapkey b6
 wait 200
 shot arp.png
-wait 2600
+tap ARP
+wait 1800
+shot arp_detail.png
+wait 1200
 
 # SEQ 2/5, 3/5, 5/5: Euclid, Groove, Evolve
 tap SEQ
@@ -57,6 +66,11 @@ shot mixer.png
 tap GLO
 wait 200
 shot cfg.png
+tap GLO
+wait 200
+tap GLO
+wait 1800
+shot resources.png
 
 # Built-in Contextual HELP (hold SEL > 0.45 s on HOME!)
 tap HOME

@@ -43,7 +43,8 @@
  * key's carbon pill against the row's pull-up, 1023 open, falling as the pill is pressed harder.
  * FM1_INPUT_ANALOG(col, rowbit, v) is called from the tick with each sample (rowbit 3 = PA7,
  * 4 = PA8; the key is FM1_KEYMAP[rowbit][col]). The MASTER pot takes the slot of (odd frame,
- * column 0, PA8 = OCT-) and lands in fm1_an.master. */
+ * column 0, PA8 = OCT-) and lands in fm1_an.master; every FM1_BATT_EVERY-th of those slots reads
+ * the battery divider instead (fm1_an.batt, 0 until the first, fm1_batt_raw()). */
 #ifndef FM1_INPUT_ANALOG
 #define FM1_INPUT_ANALOG(col, rowbit, v, driven) ((void)0)
 #endif
@@ -107,6 +108,9 @@
 #define FM1_REST_FRAMES FM1__FRAMES(880000u)   /* ~0.9 s still = a detent position (800 at 10000; the knob let go: 25 ms,
                                                 * a slow finger's pause between detents taught it a wrong one, and
                                                 * turns missed clicks) */
+#ifndef FM1_BATT_EVERY               /* the pot's slots per battery reading (one slot each 2 or 3 frames: ~0.2 s; 64) */
+#define FM1_BATT_EVERY FM1__MAX((6400u + FM1_TICK_US / 2u) / FM1_TICK_US, 1u)
+#endif
 #define FM1_NKEY 41u              /* ids: 0..13 buttons, 14..40 note keys */
 #define FM1_NENC 7u
 
@@ -173,6 +177,9 @@ static volatile struct {
     uint16_t con;                /* the conversion's clock / start delay (FM1_ADC_CON); 0 = analog off */
     uint8_t pend, col, rowbit;   /* a conversion runs for (col, rowbit); rowbit 0 = the pot */
     uint16_t master;             /* the MASTER pot, 0..1023 */
+    uint16_t batt;               /* the battery's divider, 0..1023 (0: not read yet) */
+    uint8_t batt_n;              /* the pot's slots since the battery's */
+    uint8_t batting;             /* the pending conversion is the battery's */
     uint16_t timeouts;           /* conversions not done after a tick (the settings too slow) */
     uint16_t us;                 /* a timed conversion: how long it took (fm1_an_time_req) */
     uint8_t time_req;            /* main loop: time the next pot conversion (spins in the tick) */
@@ -446,8 +453,9 @@ static void fm1_input_tick(void)
 {
     uint32_t p = fm1__tick_col, n = p + 1u == FM1_NCOL ? 0u : p + 1u;
     if (fm1_an.pend) {                             /* the conversion started last tick, on column p */
-        uint32_t driven = fm1_an.driven, probing = fm1_an.probing;
+        uint32_t driven = fm1_an.driven, probing = fm1_an.probing, batting = fm1_an.batting;
         fm1_an.pend = 0;
+        fm1_an.batting = 0;
         if (fm1_an.rowbit && fm1_an.selftest && !probing)
             FM1_PR(FM1_PA, FM1_DIR) |= 1u << (fm1_an.rowbit == 3u ? 7 : 8);
         fm1__an_restore();
@@ -458,6 +466,8 @@ static void fm1_input_tick(void)
                 FM1_INPUT_PROBE(fm1_an.col, fm1_an.rowbit, v, (fm1_in.raw[fm1_an.col] >> fm1_an.rowbit) & 1u);
             else if (fm1_an.rowbit)
                 FM1_INPUT_ANALOG(fm1_an.col, fm1_an.rowbit, v, driven);
+            else if (batting)
+                fm1_an.batt = (uint16_t)(v ? v : 1u);
             else
                 fm1_an.master = (uint16_t)v;
         } else {
@@ -498,9 +508,14 @@ static void fm1_input_tick(void)
     fm1__tick_col = (uint8_t)n;
     if (fm1_an.con && fm1_an.phase < 2u) {         /* column n is latched now: sample it until the next tick */
         uint32_t odd = fm1_an.phase, ch, rowbit;
-        if (odd && n == 0u) {
+        if (odd && n == 0u) {                      /* the pot's slot, now and then the battery's */
             ch = FM1_ADC_MASTER;
             rowbit = 0;
+            if (++fm1_an.batt_n >= FM1_BATT_EVERY) {
+                fm1_an.batt_n = 0;
+                fm1_an.batting = 1;
+                ch = FM1_ADC_BATT;
+            }
         } else {
             ch = odd ? FM1_ADC_ROW_PA8 : FM1_ADC_ROW_PA7;
             rowbit = odd ? 4u : 3u;
@@ -532,11 +547,15 @@ static void fm1_input_tick(void)
                     uint32_t v = fm1_adc_take();
                     if (rowbit)
                         FM1_INPUT_ANALOG(n, rowbit, v, fm1_an.driven);
+                    else if (fm1_an.batting)
+                        fm1_an.batt = (uint16_t)(v ? v : 1u);
                     else
                         fm1_an.master = (uint16_t)v;
+                    fm1_an.batting = 0;
                 } else {
                     fm1_adc_abort();
                     fm1_an.timeouts++;
+                    fm1_an.batting = 0;
                 }
             } else {
                 fm1_an.pend = 1;
@@ -560,6 +579,11 @@ static void fm1_input_tick(void)
 /* the headphone jack (found 2026-10-20 by watching every input pin while plugging in and out): PB5 reads 1 while
  * the speaker plays, 0 with headphones in (the jack's switch, which also mutes the speaker) */
 static inline int fm1_jack_phones(void) { return !(FM1_PR(FM1_PB, FM1_IN) >> 5 & 1u); }
+
+/* the battery divider (PB1 / ADC ch3): 0 until the scan's first reading (~0.2 s after boot), then 0..1023.
+ * The factory's thresholds are 531 / 561 / 591 / 621 for ~3.4 / 3.6 / 3.8 / 4.0 V, so a count is ~6.45 mV:
+ * the divider halves the cell and the converter's reference is 3.3 V. */
+static inline uint16_t fm1_batt_raw(void) { return fm1_an.batt; }
 
 static inline uint32_t fm1__lock(void)
 {

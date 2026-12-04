@@ -1,0 +1,102 @@
+# Sillage v1.6: the new performance pages (HOME 2/2, GLO 4/4, ARP 2/2, Evolve).
+plainstart
+notips
+tap PLAY
+wait 300
+
+# HOME 1/2 is the cockpit; HOME 2/2 is the four-stem layer mixer.
+wait 100
+expect view 23
+tap HOME
+wait 100
+expect view 24
+wait 1300
+shot home_layers.png
+# mute SYNTH, then bring every layer back
+tapkey b1
+wait 80
+expect sillage_layer_mute 2
+tapkey b1
+wait 80
+expect sillage_layer_mute 0
+# volume of DRUMS (K3), then the SYNTH melody density and DRUMS presence (SEL + K2/K3)
+spin K3 -6
+wait 50
+press SEL
+spin K2 4
+spin K3 4
+wait 50
+release SEL
+wait 80
+expect sillage_density >45
+expect sillage_drum_density >50
+tap HOME
+wait 100
+expect view 23
+
+# ARP 2/2: gate, ratchet, accent and voicing.
+tap ARP
+wait 100
+expect view 26
+tap ARP
+wait 100
+expect view 32
+wait 1300
+shot arp_detail.png
+spin K1 -3
+spin K2 2
+spin K3 4
+spin K4 2
+wait 80
+expect sillage_arp_gate <70
+expect sillage_arp_ratchet 2
+expect sillage_arp_voice 2
+
+# SEQ 5/5: Evolve now has melody / rhythm / harmony / timbre.
+tap SEQ
+wait 80
+tap SEQ
+wait 80
+tap SEQ
+wait 80
+tap SEQ
+wait 80
+tap SEQ
+wait 100
+expect view 27
+wait 1300
+shot evolve_fine.png
+spin K2 4
+spin K3 -2
+wait 50
+expect sillage_evo_harm 25
+press SEL
+spin K4 4
+wait 50
+release SEL
+wait 80
+expect sillage_evo_sound >20
+press SEL
+spin K1 1
+wait 50
+release SEL
+wait 80
+expect sillage_evo_target 0
+
+# GLO 4/4: the live resource page (CPU0, CPU1, RAM, pool, battery, uptime).
+tap GLO
+wait 80
+tap GLO
+wait 80
+tap GLO
+wait 80
+tap GLO
+wait 100
+expect view 33
+wait 1300
+shot resources.png
+
+# back to the cockpit
+tap HOME
+wait 80
+expect view 23

@@ -1194,10 +1194,10 @@ int main(void)
         project_save();
         check("a bank past the eight: A", project_load() == 0 && proj.bank == 0);
     }
-    {   /* the Presets' names (0.4, Evan, 2026-11-30 / 12-01: Vespers, Piston, Telegraph and Tape renamed) */
-        static const char *const want[] = {"NIAGARA", "EMBERS", "ETHERSHIP", "DREAMHOUSE", "ABYSS", "SEANCE", "SONAR",
-                                           "SIBYL", "HOWL", "CISTERN", "CARAVAN", "ASHRAM", "ENIGMA", "THRUM", "FALLING",
-                                           "BARE"};
+    {   /* Sillage's sixteen Preset names, in the order the firmware exposes them */
+        static const char *const want[] = {"SILLAGE", "BRUME", "HORIZON", "NOCTURNE", "ABYSSAL", "VELOURS", "SOLSTICE",
+                                           "MIRAGE", "ECUME", "CENDRE", "VOYAGE", "TEMPLE", "ECLIPSE", "RESAC", "AUBE",
+                                           "PURE"};
         int bad = preset_name(16) != 0;
         for (int i = 0; i < 16; i++) {
             const char *a = preset_name(i), *b = want[i];

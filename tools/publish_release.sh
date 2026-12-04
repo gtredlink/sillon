@@ -28,7 +28,7 @@ git fetch -q "$DEV"
 git fetch -q --tags "$PUB"
 [ -z "$(git status --porcelain)" ] || die "the checkout has uncommitted changes"
 [ "$(git rev-parse HEAD)" = "$(git rev-parse "$DEV/$BR")" ] || die "check out $BR as on $DEV ($DEV/$BR) first"
-PKG="build/niagara-drift-$V.fwsc"
+PKG="build/sillage-$V.fwsc"
 [ -f "$PKG" ] && [ -f "$PKG.tree" ] || die "no $PKG (or its .tree): run ./build.sh --release $V first"
 TREE="$(git rev-parse 'HEAD^{tree}')"
 [ "$(cat "$PKG.tree")" = "$TREE" ] || die "$PKG wasn't built from this commit (or was built with changes): build it again"
@@ -42,11 +42,11 @@ else
     BASE="${PUB_BASE:-v${V%.*}}"                         # the first patch of X.Y starts from the tag vX.Y
 fi
 BASE="$(git rev-parse --verify "$BASE^{commit}")" || die "no public base $BASE"
-ME_NAME="Evan Yerburgh"; ME_MAIL="51434640+evanyerburgh@users.noreply.github.com"
+ME_NAME="gtredlink"; ME_MAIL="gtredlink@users.noreply.github.com"
 RESUME=""
 if [ "$(git rev-parse "$BASE^{tree}")" = "$TREE" ]; then
     # the public branch has these files already: a run that pushed the branch but not the tag picks up from there
-    [ "$(git log -1 --format=%s "$BASE")" = "Niagara Drift $V" ] && [ "$(git log -1 --format=%ae "$BASE")" = "$ME_MAIL" ] ||
+    [ "$(git log -1 --format=%s "$BASE")" = "Sillage $V" ] && [ "$(git log -1 --format=%ae "$BASE")" = "$ME_MAIL" ] ||
         die "nothing to release: $PUB already has these files"
     RESUME=1; C="$BASE"; BASE="$(git rev-parse "$C^")"
 fi
@@ -60,7 +60,7 @@ if [ -n "$RESUME" ]; then
     git log -1 --format=%B "$C" > "$MSG"
 else
 {
-    printf 'Niagara Drift %s\n\n' "$V"
+    printf 'Sillage %s\n\n' "$V"
     awk -v h="## $V " 'index($0, h) == 1 { on = 1; next } on && /^## / { exit } on' CHANGELOG.md |
         sed -e '/./,$!d' | sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}'
     AUTH="$(git log --reverse --format='%an <%ae>%n%(trailers:key=Co-authored-by,valueonly)' "$BASE..HEAD" |
@@ -90,7 +90,7 @@ git diff --stat "$BASE" "$C" | tail -25
 echo "== its message:"
 sed 's/^/   /' "$MSG"
 if [ "$YES" != --yes ]; then
-    printf 'Publish Niagara Drift %s to %s (%s, tag v%s)? [y/N] ' "$V" "$PUB" "$BR" "$V"
+    printf 'Publish Sillage %s to %s (%s, tag v%s)? [y/N] ' "$V" "$PUB" "$BR" "$V"
     read -r ok
     [ "$ok" = y ] || die "nothing published"
 fi
@@ -99,16 +99,16 @@ fi
 # refused tag is picked up by running this again (the branch is already there: step 2 sees it)
 [ -n "$RESUME" ] || git push -q "$PUB" "$C:refs/heads/$BR"
 git tag -d "v$V" >/dev/null 2>&1 || true            # a tag left by a run that couldn't push it (not public: step 1)
-GIT_COMMITTER_NAME="$ME_NAME" GIT_COMMITTER_EMAIL="$ME_MAIL" git tag -a "v$V" -m "Niagara Drift $V" "$C"
+GIT_COMMITTER_NAME="$ME_NAME" GIT_COMMITTER_EMAIL="$ME_MAIL" git tag -a "v$V" -m "Sillage $V" "$C"
 git push -q "$PUB" "refs/tags/v$V" ||
     die "$PUB $BR has the release ($(git rev-parse --short "$C")) but the tag v$V didn't go: run this again to finish"
 
 # 8. dev records it: its files unchanged, the public commit now in its history
 GIT_COMMITTER_NAME="$ME_NAME" GIT_COMMITTER_EMAIL="$ME_MAIL" GIT_AUTHOR_NAME="$ME_NAME" GIT_AUTHOR_EMAIL="$ME_MAIL" \
-    git merge -q -s ours --no-ff "$C" -m "Public as Niagara Drift $V ($(git rev-parse --short "$C"))"
+    git merge -q -s ours --no-ff "$C" -m "Public as Sillage $V ($(git rev-parse --short "$C"))"
 git push -q "$DEV" "HEAD:refs/heads/$BR" || die "v$V is public, but $DEV's $BR didn't take its record (it moved?). Finish by hand:
     git fetch $DEV && git merge --no-edit $DEV/$BR && git push $DEV HEAD:refs/heads/$BR
 (the next release checks that $DEV has the public commit)"
 
-echo "published Niagara Drift $V: $PUB $BR at $(git rev-parse --short "$C"), tag v$V (release.yml is building it)"
+echo "published Sillage $V: $PUB $BR at $(git rev-parse --short "$C"), tag v$V (release.yml is building it)"
 echo "next (the release skill): the release's notes, its package against $PKG, then the site"

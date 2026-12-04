@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Niagara Drift UI: the control map (Figma "Niagara Drift control map: draft 1"). Two drones, after the CPM DS-2.
- * Adapted from FoMni's ui.c: its drawing helpers, knob acceleration and three-band screen. Part of the
- * unity build (after gfx.c and project.c); the host simulator includes it too.
+/* Sillage UI: the control map (from Niagara Drift's map, after the CPM DS-2), plus Sillage's HOME layers,
+ * arp detail, Evolve and resource pages. Adapted from FoMni's ui.c through Niagara Drift: its drawing helpers,
+ * knob acceleration and three-band screen. Part of the unity build (after gfx.c and project.c); the host
+ * simulator includes it too.
  *
  * Always live:
  *   KNOB 1-2       drone I's two values on the page shown, KNOB 3-4 drone II's; the Drones page (HOME):
@@ -49,8 +50,9 @@
 /* the pages (2026-10-10, from the review: what's played together sits together, no half-empty pages) */
 enum { V_PLAY, V_PLAY2, V_LIFE, V_TONE, V_OSC, V_SOURCE, V_LFO, V_LFO2, V_PARTNER, V_MOVES, V_SETUP, V_SETUP2,
        V_PULSE, V_FX, V_FX2, V_STRINGS, V_NOISE2, V_MIDI, V_FXLFO,
-       V_SIL_EUCLID, V_SIL_GEN, V_SIL_MOTIF, V_SIL_PERC, V_SIL_HOME, V_SIL_A3, V_SIL_ARP, V_SIL_EVOLVE, V_SIL_MIXER, V_SIL_GROOVE, V_SIL_CFG, V_SIL_A3_OSC, NVIEWS };
-static inline int is_sil_view(int v) { return v >= V_SIL_EUCLID && v <= V_SIL_A3_OSC; }
+       V_SIL_EUCLID, V_SIL_GEN, V_SIL_MOTIF, V_SIL_PERC, V_SIL_HOME, V_SIL_LAYERS, V_SIL_A3, V_SIL_ARP, V_SIL_EVOLVE,
+       V_SIL_MIXER, V_SIL_GROOVE, V_SIL_CFG, V_SIL_A3_OSC, V_SIL_ARP2, V_SIL_INFO, NVIEWS };
+static inline int is_sil_view(int v) { return v >= V_SIL_EUCLID && v <= V_SIL_INFO; }
 static inline int is_kbd_view(int v) {
     return (is_sil_view(v) && v != V_SIL_MIXER && v != V_SIL_PERC)
         || v == V_FX || v == V_FX2 || v == V_STRINGS
@@ -60,7 +62,8 @@ static uint8_t sil_help_on;
 static const char *const VIEW_NAME[NVIEWS] = {"Drones Mix", "Drones Pitch", "Drones Life", "Drones Noise", "Drones Wave", "Drones Sub", "LFO Matrix",
                                               "Cross Mod", "Partner", "Glide", "System", "Drones Tune", "Drone Pulse", "Space", "FX Tone",
                                               "Strings", "Noise FX", "MIDI · Clock", "FX LFO",
-                                              "Euclid", "Harmony", "Synth Voices", "Perc Kits", "Sillage", "Analog 3", "Arp · Chord", "Evolve", "Mixer", "Groove", "Sillage Cfg", "Analog 3 Osc"};
+                                              "Euclid", "Harmony", "Synth Voices", "Perc Kits", "Sillage", "Layers", "Analog 3", "Arp · Chord", "Evolve",
+                                              "Mixer", "Groove", "Sillage Cfg", "Analog 3 Osc", "Arp Detail", "Resources"};
 /* what each knob moves on each page: a drone's parameter (g 0 or 1, GP_*), a global one (g G, P_*), or
  * nothing (g NONE) */
 #define G 2
@@ -108,6 +111,9 @@ static const knob_t VIEW_KNOB[NVIEWS][4] = {
      * reverb's, its mix and damp, named and placed as on Space and Details */
     {{G, P_DLY_LFO_DEPTH}, {G, P_FXL_REPEATS}, {G, P_FXL_REVMIX}, {G, P_FXL_REVTONE}},
     /* Sillage pages: handled directly by sil_knob_turn() */
+    {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
+    {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
+    {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
@@ -194,9 +200,9 @@ static const char *sel_job_name(int p)
 /* the page buttons: each shows its first page, pressed again the next */
 static const struct {
     uint8_t btn, first, n;
-} PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 1}, {B_ENV, V_PLAY, 5}, {B_EDIT, V_SIL_MOTIF, 3}, {B_LFO, V_LFO, 3},
-                {B_SEQ, V_SIL_GEN, 5}, {B_GLO, V_SIL_MIXER, 3}, {B_FX, V_FX, 3},
-                {B_ARP, V_SIL_ARP, 1}};
+} PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 2}, {B_ENV, V_PLAY, 5}, {B_EDIT, V_SIL_MOTIF, 3}, {B_LFO, V_LFO, 3},
+                {B_SEQ, V_SIL_GEN, 5}, {B_GLO, V_SIL_MIXER, 4}, {B_FX, V_FX, 3},
+                {B_ARP, V_SIL_ARP, 2}};
 #define NPAGE_BTN (sizeof PAGE_BTN / sizeof PAGE_BTN[0])
 /* a button's page k: its first + k; but ENV's are Noise, Noise setup, Life (Evan, 2026-11-24: the noise is more to
  * play than Life, where only Feedback is; Noise setup behind the page it sets up; Noise setup last in the list, so
@@ -204,7 +210,7 @@ static const struct {
 static int pg_view(int i, int k)
 {
     if (PAGE_BTN[i].btn == B_HOME)
-        return V_SIL_HOME;
+        return k ? V_SIL_LAYERS : V_SIL_HOME;
     if (PAGE_BTN[i].btn == B_ENV) {
         static const uint8_t DRONE_PG[5] = {V_PLAY, V_OSC, V_SOURCE, V_LIFE, V_PULSE};
         return DRONE_PG[k < 5 ? k : 0];
@@ -214,7 +220,7 @@ static int pg_view(int i, int k)
         return OSC_PG[k < 3 ? k : 0];
     }
     if (PAGE_BTN[i].btn == B_ARP)
-        return V_SIL_ARP;
+        return k ? V_SIL_ARP2 : V_SIL_ARP;
     if (PAGE_BTN[i].btn == B_SEQ) {
         static const uint8_t SEQ_PG[5] = {V_SIL_GEN, V_SIL_EUCLID, V_SIL_GROOVE, V_SIL_PERC, V_SIL_EVOLVE};
         return SEQ_PG[k < 5 ? k : 0];
@@ -222,8 +228,8 @@ static int pg_view(int i, int k)
     if (PAGE_BTN[i].btn == B_LFO && k)
         return k == 1 ? V_FXLFO : V_LFO2;
     if (PAGE_BTN[i].btn == B_GLO) {
-        static const uint8_t GLO_PG[3] = {V_SIL_MIXER, V_SIL_CFG, V_MIDI};
-        return GLO_PG[k < 3 ? k : 0];
+        static const uint8_t GLO_PG[4] = {V_SIL_MIXER, V_SIL_CFG, V_MIDI, V_SIL_INFO};
+        return GLO_PG[k < 4 ? k : 0];
     }
     return PAGE_BTN[i].first + k;
 }
@@ -1082,6 +1088,79 @@ static const char *xw_dest(int g, int up)
 }
 
 static int sil_clamp_i(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+static void sil_glab(const char *a, const char *b);
+
+/* HOME > Layers: four live stems, volume and presence, without leaving the cockpit. The presence macro keeps
+ * the layer's own values (the parameter it leans on) so switching Worlds/pages never loses the player's edit. */
+static int lay_vol_get(int l)
+{
+    switch (l) {
+    case SIL_LAY_DRONE: return (proj.par[DR_GP(0, GP_LEVEL)] + proj.par[DR_GP(1, GP_LEVEL)]) / 2;
+    case SIL_LAY_SYNTH: return sil.m_level;
+    case SIL_LAY_DRUMS: return sil.p_level;
+    default:            return (proj.par[P_DLY_MIX] + proj.par[P_REV_MIX]) / 2;
+    }
+}
+static void lay_vol_add(int l, int d)
+{
+    if (l == SIL_LAY_DRONE) {
+        for (int g = 0; g < 2; g++) {
+            int p = DR_GP(g, GP_LEVEL);
+            param_set(p, sil_clamp_i(proj.par[p] + d, 0, 100));
+        }
+    } else if (l == SIL_LAY_SYNTH) {
+        sil.m_level = (uint8_t)sil_clamp_i((int)sil.m_level + d, 0, 100);
+    } else if (l == SIL_LAY_DRUMS) {
+        sil.p_level = (uint8_t)sil_clamp_i((int)sil.p_level + d, 0, 100);
+    } else {
+        param_set(P_DLY_MIX, sil_clamp_i(proj.par[P_DLY_MIX] + d, 0, 100));
+        param_set(P_REV_MIX, sil_clamp_i(proj.par[P_REV_MIX] + d, 0, 100));
+    }
+}
+static int lay_pres_get(int l)
+{
+    switch (l) {
+    case SIL_LAY_DRONE: return (proj.par[DR_GP(0, GP_CUTOFF)] + proj.par[DR_GP(1, GP_CUTOFF)]) / 20;   /* two 0..1000 -> 0..100 */
+    case SIL_LAY_SYNTH: return sil.mel_density;
+    case SIL_LAY_DRUMS: return sil.drum_density;
+    default:            return (proj.par[P_REV_LEN] + proj.par[P_DLY_REPEATS]) / 2;
+    }
+}
+static void lay_pres_add(int l, int d)
+{
+    if (l == SIL_LAY_DRONE) {
+        for (int g = 0; g < 2; g++) {
+            int p = DR_GP(g, GP_CUTOFF);
+            param_set(p, sil_clamp_i(proj.par[p] + d * 5, 0, 1000));
+        }
+    } else if (l == SIL_LAY_SYNTH) {
+        sil.mel_density = (uint8_t)sil_clamp_i((int)sil.mel_density + d, 0, 100);
+    } else if (l == SIL_LAY_DRUMS) {
+        sil.drum_density = (uint8_t)sil_clamp_i((int)sil.drum_density + d, 0, 100);
+    } else {
+        param_set(P_REV_LEN, sil_clamp_i(proj.par[P_REV_LEN] + d, 0, 100));
+        param_set(P_DLY_REPEATS, sil_clamp_i(proj.par[P_DLY_REPEATS] + d, 0, 100));
+    }
+}
+static int lay_muted(int l)
+{
+    if (l == SIL_LAY_DRONE)
+        return DR_OUT(proj.par[P_II_OUT], 0) && DR_OUT(proj.par[P_II_OUT], 1);
+    return (sil.lay_mute >> l) & 1u;
+}
+static void lay_mute_toggle(int l)
+{
+    if (l == SIL_LAY_DRONE) {
+        int both_out = DR_OUT(proj.par[P_II_OUT], 0) && DR_OUT(proj.par[P_II_OUT], 1);
+        param_set(P_II_OUT, both_out ? (proj.par[P_II_OUT] & ~3) : (proj.par[P_II_OUT] | 3));
+        say_c("DRONES", both_out ? "ON" : "MUTED", K_DRONE[0]);
+    } else {
+        sil.lay_mute ^= (uint8_t)(1u << l);
+        say_c(SIL_LAY_NAME[l], (sil.lay_mute >> l & 1u) ? "MUTED" : "ON",
+              l == SIL_LAY_SYNTH ? K_DRONE[0] : l == SIL_LAY_DRUMS ? K_DRONE[1] : K_GOLD);
+    }
+    ui.sig[1] = ui.sig[2] = 0;
+}
 
 static void sil_knob_turn(int i, int32_t e)
 {
@@ -1131,7 +1210,8 @@ static void sil_knob_turn(int i, int32_t e)
             if (sel) sil.contour = (uint8_t)((sil.contour + d + SIL_NCONTOURS) % SIL_NCONTOURS);
             else sil.prog = (uint8_t)((sil.prog + d + SIL_NPROGS) % SIL_NPROGS);
         } else if (i == 3) {
-            sil.mood = (uint8_t)sil_clamp_i((int)sil.mood + d5, 0, 100);
+            if (sel) sil.mel_density = (uint8_t)sil_clamp_i((int)sil.mel_density + d5, 0, 100);
+            else sil.mood = (uint8_t)sil_clamp_i((int)sil.mood + d5, 0, 100);
         }
     } else if (ui.view == V_SIL_MOTIF) {
         if (i == 0) {
@@ -1177,6 +1257,23 @@ static void sil_knob_turn(int i, int32_t e)
                 sil.mood = (uint8_t)sil_clamp_i((int)sil.mood + d5, 0, 100);
             }
         }
+    } else if (ui.view == V_SIL_LAYERS) {
+        int l = i < SIL_NLAYERS ? i : SIL_LAY_DRONE;
+        if (sel)
+            lay_pres_add(l, d * 2);
+        else
+            lay_vol_add(l, d5);
+        sil_glab(sel ? "PRESENCE" : "VOLUME", SIL_LAY_NAME[l]);
+    } else if (ui.view == V_SIL_ARP2) {
+        if (i == 0) sil.arp_gate = (uint8_t)sil_clamp_i((int)sil.arp_gate + d * 5, 5, 100);
+        else if (i == 1) sil.arp_ratchet = (uint8_t)sil_clamp_i((int)sil.arp_ratchet + d, 1, 4);
+        else if (i == 2) sil.arp_accent = (uint8_t)sil_clamp_i((int)sil.arp_accent + d5, 0, 100);
+        else {
+            if (sel) sil.arp_mode = (uint8_t)(((int)sil.arp_mode + d + SIL_NARPMODES) % SIL_NARPMODES);
+            else sil.arp_voicing = (uint8_t)(((int)sil.arp_voicing + d + SIL_NVOICINGS) % SIL_NVOICINGS);
+        }
+    } else if (ui.view == V_SIL_INFO) {
+        /* read-only telemetry: the knobs have nothing to move */
     } else if (ui.view == V_SIL_A3_OSC) {
         sil.m_voice = SIL_V_ANALOG3;
         int o = sil.a3_sel <= 2 ? (int)sil.a3_sel : 0;
@@ -1223,19 +1320,23 @@ static void sil_knob_turn(int i, int32_t e)
             }
         } else if (i == 1) {
             if (sel) {
-                sil.evo_journey = (uint8_t)((sil.evo_journey + d + 3) % 3);
-                say_c("AUTO JOURNEY", SIL_JRNY_NAME[sil.evo_journey], K_GOLD);
+                sil.evo_mode = (uint8_t)((sil.evo_mode + d + 3) % 3);
+                say_c("EVO MODE", SIL_EVO_MODE_NAME[sil.evo_mode], K_GOLD);
             } else {
                 sil.evo_mel = (uint8_t)sil_clamp_i((int)sil.evo_mel + d5, 0, 100);
             }
         } else if (i == 2) {
-            sil.evo_perc = (uint8_t)sil_clamp_i((int)sil.evo_perc + d5, 0, 100);
+            if (sel) {
+                sil.evo_journey = (uint8_t)((sil.evo_journey + d + 3) % 3);
+                say_c("AUTO JOURNEY", SIL_JRNY_NAME[sil.evo_journey], K_GOLD);
+            } else {
+                sil.evo_perc = (uint8_t)sil_clamp_i((int)sil.evo_perc + d5, 0, 100);
+            }
         } else if (i == 3) {
             if (sel) {
-                sil_evolve_now();
-                say_c("EVOLVE", "TRIGGERED", K_GOLD);
+                sil.evo_sound = (uint8_t)sil_clamp_i((int)sil.evo_sound + d5, 0, 100);
             } else {
-                sil.evo_drift = (uint8_t)sil_clamp_i((int)sil.evo_drift + d5, 0, 100);
+                sil.evo_harm = (uint8_t)sil_clamp_i((int)sil.evo_harm + d5, 0, 100);
             }
         }
     } else if (ui.view == V_SIL_MIXER) {
@@ -1476,6 +1577,20 @@ static void sil_left_enc(int enc, int32_t e)
         *q++ = '8';
         *q = 0;
         sil_glab(hdr, SIL_PRESET_NAME[pr]);
+        return;
+    }
+    if (ui.view == V_SIL_INFO)
+        return;
+    if (ui.view == V_SIL_LAYERS)
+        return;
+    if (ui.view == V_SIL_ARP2) {
+        if (enc == EN_SELECT) {
+            sil.arp_mode = (uint8_t)(((int)sil.arp_mode + d + SIL_NARPMODES) % SIL_NARPMODES);
+            sil_glab("ARP MODE", SIL_ARP_NAME[sil.arp_mode]);
+        } else if (enc == EN_ALGO) {
+            sil.arp_voicing = (uint8_t)(((int)sil.arp_voicing + d + SIL_NVOICINGS) % SIL_NVOICINGS);
+            sil_glab("CHORD VOICING", SIL_VOICING_NAME[sil.arp_voicing]);
+        }
         return;
     }
     if (enc == EN_SELECT) {
@@ -3270,19 +3385,19 @@ static void input(void)
                     say_c("HARM LOCK", sil.harm_lock ? "ON" : "OFF", K_GOLD);
                 }
             } else if (ui.view == V_SIL_ARP) {
-                /* 1..5: Arp Mode 1-press, 6: Latch, 7: Harm Lock, 8..11: Chords I, IV, V, VI */
-                static const uint8_t QC[4] = {0, 3, 4, 5};
+                /* 1..6: Arp Mode 1-press, 7: Latch, 8: Harm Lock, 9..11: Chords I, IV, V */
+                static const uint8_t QC[3] = {0, 3, 4};
                 if (i < SIL_NARPMODES) {
                     sil.arp_mode = (uint8_t)i;
                     say_c("ARP MODE", SIL_ARP_NAME[i], K_LFO);
-                } else if (i == 5u) {
+                } else if (i == 6u) {
                     sil.arp_latch = (uint8_t)!sil.arp_latch;
                     say_c("ARP LATCH", sil.arp_latch ? "HOLD ON" : "OFF", K_GOLD);
-                } else if (i == 6u) {
+                } else if (i == 7u) {
                     sil.harm_lock = (uint8_t)!sil.harm_lock;
                     say_c("HARM LOCK", sil.harm_lock ? "ON" : "OFF", K_GOLD);
                 } else {
-                    int deg = QC[i - 7u];
+                    int deg = QC[i - 8u];
                     sil_chord_set(deg);
                     say_c("CHORD", SIL_DEG_NAME[deg], K_GOLD);
                 }
@@ -3341,6 +3456,63 @@ static void input(void)
                     sil.run = (uint8_t)!sil.run;
                     say_c("SEQ", sil.run ? "RUNNING" : "STOPPED", K_GOLD);
                 }
+            } else if (ui.view == V_SIL_LAYERS) {
+                /* HOME 2/2: 1..4 mute a layer, 5 all off, 6 all on, 7/8/9 focus mute, 10 arp, 11 run */
+                if (i < 4u) {
+                    lay_mute_toggle((int)i);
+                } else if (i == 4u) {
+                    param_set(P_II_OUT, proj.par[P_II_OUT] | 3);
+                    sil.lay_mute = (uint8_t)((1u << SIL_NLAYERS) - 1u);
+                    say_c("ALL LAYERS", "MUTED", K_LFO);
+                } else if (i == 5u) {
+                    param_set(P_II_OUT, proj.par[P_II_OUT] & ~3);
+                    sil.lay_mute = 0;
+                    say_c("ALL LAYERS", "ON", K_GOLD);
+                } else if (i == 6u) {
+                    lay_mute_toggle(SIL_LAY_SYNTH);
+                } else if (i == 7u) {
+                    lay_mute_toggle(SIL_LAY_DRUMS);
+                } else if (i == 8u) {
+                    lay_mute_toggle(SIL_LAY_FX);
+                } else if (i == 9u) {
+                    sil.arp_latch = (uint8_t)!sil.arp_latch;
+                    say_c("ARP LATCH", sil.arp_latch ? "HOLD ON" : "OFF", K_GOLD);
+                } else {
+                    sil.run = (uint8_t)!sil.run;
+                    say_c("SEQ", sil.run ? "RUNNING" : "STOPPED", K_GOLD);
+                }
+            } else if (ui.view == V_SIL_ARP2) {
+                /* ARP 2/2: 1..6 mode, 7 latch, 8 voicing, 9 gate, 10 ratchet, 11 accent */
+                if (i < SIL_NARPMODES) {
+                    sil.arp_mode = (uint8_t)i;
+                    say_c("ARP MODE", SIL_ARP_NAME[i], K_LFO);
+                } else if (i == 6u) {
+                    sil.arp_latch = (uint8_t)!sil.arp_latch;
+                    say_c("ARP LATCH", sil.arp_latch ? "HOLD ON" : "OFF", K_GOLD);
+                } else if (i == 7u) {
+                    sil.arp_voicing = (uint8_t)((sil.arp_voicing + 1u) % SIL_NVOICINGS);
+                    say_c("VOICING", SIL_VOICING_NAME[sil.arp_voicing], K_GOLD);
+                } else if (i == 8u) {
+                    sil.arp_gate = (uint8_t)sil_clamp_i((int)sil.arp_gate + 25, 5, 100);
+                    if (sil.arp_gate == 5) sil.arp_gate = 25;
+                    char b[6];
+                    itoa_u(sil.arp_gate, b);
+                    say_c("ARP GATE", b, K_GOLD);
+                } else if (i == 9u) {
+                    sil.arp_ratchet = (uint8_t)(sil.arp_ratchet >= 4u ? 1u : sil.arp_ratchet + 1u);
+                    char b[6];
+                    itoa_u(sil.arp_ratchet, b);
+                    say_c("RATCHET", b, K_GOLD);
+                } else {
+                    sil.arp_accent = (uint8_t)((sil.arp_accent + 25u) % 125u);
+                    if (sil.arp_accent > 100u) sil.arp_accent = 0;
+                    char b[6];
+                    itoa_u(sil.arp_accent, b);
+                    say_c("ARP ACCENT", b, K_LFO);
+                }
+            } else if (ui.view == V_SIL_INFO) {
+                /* read-only: the top row does nothing here */
+                (void)0;
             } else {
                 /* SEQ (Harmony / Euclid / Groove / Cfg): 1..5 Select Track (press again = ALL!), 6..10 Mute Track, 11 Run/Stop */
                 if (i < 5u) {
@@ -3973,6 +4145,24 @@ static void leds(void)
             k[BLACK_K[8]] = sil.harm_lock ? 255 : 0;
             k[BLACK_K[9]] = sil.arp_mode ? 255 : LED_KDIM;
             k[BLACK_K[10]] = 180;
+        } else if (ui.view == V_SIL_LAYERS) {
+            for (i = 0; i < SIL_NLAYERS; i++) k[BLACK_K[i]] = lay_muted((int)i) ? 0 : 230;
+            k[BLACK_K[4]] = 160;
+            k[BLACK_K[5]] = 255;
+            k[BLACK_K[6]] = lay_muted(SIL_LAY_SYNTH) ? 0 : 180;
+            k[BLACK_K[7]] = lay_muted(SIL_LAY_DRUMS) ? 0 : 180;
+            k[BLACK_K[8]] = lay_muted(SIL_LAY_FX) ? 0 : 180;
+            k[BLACK_K[9]] = sil.arp_latch ? 255 : LED_KDIM;
+            k[BLACK_K[10]] = sil.run ? 255 : LED_KDIM;
+        } else if (ui.view == V_SIL_ARP2) {
+            for (i = 0; i < SIL_NARPMODES; i++) k[BLACK_K[i]] = (sil.arp_mode == i) ? 255 : LED_KDIM;
+            k[BLACK_K[6]] = sil.arp_latch ? 255 : LED_KDIM;
+            k[BLACK_K[7]] = 160;
+            k[BLACK_K[8]] = (uint8_t)(sil.arp_gate * 2 > 255 ? 255 : sil.arp_gate * 2);
+            k[BLACK_K[9]] = (uint8_t)(sil.arp_ratchet * 55);
+            k[BLACK_K[10]] = (uint8_t)(sil.arp_accent * 2 > 255 ? 255 : sil.arp_accent * 2);
+        } else if (ui.view == V_SIL_INFO) {
+            for (i = 0; i < 11u; i++) k[BLACK_K[i]] = LED_KDIM;
         } else if (ui.view == V_SIL_MOTIF) {
             for (i = 0; i < 11u; i++) k[BLACK_K[i]] = (sil.m_voice == i) ? 255 : LED_KDIM;
         } else if (ui.view == V_SIL_A3_OSC) {
@@ -3989,9 +4179,9 @@ static void leds(void)
             k[BLACK_K[10]] = sil.harm_lock ? 255 : 0;
         } else if (ui.view == V_SIL_ARP) {
             for (i = 0; i < SIL_NARPMODES; i++) k[BLACK_K[i]] = (sil.arp_mode == i) ? 255 : LED_KDIM;
-            k[BLACK_K[5]] = sil.arp_latch ? 255 : LED_KDIM;
-            k[BLACK_K[6]] = sil.harm_lock ? 255 : 0;
-            for (i = 7u; i < 11u; i++) k[BLACK_K[i]] = LED_KDIM;
+            k[BLACK_K[6]] = sil.arp_latch ? 255 : LED_KDIM;
+            k[BLACK_K[7]] = sil.harm_lock ? 255 : 0;
+            for (i = 8u; i < 11u; i++) k[BLACK_K[i]] = LED_KDIM;
         } else if (ui.view == V_SIL_PERC) {
             for (i = 0; i < SIL_NKITS; i++) k[BLACK_K[i]] = (sil.p_kit == i) ? 255 : LED_KDIM;
             int drums_on = !(sil.tr[1].mute && sil.tr[2].mute && sil.tr[3].mute && sil.tr[4].mute);
@@ -4208,7 +4398,7 @@ static void draw_splash(uint32_t t0)
             text_c(120, 44 + rise, &FONT_L, "SILLAGE", C_ICE);
             text_c(120, 84 + rise, &FONT_U1, "HARMONIC · AMBIENT · OST", C_TEAL);
         } else {
-            text_c(120, 214 - y0, &FONT_U2, "v1.5.2", C_GOLD);
+            text_c(120, 214 - y0, &FONT_U2, "v" OM_VERSION, C_GOLD);
         }
         if (lit < 16) {
             uint32_t i, n = cv_w * cv_h;

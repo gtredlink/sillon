@@ -53,6 +53,7 @@ static struct {
 enum { C2_IDLE, C2_SOAK, C2_MISREAD, C2_LATE, C2_FAULT, C2_NAN };
 static uint32_t c2_table[C2_WORDS];
 static uint32_t c2_sum;                             /* the table's, as CPU0 made it */
+static volatile uint32_t audio_cpu1_pct;            /* the second core's job time, % of a block */
 static struct {                                     /* the job's (CPU1 writes, CPU0 reads after the wait) */
     volatile uint32_t passes, bad, last_us, max_us;
     volatile uint32_t echo[C2_ECHO];
@@ -136,6 +137,12 @@ static void c2_both(uint32_t arg)                   /* on CPU1, from the flash: 
     c2_job.last_us = us;
     if (us > c2_job.max_us)
         c2_job.max_us = us;
+    {
+        static uint32_t acc;
+        const uint32_t budget = HALF_FRAMES * 1000000u / FS;
+        acc = acc - (acc >> 4) + (us * 4096u) / budget;
+        audio_cpu1_pct = ((acc + 128u) >> 8) * 100u >> 8;
+    }
 }
 static int c2_hand_both(int st, int pl, int sil)    /* dr_render, the block's start: one job (the tests: none) */
 {
@@ -209,6 +216,8 @@ static int c2_wait_pl(void)                         /* pl_end: the job back. Its
     return c2_wait();
 }
 #endif
+
+uint32_t plat_cpu1_pct(void) { return audio_cpu1_pct; }
 
 static void c2_start(void)                          /* power-on, before the audio and the timers */
 {

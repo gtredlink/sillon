@@ -2,11 +2,11 @@
   "$schema": "https://raw.githubusercontent.com/Quixotic7/RemoteFM1FW/main/docs/RemoteFM1Metadata.schema.json",
   "schema": 1,
   "card": {
-    "tag": "Drone synth",
-    "what": "Two drones you play by shaping them, from a glowing hum to harsh, self-oscillating sound: virtual-analog waves or six Mutable Instruments Plaits engines, with Rings strings ringing in sympathy. Presets for instant textures, macros to play over them, and an LFO, Swell and Drift that keep them moving.",
+    "tag": "Ambient / Lo-Fi / OST",
+    "what": "Sillage — harmonic ambient, lo-fi and film/game-score instrument for the FM-1: dual drones, Analog 3, 12 synth voices, 8 drum kits, a 5-track Euclidean/Groove sequencer, 56 Worlds, arpeggiator/chord hold, Evolve and a four-stem layer mixer.",
     "category": "Synth",
-    "site": "https://evanyerburgh.github.io/niagara-drift/",
-    "port": "Niagara Drift FM-1",
-    "image": "docs/img/screen-play.png"
+    "site": "https://github.com/gtredlink/sillage",
+    "port": "Sillage",
+    "image": "docs/screens/home.png"
   }
 }

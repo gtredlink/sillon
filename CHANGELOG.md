@@ -1,5 +1,23 @@
 # Changelog
 
+## Sillage 1.6.0 (2026-12)
+
+The live-performance pass: the four stems are playable from HOME, the arpeggiator gains a detail page, Evolve gets
+separate melody/rhythm/harmony/timbre amounts, and GLO shows the FM-1's real resources.
+
+- **HOME 2/2 — Layers:** `DRONES / SYNTH / DRUMS / FX` with one-press mutes, four volumes, and a `SEL`-held presence
+  macro per stem (cutoff/tone, melody density, drum dynamics, space). The bottom row stays a synth keyboard.
+- **Melody density:** a real macro on HOME's Synth stem and on `SEQ 1 — Harmony` (`SEL + K4`) that adds passing notes
+  on empty Euclidean steps, alongside the drums' ghost/accent life.
+- **ARP 2/2 — Detail:** gate, 1–4× ratchet, accent, five chord voicings and a `Random` mode.
+- **SEQ 5/5 — finer Evolve:** separate `MEL / RHY / HARM / TMBR` amounts, `Mutate / Reseed / Drift` modes, single-track
+  or ALL targeting, and the same smooth 30 s default.
+- **GLO 4/4 — Live Resources:** CPU0/CPU1 load, RAM and pool use, battery voltage/charge, uptime and xruns.
+- **Docs and credits:** Sillage manuals (EN/FR) and the lineage Felucca → X0X/FoMni → Niagara Drift → Sillage are
+  documented in README and LICENSING; the metadata files identify Sillage.
+- **Tests:** the GitHub workflow now runs Sillage's own host suite and scenarios; the inherited Niagara recipes stay in
+  the tree behind `OM_LEGACY_SCENARIOS=1`.
+
 ## 0.4 (2026-12)
 
 Strings that ring in sympathy with the drones, six new voices for each drone, and noises tuned to them. An update from

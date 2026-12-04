@@ -16,7 +16,7 @@ refuses() {   # refuses WHY VERSION: the script must stop, saying WHY (a phrase 
     [ "$(git ls-remote pub | sort)" = "$before" ] || fail "the public repo changed although $WHAT"
 }
 built() {     # a stand-in for ./build.sh --release V: the package and the tree it came from
-    mkdir -p build; : > "build/niagara-drift-$1.fwsc"; git rev-parse 'HEAD^{tree}' > "build/niagara-drift-$1.fwsc.tree"
+    mkdir -p build; : > "build/sillage-$1.fwsc"; git rev-parse 'HEAD^{tree}' > "build/sillage-$1.fwsc.tree"
 }
 
 git init -q --bare -b main "$T/dev.git"; git init -q --bare -b main "$T/pub.git"
@@ -66,15 +66,15 @@ C="$(git rev-parse pub/main)"
 [ "$(git rev-list --parents -n1 "$C" | wc -w)" -eq 2 ] || fail "the public commit has more than one parent"
 [ "$(git rev-parse "$C^")" = "$(git rev-parse 'v0.1^{commit}')" ] || fail "the public commit isn't on the old public main"
 git log -1 --format=%B "$C" > "$T/msg"
-head -1 "$T/msg" | grep -qx "Niagara Drift 0.2" || fail "the message's title"
+head -1 "$T/msg" | grep -qx "Sillage 0.2" || fail "the message's title"
 grep -qx -- "- The second." "$T/msg" || fail "the message lacks the CHANGELOG entry"
 grep -q -- "- The first." "$T/msg" && fail "the message has the older entry"
 grep -qx "Co-authored-by: Pat Doe <pat@example.com>" "$T/msg" || fail "the other author isn't credited"
 grep -qx "Co-authored-by: Sam Roe <sam@example.com>" "$T/msg" || fail "the co-author isn't credited"
-grep -qi "anthropic\|Evan Yerburgh\|evanyerburgh\|\[bot\]" "$T/msg" && fail "Evan, Claude or a bot credited as co-authors"
+grep -qi "anthropic\|gtredlink\|\[bot\]" "$T/msg" && fail "the maintainer, Claude or a bot credited as co-authors"
 [ "$(grep -ci "pat@example.com" "$T/msg")" -eq 1 ] || fail "Pat credited more than once (two names, one email)"
 git log -1 --format=%B "$C" | grep -q "borrowed" && fail "a dev commit message went public"
-[ "$(git log -1 --format='%an <%ae>' "$C")" = "Evan Yerburgh <51434640+evanyerburgh@users.noreply.github.com>" ] ||
+[ "$(git log -1 --format='%an <%ae>' "$C")" = "gtredlink <gtredlink@users.noreply.github.com>" ] ||
     fail "the public commit's author"
 [ "$(git ls-remote pub refs/tags/v0.2 | wc -l)" -eq 1 ] || fail "no tag v0.2 on the public repo"
 [ "$(git rev-parse 'v0.2^{commit}')" = "$C" ] || fail "the tag isn't on the public commit"
