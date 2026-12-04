@@ -16,7 +16,7 @@ Tap a button to open its section; tap again to cycle through its sub-pages. Hold
 | **`HOME`** | **Live Cockpit & Presence** *(1/3 → 3/3)* | **1. `Sillage`** *(Volumes)*<br>**2. `Layers`** *(Presence & Mutes)*<br>**3. `Director`** *(Form & Biases)* | `DRONE` / `+DCUT`<br>`DRN·P` *(Tone)* / `+DRN` | `MOTIF` / `+VOIC`<br>`MEL·D` *(Hits)* / `+SYN` | `PERC` / `+KIT`<br>`DRM·D` *(Hits)* / `+DRM` | `ENRGY` / `+LOCK`<br>`FX·SP` *(Tail)* / `+FX` |
 | **`ENV`** | **DRONES ENGINE** *(1/5 → 5/5, all in one button)* | **1. `Drones Mix`**<br>**2. `Drones Wave`**<br>**3. `Drones Sub`**<br>**4. `Drones Life`**<br>**5. `Drone Pulse`** *(SEL+ENV)* | Level I / `+Pitch I`<br>Wave I / `+Eng I`<br>Osc/Sub I / `+SubW I`<br>Feedback / `+Noise I`<br>Rate / `+Tuning` | Cutoff I / `+Reso I`<br>PW I / `+Harm I`<br>Drive I<br>Drift / `+Color I`<br>Depth / `+440Hz` | Level II / `+Pitch II`<br>Wave II / `+Eng II`<br>Osc/Sub II / `+SubW II`<br>Character / `+Noise II`<br>Shape / `+Stereo` | Cutoff II / `+Reso II`<br>PW II / `+Harm II`<br>Drive II<br>Age / `+Color II`<br>Swing / `+Press` |
 | **`EDIT`** | **SYNTH & 3 OSCILLATORS** | **1. `Synth Voices`**<br>**2. `Analog 3`** *(Ladder)*<br>**3. `Analog 3 Osc`** *(Osc 1/2/3)* | `LEVEL` / `+OCT`<br>`OSC 2` (Det/5th/Oct)<br>`WAVE` *(5 waves)* | `VOICE` (13 voices)<br>`SUB 3` (-1 oct)<br>`OCT` *(-2..+2)* | `TONE` / `+DEC`<br>`LADDR` / `+RESO`<br>`TUNE` *(cents)* / `+CUT` | `FX` / `+LOCK`<br>`DRIVE` / `+GLID`<br>`MIX` *(0–100)* / `+RES` |
-| **`ARP`** | **ARP · CHORD** *(100% Synth)* | **1. `Arp · Chord`**<br>**2. `Arp Detail`** | `MODE` *(Off/Up/Dn/Pend/Chord/Random)*<br>`GATE` | `RATE` *(1/16..1 bar)*<br>`RATCHET` *(1–4×)* | `SPAN` *(1–3 oct)*<br>`ACCENT` | `LATCH` *(Hold)* / `+PULS`<br>`VOICING` *(5)* |
+| **`ARP`** | **ARP · CHORD** *(100% Synth)* | **1. `Arp · Chord`**<br>**2. `Arp Detail`** | `MODE` *(10 modes: Off/Up/Dn/Pend/Chord/Rnd/Conv/Div/CnvDiv/Thumb)*<br>`GATE` | `RATE` *(1/16..1 bar)*<br>`RATCHET` *(1–4×)* | `SPAN` *(1–3 oct)*<br>`ACCENT` | `LATCH` *(Hold)* / `+PULS`<br>`VOICING` *(5)* |
 | **`SEQ`** | **HARMONY · EUCLID · GROOVE · PERC · EVOLVE** | **1. `Harmony`**<br>**2. `Euclid`**<br>**3. `Groove`**<br>**4. `Perc Kits`**<br>**5. `Evolve`**<br>**6. `User Seq`** | `BPM` / `+BARS`<br>`LEN` *(1–32)*<br>`ACCNT` *(0–100%)*<br>`LEVEL` / `+KIT` *(8)*<br>`TIMER` / `+TGT` *(ALL/track)* | `SCALE` *(8 scales)*<br>`HITS` *(0–LEN)*<br>`GHOST` *(0–100%)*<br>`TONE` / **`+TUNE` *(±24st)***<br>`MEL%` / `+MODE` *(Mutate/Reseed/Drift)* | `PROG` *(7)* / `+SHP`<br>`ROT` / `+DIV`<br>`RTCHT` *(0–100%)*<br>`DECAY` / **`+DEC` *(pad)***<br>`RHY%` *(0–100%)* | `ENERGY` *(0–100)*<br>`PROB` / `+EVRY`<br>`SWING` *(0–50%)*<br>`FX` / **`+VOL` *(pad)***<br>`HARM%` / `+TMBR` |
 | **`LFO`** | **MODULATION** | **1. `LFO Matrix`**<br>**2. `FX LFO`**<br>**3. `Cross Mod`** | Osc LFO I<br>Dly Time LFO<br>Speed Mod | Filt LFO I / `+Nz`<br>Dly Rep LFO<br>Source | Osc LFO II<br>Rev Mix LFO<br>*(empty)* | Filt LFO II / `+Nz`<br>Rev Damp LFO<br>Cross-Mod Amt |
 | **`FX`** | **SPACE & STRINGS** | **1. `Space`**<br>**2. `FX Tone`**<br>**3. `Strings`** | Dly Repeats<br>Dly Drive<br>Strings Mix | Dly Mix<br>Dly Time / `+Type`<br>Strings Chord | Rev Length *(→Inf)*<br>Rev Damp<br>Strings Tone / `+Hol` | Rev Mix<br>Rev Type / `+Route`<br>Strings Length |
@@ -149,11 +149,14 @@ fast styles, eight in Cinema, sixteen in Ambient/Focus, so it has time to be rem
 dosage — Lo-Fi 45, Cinema 35, Games 55, Ambient 20, Electro 75, World 50, Focus 20, with a ±10 seed offset — and
 `SEL + K4` on the Director trims it. Ambient and Focus keep one contour and a very slow development.
 
-### AUTO ARP — the quiet accompaniment
-On every non-Ambient World, the Motif's rests are filled by a **chord-tone arpeggio**: `Up` on Games,
-`Up/Converge` on Electro, `Pendulum` on Cinema, `Thumb` on Lo-Fi/World, one octave down on Lo-Fi and Cinema.
-It is short, low-velocity and only on rests, so the **Motif remains the lead**. On Electro every fourth fill
-adds a soft octave above. Top key `7` on `HOME 3/3 Director` toggles it (LED lit when on); the setting is saved.
+### ChoralRoot-Inspired Chord-Locked Bass & Arpeggiator Melodies (`v1.8.19`)
+On all rhythmic and melodic Worlds (*Lo-Fi, Cinema, Games, Electro, World*):
+- **Dedicated Chord-Locked Bass Voice:** a tight warm sub/analog bass voice (`C2..E3`, calibrated to `P_TUNE`) plays the exact active chord root in pocket with the kick and melody (driving root + octave pickups on Electro/Games, warm syncopated groove on Lo-Fi/World, sustained contrabass pedal on Cinema). On **Ambient** and **Focus**, it steps aside so the atmospheric Drones own the low end.
+- **Arpeggiator-Driven Melodies + Active-Note Gate (`%`):** the Motif traverses the active chord's exact consonant voicing using genre-tailored arpeggiator algorithms (`Up, Down, Pendulum, Converge, Diverge, Conv→Div, Thumb`), gated by the deterministic Euclidean/active-% mask (`HITS` / `MEL·D` / `PROB`) and anchored to the Bass on Beat 1 — zero wrong notes, instant musical cohesion. Pure **Ambient & Focus** keep their serene contemplative contour engine.
+
+### AUTO ARP & Ergonomic `HOME 3/3 › Director`
+- **`HOME 3/3 › Director` (`v1.8.19` layout):** top Hero Section card (Form badge, active Section, `> NEXT`, `BAR X/Y` & progress bar), live `AUTO ARP ON/OFF` and `VARIATION %` status pills, and 2×2 bipolar center-zero bias meters (`-50..+50`) for `ENRGY`, `DRUMS`, `SYNTH`, and `MELOD`.
+- **`AUTO ARP` (top key `7` on `HOME 3/3`):** on sparse non-Ambient phrases (`<= 4` hits), fills long rests with a quiet chord-tone arpeggio without stealing voices from active arpeggiated leads. The setting is saved.
 
 ### SEQ 6/6 — User Seq
 A 32-step sequencer/editor for your own melody. `K1` chooses `AUTO` (the generated Motif), `USER` (your loop) or
@@ -191,11 +194,11 @@ Every time you select a World, Sillage rolls a **fresh generative seed** within 
 | :---: | :---: | :---: | :---: |
 | ![Live Cockpit](docs/screens/home.png) | ![Drones Mix](docs/screens/drones_mix.png) | ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![Built-in Help](docs/screens/help.png) |
 
-| Euclid (`SEQ 2/5`) | Groove (`SEQ 3/5`) | Evolve (`SEQ 5/5`) | Live Mixer (`GLO 1/4`) |
+| Euclid (`SEQ 2/6`) | Groove (`SEQ 3/6`) | Evolve (`SEQ 5/6`) | Live Mixer (`GLO 1/4`) |
 | :---: | :---: | :---: | :---: |
 | ![Euclid](docs/screens/euclid.png) | ![Groove](docs/screens/groove.png) | ![Evolve](docs/screens/evolve.png) | ![Live Mixer](docs/screens/mixer.png) |
 
-| Layer Mix (`HOME 2/3`) | Arp Detail (`ARP 2/2`) | Live Resources (`GLO 4/4`) | Fine Evolve (`SEQ 5/5`) |
+| Layer Mix (`HOME 2/3`) | Arp Detail (`ARP 2/2`) | Live Resources (`GLO 4/4`) | Fine Evolve (`SEQ 5/6`) |
 | :---: | :---: | :---: | :---: |
 | ![Layer Mix](docs/screens/home_layers.png) | ![Arp Detail](docs/screens/arp_detail.png) | ![Live Resources](docs/screens/resources.png) | ![Fine Evolve](docs/screens/evolve.png) |
 

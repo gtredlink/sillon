@@ -201,4 +201,5 @@ A new World or section plan is allowed only if it passes all of these:
   **Tessera** (PIECE, CHAIN, ENERGY tide with rests, EVOLVE/GRAVITY), **ZEN-1** (rests, breathing drone,
   “nothing is a loop”), **AmbWave** (TIDE/TEXTURE/CLOUD/PULSE/DRONE roles), **OFFWORLD / Penumbra**
   (pedal, swells, few high-detail events), **Satie-1** (mood + evolve), **Sloop/Videodrome** (song sections,
-  fills, voice leading), **Echofield** (performance effects, not arrangement).
+  fills, voice leading), **Echofield** (performance effects, not arrangement), **ChoralRoot** (dedicated
+  chord-locked bass voice + consonant chord-tone arpeggiator melodies gated by active-note percentage).
