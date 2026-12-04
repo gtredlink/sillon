@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.2",
+      "version": "1.8.3",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.2 — Nouveau logo splash screen Sillage (emblème compas & vagues harmoniques), optimisation Dual-Core sur scènes lourdes (2 Drones stéréo par défaut, FX sur CPU1, plafonnement Plaits), compositeur de phrases cinématiques (Zimmer/Williams/Elfman/Hisaishi), 8 Drum Kits refondus + Hi-Hat SVF naturel + tuning par élément.",
+      "about": "Sillage v1.8.3 — Hi-Hat bronze 6 oscillateurs + Snare acoustique bi-mode + decays studio resserrés (zéro pschit d'air comprimé), ligne ALL visible sur SEQ 2/5 Euclid, logo splash screen Sillage, Dual-Core optimisé (2 Drones par défaut) et compositeur cinématique.",
       "package": "./sillage-current.fwsc"
     }
   ]

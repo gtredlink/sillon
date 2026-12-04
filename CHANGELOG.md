@@ -1,5 +1,11 @@
 # Changelog
 
+## Sillage 1.8.3 (2026-12)
+
+- **6-Oscillator Bronze Hi-Hat & Dual-Mode Acoustic Snare (`sillage.c`):** Replaced white-noise-heavy hat/snare tails (which sounded like compressed-air sprays) with a fast integer **6-oscillator inharmonic bronze cymbal bank** (`205.3..800 Hz`, TR-808 / acoustic bronze ratios, live-tuned via `SEL+K2`) + crisp 3 ms stick transient + dual-mode drumhead Snare shell (`1.58×` overtone) + tight studio Snare (~45–55 ms) and Hat (~22–38 ms) default decays.
+- **Locked Memorable Melodies Until `Evolve` / `Mutate` / `DICE` (`sillage.c`):** Disabled hidden 4-bar `every` auto-mutation on Motif and made `pick_motif_degree()` 100% pure & deterministic so each World's melody stays locked in your head bar after bar until `SEQ 5 › Evolve`, `OCT+` (Mutate), or `DICE` triggers.
+- **Explicit `ALL` Row on `SEQ 2/5 › Euclid` (`look.c`):** Added the 6th `ALL (5 TRKS)` row directly in the Euclid track list so selecting `ALL` with `SELECT` or double-tap is immediately visible.
+
 ## Sillage 1.8.2 (2026-12)
 
 - **Signature Sillage Splash Screen Logo (`ui.c`):** Replaced the plain boot text with an original Midnight-Ocean emblem — a glowing celestial compass ring framing 3 animated golden/cyan harmonic wake waves (*sillage*) and polar star, crisp `SILLAGE` wordmark, flowing ocean ribbons, and `v1.8.2 · by gtredlink` footer (also removed unused legacy splash buffers).

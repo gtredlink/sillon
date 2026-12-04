@@ -3015,21 +3015,28 @@ static __attribute__((noinline)) void lk_pic_sil_euclid(void)
         text_c(cx, cy + 7, &FONT_U2, is_all ? "ALL" : SIL_TR_NAME[tr], acc);
     }
 
-    /* Right side: 5 Track status rows */
+    /* Right side: 5 Track status rows + explicit ALL row */
     for (int i = 0; i < SIL_NTRACKS; i++) {
-        int y = 10 + i * 20;
+        int y = 4 + i * 17;
         int sel_i = is_all || (i == tr);
         uint16_t c = sil.tr[i].mute ? LK_UNLIT : (i == 0 ? LK_DRONE[0] : LK_DRONE[1]);
         if (sel_i)
-            cv_round(124, y - 2, 108, 17, 3, LK_BAND);
+            cv_round(124, y - 1, 108, 15, 3, LK_BAND);
         cv_text(130, y, &FONT_U2, SIL_TR_NAME[i], sel_i ? LK_WHITE : (sil.tr[i].mute ? LK_UNLIT : LK_LABEL));
         /* Trigger flash bar */
         int bw = (int)sil.trig_flash[i] * 38 / 255;
-        cv_rect(186, y + 4, 40, 6, LK_RULE);
+        cv_rect(186, y + 4, 40, 5, LK_RULE);
         if (bw > 0 && !sil.tr[i].mute)
-            cv_rect(186, y + 4, bw, 6, c);
+            cv_rect(186, y + 4, bw, 5, c);
         if (sil.tr[i].mute)
             cv_text(188, y, &FONT_U2, "MUTE", LK_UNLIT);
+    }
+    {
+        int y = 4 + SIL_NTRACKS * 17;
+        if (is_all)
+            cv_round(124, y - 1, 108, 15, 3, LK_BAND);
+        cv_text(130, y, &FONT_U2, "ALL", is_all ? LK_GOLD : LK_LABEL);
+        cv_text(186, y, &FONT_U2, "5 TRKS", is_all ? LK_GOLD : LK_UNLIT);
     }
     /* Bottom status hint */
     if (sil.show_manual)
