@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.4",
+      "version": "1.8.5",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.4 — Démarrage sur l'ambiance mystique Temple Zen, 28 motifs par genre (Zimmer, Williams, Elfman, Hisaishi, Vangelis, Eno, Nujabes, Richter), dynamiques expressives & balancement valse 6/8, Hi-Hat bronze 6 oscillateurs + Snare acoustique sec, ligne ALL sur Euclid et logo splash screen Sillage.",
+      "about": "Sillage v1.8.5 — Démarrage sur Amb Mist, gravité harmonique par notes communes (Zimmer/Hisaishi/Williams), accords synchronisés sur 4–8 mesures + glissando drones 550 ms, Amb Ocean façon The Abyss, 28 motifs par genre, Hi-Hat bronze 6 oscillateurs + Snare sec, ligne ALL sur Euclid et logo splash screen Sillage.",
       "package": "./sillage-current.fwsc"
     }
   ]

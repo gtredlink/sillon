@@ -71,24 +71,24 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
     {88, 4, 1, 2, 0, 65, 62, SIL_V_ANALOG3, 54, 62, 38, 0, 52, SIL_KIT_808, 56, 68, 20,
      {{16,5,0,0,88,0}, {16,3,0,0,94,0}, {16,2,4,0,88,0}, {16,7,0,0,72,0}, {16,3,2,0,56,0}}},
 
-    /* === 8..15: CINEMA (Zimmer / Vangelis / Richter / Morricone) === */
-    {68, 2, 1, 4, 5, 48, 62, SIL_V_BOWED, 56, 82, 82, 1, 42, SIL_KIT_CINE, 38, 70, 55,
-     {{12,5,0,3,85,0}, {16,2,0,1,88,0}, {16,1,8,1,72,0}, {16,4,2,0,46,0}, {11,3,1,1,60,0}}},
-    {74, 5, 3, 2, 2, 42, 64, SIL_V_TAPE_PNO, 58, 78, 78, 1, 34, SIL_KIT_JAZZ, 50, 60, 42,
-     {{12,6,0,1,86,0}, {12,2,0,1,72,0}, {12,2,4,1,65,0}, {12,4,2,1,52,0}, {12,3,1,1,54,0}}},
-    {58, 6, 5, 4, 3, 38, 58, SIL_V_GLASS, 44, 90, 90, 0, 44, SIL_KIT_CINE, 32, 82, 74,
-     {{13,3,0,3,68,0}, {16,2,0,3,82,0}, {16,1,9,1,55,0}, {15,4,3,1,42,0}, {11,3,2,1,64,0}}},
-    {74, 7, 5, 4, 4, 46, 60, SIL_V_BOWED, 46, 72, 74, 0, 42, SIL_KIT_JAZZ, 44, 58, 48,
-     {{16,5,1,1,80,0}, {16,3,0,0,82,0}, {16,3,4,0,76,0}, {16,6,2,0,60,0}, {12,2,3,1,50,0}}},
+    /* === 8..15: CINEMA (Zimmer / Hisaishi-Morricone / Elfman / Vangelis / Williams) === */
+    {68, 0, 1, 4, 5, 48, 64, SIL_V_BOWED, 56, 86, 84, 1, 40, SIL_KIT_CINE, 38, 68, 55,
+     {{16,6,0,1,88,0}, {16,2,0,1,88,0}, {16,1,8,1,72,0}, {16,4,2,0,46,0}, {16,3,1,1,60,0}}},
+    {72, 5, 3, 4, 2, 42, 64, SIL_V_TAPE_PNO, 58, 82, 80, 1, 32, SIL_KIT_JAZZ, 50, 56, 42,
+     {{12,6,0,1,88,0}, {12,2,0,1,72,0}, {12,2,4,1,65,0}, {12,4,2,1,52,0}, {12,3,1,1,54,0}}},
+    {62, 7, 5, 4, 3, 40, 62, SIL_V_MBOX, 48, 88, 88, 1, 38, SIL_KIT_CINE, 34, 76, 74,
+     {{12,5,0,1,84,0}, {12,2,0,1,78,0}, {12,1,6,1,58,0}, {12,4,2,1,44,0}, {12,3,1,1,62,0}}},
+    {74, 7, 5, 4, 4, 46, 60, SIL_V_BOWED, 46, 74, 76, 0, 42, SIL_KIT_JAZZ, 44, 56, 48,
+     {{16,5,0,1,84,0}, {16,3,0,0,82,0}, {16,3,4,0,76,0}, {16,6,2,0,60,0}, {12,2,3,1,50,0}}},
     /* Cine SciFi: Blade Runner / Vangelis atmospheric analog brass + deep cinematic pulse */
-    {72, 1, 4, 4, 1, 52, 62, SIL_V_ANALOG3, 52, 76, 80, 0, 38, SIL_KIT_CINE, 38, 64, 60,
-     {{16,6,0,1,82,0}, {16,2,0,1,84,0}, {16,1,8,1,72,0}, {16,4,2,1,44,0}, {13,3,2,1,54,0}}},
-    {126, 0, 6, 2, 0, 80, 64, SIL_V_ANALOG3, 66, 46, 48, 0, 50, SIL_KIT_CINE, 58, 62, 38,
-     {{16,9,0,0,92,0}, {16,5,0,0,95,0}, {16,4,2,0,90,0}, {16,8,0,0,72,0}, {16,4,1,0,68,0}}},
-    {92, 7, 5, 2, 5, 60, 64, SIL_V_HARP, 62, 64, 68, 1, 46, SIL_KIT_OST, 54, 52, 46,
-     {{12,5,0,1,86,0}, {12,4,0,0,90,0}, {12,2,3,0,84,0}, {12,6,1,0,66,0}, {12,4,2,0,70,0}}},
-    {100, 0, 6, 4, 5, 76, 64, SIL_V_BOWED, 64, 76, 72, 1, 48, SIL_KIT_CINE, 54, 74, 52,
-     {{16,6,0,1,90,0}, {16,4,0,0,94,0}, {16,3,4,0,86,0}, {16,7,0,0,66,0}, {12,4,2,1,70,0}}},
+    {66, 1, 4, 4, 3, 52, 64, SIL_V_ANALOG3, 52, 82, 86, 0, 36, SIL_KIT_CINE, 38, 64, 62,
+     {{16,5,0,1,86,0}, {16,2,0,1,84,0}, {16,1,8,1,72,0}, {16,4,2,1,44,0}, {16,3,2,1,54,0}}},
+    {124, 0, 6, 4, 0, 80, 64, SIL_V_ANALOG3, 66, 48, 48, 0, 50, SIL_KIT_CINE, 58, 58, 38,
+     {{16,8,0,0,92,0}, {16,5,0,0,95,0}, {16,4,2,0,90,0}, {16,8,0,0,72,0}, {16,4,1,0,68,0}}},
+    {92, 7, 5, 4, 5, 60, 64, SIL_V_HARP, 62, 66, 68, 1, 46, SIL_KIT_OST, 54, 50, 46,
+     {{12,5,0,1,88,0}, {12,4,0,0,90,0}, {12,2,3,0,84,0}, {12,6,1,0,66,0}, {12,4,2,0,70,0}}},
+    {96, 0, 6, 4, 5, 76, 66, SIL_V_BOWED, 64, 78, 74, 1, 48, SIL_KIT_CINE, 54, 70, 52,
+     {{16,6,0,1,92,0}, {16,4,0,0,94,0}, {16,3,4,0,86,0}, {16,7,0,0,66,0}, {12,4,2,1,70,0}}},
 
     /* === 16..23: GAMES (Zelda / Celeste / Chrono Trigger / Cyberpunk / Hisaishi) === */
     {112, 0, 6, 2, 1, 72, 62, SIL_V_CHIP, 64, 48, 45, 1, 46, SIL_KIT_CHIP, 56, 50, 32,
@@ -108,19 +108,20 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
     {96, 0, 5, 4, 0, 52, 60, SIL_V_SUBBASS, 46, 56, 54, -1, 44, SIL_KIT_MICRO, 52, 40, 42,
      {{16,6,0,0,84,0}, {16,3,0,0,86,0}, {16,2,6,0,74,0}, {16,8,1,0,62,0}, {13,3,2,0,58,0}}},
 
-    /* === 24..31: AMBIENT (Eno / Stars of the Lid / Dub / Afrobeat / Aphex) === */
-    {60, 3, 4, 4, 3, 26, 58, SIL_V_GLASS, 52, 88, 88, 1, 28, SIL_KIT_MICRO, 52, 40, 68,
-     {{13,4,0,3,72,0}, {16,1,0,3,60,1}, {16,2,5,1,42,0}, {15,4,3,1,42,0}, {16,3,2,1,54,0}}},
-    {54, 2, 0, 8, 5, 22, 60, SIL_V_GLASS, 46, 94, 94, 1, 28, SIL_KIT_CINE, 34, 80, 85,
-     {{16,3,0,4,70,0}, {16,1,0,4,50,1}, {16,1,8,4,40,1}, {16,2,3,3,42,0}, {13,2,1,3,52,0}}},
-    {66, 5, 4, 4, 3, 38, 60, SIL_V_HARP, 56, 80, 82, 1, 34, SIL_KIT_OST, 52, 56, 56,
-     {{13,5,0,1,78,0}, {16,2,0,1,68,0}, {16,2,5,1,52,0}, {15,5,2,1,50,0}, {11,4,1,1,66,0}}},
-    {62, 3, 4, 4, 5, 36, 62, SIL_V_HARP, 58, 84, 84, 1, 36, SIL_KIT_OST, 48, 64, 54,
-     {{13,5,0,1,80,0}, {16,2,0,1,76,0}, {16,2,5,1,55,0}, {15,4,2,1,48,0}, {11,3,1,1,64,0}}},
-    {72, 0, 5, 4, 4, 56, 60, SIL_V_LOFI, 44, 58, 78, 0, 48, SIL_KIT_DUB, 50, 52, 58,
-     {{16,4,2,1,78,0}, {16,3,0,0,92,0}, {16,2,6,0,80,0}, {16,6,1,0,62,0}, {16,3,3,1,58,0}}},
-    {56, 1, 4, 8, 2, 24, 60, SIL_V_BOWED, 44, 92, 90, 0, 28, SIL_KIT_JAZZ, 42, 74, 78,
-     {{16,4,0,3,72,0}, {16,1,0,4,55,1}, {16,2,6,3,48,0}, {12,3,1,3,44,0}, {14,3,2,3,54,0}}},
+    /* === 24..31: AMBIENT (Eno / Stars of the Lid / Silvestri The Abyss / Dub / Afrobeat / Aphex) === */
+    {58, 3, 4, 8, 3, 28, 60, SIL_V_GLASS, 50, 92, 90, 1, 24, SIL_KIT_MICRO, 48, 38, 72,
+     {{16,4,0,3,82,0}, {16,1,0,3,58,1}, {16,2,5,1,42,0}, {16,4,3,1,40,0}, {16,3,2,1,54,0}}},
+    {54, 2, 0, 8, 5, 22, 60, SIL_V_GLASS, 46, 94, 94, 1, 26, SIL_KIT_CINE, 34, 80, 85,
+     {{16,3,0,4,76,0}, {16,1,0,4,50,1}, {16,1,8,4,40,1}, {16,2,3,3,42,0}, {16,2,1,3,52,0}}},
+    {66, 5, 4, 4, 3, 38, 60, SIL_V_HARP, 56, 80, 82, 1, 34, SIL_KIT_OST, 52, 54, 56,
+     {{16,5,0,1,82,0}, {16,2,0,1,68,0}, {16,2,5,1,52,0}, {16,5,2,1,50,0}, {16,4,1,1,66,0}}},
+    {62, 3, 4, 8, 5, 36, 62, SIL_V_HARP, 58, 84, 84, 1, 34, SIL_KIT_OST, 48, 60, 56,
+     {{16,5,0,1,84,0}, {16,2,0,1,76,0}, {16,2,5,1,55,0}, {16,4,2,1,48,0}, {16,3,1,1,64,0}}},
+    {72, 0, 5, 4, 4, 56, 60, SIL_V_LOFI, 44, 58, 78, 0, 48, SIL_KIT_DUB, 50, 50, 58,
+     {{16,4,2,1,82,0}, {16,3,0,0,92,0}, {16,2,6,0,80,0}, {16,6,1,0,62,0}, {16,3,3,1,58,0}}},
+    /* Amb Ocean: Alan Silvestri "The Abyss" — luminous underwater Lydian Glass + deep sonar pings */
+    {54, 2, 4, 8, 5, 24, 62, SIL_V_GLASS, 48, 95, 94, 1, 26, SIL_KIT_CINE, 36, 82, 86,
+     {{16,4,0,3,80,0}, {16,1,0,4,52,1}, {16,1,8,4,36,1}, {16,3,2,3,40,0}, {16,3,1,3,62,0}}},
     {114, 1, 0, 4, 0, 74, 60, SIL_V_PLUCK, 62, 50, 44, 1, 48, SIL_KIT_OST, 58, 52, 30,
      {{16,7,0,0,88,0}, {16,5,0,0,92,0}, {16,3,2,0,84,0}, {16,9,1,0,72,0}, {16,5,3,0,78,0}}},
     {128, 0, 1, 2, 3, 72, 58, SIL_V_BELL, 68, 46, 56, 1, 46, SIL_KIT_MICRO, 64, 36, 44,
@@ -638,10 +639,13 @@ void sil_mutate(int tr_idx)
         if (nh < 1 && t->anc_hits > 0) nh = 1;
         if (nh > len) nh = len;
         t->hits = (uint8_t)nh;
-        int nr = (int)t->rot + dr;
-        if (nr < 0) nr += len;
-        if (nr >= len) nr %= len;
-        t->rot = (uint8_t)nr;
+        /* Never shift Beat 1 off the downbeat for Motif (0) or Kick (1)! */
+        if (i != SIL_TR_MOTIF && i != SIL_TR_KICK) {
+            int nr = (int)t->rot + dr;
+            if (nr < 0) nr += len;
+            if (nr >= len) nr %= len;
+            t->rot = (uint8_t)nr;
+        }
         t->seed ^= (r * 2654435761u);
     }
     sil.mutated = 1;
@@ -752,39 +756,44 @@ void sil_dice(void)
     sil_busy = 1;
     uint32_t r = sil_rand(&sil_rng_s);
     int m = sil.mood;
-    static const uint8_t LENS[6] = {8, 12, 16, 16, 11, 13};
+    static const uint8_t LENS_M[4] = {16, 16, 12, 8}; /* strictly bar-aligned lengths for Motif! */
+    static const uint8_t LENS_P[4] = {16, 12, 16, 8};
 
-    sil.tr[0].len  = LENS[r % 6u];
-    sil.tr[0].hits = (uint8_t)(2 + ((m * (sil.tr[0].len - 3)) / 140) + ((r >> 3) % 3u));
-    if (sil.tr[0].hits > sil.tr[0].len) sil.tr[0].hits = sil.tr[0].len;
-    sil.tr[0].rot  = (uint8_t)((r >> 6) % sil.tr[0].len);
-    sil.tr[0].prob = (uint8_t)(65 + (m / 4));
+    sil.tr[0].len  = LENS_M[r & 3u];
+    sil.tr[0].hits = (uint8_t)(3 + ((m * (sil.tr[0].len - 5)) / 140) + ((r >> 3) % 2u));
+    if (sil.tr[0].hits > sil.tr[0].len - 2) sil.tr[0].hits = (uint8_t)(sil.tr[0].len - 2);
+    sil.tr[0].rot  = 0; /* Motif always anchors cleanly on Beat 1! */
+    sil.tr[0].prob = (uint8_t)(82 + (m / 6));
+    if (sil.tr[0].prob > 98) sil.tr[0].prob = 98;
     sil.tr[0].seed = sil_rand(&sil_rng_s);
+    sil.tr[0].step = 0;
 
     sil.tr[1].len  = (m < 35) ? 16 : 8;
     sil.tr[1].hits = (uint8_t)(m < 25 ? 2 : (2 + (m / 35)));
     sil.tr[1].rot  = 0;
-    sil.tr[1].prob = (uint8_t)(75 + (m / 5));
+    sil.tr[1].prob = (uint8_t)(82 + (m / 6));
 
     sil.tr[2].len  = 16;
-    sil.tr[2].hits = (uint8_t)(m < 30 ? 1 : (2 + ((r >> 9) % 2u)));
-    sil.tr[2].rot  = (uint8_t)(m < 30 ? 4 : 4 + ((r >> 11) % 3u));
-    sil.tr[2].prob = (uint8_t)(65 + (m / 4));
+    sil.tr[2].hits = (uint8_t)(m < 30 ? 1 : 2);
+    sil.tr[2].rot  = 4; /* classic backbeat on 2 & 4 */
+    sil.tr[2].prob = (uint8_t)(78 + (m / 6));
 
     sil.tr[3].len  = (r & 1u) ? 16 : 12;
-    sil.tr[3].hits = (uint8_t)(3 + (m / 12));
+    sil.tr[3].hits = (uint8_t)(3 + (m / 14));
     if (sil.tr[3].hits > sil.tr[3].len) sil.tr[3].hits = sil.tr[3].len;
-    sil.tr[3].rot  = (uint8_t)((r >> 13) % sil.tr[3].len);
-    sil.tr[3].prob = (uint8_t)(50 + (m / 3));
+    sil.tr[3].rot  = (uint8_t)((r >> 13) % 2u);
+    sil.tr[3].prob = (uint8_t)(60 + (m / 3));
 
-    sil.tr[4].len  = LENS[(r >> 15) % 6u];
-    sil.tr[4].hits = (uint8_t)(2 + (m / 25));
+    sil.tr[4].len  = LENS_P[(r >> 15) & 3u];
+    sil.tr[4].hits = (uint8_t)(2 + (m / 28));
     if (sil.tr[4].hits > sil.tr[4].len) sil.tr[4].hits = sil.tr[4].len;
     sil.tr[4].rot  = (uint8_t)((r >> 18) % sil.tr[4].len);
-    sil.tr[4].prob = (uint8_t)(55 + (m / 3));
+    sil.tr[4].prob = (uint8_t)(60 + (m / 3));
     sil.tr[4].seed = sil_rand(&sil_rng_s);
 
     sil.contour = (uint8_t)((r >> 21) % SIL_NCONTOURS);
+    bar_phase = 0.0f;
+    bar_count = 0;
     sil_anchor_save(-1);
     sil_busy = 0;
 }
@@ -808,7 +817,10 @@ void sil_preset(int idx)
     sil.bpm = p->bpm; /* stay faithful to each genre's canonical tempo pocket */
     sil.scale = p->scale;
     sil.prog = p->prog;
-    sil.chord_bars = p->cbars;
+    /* Let chords breathe musically: at least 4 bars per chord (8 bars for slow Ambient/Focus!) */
+    sil.chord_bars = p->cbars < 4 ? 4 : p->cbars;
+    bar_phase = 0.0f;
+    bar_count = 0;
     sil.harm_lock = 1;
     sil.lay_mute = 0;
     sil.mel_density = 50;
@@ -840,6 +852,9 @@ void sil_preset(int idx)
         int len = (int)p->tr[i][0];
         int hits = (int)p->tr[i][1];
         int rot = (int)p->tr[i][2];
+        /* Align Motif to exact bar multiples (16 or 12) so chord changes ALWAYS land on Beat 1! */
+        if (i == SIL_TR_MOTIF && idx != 31 && idx != 45 && len != 8 && len != 12 && len != 16)
+            len = 16;
         /* Keep Kick/Snare & Motif downbeat faithful; subtly vary Hat/Perc pocket */
         if (i == SIL_TR_HAT || i == SIL_TR_PERC) {
             hits += (int)(sil_rand(&sil_rng_s) % 3u) - 1;
@@ -924,7 +939,7 @@ void sil_init(void)
     evo_drift_ph = 0.0f;
     harm_semi_cur = 0.0f;
     sil_harm_next = 0.0f;
-    sil_preset(27); /* Boot on mystical ambient World: Temple Zen (Hirajoshi, Harp, 62 BPM) */
+    sil_preset(24); /* Boot on mystical ambient World: Amb Mist (Hirajoshi, Glass, 60 BPM) */
 }
 
 /* -------------------------------------------------------------------------
@@ -990,10 +1005,6 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
     const int cat = (sil.preset_id >> 3) < 7 ? (int)(sil.preset_id >> 3) : 0;
     const int sc_n = SIL_SC_N[sil.scale < SIL_NSCALES ? sil.scale : 0];
     const int phrase = (int)(sil.chord_idx & 3u); /* 0:A, 1:A', 2:B (lift), 3:A_cadence */
-    /* Voice-led chord root folded into singing register [-sc_n/2 .. +sc_n/2] */
-    int cd_vl = (int)sil.chord_deg % sc_n;
-    if (cd_vl > sc_n / 2) cd_vl -= sc_n;
-
     const int mid = (int)((seed >> 4) & 3u);
     const int slot = step & 7;
     int off;
@@ -1056,8 +1067,24 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
     *vel_io = fm_clampf(*vel_io * vm, 0.25f, 1.0f);
     *gate_io = gm;
 
-    int deg = cd_vl + off;
-    /* Pure deterministic singing register clamp (zero drift across bars: theme stays 100% memorable!) */
+    /* Common-Tone Harmonic Gravity (Hans Zimmer / Joe Hisaishi / John Williams secret!):
+     * Keep the melody anchored in the home key so it stays 100% recognizable as chords shift underneath;
+     * on strong structural beats (slot 0, 4, and Bar-4 cadence), gently pull by at most +-1 scale degree
+     * onto the nearest active chord tone (root, 3rd, or 5th) — zero jarring block transpositions! */
+    int deg = off;
+    int cd = (int)sil.chord_deg % sc_n;
+    if (slot == 0 || slot == 4 || (phrase == 3 && slot == 7)) {
+        int ctones[3] = { cd, (cd + 2) % sc_n, (cd + 4) % sc_n };
+        int dmod = ((deg % sc_n) + sc_n) % sc_n;
+        int is_ct = (dmod == ctones[0] || dmod == ctones[1] || dmod == ctones[2]);
+        if (!is_ct) {
+            int up = (dmod + 1) % sc_n;
+            int dn = (dmod + sc_n - 1) % sc_n;
+            if (up == ctones[0] || up == ctones[1] || up == ctones[2]) deg += 1;
+            else if (dn == ctones[0] || dn == ctones[1] || dn == ctones[2]) deg -= 1;
+        }
+    }
+    /* Pure deterministic singing register clamp */
     if (deg < -sc_n) deg += sc_n;
     if (deg > sc_n + 2) deg -= sc_n;
     return deg;
@@ -1130,7 +1157,7 @@ static void sil_seq_advance(uint32_t k, float root_midi)
             if (semi > 7) semi -= 12; /* keep drones in their warm sweet spot [-4 .. +7] */
             tgt = (float)semi;
         }
-        float rate = fm_minf((float)k / (0.18f * DR_SR), 1.0f);
+        float rate = fm_minf((float)k / (0.55f * DR_SR), 1.0f); /* silky 550ms orchestral drone glide on chord changes */
         sil_harm_next += (tgt - sil_harm_next) * rate;
     }
 
@@ -1230,11 +1257,15 @@ static void sil_seq_advance(uint32_t k, float root_midi)
         bar_phase -= 1.0f;
         bar_count++;
 
-        /* Advance Harmonic Chord Progression */
+        /* Advance Harmonic Chord Progression & re-align Motif phrase to Beat 1 (zero drift!) */
         uint8_t cb = sil.chord_bars < 1 ? 1 : sil.chord_bars;
         if (sil.chord_ovr < 0 && (bar_count % cb) == 0u) {
             sil.chord_idx = (uint8_t)((sil.chord_idx + 1u) & 3u);
             sil.chord_deg = SIL_PROGS[sil.prog < SIL_NPROGS ? sil.prog : 0][sil.chord_idx];
+            if (sil.tr[0].len == 8 || sil.tr[0].len == 12 || sil.tr[0].len == 16) {
+                sil.tr[0].step = 0;
+                tr_phase[0] = 0.0f;
+            }
         }
 
         /* Auto-mutation (EVERY N bars) */

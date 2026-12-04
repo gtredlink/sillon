@@ -1,5 +1,12 @@
 # Changelog
 
+## Sillage 1.8.5 (2026-12)
+
+- **Common-Tone Harmonic Gravity & Perfect Chord↔Motif Sync (`sillage.c`):**
+  - Instead of transposing the entire melody by blocks on chord changes, the melody now stays anchored in its home tonal center and gently pulls structural beats (slots 0, 4, and Bar-4 cadence) by at most `±1` scale degree onto the nearest active chord tone — the classic **Hans Zimmer / Joe Hisaishi / John Williams** common-tone voice-leading technique.
+  - **Bar-Aligned Chords & Silky Drone Glide:** Minimum `4` bars per chord (`8` bars on Ambient/Focus), Motif lengths strictly bar-aligned (`8/12/16`) with automatic Beat-1 re-sync on every chord change (zero phase drift!), silky `550 ms` drone harmonic glide, and `sil_mutate`/`sil_dice` never shift Beat 1 off the downbeat on Motif or Kick.
+  - **Mystical `Amb Mist` Boot & Iconic Theme Voicing:** Boots directly on **`Amb Mist`** (Hirajoshi, Glass, 58 BPM, 8-bar chords); tuned **`Amb Ocean`** after Alan Silvestri's *The Abyss* (54 BPM, Lydian Glass + deep sonar pings) and refined Cinema themes (*Interstellar*, *Elfman* 3/4 gothic waltz, *Blade Runner*, *Williams* Epic). Fresh unique seed rolled on every World selection.
+
 ## Sillage 1.8.4 (2026-12)
 
 - **28 Genre-Master Composition Motifs & Expressive Phrasing (`sillage.c`):**
