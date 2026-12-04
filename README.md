@@ -21,7 +21,7 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 - **True 50/50 Adaptive Dual-Core AC7911 DSP (`v1.8.1`):** Both 240 MHz cores work in hardware parallel — **CPU0** renders the dual atmospheric drones, limiter, and 60 fps Midnight-Ocean UI while **CPU1** renders the entire Sillage synth/sequencer/drum engine **plus** the Stereo Delay, 8-line Hadamard FDN Reverb, Rings Sympathetic Strings, and Plaits engines (with automatic Plaits crossfade budget capping so heavy `ENV` Drone Scene transitions stay glitch-free with **both Drones active by default**, plus an optional `1 Drone ECO` mode in `GLO`). Real-time independent `CPU0` / `CPU1` telemetry lives on **`GLO 4/4 › Resources`**.
 - **Live Stem Control & Real Hit-Dispersion (`HOME 2/2 › Layers`):** Mute/unmute `DRONES`, `SYNTH`, `DRUMS`, or `FX` in one press, and sculpt **real presence & density** directly on `K1–K4` — smoothly thinning or thickening Euclidean melody and drum hits from sparse atmospheric air (`0`) to dense lively grooves (`100`), with volumes on `SEL + K1–K4`.
 - **Analog 3 (Independent 3-Oscillator Ladder Synth) + 12 Melodic Voices:** Shape `OSC 1 / OSC 2 / OSC 3` independently (Wave, Octave `-2..+2`, Fine Tune, Mix) through a lush 24 dB Ladder filter with Drive & Glide, or pick from 12 additional voices (*Tape Piano, Bowed Strings, Glass, Harp, Music Box, Organ, Chip OST, Sub Bass, FM Bell...*) — always playable on the bottom keyboard with **Smart Live Takeover**.
-- **Deep Arpeggiator & Chord Engine (`ARP 1/2 & 2/2`):** 6 modes (*Off, Up, Down, Pendulum, Chord, Random*), Latch, Rate, Span, plus **Gate, Ratchet (1–4×), Accent, and 5 Chord Voicings** (*Open, Triad, 7th, Sus2, Octaves*) across `Analog 3` and all 12 voices.
+- **Deep Arpeggiator & Chord Engine (`ARP 1/2 & 2/2`):** **10 algorithms** (*Off, Up, Down, Pendulum, Chord, Random, Convergence, Divergence, Converge→Diverge, Bass-Pedal Thumb*), Latch, Rate, Span, plus **Gate, Ratchet (1–4×), Accent, and 5 Chord Voicings** (*Open, Triad, 7th, Sus2, Octaves*) across `Analog 3` and all 12 voices.
 - **Refined Studio Drum Kits & 5-Track Euclidean / Groove Sequencer (`SEQ`):** 8 genre-authentic drum kits (silky brushed air hats, deep cinematic taiko/toms, warm Lo-Fi wood rims, classic 808/Dub kits, retro chiptune strictly where it belongs), single-track or **`ALL`** Euclidean editing, `ACCENT / GHOST / RATCHET / SWING`, and **timed `Evolve`** (10 s–10 min, `Mutate / Reseed / Drift`, independent `MEL / RHY / HARM / TMBR` amounts, and optional `Auto-Journey`).
 - **Cohesive 100% Sillage Interface & Built-in Bilingual Help:** Unified Midnight-Ocean glass-card UI across every screen, sample-accurate external **MIDI Clock Sync (`0xF8 / FA / FB / FC`)**, atomic CRC-32 A/B Flash save (`SAVE`), and full-screen contextual **EN/FR Help** on long-press **`SEL`** (> 0.45 s).
 
@@ -53,7 +53,7 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 Use **`m-flasher`** *(recommended on Linux instead of WebMIDI)*:
 
 ```bash
-m-flasher flash build/sillage-1.8.5.fwsc
+m-flasher flash build/sillage-1.8.6.fwsc
 ```
 
 ### 3. Build from Source
@@ -61,10 +61,10 @@ m-flasher flash build/sillage-1.8.5.fwsc
 Requires the JieLi `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_SDK`:
 
 ```bash
-./build.sh --release 1.8.5
+./build.sh --release 1.8.6
 ```
 
-The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-1.8.5.fwsc`.
+The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-1.8.6.fwsc`.
 
 ---
 

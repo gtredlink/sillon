@@ -3422,9 +3422,12 @@ static void input(void)
             } else if (ui.view == V_SIL_ARP) {
                 /* 1..6: Arp Mode 1-press, 7: Latch, 8: Harm Lock, 9..11: Chords I, IV, V */
                 static const uint8_t QC[3] = {0, 3, 4};
-                if (i < SIL_NARPMODES) {
-                    sil.arp_mode = (uint8_t)i;
-                    say_c("ARP MODE", SIL_ARP_NAME[i], K_LFO);
+                if (i < 6u) {
+                    if (i == 5u && sil.arp_mode >= 5u)
+                        sil.arp_mode = (uint8_t)(5u + ((sil.arp_mode - 5u + 1u) % (SIL_NARPMODES - 5u)));
+                    else
+                        sil.arp_mode = (uint8_t)i;
+                    say_c("ARP MODE", SIL_ARP_NAME[sil.arp_mode], K_LFO);
                 } else if (i == 6u) {
                     sil.arp_latch = (uint8_t)!sil.arp_latch;
                     say_c("ARP LATCH", sil.arp_latch ? "HOLD ON" : "OFF", K_GOLD);
@@ -3520,9 +3523,12 @@ static void input(void)
                 }
             } else if (ui.view == V_SIL_ARP2) {
                 /* ARP 2/2: 1..6 mode, 7 latch, 8 voicing, 9 gate, 10 ratchet, 11 accent */
-                if (i < SIL_NARPMODES) {
-                    sil.arp_mode = (uint8_t)i;
-                    say_c("ARP MODE", SIL_ARP_NAME[i], K_LFO);
+                if (i < 6u) {
+                    if (i == 5u && sil.arp_mode >= 5u)
+                        sil.arp_mode = (uint8_t)(5u + ((sil.arp_mode - 5u + 1u) % (SIL_NARPMODES - 5u)));
+                    else
+                        sil.arp_mode = (uint8_t)i;
+                    say_c("ARP MODE", SIL_ARP_NAME[sil.arp_mode], K_LFO);
                 } else if (i == 6u) {
                     sil.arp_latch = (uint8_t)!sil.arp_latch;
                     say_c("ARP LATCH", sil.arp_latch ? "HOLD ON" : "OFF", K_GOLD);
@@ -4197,7 +4203,8 @@ static void leds(void)
             k[BLACK_K[9]] = sil.arp_latch ? 255 : LED_KDIM;
             k[BLACK_K[10]] = sil.run ? 255 : LED_KDIM;
         } else if (ui.view == V_SIL_ARP2) {
-            for (i = 0; i < SIL_NARPMODES; i++) k[BLACK_K[i]] = (sil.arp_mode == i) ? 255 : LED_KDIM;
+            for (i = 0; i < 6u; i++)
+                k[BLACK_K[i]] = (i == 5u ? (sil.arp_mode >= 5u) : (sil.arp_mode == i)) ? 255 : LED_KDIM;
             k[BLACK_K[6]] = sil.arp_latch ? 255 : LED_KDIM;
             k[BLACK_K[7]] = 160;
             k[BLACK_K[8]] = (uint8_t)(sil.arp_gate * 2 > 255 ? 255 : sil.arp_gate * 2);
@@ -4221,7 +4228,8 @@ static void leds(void)
             k[BLACK_K[9]] = sil.arp_latch ? 255 : LED_KDIM;
             k[BLACK_K[10]] = sil.harm_lock ? 255 : 0;
         } else if (ui.view == V_SIL_ARP) {
-            for (i = 0; i < SIL_NARPMODES; i++) k[BLACK_K[i]] = (sil.arp_mode == i) ? 255 : LED_KDIM;
+            for (i = 0; i < 6u; i++)
+                k[BLACK_K[i]] = (i == 5u ? (sil.arp_mode >= 5u) : (sil.arp_mode == i)) ? 255 : LED_KDIM;
             k[BLACK_K[6]] = sil.arp_latch ? 255 : LED_KDIM;
             k[BLACK_K[7]] = sil.harm_lock ? 255 : 0;
             for (i = 8u; i < 11u; i++) k[BLACK_K[i]] = LED_KDIM;

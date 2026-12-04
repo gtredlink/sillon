@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.5",
+      "version": "1.8.6",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.5 — Démarrage sur Amb Mist, gravité harmonique par notes communes (Zimmer/Hisaishi/Williams), accords synchronisés sur 4–8 mesures + glissando drones 550 ms, Amb Ocean façon The Abyss, 28 motifs par genre, Hi-Hat bronze 6 oscillateurs + Snare sec, ligne ALL sur Euclid et logo splash screen Sillage.",
+      "about": "Sillage v1.8.6 — 10 algorithmes d'Arpégiateur (ajout Convergence, Divergence, Conv→Div et Bass-Pedal Thumb), densité mélodique HOME 2/2 (MEL·D) ultra-réactive (de 0 note à cascade double-temps), démarrage sur Amb Mist, gravité harmonique par notes communes, Amb Ocean façon The Abyss, Hi-Hat bronze 6 osc + Snare sec et logo Sillage.",
       "package": "./sillage-current.fwsc"
     }
   ]

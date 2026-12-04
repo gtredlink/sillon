@@ -181,7 +181,9 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
     {48, 2, 0, 8, 5, 16, 58, SIL_V_GLASS, 42, 96, 94, 1, 22, SIL_KIT_CINE, 32, 84, 86,
      {{16,2,0,5,66,0}, {16,1,0,5,40,1}, {16,1,8,5,35,1}, {16,2,3,4,38,0}, {13,2,1,4,48,0}}}
 };
-const char *const SIL_ARP_NAME[SIL_NARPMODES] = {"Off", "Arp Up", "Arp Dn", "Pendul", "Chord", "Random"};
+const char *const SIL_ARP_NAME[SIL_NARPMODES] = {
+    "Off", "Arp Up", "Arp Dn", "Pendul", "Chord", "Random", "Convrg", "Divrg", "CnvDiv", "Thumb"
+};
 const char *const SIL_VOICING_NAME[SIL_NVOICINGS] = {"Open", "Triad", "7th", "Sus2", "Octaves"};
 const char *const SIL_EVO_NAME[SIL_NEVOTIMERS] = {"Off", "10s", "30s", "1 min", "2 min", "5 min", "10 min"};
 const char *const SIL_EVO_MODE_NAME[3] = {"Mutate", "Reseed", "Drift"};
@@ -1202,6 +1204,21 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                 idx = (total - 1) - (arp_step % total);
             } else if (sil.arp_mode == SIL_ARP_RANDOM) {
                 idx = (int)(sil_rand(&sil_rng_s) % (uint32_t)total);
+            } else if (sil.arp_mode == SIL_ARP_CONVERGE) {
+                int p = arp_step % total;
+                idx = (p & 1) ? (total - 1 - (p >> 1)) : (p >> 1);
+            } else if (sil.arp_mode == SIL_ARP_DIVERGE) {
+                int r = total - 1 - (arp_step % total);
+                idx = (r & 1) ? (total - 1 - (r >> 1)) : (r >> 1);
+            } else if (sil.arp_mode == SIL_ARP_CNVDIV) {
+                int cyc = total * 2;
+                int q = arp_step % cyc;
+                int p = q < total ? q : (cyc - 1 - q);
+                idx = (p & 1) ? (total - 1 - (p >> 1)) : (p >> 1);
+            } else if (sil.arp_mode == SIL_ARP_THUMB) {
+                int cyc = total > 1 ? (total - 1) * 2 : 1;
+                int p = arp_step % cyc;
+                idx = (p & 1) ? (1 + (p >> 1)) : 0;
             } else { /* PENDULUM / CHORD alternate their voicing by step too */
                 int cyc = total > 1 ? (2 * total - 2) : 1;
                 int p = arp_step % cyc;
@@ -1218,7 +1235,7 @@ static void sil_seq_advance(uint32_t k, float root_midi)
             if (sil.arp_mode == SIL_ARP_CHORD)
                 arp_step = (uint8_t)((arp_step + 1u) & 7u);
             else
-                arp_step = (uint8_t)((arp_step + 1u) % 24u);
+                arp_step = (uint8_t)((arp_step + 1u) % 240u);
         }
     } else {
         arp_phase = 0.99f; /* trigger immediately on next key press / latch */
@@ -1299,6 +1316,11 @@ static void sil_seq_advance(uint32_t k, float root_midi)
         int tr_muted = t->mute || lay_muted || (i == SIL_TR_MOTIF && live_motif_s > 0.0f);
         uint8_t dv = t->div < SIL_NDIVS ? t->div : 0;
         float step_beats = SIL_DIV_BEATS[dv];
+        /* On Motif, high MEL·D (>75) doubles melodic flow speed; very low MEL·D (<20) breathes half-time! */
+        if (i == SIL_TR_MOTIF) {
+            if (sil.mel_density >= 76) step_beats *= 0.5f;
+            else if (sil.mel_density > 0 && sil.mel_density <= 20) step_beats *= 2.0f;
+        }
 
         /* Sub-step Ratchet retriggers (2x / 3x micro-rolls!) */
         if (ratch_rem[i] > 0) {
@@ -1341,14 +1363,15 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                     eff_hits = 0;
                     ghost_amt = 0;
                 } else if (dens < 50) {
-                    eff_hits = (eff_hits * dens + 25) / 50;
-                    if (t->hits > 0 && dens >= 10 && eff_hits < 1) eff_hits = 1;
+                    eff_hits = (eff_hits * dens + 12) / 50;
+                    if (t->hits > 0 && dens >= 8 && eff_hits < 1) eff_hits = 1;
                     ghost_amt = (ghost_amt * dens) / 50;
                 } else if (dens > 50) {
-                    int extra = ((len - eff_hits) * (dens - 50)) / 65;
+                    /* Fill all remaining Euclidean steps smoothly from 50 -> 78 so note count rises unmistakably! */
+                    int extra = ((len - eff_hits) * (dens - 50)) / 28;
                     eff_hits += extra;
                     if (eff_hits > len) eff_hits = len;
-                    ghost_amt += ((dens - 50) * (i == SIL_TR_MOTIF ? 55 : 40)) / 50;
+                    ghost_amt += ((dens - 50) * (i == SIL_TR_MOTIF ? 70 : 45)) / 50;
                     if (ghost_amt > 95) ghost_amt = 95;
                 }
                 int is_hit = (eff_hits > 0) ? sil_euclid_hit(st, len, eff_hits, t->rot) : 0;

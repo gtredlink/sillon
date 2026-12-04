@@ -1,5 +1,10 @@
 # Changelog
 
+## Sillage 1.8.6 (2026-12)
+
+- **10 Arpeggiator Algorithms (`sillage.h`, `sillage.c`, `ui.c`):** Expanded the Arpeggiator from 6 to **10 modes** by adding **Convergence (`Convrg`)**, **Divergence (`Divrg`)**, **Converge → Diverge (`CnvDiv`)**, and **Bass-Pedal Thumb (`Thumb`)** alongside *Off, Up, Down, Pendulum, Chord, Random*. Selectable directly via `K1` / `SELECT` on `ARP 1/2`, `SEL+K4` on `ARP 2/2`, or repeated presses of top key `6`.
+- **Dramatic Live `SYNTH` Presence (`MEL·D`) on `HOME 2/2 › Layers` (`sillage.c`):** Turning `K2` (`MEL·D`) now aggressively scales **both** Euclidean hit count (0 notes at `0`, full `len` hits by `78`) **and** melodic subdivision speed (half-time breathing at `1..20`, double-time cascading flow at `76..100`) so the note-density change is unmistakably audible even on slow Ambient Worlds.
+
 ## Sillage 1.8.5 (2026-12)
 
 - **Common-Tone Harmonic Gravity & Perfect Chord↔Motif Sync (`sillage.c`):**
