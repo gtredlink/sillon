@@ -485,6 +485,13 @@ typedef struct {
 static sil_mvoice_t mvoice[SIL_MV];
 static uint8_t mvoice_rr = 0;
 static sil_pvoice_t pvoice[4];
+
+/* Dedicated ChoralRoot-style Chord-Locked Bass Voice (~36 bytes RAM, tight low end synced to melody!) */
+typedef struct {
+    float ph, freq, env, fenv, lp, vel, dec_c;
+    uint8_t active;
+} sil_bass_t;
+static sil_bass_t bvoice;
 static uint32_t hat_ph[6]; /* 6-oscillator integer bronze cymbal bank (TR-808 / acoustic hat ratios) */
 static float sil_wobble_ph = 0.0f;
 static float sil_mlvl_s = 0.0f, sil_plvl_s = 0.0f; /* smoothed levels to avoid zipper/click */
@@ -581,6 +588,23 @@ static void start_motif_note(int midi_note, float vel)
     v->active = 1;
     sil.last_note = (uint8_t)midi_note;
     sil.trig_flash[SIL_TR_MOTIF] = 255;
+}
+
+static void start_bass_note(int midi_note, float vel, float dec_s)
+{
+    /* Keep dedicated bass in warm, punchy register C2..E3 (MIDI 36..52) */
+    while (midi_note < 36) midi_note += 12;
+    while (midi_note > 52) midi_note -= 12;
+    bvoice.freq = sil_midi_hz((float)midi_note);
+    if (!bvoice.active) {
+        bvoice.ph = 0.0f;
+        bvoice.lp = 0.0f;
+    }
+    bvoice.env = 1.0f;
+    bvoice.fenv = 0.40f + 0.60f * fm_clampf(vel, 0.15f, 1.0f);
+    bvoice.vel = fm_clampf(vel, 0.15f, 1.0f);
+    bvoice.dec_c = fm_exp2f(-1.4427f / (fm_clampf(dec_s, 0.12f, 2.2f) * DR_SR));
+    bvoice.active = 1;
 }
 
 static void start_perc_hit(int tr_idx, int degree, float vel)
@@ -1474,6 +1498,80 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
     int off;
     sil_chord_offsets(sc, cd, ctoff);
 
+    /* ChoralRoot-style Chord-Locked Arpeggiator Melody on all rhythmic/melodic Worlds (Lo-Fi, Cinema,
+     * Games, Electro, World): every note is drawn from the active chord's consonant voicing traversed
+     * by a genre-tailored arpeggiator algorithm, gated by the deterministic Euclidean/active-% mask,
+     * and anchored by the dedicated chord-locked bass voice. Ambient (3) & Focus (6) keep their
+     * spacious contemplative contour engine. */
+    if (cat != 3 && cat != 6) {
+        static const uint8_t CAT_ARP[7][4] = {
+            {SIL_ARP_THUMB, SIL_ARP_PEND,     SIL_ARP_CONVERGE, SIL_ARP_UP},       /* 0: Lo-Fi */
+            {SIL_ARP_PEND,  SIL_ARP_CONVERGE, SIL_ARP_CNVDIV,   SIL_ARP_UP},       /* 1: Cinema */
+            {SIL_ARP_UP,    SIL_ARP_PEND,     SIL_ARP_CNVDIV,   SIL_ARP_CONVERGE}, /* 2: Games */
+            {SIL_ARP_PEND,  SIL_ARP_UP,       SIL_ARP_CONVERGE, SIL_ARP_THUMB},    /* 3: Ambient (unused) */
+            {SIL_ARP_UP,    SIL_ARP_THUMB,    SIL_ARP_DIVERGE,  SIL_ARP_CONVERGE}, /* 4: Electro */
+            {SIL_ARP_PEND,  SIL_ARP_THUMB,    SIL_ARP_CONVERGE, SIL_ARP_UP},       /* 5: World */
+            {SIL_ARP_PEND,  SIL_ARP_UP,       SIL_ARP_CONVERGE, SIL_ARP_THUMB},    /* 6: Focus (unused) */
+        };
+        uint8_t amode = (sil.contour == 6 && sil.arp_mode != SIL_ARP_OFF)
+                            ? sil.arp_mode
+                            : CAT_ARP[cat][(mid + (int)sil.contour) & 3];
+        int span = (cat == 0 || cat == 5) ? 1 : 2;
+        if (sil.contour == 6) span = sil.arp_span < 1 ? 1 : (sil.arp_span > 2 ? 2 : sil.arp_span);
+        int total = 4 * span;
+        int astep = mel_step;
+        if (vblock > 0 && eff_var >= 30 && (vblock & 1u))
+            astep += 1; /* gentle 1-step phase shift on B phrases for melodic development */
+        int idx;
+        switch (amode) {
+        case SIL_ARP_DN:
+            idx = (total - 1) - (astep % total);
+            break;
+        case SIL_ARP_CONVERGE: {
+            int p = astep % total;
+            idx = (p & 1) ? (total - 1 - (p >> 1)) : (p >> 1);
+            break;
+        }
+        case SIL_ARP_DIVERGE: {
+            int r = total - 1 - (astep % total);
+            idx = (r & 1) ? (total - 1 - (r >> 1)) : (r >> 1);
+            break;
+        }
+        case SIL_ARP_CNVDIV: {
+            int cyc = total * 2, q = astep % cyc;
+            int p = q < total ? q : (cyc - 1 - q);
+            idx = (p & 1) ? (total - 1 - (p >> 1)) : (p >> 1);
+            break;
+        }
+        case SIL_ARP_THUMB: {
+            int cyc = total > 1 ? (total - 1) * 2 : 1, p = astep % cyc;
+            idx = (p & 1) ? (1 + (p >> 1)) : 0;
+            break;
+        }
+        case SIL_ARP_PEND: {
+            int cyc = total > 1 ? (2 * total - 2) : 1, p = astep % cyc;
+            idx = p < total ? p : (cyc - p);
+            break;
+        }
+        default:
+            idx = astep % total;
+            break;
+        }
+        int oct_off = (idx / 4) * sc_n;
+        off = cd + ctoff[idx & 3] + oct_off;
+        /* Anchor Beat 1 cleanly with the Bass (A: Root, A': 3rd, B: 5th, Cadence: Root) */
+        if (step == 0) {
+            int pick = (phrase == 1) ? ctoff[1] : (phrase == 2 ? ctoff[2] : ctoff[0]);
+            off = cd + pick;
+        } else if (phrase == 3 && slot >= 6) {
+            /* Tender resolution onto the chord root at the end of Bar 4 */
+            off = cd + (slot == 6 ? ctoff[1] : ctoff[0]);
+        } else if (sil.mutated && slot != 0 && slot != 4) {
+            int mslot = (int)((seed >> 12) & 7u);
+            if (slot == mslot)
+                off = cd + ctoff[((idx + 1) & 3)] + oct_off;
+        }
+    } else {
     switch (sil.contour) {
     case 0: { /* Ostinato: hypnotic 4-step Zimmer / Berlin figure, four rotations.
                * Electro is driven by its chord-tone arpeggio instead: the same engine the live ARP
@@ -1602,14 +1700,6 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
     if (sil.contour != 6)
         off = sil_map_shape_deg(off, sc);
 
-    /* Union with the bass: outside Ambient/Focus the phrase starts on the chord frame, the same
-     * foundation the drone's Harmonic Lock is holding. A starts on the root, A' on the third,
-     * B on the fifth, the cadence returns to the root: same harmony, not the same note forever. */
-    if (step == 0 && cat != 3 && cat != 6) {
-        int pick = (phrase == 1) ? ctoff[1] : (phrase == 2 ? ctoff[2] : ctoff[0]);
-        off = cd + pick;
-    }
-
     /* Musical step-level ornament when mutated (1 non-structural slot shifts +-1 degree) */
     if (sil.mutated && slot != 0 && slot != 4) {
         int mslot = (int)((seed >> 12) & 7u);
@@ -1617,26 +1707,13 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
             off += ((seed >> 15) & 1u) ? 1 : -1;
     }
 
-    /* Theme development, the way a composer works: the first phrase states the idea exactly;
-     * later phrases sequence it, invert it around the chord root, or answer it with a cadence.
-     * The rhythm and head stay recognisable, so the listener can remember it. */
+    /* Theme development for Ambient/Focus: gentle sparse passing movement */
     if (vblock > 0 && eff_var >= 15) {
         int mode = (int)(vblock & 3u);
-        if (mode == 1 && slot >= 4) {
-            off += 1;                                  /* diatonic sequence up */
-        } else if (mode == 2 && slot >= 4) {
-            off = 2 * cd - off;                        /* inversion around the chord root */
-        } else if (mode == 3) {
-            if (slot >= 6) off = cd;                   /* cadence on the chord root */
-            else if (slot >= 4) off -= 1;              /* answer falls back */
-        }
-        if (eff_var > 60 && (slot & 1u)) {             /* one ornament, not a re-write */
-            uint32_t h = sil_hash32(seed ^ (vblock * 0x9E3779B9u) ^
-                                    ((uint32_t)step * 0x85EBCA6Bu) ^ 0x51ED270Bu);
-            if ((h & 3u) == 0u)
-                off += ((h >> 8) & 1u) ? 1 : -1;
-        }
+        if (mode == 1 && slot >= 4) off += 1;
+        else if (mode == 3 && slot >= 6) off = cd;
     }
+    } /* end Ambient/Focus branch */
 
     /* Stepwise melodic continuity. Strong beats keep the motif's leaps; fast connecting notes
      * walk by at most two degrees, on every style, so a quick line stays singable. */
@@ -2192,9 +2269,36 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                         }
                     }
                 }
-                /* AUTO ARP fills the Motif's rests on non-Ambient styles: the theme stays lead. */
+                /* Dedicated ChoralRoot-style Chord-Locked Bass Voice on non-Ambient/Focus Worlds:
+                 * locks the exact active chord root underneath the arpeggiated melody with zero clash! */
+                if (i == SIL_TR_MOTIF && scat != 3 && scat != 6 && sil.m_level > 0 && sil.user_mode == 0) {
+                    int b_trig = 0, b_oct = 0;
+                    float b_vel = 0.72f, b_dec = 0.45f;
+                    if (st == 0) {
+                        b_trig = 1;
+                        b_vel = (scat == 1) ? 0.68f : 0.84f;
+                        b_dec = (scat == 1) ? 1.65f : (scat == 0 || scat == 5 ? 0.68f : 0.36f);
+                    } else if (scat == 4 || scat == 2) { /* Electro / Games: driving root + octave pickup */
+                        if ((st & 3) == 0) { b_trig = 1; b_vel = 0.74f; b_dec = 0.32f; }
+                        else if ((len == 16 && (st == 6 || st == 14)) || (len == 12 && (st == 3 || st == 9))) {
+                            b_trig = 1; b_oct = 12; b_vel = 0.56f; b_dec = 0.22f;
+                        }
+                    } else if (scat == 0 || scat == 5) { /* Lo-Fi / World: warm pocket root + syncopated pickup */
+                        if ((len == 16 && (st == 6 || st == 10)) || (len == 12 && st == 6)) {
+                            b_trig = 1; b_vel = 0.62f; b_dec = 0.52f;
+                        }
+                    } else if (scat == 1 && st == (len >> 1)) { /* Cinema: sustained half-bar contrabass */
+                        b_trig = 1; b_vel = 0.58f; b_dec = 1.45f;
+                    }
+                    if (b_trig) {
+                        int b_root = (int)(root_midi + 0.5f) - 12 + b_oct;
+                        start_bass_note(sil_scale_note(b_root, sil.scale, (int)sil.chord_deg), b_vel, b_dec);
+                    }
+                }
+                /* AUTO ARP fills long Motif rests only on sparse phrases (<= 4 hits) so it never steals
+                 * voices from an active arpeggiated melody! */
                 if (!is_hit && !is_ghost && i == SIL_TR_MOTIF && sil.user_mode == 0 &&
-                    mden >= 10 && scat != 3 && scat != 6)
+                    eff_hits <= 4 && mden >= 10 && scat != 3 && scat != 6)
                     auto_arp_fill(st, scat, root_midi, t->seed);
             }
             t->step = (uint8_t)((st + 1) % len);
@@ -2213,6 +2317,7 @@ int sil_is_active(void)
     if (sil.arp_mode != SIL_ARP_OFF && (sil.arp_held || sil.arp_latch) && sil.m_level > 0) return 1;
     if (sil_qr != sil_qw) return 1;
     for (int i = 0; i < SIL_MV; i++) if (mvoice[i].active) return 1;
+    if (bvoice.active) return 1;
     for (int i = 0; i < 4; i++) if (pvoice[i].active) return 1;
     return 0;
 }
@@ -2681,11 +2786,27 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
             }
         }
 
-        /* Warm bus glue saturator: prevents digital crackling even when all 5 tracks + drones hit together */
-        float sl = sil_tanh_fast((ml * bp->m_send + pl * bp->p_send) * 1.1f) * 0.85f;
-        float sr = sil_tanh_fast((mr * bp->m_send + pr * bp->p_send) * 1.1f) * 0.85f;
-        float dl = sil_tanh_fast((ml * bp->m_dry + pl * bp->p_dry) * 1.1f) * 0.85f;
-        float dr = sil_tanh_fast((mr * bp->m_dry + pr * bp->p_dry) * 1.1f) * 0.85f;
+        /* Dedicated Chord-Locked Bass Voice (tight warm sub+analog lowpass, mostly dry so low end never muddies) */
+        float bl = 0.0f;
+        if (bvoice.active && bp->m_lvl > 0.0001f) {
+            bvoice.ph += bvoice.freq * (1.0f / DR_SR);
+            if (bvoice.ph >= 1.0f) bvoice.ph -= 1.0f;
+            float sub = sil_sin1(bvoice.ph);
+            float saw = 2.0f * bvoice.ph - 1.0f;
+            float raw = 0.72f * sub + 0.28f * saw;
+            float bfc = 0.055f + 0.16f * bvoice.fenv;
+            bvoice.lp += bfc * (raw - bvoice.lp);
+            bl = sil_tanh_fast(bvoice.lp * 1.35f) * bvoice.env * bvoice.vel * bp->m_lvl * 0.92f;
+            bvoice.env *= bvoice.dec_c;
+            bvoice.fenv *= 0.9994f;
+            if (bvoice.env < 0.0008f) bvoice.active = 0;
+        }
+
+        /* Warm bus glue saturator: prevents digital crackling even when all 5 tracks + bass + drones hit together */
+        float sl = sil_tanh_fast((ml * bp->m_send + pl * bp->p_send + bl * 0.20f) * 1.1f) * 0.85f;
+        float sr = sil_tanh_fast((mr * bp->m_send + pr * bp->p_send + bl * 0.20f) * 1.1f) * 0.85f;
+        float dl = sil_tanh_fast((ml * bp->m_dry + pl * bp->p_dry + bl * 0.88f) * 1.1f) * 0.85f;
+        float dr = sil_tanh_fast((mr * bp->m_dry + pr * bp->p_dry + bl * 0.88f) * 1.1f) * 0.85f;
 
         mixl[j] += sl;
         mixr[j] += sr;

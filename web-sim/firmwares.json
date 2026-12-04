@@ -8,7 +8,7 @@
       "version": "1.8.18",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.18 — tight deterministic electronic drums on Games/Electro (clean Game Cyber 808 groove), AUTO ARP accompaniment, Director on HOME 3/3, theme development, consonant progressions, chord-safe beats and one A=440 tuning reference.",
+      "about": "Sillage v1.8.18 — ChoralRoot-inspired Chord-Locked Bass & Arpeggiator Melodic Engine (100% consonant active-% gate), deterministic Games/Electro drums (clean Game Cyber 808), redesigned HOME 3/3 Director (AUTO ARP / VAR pills & bipolar meters), User Seq and 1M reproducible seeds.",
       "package": "./sillage-current.fwsc"
     }
   ]
