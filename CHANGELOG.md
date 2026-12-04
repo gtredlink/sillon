@@ -1,5 +1,9 @@
 # Changelog
 
+## Sillage 1.6.4 (2026-12)
+
+- **Adaptive Dual-Core Load Balancer (Anti-CPU1-Retire on Heavy Drone Scenes):** Automatically keeps Stereo Delay + FDN Reverb (`fx_run`) on **CPU1** during normal Sillage playback (~45%/45% split), and dynamically moves `fx_run` onto **CPU0** whenever heavy Drone scenes activate Plaits engines or Rings Sympathetic Strings — preventing CPU1 from exceeding the block deadline and retiring onto CPU0 (which caused CPU0 to spike to 100%). Also raised `FM1_CPU1_TIMEOUT_US` from 5.0 ms to 7.5 ms for extra scene-crossfade margin.
+
 ## Sillage 1.6.3 (2026-12)
 
 - **Critical Arpeggiator Fix:** Fixed per-sample envelope decay multiplication bug (`bp->m_dec_c * v->dec_mul`) that killed arpeggiator notes in ~1.7 ms at `gate < 85`, fixed inverted ratchet sub-step timing (`* ratchet` instead of `/ ratchet` so 2–4× rolls fire cleanly inside each step), fixed `ARP 2/2` Gate top-key wrap, respected `SYNTH` layer mute, and enabled 2-voice Permanent Chord on `Analog 3`.

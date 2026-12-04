@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.6.3",
+      "version": "1.6.4",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.6.3 — Correctif critique Arpégiateur (enveloppe Gate exponentielle exacte + Ratchet 2-4x + Chord 2 voix sur Analog 3), identité USB gtredlink Sillage FM-1, équilibrage Dual-Core 50/50, HOME 2/2 présence/dispersion réelle, 56 Mondes & 8 Drum Kits raffinés, Evolve fin, moniteur GLO 4/4 et aide EN/FR.",
+      "about": "Sillage v1.6.4 — Ordonnanceur Dual-Core adaptatif anti-saturation sur scènes lourdes (Plaits/Strings : bascule auto des FX sur CPU0 pour empêcher tout timeout CPU1), correctif Arpégiateur (Gate + Ratchet 2-4x), identité USB gtredlink Sillage FM-1, HOME 2/2 présence/dispersion réelle et 56 Mondes raffinés.",
       "package": "./sillage-current.fwsc"
     }
   ]

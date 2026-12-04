@@ -3095,9 +3095,11 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         int g;
         float frate = fade_rate();
         int sil_on = sil_is_active();
+        int st_want = dr_st_wait ? dr_st_job_on() : 0;
+        int c1_heavy = st_want || pl_active() || pl_ran; /* heavy Drone scene (Strings/Plaits): keep FX on CPU0! */
         int sil_two = 0, fx_two = 0;
         int fx_active = (fade > 0.0f || fade_target > 0.0f || sil_on || fx_quiet < 160u);
-        int fx_on = (dr_st_wait != 0) && dr_st_avail && fx_active && (fx_pipe_k > 0u);
+        int fx_on = (dr_st_wait != 0) && dr_st_avail && fx_active && !c1_heavy && (fx_pipe_k > 0u);
         pf_run(k);
         lfo_run(k);                              /* runs while stopped too: frozen read-only before CPU1 starts! */
         if (!(fade > 0.0f || fade_target > 0.0f)) {
@@ -3111,7 +3113,7 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         fx_stopped_snap = (uint8_t)(fade <= 0.0f && fade_target <= 0.0f);
         if (fx_on)
             fx_job_k = fx_pipe_k;
-        pl_start(dr_st_wait ? dr_st_job_on() : 0, sil_on, fx_on); /* CPU1: Sillage+Strings, then FX+Plaits! */
+        pl_start(st_want, sil_on, fx_on);        /* Adaptive dual-core: Sillage+FX when light; Sillage+Strings+Plaits when heavy! */
         st_block_start();
         if (dr_st_wait) {
             sil_two = dr_sil_two;
@@ -3201,7 +3203,7 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             fx_quiet = pk < 1e-6f ? fx_quiet + 1u : 0u;
             dr_tail = pk;
         } else if (fade > 0.0f || fade_target > 0.0f || sil_on || fx_quiet < 160u) {
-            if (dr_st_wait && dr_st_avail) {     /* dual-core block 0 prime (1.45 ms) */
+            if (dr_st_wait && dr_st_avail && !c1_heavy) { /* dual-core block 0 prime for CPU1 FX */
                 for (j = 0; j < k; j++) {
                     fx_pipe_l[j] = mixl[j];
                     fx_pipe_r[j] = mixr[j];
@@ -3210,8 +3212,9 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
                     mixl[j] = mixr[j] = 0.0f;
                 }
                 fx_pipe_k = k;
-            } else {                             /* host or single-core fallback: synchronous in-place */
+            } else {                             /* heavy scene (CPU1 busy with Strings/Plaits), host, or fallback: FX on CPU0 */
                 float pk = 0.0f;
+                fx_pipe_k = 0;
                 fx_stopped_snap = (uint8_t)(fade <= 0.0f && fade_target <= 0.0f);
                 DR_FAR(fx_run)(mixl, mixr, k);
                 clean_hold(mixl, mixr, k);
