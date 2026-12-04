@@ -1,5 +1,12 @@
 # Changelog
 
+## Sillage 1.8.17 (2026-12)
+
+- **AUTO ARP accompaniment:** on every non-Ambient World, the Motif's rests are filled by a quiet chord-tone arpeggio — **Up** on Games, **Up/Converge** on Electro, **Pendulum** on Cinema, **Thumb** on Lo-Fi/World, one octave down on Lo-Fi/Cinema. The Motif remains the lead; the arp is short, low-velocity and only on rests, so the theme stays in front.
+- **Electro octave answer:** every fourth fill adds a soft note an octave above, for movement without a second lead.
+- **Toggle:** top key **7** on `HOME 3/3 Director` turns AUTO ARP on/off (LED lit when on); state version 21 remembers it.
+- **Documentation and tests:** the Director help, manuals, style guide and host scenario cover the new accompaniment.
+
 ## Sillage 1.8.16 (2026-12)
 
 - **Director moved to `HOME 3/3`:** the long-form conductor is a global performance page, so it now sits with the Cockpit (`HOME 1/3`) and the Layers (`HOME 2/3`). `SEQ` is six pages again: Harmony, Euclid, Groove, Perc Kits, Evolve, User Seq (`SEQ 6/6`).

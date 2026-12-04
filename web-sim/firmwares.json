@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.16",
+      "version": "1.8.17",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.16 — Director moved to HOME 3/3 with a Synth level bias, SEQ back to 6 pages (User Seq 6/6), theme development instead of random note churn, straight Games timing, chord-safe beats, consonant progressions, one A=440 tuning reference and the 1.8.11-15 musical engine.",
+      "about": "Sillage v1.8.17 — AUTO ARP accompaniment on non-Ambient Worlds (chord-tone fills, Motif stays lead, top key 7 toggle), Director on HOME 3/3 with Synth bias, theme development, straight Games timing, chord-safe beats, consonant progressions and one A=440 tuning reference.",
       "package": "./sillage-current.fwsc"
     }
   ]

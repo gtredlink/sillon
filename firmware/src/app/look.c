@@ -3835,7 +3835,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l1 = "DIRECTEUR : Off / Arc 2m / Arc 5m / Radio";
             l2 = "K1:Forme K2:Energie K3:Drums K4:Melodie";
             l3 = "SEL+K3:Synth SEL+K4:Variation · TOP: 1-4 Forme";
-            l4 = "La forme avance sur les mesures, pas au hasard";
+            l4 = "TOP 5:Section 6:Reset 7:AutoArp · sur les mesures";
         } else if (ui.view == V_SIL_USER) {
             l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clear 5:Rec";
             l2 = "BOT: Clavier : joue et enregistre la melodie";
@@ -3942,7 +3942,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l1 = "DIRECTOR: Off / Arc 2m / Arc 5m / Radio";
             l2 = "K1:Form K2:Energy K3:Drums K4:Melody";
             l3 = "SEL+K3:Synth SEL+K4:Variation · TOP: 1-4 Form";
-            l4 = "The form advances on bars, never at random";
+            l4 = "TOP 5:Section 6:Reset 7:AutoArp · on bars";
         } else if (ui.view == V_SIL_USER) {
             l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clear 5:Rec";
             l2 = "BOT: Synth keyboard: plays and records the melody";

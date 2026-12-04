@@ -218,6 +218,9 @@ typedef struct {
 
     /* Appended in state version 20: the Director's synth-level bias. */
     int8_t   dir_synth;               /* -50..+50 on the Synth layer level */
+
+    /* Appended in state version 21: the automatic arpeggio accompaniment. */
+    uint8_t  auto_arp;                /* 1: fill the Motif's rests with chord-tone arp notes */
 } sil_state_t;
 
 extern sil_state_t sil;

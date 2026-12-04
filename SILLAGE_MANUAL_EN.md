@@ -1,4 +1,4 @@
-# SILLAGE v1.8.16 — Complete User Manual (M-VAVE FM-1)
+# SILLAGE v1.8.17 — Complete User Manual (M-VAVE FM-1)
 
 > **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -148,6 +148,12 @@ around the chord root, or an answer that cadences on the chord root. The theme r
 fast styles, eight in Cinema, sixteen in Ambient/Focus, so it has time to be remembered. Each World has its own
 dosage — Lo-Fi 45, Cinema 35, Games 55, Ambient 20, Electro 75, World 50, Focus 20, with a ±10 seed offset — and
 `SEL + K4` on the Director trims it. Ambient and Focus keep one contour and a very slow development.
+
+### AUTO ARP — the quiet accompaniment
+On every non-Ambient World, the Motif's rests are filled by a **chord-tone arpeggio**: `Up` on Games,
+`Up/Converge` on Electro, `Pendulum` on Cinema, `Thumb` on Lo-Fi/World, one octave down on Lo-Fi and Cinema.
+It is short, low-velocity and only on rests, so the **Motif remains the lead**. On Electro every fourth fill
+adds a soft octave above. Top key `7` on `HOME 3/3 Director` toggles it (LED lit when on); the setting is saved.
 
 ### SEQ 6/6 — User Seq
 A 32-step sequencer/editor for your own melody. `K1` chooses `AUTO` (the generated Motif), `USER` (your loop) or

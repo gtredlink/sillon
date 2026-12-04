@@ -1,4 +1,4 @@
-# SILLAGE v1.8.16 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLAGE v1.8.17 — Manuel complet d'utilisation (M-VAVE FM-1)
 
 > **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -183,6 +183,13 @@ cadence sur cette fondamentale. Le thème revient après quatre mesures sur les 
 seize en Ambient/Focus : il a le temps de rester en tête. Chaque Monde a son propre dosage — Lo-Fi 45,
 Cinema 35, Games 55, Ambient 20, Electro 75, World 50, Focus 20, avec ±10 selon la graine — et `SEL + K4` sur le
 Directeur le règle. Ambient et Focus gardent un seul contour et un développement très lent.
+
+### AUTO ARP — l'accompagnement discret
+Sur chaque Monde non-Ambient, les silences du Motif sont remplis par un **arpège de notes d'accord** : `Up` sur
+Games, `Up/Converge` sur Electro, `Pendulum` sur Cinema, `Thumb` sur Lo-Fi/World, une octave en dessous sur
+Lo-Fi et Cinema. Il est court, à faible vélocité et seulement sur les silences : le **Motif reste le lead**. En
+Electro, un remplissage sur quatre ajoute une octave douce au-dessus. La touche du haut `7` sur
+`HOME 3/3 Director` l'active/désactive (LED allumée si actif) ; le réglage est sauvegardé.
 
 ### SEQ 6/6 — User Seq
 Un séquenceur/éditeur de 32 pas pour ta propre mélodie. `K1` choisit `AUTO` (le Motif généré), `USER` (ta boucle) ou

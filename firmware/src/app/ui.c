@@ -3700,6 +3700,9 @@ static void input(void)
                 } else if (i == 5u) {
                     sil_director_reset();
                     say_c("DIRECTOR", "RESTART", K_LFO);
+                } else if (i == 6u) {
+                    sil.auto_arp = (uint8_t)!sil.auto_arp;
+                    say_c("AUTO ARP", sil.auto_arp ? "ON" : "OFF", K_GOLD);
                 }
             } else if (ui.view == V_SIL_INFO) {
                 if (i == 0u)
@@ -4373,7 +4376,8 @@ static void leds(void)
             for (i = 0; i < SIL_NFORMS; i++) k[BLACK_K[i]] = (sil.form == i) ? 255 : LED_KDIM;
             k[BLACK_K[4]] = 180;
             k[BLACK_K[5]] = 180;
-            for (i = 6u; i < 11u; i++) k[BLACK_K[i]] = LED_KDIM;
+            k[BLACK_K[6]] = sil.auto_arp ? 255 : LED_KDIM;
+            for (i = 7u; i < 11u; i++) k[BLACK_K[i]] = LED_KDIM;
         } else if (ui.view == V_SIL_USER) {
             for (i = 0; i < 3u; i++) k[BLACK_K[i]] = (sil.user_mode == i) ? 255 : LED_KDIM;
             k[BLACK_K[3]] = 160;

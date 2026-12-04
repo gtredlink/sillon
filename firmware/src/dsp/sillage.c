@@ -746,6 +746,7 @@ void sil_sanitize(void)
     if (sil.motif_var > 100) sil.motif_var = 50;
     if (sil.dir_synth < -50) sil.dir_synth = -50;
     if (sil.dir_synth > 50) sil.dir_synth = 50;
+    if (sil.auto_arp > 1) sil.auto_arp = 1;
     if (sil.seed_hist_n > SIL_NHIST) sil.seed_hist_n = SIL_NHIST;
     if (sil.seed_hist_i >= SIL_NHIST) sil.seed_hist_i = 0;
     for (int i = 0; i < SIL_NHIST; i++)
@@ -1353,6 +1354,7 @@ void sil_init(void)
     sil.evo_grav = 60;  /* hold the core: mutations stay welcome, reseeds do not throw the tune away */
     sil.motif_var = 50; /* neutral trim on the World's own variation dosage */
     sil.dir_synth = 0;  /* the Director does not push the Synth level until asked */
+    sil.auto_arp = 1;   /* AUTO ARP accompanies the theme on non-Ambient Worlds */
     sil.evo_rem_s = 30;
     sil.evo_cnt = 0;
     sil.seed_hist_n = 0;
@@ -1776,9 +1778,49 @@ static void arp_fire(int idx, int first)
     }
 }
 
+/* AUTO ARP: a quiet chord-tone accompaniment that fills the Motif's rests. It is not a second
+ * lead: short notes, low velocity, one octave down on Lo-Fi/Cinema, and only where the Motif is
+ * silent, so the theme keeps the foreground. Electro occasionally doubles it an octave up. */
+static void auto_arp_fill(int st, int cat, float root_midi, uint32_t seed)
+{
+    static const uint8_t AP[7] = {35, 30, 65, 0, 80, 45, 0};
+    if (!sil.auto_arp || cat < 0 || cat > 6 || AP[cat] == 0) return;
+    uint32_t h = sil_hash32(seed ^ ((uint32_t)st * 0x9E3779B9u) ^
+                            ((uint32_t)bar_count * 0x85EBCA6Bu) ^ 0xA53C9E1Du);
+    if ((h % 100u) >= AP[cat]) return;
+
+    int sc = sil.scale < SIL_NSCALES ? (int)sil.scale : 0;
+    int sc_n = SIL_SC_N[sc];
+    int cd = (int)sil.chord_deg % sc_n;
+    int ctoff[4];
+    sil_chord_offsets(sc, cd, ctoff);
+    int idx = (st >> 1) & 3;
+    if (cat == 1) {
+        static const int8_t P[4] = {0, 1, 2, 1};
+        idx = P[idx];
+    } else if (cat == 0 || cat == 5) {
+        static const int8_t T[4] = {0, 2, 1, 2};
+        idx = T[idx];
+    } else if (cat == 4 && (bar_count & 1u)) {
+        idx = 3 - idx;                              /* Converge on alternate bars */
+    }
+    int oct = (cat == 0 || cat == 1) ? -1 : 0;
+    int deg = cd + ctoff[idx] + oct * sc_n;
+    int root = (int)(root_midi + 0.5f) + (int)sil.m_oct * 12;
+    next_dec_mul = 0.55f;
+    start_motif_note(sil_scale_note(root, sc, deg), 0.34f);
+    next_dec_mul = 1.0f;
+    if (cat == 4 && (h & 3u) == 0u) {               /* Electro: a soft octave answer */
+        next_dec_mul = 0.50f;
+        start_motif_note(sil_scale_note(root + 12, sc, deg + sc_n), 0.22f);
+        next_dec_mul = 1.0f;
+    }
+}
+
 static void sil_seq_advance(uint32_t k, float root_midi)
 {
     if (sil_busy) return; /* main loop updating preset/dice/load: skip 1.4ms block safely */
+    const int scat = (sil.preset_id >> 3) < 7 ? (int)(sil.preset_id >> 3) : 0;
     /* Drain live keyboard triggers (always active!) */
     while (sil_qr != sil_qw) {
         sil_ev_t ev = sil_q[sil_qr];
@@ -2143,6 +2185,10 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                         }
                     }
                 }
+                /* AUTO ARP fills the Motif's rests on non-Ambient styles: the theme stays lead. */
+                if (!is_hit && !is_ghost && i == SIL_TR_MOTIF && sil.user_mode == 0 &&
+                    mden >= 10 && scat != 3 && scat != 6)
+                    auto_arp_fill(st, scat, root_midi, t->seed);
             }
             t->step = (uint8_t)((st + 1) % len);
             if (i == SIL_TR_MOTIF)

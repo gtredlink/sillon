@@ -106,6 +106,9 @@ A loop repeats; a player develops. Sillage now does both, with rules:
 - **Per-World dosage.** Each style has its own amount (Lo-Fi 45, Cinema 35, Games 55, Ambient 20, Electro 75,
   World 50, Focus 20, ±10 by seed); `SEL + K4` on the Director trims it. Ambient/Focus keep one contour and
   only a sparse passing-note change every eight bars.
+- **AUTO ARP is an accompaniment, not a second lead.** On non-Ambient Worlds a quiet chord-tone
+  arpeggio fills the Motif's rests (Up/Converge/Pendulum/Thumb by style, octave down on Lo-Fi/Cinema,
+  occasional octave answer on Electro). It is short and low-velocity; the Motif keeps the melody.
 - **The arp is the reference.** The live arpeggiator already sounded coherent; the melody now uses the same
   chord-tone offsets, and Electro's ostinato is an actual chord-tone arp.
 

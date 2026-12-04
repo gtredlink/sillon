@@ -149,6 +149,12 @@ spin K1 1
 wait 80
 expect sillage_form 1
 expect sillage_dir_sec 0
+tapkey b6
+wait 80
+expect sillage_auto_arp 0
+tapkey b6
+wait 80
+expect sillage_auto_arp 1
 press SEL
 spin K3 2
 wait 50

@@ -516,6 +516,8 @@ static int expect(const char *what, const char *val)
         got = sil.motif_var;
     else if (!strcmp(what, "sillage_dir_synth"))
         got = sil.dir_synth;
+    else if (!strcmp(what, "sillage_auto_arp"))
+        got = sil.auto_arp;
     else if (!strcmp(what, "sillage_scale"))
         got = sil.scale;
     else if (!strcmp(what, "sillage_prog"))
