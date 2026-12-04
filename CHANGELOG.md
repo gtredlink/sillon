@@ -1,5 +1,14 @@
 # Changelog
 
+## Sillage 1.8.12 (2026-12)
+
+- **One harmonic frame for Motif and Arpeggiator:** chords are now measured in semitones (root, third, fifth, seventh) and found back in the chosen scale, instead of assuming `degree + 2 / + 4` is a triad. Pentatonic, Hirajoshi and whole-tone Worlds stay consonant, and the live arp uses the same frame as the melody.
+- **Bass lock corrected:** the Motif, arpeggiator and drum tuning now use the drone's home pitch directly. The old code subtracted the harmonic offset, so the melody moved in the opposite direction to the bass on every chord change; now they share the same tonic and state the same chord root.
+- **Progression degrees mapped, not wrapped:** a `VI` in a five-note scale is mapped by pitch class instead of becoming `I`; the bass/drone root and the melody therefore change together.
+- **Melody by note ordinal, not absolute step:** a sparse Euclidean grid now hears the whole contour, the contour rotates each bar, the curated motif bank cycles with the form, and the phrase starts on the chord root/third/fifth (a union with the bass).
+- **Automatic phrase variation:** every 2 bars on the fast styles or 8 bars in Cinema most passing notes move by one scale degree; every fourth phrase opens the tail by two. Electro's ostinato follows the chord-tone arp directly. Ambient/Focus keep their slower, calmer variation.
+- **Scale changes remap the current chord** (`SEQ 1/5` scale/progression), so changing mode never leaves the drone and melody on different roots.
+
 ## Sillage 1.8.11 (2026-12)
 
 - **Evolve `GRAVITY` (`SEQ 5/5`, `K4`):** a musical memory for timed evolution. At `100` a `Reseed` becomes a core-preserving mutation, harmonic jumps stop and `Drift` only breathes the pulse; at `0` Evolve travels freely. `60` is the default. `SEL + K1` now holds the auto-journey, `SEL + K2` the mode, `SEL + K3` the harmony amount and `SEL + K4` the timbre amount.

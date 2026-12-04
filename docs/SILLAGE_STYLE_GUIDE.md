@@ -84,6 +84,24 @@ The director owns **time and macro-dynamics**, never the stored player values:
   stops harmonic jumps; low gravity lets the take travel;
 - the last eight automatic cores are remembered, so the machine cannot hand back a World you just heard.
 
+### Melodic development
+
+A loop repeats; a player develops. Sillage now does both, with rules:
+
+- **One harmonic frame.** A chord is root, third, fifth and seventh in semitones, found back in the scale.
+  `degree + 2 / + 4` is not a triad on a five-note scale, and pretending it is was the source of many
+  incoherences.
+- **Progression in real pitch.** A seven-note progression degree is mapped to the nearest degree of the
+  chosen scale by pitch class; `VI` does not collapse to `I` on a pentatonic World.
+- **Note ordinal, not metrical step.** A sparse Euclidean grid must still hear the whole contour, so the
+  motif advances by notes played. The contour rotates a little each bar.
+- **Phrase starts on the chord frame.** Root, then third, then fifth, then root at the cadence: the melody
+  states the same foundation as the bass/drone without repeating one note forever.
+- **Variation periods.** Two bars on the fast styles, eight in Cinema. Most passing notes move by one scale
+  degree; every fourth phrase opens the tail by two. Ambient/Focus stay calm.
+- **The arp is the reference.** The live arpeggiator already sounded coherent; the melody now uses the same
+  chord-tone offsets, and Electro's ostinato is an actual chord-tone arp.
+
 This is the anti-AI-slop rule: **one clear idea, stated, developed, contrasted, restated and left to breathe**.
 Randomness is only allowed inside the constraints.
 

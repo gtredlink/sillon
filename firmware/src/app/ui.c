@@ -1266,10 +1266,11 @@ static void sil_knob_turn(int i, int32_t e)
                 sil_glab("WORLD SEED", sb);
             } else {
                 sil.scale = (uint8_t)((sil.scale + d + SIL_NSCALES) % SIL_NSCALES);
+                sil_chord_refresh();
             }
         } else if (i == 2) {
             if (sel) sil.contour = (uint8_t)((sil.contour + d + SIL_NCONTOURS) % SIL_NCONTOURS);
-            else sil.prog = (uint8_t)((sil.prog + d + SIL_NPROGS) % SIL_NPROGS);
+            else { sil.prog = (uint8_t)((sil.prog + d + SIL_NPROGS) % SIL_NPROGS); sil_chord_refresh(); }
         } else if (i == 3) {
             if (sel) sil.mel_density = (uint8_t)sil_clamp_i((int)sil.mel_density + d5, 0, 100);
             else sil.mood = (uint8_t)sil_clamp_i((int)sil.mood + d5, 0, 100);

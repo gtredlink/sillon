@@ -258,6 +258,7 @@ void sil_mutate(int tr_idx);                /* mutate one track (-1 = all tracks
 void sil_anchor_restore(int tr_idx);        /* restore anchor on one track (-1 = all tracks) */
 void sil_anchor_save(int tr_idx);           /* save current pattern as anchor (-1 = all) */
 void sil_chord_set(int deg);                /* live chord override: 0..6 (I..VII), -1 = auto progression */
+void sil_chord_refresh(void);               /* remap the current chord after a scale change */
 int  sil_euclid_hit(int step, int len, int hits, int rot);
 int  sil_scale_note(int root_midi, int scale, int degree);
 float sil_drone_harm_semi(void);            /* smooth semitone offset for Drone Harmonic Lock */

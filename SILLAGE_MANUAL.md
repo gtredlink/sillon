@@ -1,4 +1,4 @@
-# SILLAGE v1.8.11 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLAGE v1.8.12 — Manuel complet d'utilisation (M-VAVE FM-1)
 
 > **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -161,6 +161,23 @@ construire et lâcher un drop. Le directeur n’applique que des offsets : tes r
 À la fin d’une phrase, il retire aussi un élément pendant une mesure — la batterie dans les styles rythmés, la
 mélodie en Ambient/Focus — pour que la forme respire au lieu de tourner sans fin. La dernière note résonne dans le
 vide : un silence, pas une coupure.
+
+### Comment la mélodie reste cohérente — et vivante
+Le Motif et l’Arpégiateur live partagent désormais un même **cadre harmonique** : un accord est mesuré en
+demi-tons (fondamentale, tierce, quinte, septième) puis retrouvé dans la gamme choisie, au lieu d’être compté
+comme « degré + 2 / + 4 ». Les gammes pentatoniques, Hirajoshi et par tons restent consonants. Les degrés de
+progression écrits en espace diatonique à sept notes sont remappés sur les gammes à cinq ou six notes : un `VI`
+ne devient plus `I` par accident. Le Motif, l’Arpégiateur et l’accordage des drums utilisent tous la hauteur
+de base du drone ; l’offset d’accord vit dans les voix du drone, donc la basse et la ligne avancent ensemble
+au lieu de partir en sens opposé.
+
+La mélodie est générée par **ordinal de note**, pas par pas absolu : une grille euclidienne sparse entend quand
+même tout le contour, et le contour tourne légèrement à chaque mesure. Chaque phrase commence sur une note de
+l’accord (fondamentale, tierce ou quinte, comme une union de basses), la banque de motifs curés tourne avec la
+forme, et toutes les deux mesures sur les styles rapides ou huit en Cinema une main déterministe change la
+plupart des notes de passage d’un degré de gamme. Toutes les quatre phrases, la queue s’ouvre de deux degrés.
+Le rythme, la tête et les notes d’accord restent en place. Ambient et Focus gardent leur variation plus lente
+et plus calme.
 
 ### SEQ 7/7 — User Seq
 Un séquenceur/éditeur de 32 pas pour ta propre mélodie. `K1` choisit `AUTO` (le Motif généré), `USER` (ta boucle) ou

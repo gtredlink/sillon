@@ -324,6 +324,90 @@ int sil_scale_note(int root_midi, int scale, int degree)
     return root_midi + oct * 12 + SIL_SC_INT[scale][degree];
 }
 
+/* The harmonic frame, in the scale the player chose.
+ * A chord is a root, a third, a fifth and a seventh measured in semitones, then found back in the
+ * scale. Doing it in semitones (not by "degree + 2 / + 4") is what keeps a pentatonic or Hirajoshi
+ * World consonant: in a five-note scale those degree steps are not a triad at all. */
+static int sil_offset_for_interval(int sc, int cd, int target)
+{
+    int n = SIL_SC_N[sc];
+    int c = ((cd % n) + n) % n;
+    int root = SIL_SC_INT[sc][c];
+    int best = 0, bestd = 99;
+    for (int o = 0; o < n; o++) {
+        int semi = SIL_SC_INT[sc][(c + o) % n] - root;
+        if (semi < 0) semi += 12;
+        int d = semi - target;
+        if (d < 0) d = -d;
+        if (d > 6) d = 12 - d;
+        if (d < bestd) { bestd = d; best = o; }
+    }
+    return best;
+}
+static void sil_chord_offsets(int sc, int cd, int out[4])
+{
+    int third = SIL_SC_INT[sc][2] - SIL_SC_INT[sc][0];
+    if (third < 0) third += 12;
+    int minor = (third == 3);
+    static const int8_t T_MIN[4] = {0, 3, 7, 10};
+    static const int8_t T_MAJ[4] = {0, 4, 7, 11};
+    const int8_t *tg = minor ? T_MIN : T_MAJ;
+    for (int k = 0; k < 4; k++)
+        out[k] = sil_offset_for_interval(sc, cd, tg[k]);
+}
+/* A progression degree is written in seven-note diatonic space (I..VII). On a five- or six-note
+ * scale, map its pitch class onto the nearest degree of the chosen scale instead of wrapping it
+ * modulo 5, which used to turn VI into I and made the bass change under the melody by surprise. */
+static int sil_map_prog_deg(int pd, int sc)
+{
+    int n = SIL_SC_N[sc];
+    if (n >= 7) return ((pd % 7) + 7) % 7;
+    int third = SIL_SC_INT[sc][2] - SIL_SC_INT[sc][0];
+    if (third < 0) third += 12;
+    static const int8_t AEOL[7] = {0, 2, 3, 5, 7, 8, 10};
+    static const int8_t ION[7]  = {0, 2, 4, 5, 7, 9, 11};
+    const int8_t *ref = (third == 3) ? AEOL : ION;
+    int target = ref[((pd % 7) + 7) % 7];
+    int best = 0, bestd = 99;
+    for (int d = 0; d < n; d++) {
+        int semi = SIL_SC_INT[sc][d];
+        int dist = semi - target;
+        if (dist < 0) dist = -dist;
+        if (dist > 6) dist = 12 - dist;
+        if (dist < bestd) { bestd = dist; best = d; }
+    }
+    return best;
+}
+
+/* The curated contours and motif banks are written in seven-note diatonic steps. On a five- or
+ * six-note scale, read them as pitch shape (a major/minor reference) and find the nearest degree
+ * of the real scale. A fifth stays a fifth instead of becoming a sixth or an octave leap. */
+static int sil_map_shape_deg(int off, int sc)
+{
+    int n = SIL_SC_N[sc];
+    if (n >= 7) return off;
+    int third = SIL_SC_INT[sc][2] - SIL_SC_INT[sc][0];
+    if (third < 0) third += 12;
+    static const int8_t AEOL[7] = {0, 2, 3, 5, 7, 8, 10};
+    static const int8_t ION[7]  = {0, 2, 4, 5, 7, 9, 11};
+    const int8_t *ref = (third == 3) ? AEOL : ION;
+    int oct = off / 7, rem = off % 7;
+    if (rem < 0) { rem += 7; oct--; }
+    int semi = oct * 12 + ref[rem];
+    int center = (off * n) / 7;
+    int best = center, bestd = 999;
+    for (int d = center - n; d <= center + n; d++) {
+        int idx = d, o = 0;
+        while (idx < 0) { idx += n; o--; }
+        while (idx >= n) { idx -= n; o++; }
+        int s = o * 12 + SIL_SC_INT[sc][idx];
+        int dist = s - semi;
+        if (dist < 0) dist = -dist;
+        if (dist < bestd) { bestd = dist; best = d; }
+    }
+    return best;
+}
+
 /* Smooth harmonic transposition for Drone Harmonic Lock (CPU1 writes sil_harm_next; CPU0 latches harm_semi_cur) */
 static float harm_semi_cur = 0.0f;
 static float sil_harm_next = 0.0f;
@@ -338,8 +422,18 @@ void sil_chord_set(int deg)
         sil.chord_ovr = -1;
     } else {
         sil.chord_ovr = (int8_t)(deg % 7);
-        sil.chord_deg = (uint8_t)sil.chord_ovr;
+        sil.chord_deg = (uint8_t)sil_map_prog_deg(sil.chord_ovr, sil.scale);
     }
+}
+void sil_chord_refresh(void)
+{
+    if (sil.chord_ovr >= 0) {
+        sil.chord_deg = (uint8_t)sil_map_prog_deg(sil.chord_ovr, sil.scale);
+        return;
+    }
+    int pcat = (sil.preset_id < SIL_NPRESETS) ? (sil.preset_id >> 3) : 0;
+    uint8_t cslot = (pcat == 2) ? (sil.chord_idx & 1u) : (sil.chord_idx & 3u);
+    sil.chord_deg = (uint8_t)sil_map_prog_deg(SIL_PROGS[sil.prog < SIL_NPROGS ? sil.prog : 0][cslot], sil.scale);
 }
 
 /* -------------------------------------------------------------------------
@@ -395,6 +489,7 @@ static float bar_phase = 0.0f;
 static float evo_acc_s = 0.0f;
 static float evo_drift_ph = 0.0f;
 static uint32_t bar_count = 0;
+static uint8_t motif_seq = 0;     /* notes played in the phrase, so a sparse Euclidean grid still hears the whole contour */
 static float last_root_midi = 48.0f;
 
 /* Lock-free live trigger ring buffer (UI -> Audio) */
@@ -670,7 +765,7 @@ void sil_sanitize(void)
     sil.arp_held = 0;
     sil.chord_ovr = -1;
     sil.chord_idx = 0;
-    sil.chord_deg = SIL_PROGS[sil.prog][0];
+    sil.chord_deg = (uint8_t)sil_map_prog_deg(SIL_PROGS[sil.prog][0], sil.scale);
     sil_busy = 0;
 }
 
@@ -893,6 +988,7 @@ void sil_dice(void)
     sil.contour = (uint8_t)((r >> 21) % SIL_NCONTOURS);
     bar_phase = 0.0f;
     bar_count = 0;
+    motif_seq = 0;
     sil_anchor_save(-1);
     sil_busy = 0;
 }
@@ -951,6 +1047,7 @@ void sil_preset(int idx)
     sil.chord_bars = p->cbars < 4 ? 4 : p->cbars;
     bar_phase = 0.0f;
     bar_count = 0;
+    motif_seq = 0;
     sil.harm_lock = 1;
     sil.lay_mute = 0;
     sil.mel_density = 50;
@@ -1011,7 +1108,7 @@ void sil_preset(int idx)
         sil.tr[i].step    = 0;
         sil.tr[i].seed    = sil_part_rng((uint8_t)i, 1);
     }
-    sil.chord_deg = SIL_PROGS[sil.prog][sil.chord_idx & 3u];
+    sil.chord_deg = (uint8_t)sil_map_prog_deg(SIL_PROGS[sil.prog][sil.chord_idx & 3u], sil.scale);
     sil_anchor_save(-1);
     sil_rng_s = sil_part_rng(SIL_RNG_EVOLVE, 0);      /* performance stream: deterministic after a seed */
     sil_director_reset();
@@ -1313,46 +1410,84 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
         },
     };
     const int cat = (sil.preset_id >> 3) < 7 ? (int)(sil.preset_id >> 3) : 0;
-    const int sc_n = SIL_SC_N[sil.scale < SIL_NSCALES ? sil.scale : 0];
+    const int sc = sil.scale < SIL_NSCALES ? (int)sil.scale : 0;
+    const int sc_n = SIL_SC_N[sc];
+    const int cd = (int)sil.chord_deg % sc_n;
     const int phrase = (int)(sil.chord_idx & 3u); /* 0:A, 1:A', 2:B (lift), 3:A_cadence */
-    const int mid = (int)((seed >> 4) & 3u);
-    const int slot = step & 7;
+    /* The form breathes in phrases: two bars on the fast styles, eight in Cinema/Ambient/Focus. */
+    uint32_t vperiod = (cat == 1 || cat == 3 || cat == 6) ? 8u : 2u;
+    uint32_t vblock = bar_count / vperiod;
+    int mid = (int)((seed >> 4) & 3u);
+    /* The four curated motifs of a genre are a bank, not one loop: cycle them every eight bars. */
+    if (cat != 3 && cat != 6 && bar_count >= 8)
+        mid = (mid + (int)(bar_count / 8u)) & 3;
+    const int slot = step & 7;           /* metrical slot: strong/weak beats, gravity, articulation */
+    if (step == 0 && (cat == 3 || cat == 6)) motif_seq = 0;
+    /* A sparse grid hears the whole shape, and the shape rotates a little each bar, so eight
+     * identical hits no longer spell the same two notes forever. Ambient/Focus keep their calm. */
+    int mel_step = motif_seq + ((cat == 3 || cat == 6) ? 0 : (int)(bar_count * 3u));
+    int mel_slot = mel_step & 7;
+    motif_seq++;
+    int ctoff[4];
     int off;
+    sil_chord_offsets(sc, cd, ctoff);
 
     switch (sil.contour) {
-    case 0: { /* Ostinato: hypnotic 4-step Zimmer / Berlin figure */
-        static const int8_t OST[4] = {0, 4, 2, 4};
-        off = OST[step & 3];
-        if (phrase == 2 && (step & 3) == 3) off = 5;
-        if (phrase == 3 && (step & 3) == 3) off = 0;
+    case 0: { /* Ostinato: hypnotic 4-step Zimmer / Berlin figure, four rotations.
+               * Electro is driven by its chord-tone arpeggio instead: the same engine the live ARP
+               * uses, so the line follows the harmony note for note rather than two fixed notes. */
+        if (cat == 4) {
+            int span = sil.arp_span < 1 ? 1 : sil.arp_span > 3 ? 3 : sil.arp_span;
+            int total = 4 * span;
+            int idx = mel_step % total;
+            if (vblock & 1u) idx = total - 1 - idx;
+            off = ctoff[idx & 3] + (idx / 4) * sc_n;
+        } else {
+            static const int8_t OST[4][4] = {
+                {0, 4, 2, 4}, {0, 2, 4, 2}, {0, 4, 5, 4}, {0, 3, 2, 4},
+            };
+            off = OST[vblock & 3u][mel_slot & 3];
+            if (phrase == 2 && (mel_slot & 3) == 3) off += 2;
+            if (phrase == 3 && (mel_slot & 3) == 3) off = 0;
+        }
         break;
     }
-    case 1: { /* Arpeggio: lush voice-led film-score broken chord */
-        static const int8_t ARP[8] = {0, 2, 4, 6, 4, 2, 1, 0};
-        off = ARP[slot];
-        if (phrase == 2 && slot == 3) off = 7;
+    case 1: { /* Arpeggio: lush voice-led film-score broken chord, four shapes */
+        static const int8_t ARP[4][8] = {
+            {0, 2, 4, 6, 4, 2, 1, 0},
+            {0, 4, 2, 6, 4, 2, 4, 0},
+            {0, 2, 4, 2, 1, 4, 6, 4},
+            {0, 4, 6, 4, 2, 4, 2, 0},
+        };
+        off = ARP[vblock & 3u][mel_slot];
+        if (phrase == 2 && mel_slot == 3) off += 2;
         break;
     }
-    case 2: { /* Pendulum: breathing minimalist wave (Richter / Ghibli) */
-        static const int8_t PND[8] = {0, 1, 2, 4, 3, 2, 1, 0};
-        off = PND[slot];
+    case 2: { /* Pendulum: breathing minimalist wave (Richter / Ghibli), four tides */
+        static const int8_t PND[4][8] = {
+            {0, 1, 2, 4, 3, 2, 1, 0},
+            {0, 2, 1, 4, 2, 3, 1, 0},
+            {0, 1, 4, 2, 3, 4, 2, 0},
+            {0, 2, 4, 3, 2, 1, 2, 0},
+        };
+        off = PND[vblock & 3u][mel_slot];
         if (phrase == 2) off += 2;
         break;
     }
     case 3: { /* Drift: full 8-step genre-curated motif (A - A' - B - A_cadence) */
-        off = MOTIFS_CAT[cat][mid][slot];
-        if (phrase == 1 && slot == 7) off += 1;
+        off = MOTIFS_CAT[cat][mid][mel_slot];
+        if (phrase == 1 && mel_slot == 7) off += 1;
         else if (phrase == 2) off += 2;
-        else if (phrase == 3 && slot >= 6) off = (slot == 6) ? (sil.prog == 5 ? -1 : 2) : 0;
+        else if (phrase == 3 && mel_slot >= 6) off = (mel_slot == 6) ? (sil.prog == 5 ? -1 : 2) : 0;
         break;
     }
     case 4: { /* Call-Response: genre motif Call (0..3) -> calm stepwise Answer (4..7) */
-        if (slot < 4) {
-            off = MOTIFS_CAT[cat][mid][slot];
+        if (mel_slot < 4) {
+            off = MOTIFS_CAT[cat][mid][mel_slot];
             if (phrase == 2) off += 2;
         } else {
             static const int8_t ANS[4] = {3, 2, 1, 0};
-            off = (phrase == 3) ? ANS[slot - 4] : MOTIFS_CAT[cat][mid][slot];
+            off = (phrase == 3) ? ANS[mel_slot - 4] : MOTIFS_CAT[cat][mid][mel_slot];
         }
         break;
     }
@@ -1363,58 +1498,74 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
         int idx;
         switch (sil.arp_mode) {
         case SIL_ARP_DN:
-            idx = (total - 1) - (step % total);
+            idx = (total - 1) - (mel_step % total);
             break;
         case SIL_ARP_RANDOM: {
-            uint32_t hr = (uint32_t)(step * 2654435761u) ^ seed;
+            uint32_t hr = (uint32_t)(mel_step * 2654435761u) ^ seed;
             hr ^= hr >> 15;
             hr *= 2246822519u;
             idx = (int)(hr % (uint32_t)total);
             break;
         }
         case SIL_ARP_CONVERGE: {
-            int p = step % total;
+            int p = mel_step % total;
             idx = (p & 1) ? (total - 1 - (p >> 1)) : (p >> 1);
             break;
         }
         case SIL_ARP_DIVERGE: {
-            int r = total - 1 - (step % total);
+            int r = total - 1 - (mel_step % total);
             idx = (r & 1) ? (total - 1 - (r >> 1)) : (r >> 1);
             break;
         }
         case SIL_ARP_CNVDIV: {
-            int cyc = total * 2, q = step % cyc;
+            int cyc = total * 2, q = mel_step % cyc;
             int p = q < total ? q : (cyc - 1 - q);
             idx = (p & 1) ? (total - 1 - (p >> 1)) : (p >> 1);
             break;
         }
         case SIL_ARP_THUMB: {
-            int cyc = total > 1 ? (total - 1) * 2 : 1, p = step % cyc;
+            int cyc = total > 1 ? (total - 1) * 2 : 1, p = mel_step % cyc;
             idx = (p & 1) ? (1 + (p >> 1)) : 0;
             break;
         }
         case SIL_ARP_PEND: {
-            int cyc = total > 1 ? (2 * total - 2) : 1, p = step % cyc;
+            int cyc = total > 1 ? (2 * total - 2) : 1, p = mel_step % cyc;
             idx = p < total ? p : (cyc - p);
             break;
         }
         default: /* Up, Chord, Off: rising chord tones */
-            idx = step % total;
+            idx = mel_step % total;
             break;
         }
-        static const int8_t CT[4] = {0, 2, 4, 6};
-        off = CT[idx & 3] + (idx / 4) * sc_n;
+        off = ctoff[idx & 3] + (idx / 4) * sc_n;
         if (phrase == 2) off += 2;
-        else if (phrase == 3 && slot >= 6) off = (slot == 6) ? 2 : 0;
+        else if (phrase == 3 && mel_slot >= 6) off = (mel_slot == 6) ? 2 : 0;
         break;
     }
-    default: { /* Fifths: heroic John Williams / Hans Zimmer open-fifths theme */
-        static const int8_t F5[8] = {0, 4, 5, 4, 2, 4, 7, 4};
-        off = F5[slot];
-        if (phrase == 1 && slot == 6) off = 5;
-        else if (phrase == 3 && slot >= 6) off = (slot == 6) ? 2 : 0;
+    default: { /* Fifths: heroic John Williams / Hans Zimmer open-fifths theme, four calls */
+        static const int8_t F5[4][8] = {
+            {0, 4, 5, 4, 2, 4, 7, 4},
+            {0, 5, 4, 2, 4, 7, 4, 2},
+            {0, 4, 7, 4, 5, 4, 2, 4},
+            {0, 2, 4, 5, 4, 7, 4, 0},
+        };
+        off = F5[vblock & 3u][mel_slot];
+        if (phrase == 1 && mel_slot == 6) off += 1;
+        else if (phrase == 3 && mel_slot >= 6) off = (mel_slot == 6) ? 2 : 0;
         break;
     }
+    }
+
+    /* Read the shape in the real scale (a fifth stays a fifth on a pentatonic World). */
+    if (sil.contour != 6)
+        off = sil_map_shape_deg(off, sc);
+
+    /* Union with the bass: outside Ambient/Focus the phrase starts on the chord frame, the same
+     * foundation the drone's Harmonic Lock is holding. A starts on the root, A' on the third,
+     * B on the fifth, the cadence returns to the root: same harmony, not the same note forever. */
+    if (step == 0 && cat != 3 && cat != 6) {
+        int pick = (phrase == 1) ? ctoff[1] : (phrase == 2 ? ctoff[2] : ctoff[0]);
+        off = cd + pick;
     }
 
     /* Musical step-level ornament when mutated (1 non-structural slot shifts +-1 degree) */
@@ -1424,21 +1575,35 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
             off += ((seed >> 15) & 1u) ? 1 : -1;
     }
 
-    /* Stepwise Melodic Continuity on dense lines (hits >= 6 or MEL·D >= 65):
-     * strong beats (slot 0, 4) keep iconic leaps, while fast connecting notes walk smoothly
-     * by <= 2 scale degrees so dense melodies stay whistleable and never turn to "bouillie"! */
+    /* Stepwise melodic continuity. Strong beats keep the motif's leaps; fast connecting notes
+     * walk by at most two degrees, on every style, so a quick line stays singable. */
     {
         static int8_t last_mdeg = 0;
         if (step == 0) {
             last_mdeg = (int8_t)off;
         } else {
             int dense = (sil.tr[0].hits >= 6 || sil.mel_density >= 65);
-            if (dense && slot != 0 && slot != 4) {
-                int diff = off - (int)last_mdeg;
-                if (diff > 3) off = (int)last_mdeg + 2;
-                else if (diff < -3) off = (int)last_mdeg - 2;
-            }
+            int lim = (slot == 0 || slot == 4) ? 5 : (dense ? 2 : 3);
+            int diff = off - (int)last_mdeg;
+            if (diff > lim) off = (int)last_mdeg + lim;
+            else if (diff < -lim) off = (int)last_mdeg - lim;
             last_mdeg = (int8_t)off;
+        }
+    }
+
+    /* Live phrase variation. The first phrase states the theme; then every two bars (eight in
+     * Cinema) a deterministic hand changes most of the passing notes by one degree, and every
+     * fourth phrase opens the tail by two. The rhythm, the head and the chord tones stay put, so
+     * it develops instead of looping: the difference between a sequence and a player. */
+    if (cat != 3 && cat != 6) {
+        uint32_t block = vblock;
+        if (block > 0) {
+            uint32_t h = sil_hash32(seed ^ (block * 0x9E3779B9u) ^
+                                    ((uint32_t)step * 0x85EBCA6Bu) ^ 0x51ED270Bu);
+            if (step != 0 && (h & 7u) < 5u)
+                off += (int)((h >> 8) % 3u) - 1;
+            if ((block & 3u) == 3u && slot >= 5 && ((h >> 12) & 1u))
+                off += ((h >> 13) & 1u) ? 2 : -2;
         }
     }
 
@@ -1483,26 +1648,36 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
     *vel_io = fm_clampf(*vel_io * vm, 0.24f, 1.0f);
     *gate_io = fm_clampf(gm, 0.35f, 2.0f);
 
-    /* Common-Tone Harmonic Gravity (Hans Zimmer / Joe Hisaishi / John Williams secret!):
-     * Keep the melody anchored in the home key so it stays 100% recognizable as chords shift underneath;
-     * on strong structural beats (slot 0, 4, and Bar-4 cadence), gently pull by at most +-1 scale degree
-     * onto the nearest active chord tone (root, 3rd, or 5th) — zero jarring block transpositions! */
+    /* Common-tone harmonic gravity, now measured in real pitch classes (root, third, fifth,
+     * seventh) instead of "degree + 2 / + 4". The structural beats lean to a chord tone; the
+     * move is always at most one degree, so the line keeps its own shape. */
     int deg = off;
-    int cd = (int)sil.chord_deg % sc_n;
-    if (slot == 0 || slot == 4 || (phrase == 3 && slot == 7)) {
-        int ctones[3] = { cd, (cd + 2) % sc_n, (cd + 4) % sc_n };
-        int dmod = ((deg % sc_n) + sc_n) % sc_n;
-        int is_ct = (dmod == ctones[0] || dmod == ctones[1] || dmod == ctones[2]);
-        if (!is_ct) {
-            int up = (dmod + 1) % sc_n;
-            int dn = (dmod + sc_n - 1) % sc_n;
-            if (up == ctones[0] || up == ctones[1] || up == ctones[2]) deg += 1;
-            else if (dn == ctones[0] || dn == ctones[1] || dn == ctones[2]) deg -= 1;
+    {
+        int ctpc[4];
+        for (int k = 0; k < 4; k++)
+            ctpc[k] = SIL_SC_INT[sc][(cd + ctoff[k]) % sc_n];
+        int snap = (slot == 0 || slot == 4 || (phrase == 3 && slot == 7));
+        if (snap) {
+            int dmod = ((deg % sc_n) + sc_n) % sc_n;
+            int pc = SIL_SC_INT[sc][dmod];
+            int is_ct = 0;
+            for (int k = 0; k < 4; k++)
+                if (pc == ctpc[k]) { is_ct = 1; break; }
+            if (!is_ct) {
+                int up = (dmod + 1) % sc_n;
+                int dn = (dmod + sc_n - 1) % sc_n;
+                int pu = SIL_SC_INT[sc][up], pd = SIL_SC_INT[sc][dn];
+                for (int k = 0; k < 4; k++)
+                    if (pu == ctpc[k]) { deg += 1; is_ct = 1; break; }
+                if (!is_ct)
+                    for (int k = 0; k < 4; k++)
+                        if (pd == ctpc[k]) { deg -= 1; break; }
+            }
         }
     }
-    /* Pure deterministic singing register clamp */
-    if (deg < -sc_n) deg += sc_n;
-    if (deg > sc_n + 2) deg -= sc_n;
+    /* Pure deterministic singing register: stay inside an octave around the bass root. */
+    while (deg < -sc_n) deg += sc_n;
+    while (deg > sc_n + 2) deg -= sc_n;
     return deg;
 }
 
@@ -1511,16 +1686,13 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
  * ------------------------------------------------------------------------- */
 static void arp_fire(int idx, int first)
 {
-    static const int8_t CT[4] = {0, 2, 4, 6};
-    static const int8_t VOI[SIL_NVOICINGS][4] = {
-        {0, 4, 2, 6},   /* Open: root + fifth, then third + seventh */
-        {0, 2, 4, 2},   /* Triad: root + third, then fifth + third */
-        {0, 2, 4, 6},   /* Seventh: root + third, then fifth + seventh */
-        {0, 1, 4, 1},   /* Sus2: root + second, then fifth + second */
-        {0, 7, 4, 11},  /* Octaves: root + octave, then third + octave */
-    };
     if (sil.lay_mute & (1u << SIL_LAY_SYNTH))
         return;
+    const int sc = sil.scale < SIL_NSCALES ? (int)sil.scale : 0;
+    const int sc_n = SIL_SC_N[sc];
+    const int cd = (int)sil.chord_deg % sc_n;
+    int ctoff[4];
+    sil_chord_offsets(sc, cd, ctoff);
     const int span = arp_span_lock < 1 ? 1 : arp_span_lock > 3 ? 3 : arp_span_lock;
     const int total = 4 * span;
     float acc = 1.0f + (first ? (float)sil.arp_accent * 0.0035f : 0.0f);
@@ -1531,15 +1703,33 @@ static void arp_fire(int idx, int first)
     if (sil.arp_mode == SIL_ARP_CHORD) {
         const int v = sil.arp_voicing < SIL_NVOICINGS ? (int)sil.arp_voicing : 1;
         const int pair = (idx & 1) * 2;
-        int d1 = arp_base_lock + VOI[v][pair];
-        int d2 = arp_base_lock + VOI[v][pair + 1];
+        int d1, d2;
+        if (v == 0) {                 /* Open: root + fifth, then third + seventh */
+            d1 = pair ? ctoff[1] : ctoff[0];
+            d2 = pair ? ctoff[3] : ctoff[2];
+        } else if (v == 1) {          /* Triad: root + third, then fifth + third */
+            d1 = pair ? ctoff[2] : ctoff[0];
+            d2 = ctoff[1];
+        } else if (v == 2) {          /* Seventh: root + third, then fifth + seventh */
+            d1 = pair ? ctoff[2] : ctoff[0];
+            d2 = pair ? ctoff[3] : ctoff[1];
+        } else if (v == 3) {          /* Sus2: root + second, then fifth + second */
+            int sus = sil_offset_for_interval(sc, cd, 2);
+            d1 = pair ? ctoff[2] : ctoff[0];
+            d2 = sus;
+        } else {                      /* Octaves: root + octave, then third + octave */
+            d1 = pair ? ctoff[2] : ctoff[0];
+            d2 = pair ? ctoff[1] + sc_n : ctoff[0] + sc_n;
+        }
+        d1 += arp_base_lock;
+        d2 += arp_base_lock;
         start_motif_note(sil_scale_note(arp_root_lock, sil.scale, d1), fm_minf(0.86f * acc, 1.0f));
         next_dec_mul = gate;
         start_motif_note(sil_scale_note(arp_root_lock, sil.scale, d2), fm_minf(0.70f * acc, 1.0f));
         next_dec_mul = 1.0f;
     } else {
         int oct = idx / 4;
-        int deg = arp_base_lock + CT[idx & 3] + oct * arp_sc_lock;
+        int deg = arp_base_lock + ctoff[idx & 3] + oct * arp_sc_lock;
         float vel = (idx == 0 ? 0.88f : 0.72f) * acc;
         start_motif_note(sil_scale_note(arp_root_lock, sil.scale, deg), fm_minf(vel, 1.0f));
         next_dec_mul = 1.0f;
@@ -1706,7 +1896,7 @@ static void sil_seq_advance(uint32_t k, float root_midi)
             sil.chord_idx = (uint8_t)((sil.chord_idx + 1u) & 3u);
             /* Games OST: keep a clean 2-chord harmonic foundation (Tonic <-> Partner) so catchy leads stay crystal-clear! */
             uint8_t cslot = (pcat == 2) ? (sil.chord_idx & 1u) : sil.chord_idx;
-            sil.chord_deg = SIL_PROGS[sil.prog < SIL_NPROGS ? sil.prog : 0][cslot];
+            sil.chord_deg = (uint8_t)sil_map_prog_deg(SIL_PROGS[sil.prog < SIL_NPROGS ? sil.prog : 0][cslot], sil.scale);
             if (sil.tr[0].len == 8 || sil.tr[0].len == 12 || sil.tr[0].len == 16) {
                 sil.tr[0].step = 0;
                 tr_phase[0] = 0.0f;
@@ -2409,7 +2599,10 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
 
 void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint32_t k, float drone1_midi)
 {
-    float rm = drone1_midi - sil_harm_next;
+    /* drone1_midi is the drone's home pitch; Harmonic Lock adds the chord offset inside the drone
+     * voices, not here. The melody, arp and drum tuning stay on the home tonic and follow the chord
+     * through chord_deg, so bass and line move together instead of in opposite directions. */
+    float rm = drone1_midi;
     while (rm < 36.0f) rm += 12.0f;
     while (rm > 60.0f) rm -= 12.0f;
     last_root_midi = rm;

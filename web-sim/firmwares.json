@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.11",
+      "version": "1.8.12",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.11 — Evolve GRAVITY keeps mutations near the core, an eight-take seed memory prevents repeating a World, and the Director leaves a one-bar breath at phrase ends. Long-form Director (SEQ 6/6), User Seq (SEQ 7/7), one-million seeds and independent per-part streams included.",
+      "about": "Sillage v1.8.12 — one harmonic frame for Motif and Arp (semitone chord tones found back in the scale), progression degrees mapped by pitch class, phrase variation every 2/4/8 bars, a bass union on chord roots, plus the 1.8.11 Evolve GRAVITY, seed memory and Director breath.",
       "package": "./sillage-current.fwsc"
     }
   ]
