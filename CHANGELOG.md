@@ -1,12 +1,15 @@
 # Changelog
 
-## Sillage 1.8.18 (2026-12)
+## Sillage 1.8.19 (2026-12)
 
 - **ChoralRoot-Inspired Chord-Locked Bass & Arpeggiator Melodic Engine (`sillage.c`):**
   - **Dedicated Chord-Locked Bass Voice:** Added a tight, warm analog/sub bass voice (`bvoice`, ~36 B RAM) locked sample-accurately to the active chord root (`C2..E3`, `P_TUNE`-calibrated) with genre-authentic rhythmic patterns (Electro/Games driving root + octave pickups, Lo-Fi/World warm pocket syncopation, Cinema sustained contrabass pedal; silent on Ambient/Focus so Drones own the low end).
   - **Arpeggiator-Driven Consonant Melodies + Active-Note Gate:** On all rhythmic/melodic Worlds (Lo-Fi, Cinema, Games, Electro, World), the Motif now traverses the active chord's exact consonant voicing using genre-tailored arpeggiator algorithms (`Up, Down, Pendulum, Converge, Diverge, Conv→Div, Thumb`), gated by the deterministic Euclidean/active-% mask (`HITS`/`MEL·D`/`PROB`) and anchored to the Bass on Beat 1 — eliminating harmonic clashes and voice-stealing. Ambient & Focus keep their serene contemplative contour engine.
-- **Game Cyber / Electronic Drums Tightened (`sillage.c`):** Games and Electro no longer apply random ghost notes, ratchets or dropped steps to kick/snare/hat; the groove is deterministic, and Game Cyber uses a clean 808 pattern.
 - **Ergonomic `HOME 3/3 › Director` Screen (`look.c`):** Redesigned the Director layout with a clean top Hero card (Form badge, active Section, `> NEXT`, `BAR X/Y` & progress bar), live `AUTO ARP ON/OFF` and `VARIATION %` status pills, and 2×2 bipolar center-zero bias meters (`-50..+50`) with zero text overlap.
+
+## Sillage 1.8.18 (2026-12)
+
+- **Game Cyber / Electronic Drums Tightened (`sillage.c`):** Games and Electro no longer apply random ghost notes, ratchets or dropped steps to kick/snare/hat; the groove is deterministic, and Game Cyber uses a clean 808 pattern.
 
 ## Sillage 1.8.17 (2026-12)
 
