@@ -8,7 +8,7 @@
 
 ## Highlights (v1.4)
 
-- **Crystal-Clear 8-Button Hierarchy (Zero Duplicates):** `HOME` (Sillage Cockpit + Drones Mix/Pitch) · `ENV` (5 Drone pages incl. Pulse) · `EDIT` (Synth Voices / Analog 3 / Independent Analog 3 Osc) · `ARP` (100% Synth Arp & Chord) · `SEQ` (Harmony / Euclid `ALL` / Groove `ALL` / Perc Kits / Evolve 30s) · `LFO` · `FX` · `GLO` (Mixer / Sillage Cfg / Tuning·Audio / MIDI Clock Sync).
+- **Crystal-Clear 8-Button Hierarchy (1 Engine = 1 Button, Zero Duplicates):** `HOME` (Sillage Cockpit) · `ENV` (All 7 Drone pages: Mix/Pitch/Wave/Sub/Life/Noise/Pulse) · `EDIT` (Synth Voices / Analog 3 / Independent Analog 3 Osc) · `ARP` (100% Synth Arp & Chord) · `SEQ` (Harmony / Euclid `ALL` / Groove `ALL` / Perc Kits / Evolve 30s) · `LFO` · `FX` · `GLO` (Mixer / Sillage Cfg / Tuning·Audio / MIDI Clock Sync).
 - **Harmonic Brain & Smart Live Takeover:** 8 musical scales, 7 chord progressions, live `I–VII` chord steering, `HARM LOCK`, and automatic **Live Synth Takeover** (playing any white key or latching the Arpeggiator seamlessly yields the auto-melody to your hands while Drones & Drums keep playing).
 - **56 Generative Worlds (7 Categories × 8):** `LO-FI`, `CINEMA`, `GAMES`, `AMBIENT`, `ELECTRO`, `WORLD`, and `FOCUS` — each selection rolls a fresh musical seed within the theme's DNA and automatically adapts Drones & FX to match the style.
 - **Analog 3 (Independent 3-Oscillator Ladder Synth) + 12 Melodic Voices:** Independent Wave, Octave (`-2..+2`), Fine Tune, and Mix for `OSC 1 / OSC 2 / OSC 3`, 24 dB Ladder resonance, Drive, Glide, 8 instant patches, plus 12 additional melodic voices.

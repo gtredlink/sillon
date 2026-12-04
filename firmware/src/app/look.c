@@ -379,7 +379,7 @@ static void lk_bar(void)
         }
         if (peek)
             x += 6 + text_w(&LK_F_SEL, "PEEK") + 6;
-        else if (half[0] && drop < 2)
+        else if (half[0] && drop < 10)
             x += 4 + text_w(&LK_F_HALF, half);
         if (sw && !peek)                     /* the Swell's state in full until "changed" has gone (its tempo
                                               * on a clock says more on its page; the clock recipe's screens) */
@@ -404,7 +404,7 @@ static void lk_bar(void)
         if (rx >= x + LK_GAP(rx))
             break;
     }
-    show_half = drop < 2;
+    show_half = drop < 10;
     sw_full = drop < 4;
     show_chg = drop < 3;
     show_name = drop < 5;

@@ -171,7 +171,7 @@ static const char *sel_job_name(int p)
 /* the page buttons: each shows its first page, pressed again the next */
 static const struct {
     uint8_t btn, first, n;
-} PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 3}, {B_ENV, V_OSC, 5}, {B_EDIT, V_SIL_MOTIF, 3}, {B_LFO, V_LFO, 3},
+} PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 1}, {B_ENV, V_PLAY, 7}, {B_EDIT, V_SIL_MOTIF, 3}, {B_LFO, V_LFO, 3},
                 {B_SEQ, V_SIL_GEN, 5}, {B_GLO, V_SIL_MIXER, 4}, {B_FX, V_FX, 3},
                 {B_ARP, V_SIL_ARP, 1}};
 #define NPAGE_BTN (sizeof PAGE_BTN / sizeof PAGE_BTN[0])
@@ -180,13 +180,11 @@ static const struct {
  * no page's number moved) */
 static int pg_view(int i, int k)
 {
-    if (PAGE_BTN[i].btn == B_HOME) {
-        static const uint8_t HOME_PG[3] = {V_SIL_HOME, V_PLAY, V_PLAY2};
-        return HOME_PG[k < 3 ? k : 0];
-    }
+    if (PAGE_BTN[i].btn == B_HOME)
+        return V_SIL_HOME;
     if (PAGE_BTN[i].btn == B_ENV) {
-        static const uint8_t DRONE_PG[5] = {V_OSC, V_SOURCE, V_LIFE, V_TONE, V_PULSE};
-        return DRONE_PG[k < 5 ? k : 0];
+        static const uint8_t DRONE_PG[7] = {V_PLAY, V_PLAY2, V_OSC, V_SOURCE, V_LIFE, V_TONE, V_PULSE};
+        return DRONE_PG[k < 7 ? k : 0];
     }
     if (PAGE_BTN[i].btn == B_EDIT) {
         static const uint8_t OSC_PG[3] = {V_SIL_MOTIF, V_SIL_A3, V_SIL_A3_OSC};
