@@ -3307,6 +3307,36 @@ static __attribute__((noinline)) void lk_pic_sil_cfg(void)
         text_c(120, 105, &FONT_U2, "GLO: Mixer/Cfg/Audio/MIDI · SAVE", LK_LABEL);
 }
 
+static __attribute__((noinline)) void lk_pic_sil_a3_osc(void)
+{
+    /* EDIT 3 > Analog 3 Osc: Independent OSC 1 / OSC 2 / OSC 3 editor (Minimoog / fmmini1 style) */
+    static const char *const ONM[3] = {"OSC 1", "OSC 2", "OSC 3"};
+    static const char *const FT[5]  = {"32'", "16'", "8'", "4'", "2'"};
+    const int sel_o = sil.a3_sel <= 2 ? (int)sil.a3_sel : 0;
+    text_c(120, 4, &FONT_U2, "ANALOG 3 · INDEPENDENT OSCS", LK_DRONE[0]);
+
+    for (int o = 0; o < 3; o++) {
+        int x = 8 + o * 76;
+        int is_s = (o == sel_o);
+        cv_round(x, 22, 72, 76, 5, is_s ? LK_GOLD : LK_BAND);
+        cv_round(x + 1, 23, 70, 74, 4, LK_BAND);
+        text_c(x + 36, 26, &FONT_U2, ONM[o], is_s ? LK_GOLD : LK_LABEL);
+        text_c(x + 36, 43, &FONT_U2, SIL_A3W_NAME[sil.a3_wave[o] <= 4 ? sil.a3_wave[o] : 0], LK_WHITE);
+        {
+            int oi = sil.a3_oct[o] + 2;
+            if (oi < 0) oi = 0;
+            if (oi > 4) oi = 4;
+            text_c(x + 36, 60, &FONT_U2, FT[oi], is_s ? LK_DRONE[0] : LK_DRONE[1]);
+        }
+        /* Level bar inside oscillator card */
+        int lw = (int)sil.a3_lvl[o] * 56 / 100;
+        cv_round(x + 8, 82, 56, 7, 3, LK_RULE);
+        if (lw > 2) cv_round(x + 8, 82, lw, 7, 3, is_s ? LK_GOLD : LK_DRONE[0]);
+    }
+    if (sil.show_manual)
+        text_c(120, 105, &FONT_U2, "TOP1-3:Osc 4-8:Wave · BOT:Play", LK_LABEL);
+}
+
 static __attribute__((noinline)) void lk_pic_sil_help(void)
 {
     const char *l1 = "TOP: Switches Drones (Part/Sub/Filt)";
@@ -3323,6 +3353,11 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         l2 = "BOT: Clavier Synthe (+ Arp/Chord)";
         l3 = "ENC: Octave / 13 Voix / 56 Mondes";
         l4 = "EDIT x2: Analog 3 (3 Osc Ladder)";
+    } else if (ui.view == V_SIL_A3_OSC) {
+        l1 = "TOP: 1-3 Osc1-3  4-8 Wave  9:Arp 10:Latch";
+        l2 = "BOT: Clavier Analog 3 (+ Arp/Chord)";
+        l3 = "K1:Wave K2:Oct(-2..+2) K3:Tune K4:Mix";
+        l4 = "+SEL: Cutoff (K3) & Reso (K4) Ladder";
     } else if (ui.view == V_SIL_A3) {
         l1 = "TOP: 1-8 Patchs Analog 3  9:Arp 10:Latch";
         l2 = "BOT: Clavier Analog 3 (+ Arp/Chord)";
@@ -3439,6 +3474,18 @@ static __attribute__((noinline)) void lk_values_sil(void)
             lbl[3] = "ENRGY"; sil_fmt_int(val[3], sil.mood); frac[3] = (float)sil.mood * 0.01f;
         }
         gcol[0] = 0; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
+    } else if (ui.view == V_SIL_A3_OSC) {
+        int o = sil.a3_sel <= 2 ? (int)sil.a3_sel : 0;
+        lbl[0] = "WAVE"; scopy(val[0], SIL_A3W_NAME[sil.a3_wave[o] <= 4 ? sil.a3_wave[o] : 0]); frac[0] = (float)sil.a3_wave[o] * 0.25f;
+        lbl[1] = "OCT";  sil_fmt_int(val[1], sil.a3_oct[o]); frac[1] = (float)(sil.a3_oct[o] + 2) * 0.25f;
+        if (held) {
+            lbl[2] = "+CUT"; sil_fmt_int(val[2], sil.a3_cut); frac[2] = (float)sil.a3_cut * 0.01f;
+            lbl[3] = "+RES"; sil_fmt_int(val[3], sil.a3_reso); frac[3] = (float)sil.a3_reso * 0.01f;
+        } else {
+            lbl[2] = "TUNE"; sil_fmt_int(val[2], sil.a3_det[o]); frac[2] = (float)(sil.a3_det[o] + 50) * 0.01f;
+            lbl[3] = "MIX";  sil_fmt_int(val[3], sil.a3_lvl[o]); frac[3] = (float)sil.a3_lvl[o] * 0.01f;
+        }
+        gcol[0] = gcol[1] = gcol[2] = gcol[3] = 0;
     } else if (ui.view == V_SIL_A3) {
         lbl[0] = "OSC 2"; sil_fmt_int(val[0], sil.a3_detune); frac[0] = (float)sil.a3_detune * 0.01f;
         lbl[1] = "SUB 3"; sil_fmt_int(val[1], sil.a3_sub); frac[1] = (float)sil.a3_sub * 0.01f;
@@ -3576,6 +3623,7 @@ static void lk_pic(void)
     case V_SIL_MIXER: lk_pic_sil_mixer(); break;
     case V_SIL_GROOVE: lk_pic_sil_groove(); break;
     case V_SIL_CFG: lk_pic_sil_cfg(); break;
+    case V_SIL_A3_OSC: lk_pic_sil_a3_osc(); break;
     default: lk_pic_drones2(); break;
     }
     if (ui.view == V_FX2 && !msg) {            /* Details' second jobs, on the rule above Time and Type: the delay's

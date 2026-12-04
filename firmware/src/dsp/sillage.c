@@ -205,6 +205,7 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
 };
 const char *const SIL_ARP_NAME[SIL_NARPMODES] = {"Off", "Arp Up", "Arp Dn", "Pendul", "Chord"};
 const char *const SIL_EVO_NAME[SIL_NEVOTIMERS] = {"Off", "10s", "30s", "1 min", "2 min", "5 min", "10 min"};
+const char *const SIL_A3W_NAME[5] = {"Saw", "Tri", "Square", "Pulse", "Sine"};
 static const uint16_t SIL_EVO_SEC[SIL_NEVOTIMERS] = {0, 10, 30, 60, 120, 300, 600};
 
 /* Scale tables in Flash (intervals in semitones, count per scale) */
@@ -553,6 +554,13 @@ void sil_sanitize(void)
         sil.tr[i].step = 0;
     }
     if (sil.swing > 50) sil.swing = 0;
+    if (sil.a3_sel > 2) sil.a3_sel = 0;
+    for (int o = 0; o < 3; o++) {
+        if (sil.a3_wave[o] > 4) sil.a3_wave[o] = 0;
+        if (sil.a3_oct[o] < -2 || sil.a3_oct[o] > 2) sil.a3_oct[o] = (o == 2 ? -1 : 0);
+        if (sil.a3_det[o] < -50 || sil.a3_det[o] > 50) sil.a3_det[o] = 0;
+        if (sil.a3_lvl[o] > 100) sil.a3_lvl[o] = 80;
+    }
     sil.run = 0;      /* always boot silent until PLAY */
     sil.arp_held = 0;
     sil.chord_ovr = -1;
@@ -793,6 +801,11 @@ void sil_init(void)
     sil.a3_reso = 35;
     sil.a3_drive = 42;
     sil.a3_glide = 24;
+    sil.a3_sel = 0;
+    sil.a3_wave[0] = 0; sil.a3_wave[1] = 0; sil.a3_wave[2] = 2; /* Saw, Saw, Square Sub */
+    sil.a3_oct[0]  = 0; sil.a3_oct[1]  = 0; sil.a3_oct[2]  = -1;
+    sil.a3_det[0]  = 0; sil.a3_det[1]  = 9; sil.a3_det[2]  = -4;
+    sil.a3_lvl[0]  = 90; sil.a3_lvl[1] = 80; sil.a3_lvl[2] = 60;
     sil.arp_mode = SIL_ARP_OFF;
     sil.arp_div = 1;  /* 1/8 */
     sil.arp_span = 2; /* 2 octaves */
@@ -1128,9 +1141,21 @@ typedef struct {
     float m_lvl, p_lvl, m_send, p_send, m_dry, p_dry;
     float m_dec_c, m_fdec_c, m_tone_f, p_tone_f;
     float k_dec, k_dec_long, k_pdec, s_dec, h_dec, h_dec_long, tp_dec;
-    float a3_gc, a3_drv, a3_r2, a3_subm;
+    float a3_gc, a3_drv, a3_r[3], a3_m[3];
+    uint8_t a3_w[3];
     float mv_fcoef[SIL_MV], mv_q[SIL_MV];
 } sil_blk_p_t;
+
+static inline float sil_osc_wave(float ph, uint8_t w)
+{
+    switch (w) {
+    case 1: return 4.0f * fm_fabsf(ph - 0.5f) - 1.0f;
+    case 2: return ph < 0.5f ? 0.85f : -0.85f;
+    case 3: return ph < 0.25f ? 0.85f : -0.85f;
+    case 4: return sil_sin1(ph);
+    default: return 2.0f * ph - 1.0f;
+    }
+}
 
 /* Hot per-sample DSP loop in SRAM (DR_RAM_CODE): zero Flash XIP contention with CPU1 during drone transitions! */
 static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint32_t k, const sil_blk_p_t *bp)
@@ -1157,20 +1182,24 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
                 else if (v->voice == SIL_V_LEAD || v->voice == SIL_V_BOWED) f *= (1.0f + 0.0035f * wob);
 
                 float dp = f * (1.0f / DR_SR);
-                v->ph1 += dp;
-                if (v->ph1 >= 1.0f) v->ph1 -= 1.0f;
+                if (v->voice != SIL_V_ANALOG3) {
+                    v->ph1 += dp;
+                    if (v->ph1 >= 1.0f) v->ph1 -= 1.0f;
+                }
 
                 float sig = 0.0f;
                 switch (v->voice) {
                 case SIL_V_ANALOG3: {
-                    v->ph2 += dp * bp->a3_r2;
-                    if (v->ph2 >= 1.0f) v->ph2 -= 1.0f;
-                    v->ph3 += dp * 0.5f;
-                    if (v->ph3 >= 1.0f) v->ph3 -= 1.0f;
-                    float o1 = 2.0f * v->ph1 - 1.0f;
-                    float o2 = 0.72f * (2.0f * v->ph2 - 1.0f) + 0.28f * (4.0f * fm_fabsf(v->ph2 - 0.5f) - 1.0f);
-                    float o3 = 0.6f * (v->ph3 < 0.5f ? 0.85f : -0.85f) + 0.4f * sil_sin1(v->ph3);
-                    sig = sil_tanh_fast((0.46f * o1 + 0.44f * o2 + 0.55f * bp->a3_subm * o3) * bp->a3_drv);
+                    v->ph1 += dp * bp->a3_r[0];
+                    if (v->ph1 >= 1.0f) v->ph1 -= (float)(int)v->ph1;
+                    v->ph2 += dp * bp->a3_r[1];
+                    if (v->ph2 >= 1.0f) v->ph2 -= (float)(int)v->ph2;
+                    v->ph3 += dp * bp->a3_r[2];
+                    if (v->ph3 >= 1.0f) v->ph3 -= (float)(int)v->ph3;
+                    float o1 = sil_osc_wave(v->ph1, bp->a3_w[0]) * bp->a3_m[0];
+                    float o2 = sil_osc_wave(v->ph2, bp->a3_w[1]) * bp->a3_m[1];
+                    float o3 = sil_osc_wave(v->ph3, bp->a3_w[2]) * bp->a3_m[2];
+                    sig = sil_tanh_fast((o1 + o2 + o3) * bp->a3_drv);
                     break;
                 }
                 case SIL_V_PLUCK: {
@@ -1447,10 +1476,16 @@ void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint3
     float a3_gs = 0.002f + 0.25f * ((float)sil.a3_glide * 0.01f) * ((float)sil.a3_glide * 0.01f);
     bp.a3_gc = fm_minf(1.0f / (a3_gs * DR_SR), 1.0f);
     bp.a3_drv = 1.0f + (float)sil.a3_drive * 0.025f;
-    bp.a3_r2 = (sil.a3_detune <= 60) ? (1.0f + (float)sil.a3_detune * 0.00026f)
-             : (sil.a3_detune <= 85) ? (1.4983f * (1.0f + (float)(sil.a3_detune - 60) * 0.0002f))
-                                     : (2.0f * (1.0f + (float)(sil.a3_detune - 85) * 0.0003f));
-    bp.a3_subm = (float)sil.a3_sub * 0.01f;
+    for (int o = 0; o < 3; o++) {
+        float semi = (float)sil.a3_oct[o] * 12.0f + (float)sil.a3_det[o] * 0.01f;
+        if (o == 1 && sil.a3_detune > 60)
+            semi += (sil.a3_detune <= 85) ? 7.0f : 12.0f;
+        bp.a3_r[o] = fm_exp2f(semi * (1.0f / 12.0f));
+        bp.a3_w[o] = sil.a3_wave[o] <= 4 ? sil.a3_wave[o] : 0;
+        float lvl = (float)sil.a3_lvl[o] * 0.0052f;
+        if (o == 2) lvl *= (0.35f + 0.65f * (float)sil.a3_sub * 0.01f);
+        bp.a3_m[o] = lvl;
+    }
 
     for (int vi = 0; vi < SIL_MV; vi++) {
         sil_mvoice_t *v = &mvoice[vi];

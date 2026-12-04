@@ -110,13 +110,18 @@ typedef struct {
     uint8_t m_send;     /* 0..100 */
     int8_t  m_oct;      /* -2..+2 */
 
-    /* Analog 3 (3-Oscillator + 24dB Ladder Filter) */
-    uint8_t a3_detune;  /* 0..100: Osc 2 detune & interval fatness */
-    uint8_t a3_sub;     /* 0..100: Osc 3 sub-oscillator mix */
+    /* Analog 3 (3-Oscillator + 24dB Ladder Filter, independent per-oscillator control!) */
+    uint8_t a3_detune;  /* 0..100: Osc 2 detune & interval macro */
+    uint8_t a3_sub;     /* 0..100: Osc 3 sub-oscillator macro */
     uint8_t a3_cut;     /* 0..100: 24dB Ladder filter cutoff */
     uint8_t a3_reso;    /* 0..100: Ladder resonance */
     uint8_t a3_drive;   /* 0..100: Analog ladder saturation drive */
     uint8_t a3_glide;   /* 0..100: Portamento glide time */
+    uint8_t a3_sel;     /* 0..2: selected oscillator (OSC 1 / OSC 2 / OSC 3) */
+    uint8_t a3_wave[3]; /* 0:Saw, 1:Tri, 2:Square, 3:Pulse, 4:Sine */
+    int8_t  a3_oct[3];  /* -2..+2 independent octave per oscillator */
+    int8_t  a3_det[3];  /* -50..+50 cents independent fine detune per oscillator */
+    uint8_t a3_lvl[3];  /* 0..100 independent mix level per oscillator */
 
     /* Oscillator Arpeggiator & Permanent Chord Hold */
     uint8_t arp_mode;   /* 0:Off, 1:Up, 2:Down, 3:Pendulum, 4:Chord */
@@ -168,6 +173,7 @@ extern const char *const SIL_EVERY_NAME[SIL_NEVERY];
 extern const char *const SIL_PRESET_NAME[SIL_NPRESETS];
 extern const char *const SIL_ARP_NAME[SIL_NARPMODES];
 extern const char *const SIL_EVO_NAME[SIL_NEVOTIMERS];
+extern const char *const SIL_A3W_NAME[5];
 
 void sil_init(void);
 void sil_reseed(uint32_t entropy);          /* mix wall-clock entropy so every World load generates a fresh take */
