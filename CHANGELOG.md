@@ -1,5 +1,9 @@
 # Changelog
 
+## Sillage 1.6.2 (2026-12)
+
+- **Clean USB Identity (`FM-1_8010602`):** Replaced leftover USB Manufacturer (`STR1`) and screen-reader (`ANN_NAME`) strings with `gtredlink` / `Sillage FM-1` so Linux/macOS/Windows detect the device cleanly without any upstream name.
+
 ## Sillage 1.6.1 (2026-12)
 
 True 50/50 dual-core balancing, direct hit-dispersion presence on `HOME 2/2`, genre-authentic drum kits & Worlds, and CI cleanup:
