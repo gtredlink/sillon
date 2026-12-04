@@ -1,4 +1,4 @@
-# SILLAGE v1.8.7 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLAGE v1.8.8 — Manuel complet d'utilisation (M-VAVE FM-1)
 
 > **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 

@@ -1628,7 +1628,12 @@ static void sil_left_enc(int enc, int32_t e)
     }
     if (enc == EN_SELECT) {
         if (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) {
-            sil.sel_tr = (uint8_t)(((int)sil.sel_tr + d + (SIL_NTRACKS + 1)) % (SIL_NTRACKS + 1));
+            /* Visual top-to-bottom order: ALL (5) -> MOTIF (0) -> KICK (1) -> SNARE (2) -> HAT (3) -> PERC (4) */
+            static const uint8_t EUC_ORD[6] = {SIL_TR_ALL, 0, 1, 2, 3, 4};
+            int pos = 0;
+            for (int k = 0; k < 6; k++)
+                if (EUC_ORD[k] == sil.sel_tr) { pos = k; break; }
+            sil.sel_tr = EUC_ORD[(pos + d + 6) % 6];
             sil_glab("TRACK", sil.sel_tr == SIL_TR_ALL ? "ALL TRACKS" : SIL_TR_NAME[sil.sel_tr]);
         } else if (ui.view == V_SIL_GEN) {
             sil.prog = (uint8_t)(((int)sil.prog + d + SIL_NPROGS) % SIL_NPROGS);

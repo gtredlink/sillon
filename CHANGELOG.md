@@ -1,5 +1,9 @@
 # Changelog
 
+## Sillage 1.8.8 (2026-12)
+
+- **`ALL (5 TRKS)` First at Top of `SEQ 2/5 › Euclid` (`look.c`, `ui.c`):** Moved the `ALL (5 TRKS)` row to the very top of the track list above `MOTIF / KICK / SNARE / HAT / PERC`, with `SELECT` cycling cleanly in top-to-bottom order (`ALL → MOTIF → KICK → SNARE → HAT → PERC`).
+
 ## Sillage 1.8.7 (2026-12)
 
 - **Orchestral Humanization, Articulation & Living Dynamics (`sillage.c`):**
