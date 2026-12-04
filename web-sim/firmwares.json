@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.8",
+      "version": "1.8.9",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.7 — Articulation orchestrale & humanisation par thème (swing par genre, longueurs legato/tenuto/marcato, vélocité → timbre, rubato), mélodies denses sifflotables (2 accords Games, continuité conjointe, respiration ±1 note, mutations cohérentes), notifs live % sur Drones Mix façon Niagara et anti-glitch Dual-Core sur scènes Drones.",
+      "about": "Sillage v1.8.9 — reproducible World Seed (0000–9999, SEL+K2 on SEQ 1/5), Arp Algo melody contour, and HOME 2/2 DRUMS presence now edits the real Euclid HITS (KICK/SNARE/HAT/PERC).",
       "package": "./sillage-current.fwsc"
     }
   ]

@@ -22,7 +22,7 @@ const char *const SIL_PROG_NAME[SIL_NPROGS] = {
 };
 const char *const SIL_DEG_NAME[7] = {"I", "II", "III", "IV", "V", "VI", "VII"};
 const char *const SIL_CONTOUR_NAME[SIL_NCONTOURS] = {
-    "Ostinato", "Arp", "Pendulum", "Drift", "Call-Rsp", "Fifths"
+    "Ostinato", "Arp", "Pendulum", "Drift", "Call-Rsp", "Fifths", "Arp Algo"
 };
 const char *const SIL_DIV_NAME[SIL_NDIVS] = {"1/16", "1/8", "1/8T", "1/4", "1/2", "1 bar", "1/12"};
 const char *const SIL_EVERY_NAME[SIL_NEVERY] = {"Off", "1 bar", "2 bars", "4 bars", "8 bars"};
@@ -536,6 +536,7 @@ void sil_sanitize(void)
     if (sil.mood > 100) sil.mood = 50;
     if (sil.sel_tr > SIL_TR_ALL) sil.sel_tr = 0;
     if (sil.preset_id >= SIL_NPRESETS) sil.preset_id = 0;
+    if (sil.world_seed > 9999) sil.world_seed = 0;
     if (sil.show_manual > 1) sil.show_manual = 1;
     if (sil.lang > 1) sil.lang = 0;
     if (sil.drone_cnt > 1) sil.drone_cnt = 1;
@@ -819,8 +820,10 @@ void sil_preset(int idx)
     sil_busy = 1;
     if (idx < 0 || idx >= SIL_NPRESETS) idx = 0;
     const sil_preset_def_t *p = &SIL_PRESETS[idx];
-    /* Advance RNG so every selection of a World generates a unique musical take within its DNA! */
-    (void)sil_rand(&sil_rng_s);
+    /* The World Seed is the whole generative take: same World + same 0000..9999 seed = the same piece.
+     * A local stream keeps DICE/Evolve from changing what a saved seed means. */
+    uint32_t rng = ((uint32_t)sil.world_seed * 0x9E3779B9u) ^ ((uint32_t)idx * 0x85EBCA6Bu) ^ 0xC2B2AE35u;
+    if (!rng) rng = 1u;
     sil.preset_id = (uint8_t)idx;
     sil.chord_ovr = -1;
     sil.chord_idx = 0; /* always start cleanly on Phrase A (Bar 1 / Chord I) */
@@ -837,13 +840,13 @@ void sil_preset(int idx)
     sil.drum_density = 50;
     sil.contour = p->contour; /* always stay faithful to each World's curated musical contour */
     {
-        int md = (int)p->mood + ((int)(sil_rand(&sil_rng_s) % 13u) - 6);
+        int md = (int)p->mood + ((int)(sil_rand(&rng) % 13u) - 6);
         sil.mood = (uint8_t)(md < 15 ? 15 : md > 95 ? 95 : md);
     }
     sil.m_level = p->m_lvl;
     sil.m_voice = p->m_voice;
     {
-        int mt = (int)p->m_tone + ((int)(sil_rand(&sil_rng_s) % 17u) - 8);
+        int mt = (int)p->m_tone + ((int)(sil_rand(&rng) % 17u) - 8);
         sil.m_tone = (uint8_t)(mt < 20 ? 20 : mt > 92 ? 92 : mt);
     }
     sil.m_decay = p->m_dec;
@@ -869,10 +872,10 @@ void sil_preset(int idx)
             len = 16;
         /* Keep Kick/Snare & Motif downbeat faithful; subtly vary Hat/Perc pocket */
         if (i == SIL_TR_HAT || i == SIL_TR_PERC) {
-            hits += (int)(sil_rand(&sil_rng_s) % 3u) - 1;
+            hits += (int)(sil_rand(&rng) % 3u) - 1;
             if (hits < 1) hits = 1;
             if (hits >= len) hits = len > 1 ? len - 1 : 1;
-            rot = (rot + (int)(sil_rand(&sil_rng_s) % 3u)) % (len > 0 ? len : 1);
+            rot = (rot + (int)(sil_rand(&rng) % 3u)) % (len > 0 ? len : 1);
         }
         sil.tr[i].len     = (uint8_t)len;
         sil.tr[i].hits    = (uint8_t)hits;
@@ -881,19 +884,48 @@ void sil_preset(int idx)
         sil.tr[i].prob    = p->tr[i][4];
         sil.tr[i].every   = (i == 4) ? 3 : 0; /* keep Motif locked until Evolve timer, Mutate, or DICE! */
         sil.tr[i].mute    = p->tr[i][5];
-        int acc = ((i == 1 || i == 2) ? 55 : 40) + ((int)(sil_rand(&sil_rng_s) % 13u) - 6);
+        int acc = ((i == 1 || i == 2) ? 55 : 40) + ((int)(sil_rand(&rng) % 13u) - 6);
         int gh  = ((cat == 6) ? 0 : (i == 2 || i == 3 ? (cat == 0 ? 28 : 16) : (i == 0 ? 12 : 0)));
-        if (gh > 0) gh += (int)(sil_rand(&sil_rng_s) % 11u) - 5;
-        int rt  = (idx == 31 || idx == 33 || idx == 39) ? 28 : (i == 3 ? 12 : (i == 0 && (sil_rand(&sil_rng_s) & 3u) == 0 ? 14 : 0));
+        if (gh > 0) gh += (int)(sil_rand(&rng) % 11u) - 5;
+        int rt  = (idx == 31 || idx == 33 || idx == 39) ? 28 : (i == 3 ? 12 : (i == 0 && (sil_rand(&rng) & 3u) == 0 ? 14 : 0));
         sil.tr[i].accent  = (uint8_t)(acc < 0 ? 0 : acc > 100 ? 100 : acc);
         sil.tr[i].ghost   = (uint8_t)(gh < 0 ? 0 : gh > 100 ? 100 : gh);
         sil.tr[i].ratchet = (uint8_t)(rt < 0 ? 0 : rt > 100 ? 100 : rt);
         sil.tr[i].step    = 0;
-        sil.tr[i].seed    = sil_rand(&sil_rng_s) ^ ((uint32_t)(idx + 1) * 0x9E3779B9u) ^ ((uint32_t)i * 0x85EBCA6Bu);
+        sil.tr[i].seed    = sil_rand(&rng) ^ ((uint32_t)(idx + 1) * 0x9E3779B9u) ^ ((uint32_t)i * 0x85EBCA6Bu);
     }
     sil.chord_deg = SIL_PROGS[sil.prog][sil.chord_idx & 3u];
     sil_anchor_save(-1);
+    sil_rng_s = rng;                                  /* deterministic continuation for the next performance action */
     sil_busy = 0;
+}
+
+void sil_seed_set(uint16_t seed)
+{
+    /* The seed belongs to the World, not to the performance state: keep mutes, melody density, transport and
+     * the arpeggiator right where the player left them while the new take is generated. */
+    uint8_t keep_run = sil.run, keep_mute = sil.lay_mute, keep_mel = sil.mel_density;
+    uint8_t keep_arp_mode = sil.arp_mode, keep_arp_latch = sil.arp_latch;
+    uint8_t keep_m_level = sil.m_level, keep_p_level = sil.p_level;
+    uint8_t keep_m_send = sil.m_send, keep_p_send = sil.p_send;
+    sil.world_seed = (uint16_t)(seed % 10000u);
+    sil_preset(sil.preset_id);
+    sil.run = keep_run;
+    sil.lay_mute = keep_mute;
+    sil.mel_density = keep_mel;
+    sil.arp_mode = keep_arp_mode;
+    sil.arp_latch = keep_arp_latch;
+    sil.m_level = keep_m_level;
+    sil.p_level = keep_p_level;
+    sil.m_send = keep_m_send;
+    sil.p_send = keep_p_send;
+}
+
+void sil_seed_roll(void)
+{
+    /* A new take when the World changes: deterministic, but never the same two Worlds in a row. */
+    sil.world_seed = (uint16_t)(((uint32_t)sil.world_seed * 73u + 419u +
+                                 (uint32_t)sil.preset_id * 131u) % 10000u);
 }
 
 void sil_init(void)
@@ -951,6 +983,7 @@ void sil_init(void)
     evo_drift_ph = 0.0f;
     harm_semi_cur = 0.0f;
     sil_harm_next = 0.0f;
+    sil.world_seed = 7; /* a known first take; the player can dial any 0000..9999 on SEQ 1/5 */
     sil_preset(24); /* Boot on mystical ambient World: Amb Mist (Hirajoshi, Glass, 60 BPM) */
 }
 
@@ -1056,6 +1089,58 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
             static const int8_t ANS[4] = {3, 2, 1, 0};
             off = (phrase == 3) ? ANS[slot - 4] : MOTIFS_CAT[cat][mid][slot];
         }
+        break;
+    }
+    case 6: { /* Arp Algo: the ARP page's algorithm becomes the melodic contour.
+               * Same chord tones, span and direction as the live arpeggiator, but phrased A/A'/B/A_cadence. */
+        const int span = sil.arp_span < 1 ? 1 : sil.arp_span > 3 ? 3 : sil.arp_span;
+        const int total = 4 * span;
+        int idx;
+        switch (sil.arp_mode) {
+        case SIL_ARP_DN:
+            idx = (total - 1) - (step % total);
+            break;
+        case SIL_ARP_RANDOM: {
+            uint32_t hr = (uint32_t)(step * 2654435761u) ^ seed;
+            hr ^= hr >> 15;
+            hr *= 2246822519u;
+            idx = (int)(hr % (uint32_t)total);
+            break;
+        }
+        case SIL_ARP_CONVERGE: {
+            int p = step % total;
+            idx = (p & 1) ? (total - 1 - (p >> 1)) : (p >> 1);
+            break;
+        }
+        case SIL_ARP_DIVERGE: {
+            int r = total - 1 - (step % total);
+            idx = (r & 1) ? (total - 1 - (r >> 1)) : (r >> 1);
+            break;
+        }
+        case SIL_ARP_CNVDIV: {
+            int cyc = total * 2, q = step % cyc;
+            int p = q < total ? q : (cyc - 1 - q);
+            idx = (p & 1) ? (total - 1 - (p >> 1)) : (p >> 1);
+            break;
+        }
+        case SIL_ARP_THUMB: {
+            int cyc = total > 1 ? (total - 1) * 2 : 1, p = step % cyc;
+            idx = (p & 1) ? (1 + (p >> 1)) : 0;
+            break;
+        }
+        case SIL_ARP_PEND: {
+            int cyc = total > 1 ? (2 * total - 2) : 1, p = step % cyc;
+            idx = p < total ? p : (cyc - p);
+            break;
+        }
+        default: /* Up, Chord, Off: rising chord tones */
+            idx = step % total;
+            break;
+        }
+        static const int8_t CT[4] = {0, 2, 4, 6};
+        off = CT[idx & 3] + (idx / 4) * sc_n;
+        if (phrase == 2) off += 2;
+        else if (phrase == 3 && slot >= 6) off = (slot == 6) ? 2 : 0;
         break;
     }
     default: { /* Fifths: heroic John Williams / Hans Zimmer open-fifths theme */
@@ -1430,10 +1515,9 @@ static void sil_seq_advance(uint32_t k, float root_midi)
             if (st >= len) st = 0;
 
             if (!tr_muted) {
-                /* Live Presence / Dispersion (mel_density for Motif, drum_density for Drums):
-                 * 0 = silent/completely sparse, 1..49 = progressively fewer Euclidean hits & lower probability,
-                 * 50 = exact Euclidean pattern, 51..100 = denser Euclidean hits + extra ghost/passing notes! */
-                int dens = (i == SIL_TR_MOTIF) ? (int)sil.mel_density : (int)sil.drum_density;
+                /* Melody density is a live macro (0 sparse .. 50 faithful .. 100 dense). The drums' presence is
+                 * not a second macro: HOME 2/2 edits their real Euclid hits, so the sequencer reads t->hits as-is. */
+                int dens = (i == SIL_TR_MOTIF) ? (int)sil.mel_density : 50;
                 int eff_hits = (int)t->hits;
                 int ghost_amt = (int)t->ghost;
                 if (dens <= 0) {
@@ -1500,8 +1584,6 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                             int strong_b = (len == 12) ? ((st % 3) == 0) : ((st & 3) == 0);
                             if (strong_b && t->accent > 0) {
                                 float ab = (float)t->accent * 0.0045f * (st == 0 ? 1.0f : 0.65f);
-                                if (i != SIL_TR_MOTIF)
-                                    ab += (float)((int)sil.drum_density - 50) * 0.0025f;
                                 vel += ab;
                             } else if (i == SIL_TR_HAT && !strong_b) {
                                 /* Natural human "T-t-T-t" hi-hat groove breathing (softer off-beats!) */

@@ -1,4 +1,4 @@
-# SILLAGE v1.8.8 — Complete User Manual (M-VAVE FM-1)
+# SILLAGE v1.8.9 — Complete User Manual (M-VAVE FM-1)
 
 > **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -45,7 +45,7 @@ Tap a button to open its section; tap again to cycle through its sub-pages. Hold
 | **`HOME` — `Sillage`** | **Live Chord** (`AUTO`, `I`–`VII`) | **Synth Voice** (1–13) | **56 Worlds** (`SEL`: Category) |
 | **`HOME 2/2` — `Layers`** | **—** | **—** | **56 Worlds** (`SEL`: Category) |
 | **`SEQ 1` — `Harmony`** | **Chord Progression** (7) | **Scale** (8) | **56 Worlds** (`SEL`: Category) |
-| **`SEQ 2` — `Euclid`** | **Active Track** (`Motif → Kick → Snare → Hat → Perc`) | **Melody Contour** (6) | **56 Worlds** (`SEL`: Category) |
+| **`SEQ 2` — `Euclid`** | **Active Track** (`Motif → Kick → Snare → Hat → Perc`) | **Melody Contour** (7, incl. `Arp Algo`) | **56 Worlds** (`SEL`: Category) |
 | **`SEQ 3` — `Groove`** | **Active Track** (`Motif → Kick → Snare → Hat → Perc`) | **Energy Macro** (0–100) | **56 Worlds** (`SEL`: Category) |
 | **`SEQ 4` — `Perc Kits`** | **Perc Track** (`Kick / Snare / Hat / Perc`) | **Drum Kit** (1–8) | **56 Worlds** (`SEL`: Category) |
 | **`SEQ 5` — `Evolve`** | **Evolve Timer / Target** (`Off, 10s..10m`) | **Evolve Mode** (`Mutate/Reseed/Drift`) | **56 Worlds** (`SEL`: Category) |
@@ -97,7 +97,7 @@ The **top row** (11 black keys `1` to `11`, left-to-right `F#3 → F#5`) provide
 Tap `HOME` a second time. Four stems are always visible: `DRONES`, `SYNTH`, `DRUMS`, `FX`.
 - `K1–K4` set the four **volumes**.
 - Hold `SEL` and turn `K1–K4` for each stem's **presence** macro: drone tone (cutoff), synth **melody density**,
-  drum **dynamics/density**, and FX **space**.
+  drum **Euclid hits** (the same `HITS` values as `SEQ 2/5 › Euclid`, track by track or `ALL`), and FX **space**.
 - Top keys `1–4` mute/unmute a stem, `5` mutes all, `6` restores all, `9` toggles Arp latch, `11` runs/stops the
   sequencer. The bottom row stays a playable synth keyboard.
 - Melody density can also be reached from `SEQ 1 — Harmony` with `SEL + K4`.
@@ -109,6 +109,11 @@ Tap `ARP` again. The second page adds `GATE` (short/long notes), `RATCHET` (1–
 ### SEQ 5/5 — Finer Evolve
 `K1` timer, `K2` melody, `K3` rhythm, `K4` harmony; `SEL + K4` sets the timbre amount. `SEL + K1` targets one track or
 ALL, `SEL + K2` chooses `Mutate / Reseed / Drift`, `SEL + K3` the auto-journey. `OCT+` triggers one evolution now.
+
+### SEQ 1/5 — World Seed (0000–9999)
+Every World now has a **reproducible seed**. Hold `SEL` and turn `K2` on `SEQ 1/5 — Harmony` to dial it; the same
+World + same seed always rebuilds the same melody, chords, drum pockets and sound variations. Choosing another World
+throws the next seed automatically; the seed is saved with the session, so a take you liked can be recalled exactly.
 
 ### GLO 4/4 — Live Resources & 2 / 1 Drones Engine Option
 Tap `GLO` four times to monitor independent real-time **CPU0 / CPU1** compute load, RAM and pool use, battery voltage/charge, uptime, and xruns.

@@ -51,7 +51,7 @@ enum {
 
 #define SIL_NSCALES 8
 #define SIL_NPROGS 7
-#define SIL_NCONTOURS 6
+#define SIL_NCONTOURS 7
 #define SIL_NDIVS 7
 #define SIL_NEVERY 5
 #define SIL_NPRESETS 56
@@ -172,7 +172,7 @@ typedef struct {
     /* HOME > Layers: the four live stems, their mutes and the two density macros */
     uint8_t lay_mute;    /* bit n: SIL_LAY_* muted */
     uint8_t mel_density; /* 0..100: extra Motif notes on empty Euclidean steps */
-    uint8_t drum_density;/* 0..100: 50 neutral; pushes the drums' ghost/accent life */
+    uint8_t drum_density;/* HOME 2/2 telemetry: the drum tracks' average Euclid hits (%); the DSP uses t->hits */
 
     sil_track_t tr[SIL_NTRACKS];
 
@@ -184,6 +184,7 @@ typedef struct {
     int8_t  chord_ovr;               /* -1 auto, 0..6 live manual chord override */
     uint8_t last_note;               /* last MIDI note played by Motif */
     uint8_t mutated;                 /* 1 if current pattern differs from anchor */
+    uint16_t world_seed;             /* 0000..9999: the World's reproducible generative seed */
 } sil_state_t;
 
 extern sil_state_t sil;
@@ -208,7 +209,9 @@ extern const char *const SIL_LAY_NAME[SIL_NLAYERS];
 extern volatile uint8_t sil_journey_req;
 
 void sil_init(void);
-void sil_reseed(uint32_t entropy);          /* mix wall-clock entropy so every World load generates a fresh take */
+void sil_reseed(uint32_t entropy);          /* mix wall-clock entropy for DICE/performance randomness */
+void sil_seed_set(uint16_t seed);           /* 0000..9999: regenerate the current World deterministically */
+void sil_seed_roll(void);                   /* next seed for a World change (0000..9999, deterministic) */
 void sil_evolve_now(void);                  /* trigger one musical evolution step immediately */
 uint8_t sil_evo_next(void);                 /* the track the next ALL evolution will touch (SIL_TR_*) */
 void sil_sanitize(void);                    /* clamp all fields after flash load (anti-crash) */

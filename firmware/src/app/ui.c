@@ -1089,6 +1089,14 @@ static const char *xw_dest(int g, int up)
 
 static int sil_clamp_i(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 static void sil_glab(const char *a, const char *b);
+static void sil_seed_text(char *b, uint16_t s)
+{
+    b[0] = (char)('0' + (s / 1000u) % 10u);
+    b[1] = (char)('0' + (s / 100u) % 10u);
+    b[2] = (char)('0' + (s / 10u) % 10u);
+    b[3] = (char)('0' + s % 10u);
+    b[4] = 0;
+}
 static void sil_set_drone_cnt(uint8_t cnt)
 {
     sil.drone_cnt = cnt ? 1u : 0u;
@@ -1131,13 +1139,24 @@ static void lay_vol_add(int l, int d)
         param_set(P_REV_MIX, sil_clamp_i(proj.par[P_REV_MIX] + d, 0, 100));
     }
 }
+/* The drums' presence is the real Euclid HITS of the four drum tracks, averaged for the 0..100 bar. This is
+ * deliberately not a second macro: Euclid's ALL / per-track HITS and HOME 2/2 must show the same number. */
+static int sil_drum_hits_pct(void)
+{
+    int sum = 0;
+    for (int i = SIL_TR_KICK; i <= SIL_TR_PERC; i++) {
+        int len = sil.tr[i].len < 1 ? 1 : sil.tr[i].len;
+        sum += (sil.tr[i].hits * 100 + len / 2) / len;
+    }
+    return sum / (SIL_TR_PERC - SIL_TR_KICK + 1);
+}
 static int lay_pres_get(int l)
 {
     switch (l) {
     case SIL_LAY_DRONE: return sil.drone_cnt == 0 ? proj.par[DR_GP(0, GP_CUTOFF)] / 10
                                                   : (proj.par[DR_GP(0, GP_CUTOFF)] + proj.par[DR_GP(1, GP_CUTOFF)]) / 20;
     case SIL_LAY_SYNTH: return sil.mel_density;
-    case SIL_LAY_DRUMS: return sil.drum_density;
+    case SIL_LAY_DRUMS: return sil_drum_hits_pct();
     default:            return (proj.par[P_REV_LEN] + proj.par[P_DLY_REPEATS]) / 2;
     }
 }
@@ -1151,7 +1170,14 @@ static void lay_pres_add(int l, int d)
     } else if (l == SIL_LAY_SYNTH) {
         sil.mel_density = (uint8_t)sil_clamp_i((int)sil.mel_density + d, 0, 100);
     } else if (l == SIL_LAY_DRUMS) {
-        sil.drum_density = (uint8_t)sil_clamp_i((int)sil.drum_density + d, 0, 100);
+        /* One detent = one hit on every drum track, exactly like Euclid's ALL row. */
+        int step = d > 0 ? 1 : -1;
+        for (int i = SIL_TR_KICK; i <= SIL_TR_PERC; i++) {
+            int len = sil.tr[i].len < 1 ? 1 : sil.tr[i].len;
+            sil.tr[i].hits = (uint8_t)sil_clamp_i((int)sil.tr[i].hits + step, 0, len);
+        }
+        sil.drum_density = (uint8_t)sil_drum_hits_pct();   /* telemetry only; the DSP no longer re-scales it */
+        sil_anchor_save(-1);
     } else {
         param_set(P_REV_LEN, sil_clamp_i(proj.par[P_REV_LEN] + d, 0, 100));
         param_set(P_DLY_REPEATS, sil_clamp_i(proj.par[P_DLY_REPEATS] + d, 0, 100));
@@ -1221,7 +1247,17 @@ static void sil_knob_turn(int i, int32_t e)
                 sil.bpm = (uint8_t)sil_clamp_i((int)sil.bpm + (int)e, 40, 160);
             }
         } else if (i == 1) {
-            sil.scale = (uint8_t)((sil.scale + d + SIL_NSCALES) % SIL_NSCALES);
+            if (sel) {
+                int s = (int)sil.world_seed + d;
+                if (s < 0) s += 10000;
+                s %= 10000;
+                sil_seed_set((uint16_t)s);
+                char sb[6];
+                sil_seed_text(sb, sil.world_seed);
+                sil_glab("WORLD SEED", sb);
+            } else {
+                sil.scale = (uint8_t)((sil.scale + d + SIL_NSCALES) % SIL_NSCALES);
+            }
         } else if (i == 2) {
             if (sel) sil.contour = (uint8_t)((sil.contour + d + SIL_NCONTOURS) % SIL_NCONTOURS);
             else sil.prog = (uint8_t)((sil.prog + d + SIL_NPROGS) % SIL_NPROGS);
@@ -1552,6 +1588,8 @@ static void sil_load_world(int pr)
 {
     /* Update UI preset id immediately, debounce actual DSP switch by 160 ms so rapid knob spins never glitch audio! */
     if (pr < 0 || pr >= SIL_NPRESETS) pr = 0;
+    if (pr != sil.preset_id)
+        sil_seed_roll();                       /* a new World throws a new take; the seed stays visible/editable */
     sil.preset_id = (uint8_t)pr;
     sil_morph.pend_pr = (int8_t)pr;
     sil_morph.pend_t = plat_ms();

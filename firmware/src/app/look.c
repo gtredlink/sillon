@@ -3028,6 +3028,14 @@ static void sil_fmt_int(char *b, int v)
     while (n) b[k++] = t[--n];
     b[k] = 0;
 }
+static void sil_fmt_seed(char *b, uint16_t s)
+{
+    b[0] = (char)('0' + (s / 1000u) % 10u);
+    b[1] = (char)('0' + (s / 100u) % 10u);
+    b[2] = (char)('0' + (s / 10u) % 10u);
+    b[3] = (char)('0' + s % 10u);
+    b[4] = 0;
+}
 
 static __attribute__((noinline)) void lk_pic_sil_euclid(void)
 {
@@ -3108,6 +3116,13 @@ static __attribute__((noinline)) void lk_pic_sil_gen(void)
         char *q = scopy(hdr, SIL_PRESET_NAME[sil.preset_id < SIL_NPRESETS ? sil.preset_id : 0]);
         q = scopy(q, sil.harm_lock ? " · LOCK" : " · FREE");
         text_c(120, 20, &FONT_U2, hdr, sil.harm_lock ? LK_GOLD : LK_LABEL);
+    }
+    {
+        char sb[12], nb[6];
+        char *q = scopy(sb, "SEED ");
+        sil_fmt_seed(nb, sil.world_seed);
+        scopy(q, nb);
+        text_c(120, 29, &FONT_U2, sb, LK_DRONE[0]);
     }
     {
         char ch[28];
@@ -3681,7 +3696,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l1 = "TOP: 1-5 Piste (x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Clavier Synthe jouable en live!";
             l3 = "K1:BPM K2:Gamme K3:Prog K4:Energie";
-            l4 = "SEL+K3:Forme  SEL+K4:Densite melodie";
+            l4 = "SEL+K2:Graine SEL+K3:Forme SEL+K4:Dens.";
         } else if (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) {
             l1 = "TOP: 1-5 Piste (x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Clavier Synthe jouable en live!";
@@ -3778,7 +3793,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l1 = "TOP: 1-5 Track (x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Live Playable Synth Keyboard!";
             l3 = "K1:BPM K2:Scale K3:Prog K4:Energy";
-            l4 = "SEL+K3:Shape  SEL+K4:Melody density";
+            l4 = "SEL+K2:Seed SEL+K3:Shape SEL+K4:Dens.";
         } else if (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) {
             l1 = "TOP: 1-5 Track (x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Live Playable Synth Keyboard!";
@@ -3878,10 +3893,11 @@ static __attribute__((noinline)) void lk_values_sil(void)
             lbl[0] = "BPM"; sil_fmt_int(val[0], sil.bpm); frac[0] = (float)(sil.bpm - 40) / 120.0f;
             lbl[2] = "PROG"; scopy(val[2], SIL_PROG_NAME[sil.prog < SIL_NPROGS ? sil.prog : 0]); frac[2] = (float)sil.prog / (float)(SIL_NPROGS - 1);
         }
-        lbl[1] = "SCALE"; scopy(val[1], SIL_SCALE_NAME[sil.scale < SIL_NSCALES ? sil.scale : 0]); frac[1] = (float)sil.scale / (float)(SIL_NSCALES - 1);
         if (held) {
+            lbl[1] = "+SEED"; sil_fmt_seed(val[1], sil.world_seed); frac[1] = (float)sil.world_seed / 9999.0f;
             lbl[3] = "+DENS"; sil_fmt_int(val[3], sil.mel_density); frac[3] = (float)sil.mel_density * 0.01f;
         } else {
+            lbl[1] = "SCALE"; scopy(val[1], SIL_SCALE_NAME[sil.scale < SIL_NSCALES ? sil.scale : 0]); frac[1] = (float)sil.scale / (float)(SIL_NSCALES - 1);
             lbl[3] = "ENERGY"; sil_fmt_int(val[3], sil.mood); frac[3] = (float)sil.mood * 0.01f;
         }
     } else if (ui.view == V_SIL_MOTIF) {

@@ -4,6 +4,42 @@ notips
 tap PLAY
 wait 300
 
+# World seed: SEQ 1/5 Harmony, SEL + K2. Same World + same seed = same take.
+tap SEQ
+wait 100
+expect view 20
+expect sillage_seed 7
+press SEL
+spin K2 1
+wait 50
+release SEL
+wait 80
+expect sillage_seed 8
+press SEL
+spin K2 -1
+wait 50
+release SEL
+wait 80
+expect sillage_seed 7
+tap HOME
+wait 100
+expect view 23
+
+# Arp Algo contour: SEQ 2/5 Euclid, ALGORITHM cycles the 7th contour.
+tap SEQ
+wait 80
+tap SEQ
+wait 100
+expect view 19
+spin ALGO 1
+spin ALGO 1
+spin ALGO 1
+wait 80
+expect sillage_contour 6
+tap HOME
+wait 100
+expect view 23
+
 # HOME 1/2 is the cockpit; HOME 2/2 is the four-stem layer mixer.
 wait 100
 expect view 23
@@ -28,8 +64,10 @@ spin K3 -4
 wait 50
 release SEL
 wait 80
-expect sillage_density >50
-expect sillage_drum_density >50
+expect sillage_density >0
+expect sillage_hits1 2
+expect sillage_hits2 3
+expect sillage_drum_density >0
 tap HOME
 wait 100
 expect view 23

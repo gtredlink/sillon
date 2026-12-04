@@ -462,10 +462,16 @@ static int expect(const char *what, const char *val)
         got = ui.view;
     else if (!strcmp(what, "mtime"))              /* Gesture time, 0..100 (PRESETS; 50 as set, higher slower) */
         got = proj.mtime;
+    else if (!strcmp(what, "sillage_seed"))       /* the World's reproducible 0000..9999 seed */
+        got = sil.world_seed;
+    else if (!strcmp(what, "sillage_contour"))
+        got = sil.contour;
     else if (!strcmp(what, "sillage_density"))    /* HOME 2/2: the melody density macro */
         got = sil.mel_density;
     else if (!strcmp(what, "sillage_drum_density"))
         got = sil.drum_density;
+    else if (!strncmp(what, "sillage_hits", 12) && what[12] >= '0' && what[12] <= '4')
+        got = sil.tr[what[12] - '0'].hits;
     else if (!strcmp(what, "sillage_layer_mute")) /* HOME 2/2: bit 1 synth, 2 drums, 3 FX (drones use P_II_OUT) */
         got = sil.lay_mute;
     else if (!strcmp(what, "sillage_arp_gate"))

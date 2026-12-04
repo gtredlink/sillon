@@ -1,5 +1,11 @@
 # Changelog
 
+## Sillage 1.8.9 (2026-12)
+
+- **`Arp Algo` melody contour:** a seventh contour on `SEQ 2/5 › Euclid` (and the `ALGORITHM` encoder) that turns the ARP page's algorithm (Up, Down, Pendulum, Random, Converge, Diverge, CnvDiv, Thumb) into the melody's direction over the current chord and scale, while keeping the A/A'/B/A_cadence phrasing and common-tone gravity.
+- **Reproducible World Seed (`0000–9999`) on `SEQ 1/5 › Harmony`:** Every World now generates from an explicit, saved seed. `SEL + K2` dials it and rebuilds the same melody, chords, drum pockets and sound variations; changing World rolls the next take. The generator uses a local deterministic stream, so `DICE`/`Evolve` no longer change what a saved seed means.
+- **`HOME 2/2 › DRUMS` presence now edits the real Euclid `HITS`:** Turning `K3` on `HOME 2/2` changes KICK/SNARE/HAT/PERC `hits` directly (one hit per detent, like `SEQ 2/5 › Euclid` in `ALL`), so the values shown in Euclid and the groove you hear always agree. `drum_density` is kept only as a telemetry average; the DSP no longer applies a second hidden scaling.
+
 ## Sillage 1.8.8 (2026-12)
 
 - **`ALL (5 TRKS)` First at Top of `SEQ 2/5 › Euclid` (`look.c`, `ui.c`):** Moved the `ALL (5 TRKS)` row to the very top of the track list above `MOTIF / KICK / SNARE / HAT / PERC`, with `SELECT` cycling cleanly in top-to-bottom order (`ALL → MOTIF → KICK → SNARE → HAT → PERC`).

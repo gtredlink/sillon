@@ -1,4 +1,4 @@
-# SILLAGE v1.8.8 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLAGE v1.8.9 — Manuel complet d'utilisation (M-VAVE FM-1)
 
 > **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -44,7 +44,7 @@ Appuyez sur un bouton pour ouvrir sa section ; appuyez à nouveau pour parcourir
 | **`HOME` — `Sillage`** | **Accord Live** (`AUTO`, `I`–`VII`) | **Voix Oscillateur** (1–13) | **56 Mondes** (`SEL`: Catégorie) |
 | **`HOME 2/2` — `Layers`** | **—** | **—** | **56 Mondes** (`SEL` : Catégorie) |
 | **`SEQ 1` — `Harmony`** | **Progression d'accords** (7) | **Gamme** (8) | **56 Mondes** (`SEL`: Catégorie) |
-| **`SEQ 2` — `Euclid`** | **Piste active** (`Motif → Kick → Snare → Hat → Perc`) | **Contour mélodique** (6) | **56 Mondes** (`SEL`: Catégorie) |
+| **`SEQ 2` — `Euclid`** | **Piste active** (`Motif → Kick → Snare → Hat → Perc`) | **Contour mélodique** (7, dont `Arp Algo`) | **56 Mondes** (`SEL`: Catégorie) |
 | **`SEQ 3` — `Groove`** | **Piste active** (`Motif → Kick → Snare → Hat → Perc`) | **Energy Macro** (0–100) | **56 Mondes** (`SEL`: Catégorie) |
 | **`SEQ 4` — `Perc Kits`** | **Piste Perc** (`Kick / Snare / Hat / Perc`) | **Drum Kit** (1–8) | **56 Mondes** (`SEL`: Catégorie) |
 | **`SEQ 5` — `Evolve`** | **Timer / Cible Evolve** (`Off, 10s..10m`) | **Mode** (`Mutate/Reseed/Drift`) | **56 Mondes** (`SEL`: Catégorie) |
@@ -126,7 +126,7 @@ Tournez **`PRESETS`** pour parcourir, ou **`SEL` + `PRESETS`** pour sauter direc
 Appuyez une seconde fois sur `HOME`. Les quatre pistes sont toujours visibles : `DRONES`, `SYNTH`, `DRUMS`, `FX`.
 - `K1–K4` règlent les quatre **volumes**.
 - Maintenez `SEL` et tournez `K1–K4` pour la **présence** de chaque piste : grain des drones (cutoff), **densité de
-  mélodie** du synthé, **dynamique/densité** des drums, et **espace** du FX.
+  mélodie** du synthé, **nombre de hits euclidiens** des drums (les mêmes valeurs `HITS` que `SEQ 2/5 › Euclid`, piste par piste ou `ALL`), et **espace** du FX.
 - Les touches noires `1–4` mutent une piste, `5` coupe tout, `6` remet tout, `9` le Latch Arp, `11` lance/arrête le
   séquenceur. La rangée du bas reste un clavier synthé jouable.
 - La densité de mélodie est aussi accessible dans `SEQ 1 — Harmony` avec `SEL + K4`.
@@ -138,6 +138,12 @@ cinq `VOICING`s d'accord (Open, Triad, 7th, Sus2, Octaves). Le mode `Random` rej
 ### SEQ 5/5 — Evolve plus fin
 `K1` timer, `K2` mélodie, `K3` rythme, `K4` harmonie ; `SEL + K4` règle le timbre. `SEL + K1` cible une piste ou ALL,
 `SEL + K2` choisit `Mutate / Reseed / Drift`, `SEL + K3` l'auto-journey. `OCT+` déclenche une évolution immédiate.
+
+### SEQ 1/5 — Graine du Monde (0000–9999)
+Chaque Monde possède désormais une **graine reproductible**. Maintenez `SEL` et tournez `K2` sur `SEQ 1/5 — Harmony`
+pour la régler : même Monde + même graine reconstruit exactement la même mélodie, les mêmes accords, le même groove et
+les mêmes variations de son. Changer de Monde tire automatiquement la graine suivante ; elle est sauvegardée avec la
+session, donc un take qui t'a plu peut être rappelé à l'identique.
 
 ### GLO 4/4 — Ressources live & Option moteur 2 / 1 Drones
 Appuyez quatre fois sur `GLO` pour consulter la charge réelle et indépendante de **CPU0** et **CPU1** en temps réel, la RAM, le pool, la tension/charge batterie, l'uptime et les xruns.
