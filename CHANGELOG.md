@@ -1,5 +1,9 @@
 # Changelog
 
+## Sillage 1.9.6 (2026-12)
+
+- **Tight 1/8 Arcade Arpeggios on `Game Boss` & `Game Retro` (`sillage.c`):** Fixed `Game Boss` (`#22`) and `Game Retro` (`#27`) from `8/16` on 8th-notes (effectively slow 1/4 quarter-note arps) to crisp **`8/16` on 16th-notes = true driving 1/8 eighth-note arpeggios**, tuned `Game Quest` to `10/16`, and removed the hidden `+1` hit offset on `GAMES` so every curated rhythm plays exactly as written.
+
 ## Sillage 1.9.5 (2026-12)
 
 - **Elastic Anchor-Bounded `MUTATE` (`sillage.c`):** Repeated `MUTATE ALL` presses now breathe elastically around each track's Anchor (`Kick` ±1 max 5, `Snare` +0..+1 max 3, `Motif` ±2, `Hat/Perc` ±2 hits & ±2 rotation) instead of random-walking away — keeping the groove 100% musically coherent even after 20+ mutations!
