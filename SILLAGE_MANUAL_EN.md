@@ -1,4 +1,4 @@
-# SILLAGE v1.8.10 — Complete User Manual (M-VAVE FM-1)
+# SILLAGE v1.8.11 — Complete User Manual (M-VAVE FM-1)
 
 > **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -48,7 +48,7 @@ Tap a button to open its section; tap again to cycle through its sub-pages. Hold
 | **`SEQ 2` — `Euclid`** | **Active Track** (`Motif → Kick → Snare → Hat → Perc`) | **Melody Contour** (7, incl. `Arp Algo`) | **56 Worlds** (`SEL`: Category) |
 | **`SEQ 3` — `Groove`** | **Active Track** (`Motif → Kick → Snare → Hat → Perc`) | **Energy Macro** (0–100) | **56 Worlds** (`SEL`: Category) |
 | **`SEQ 4` — `Perc Kits`** | **Perc Track** (`Kick / Snare / Hat / Perc`) | **Drum Kit** (1–8) | **56 Worlds** (`SEL`: Category) |
-| **`SEQ 5` — `Evolve`** | **Evolve Timer / Target** (`Off, 10s..10m`) | **Evolve Mode** (`Mutate/Reseed/Drift`) | **56 Worlds** (`SEL`: Category) |
+| **`SEQ 5` — `Evolve`** | **Evolve Timer** (`Off, 10s..10m`) | **Evolve Mode / Gravity** (deep set) | **56 Worlds** (`SEL`: Category) |
 | **`EDIT` — `Synth / Analog 3`** | **Octave** (`-2` to `+2`) | **Synth Voice** (1–13) | **56 Worlds** (`SEL`: Category) |
 | **`ARP 1` — `Arp · Chord`** | **Arp/Chord Mode** (`Off..Random`) | **Synth Voice** (1–13) | **56 Worlds** (`SEL`: Category) |
 | **`ARP 2/2` — `Arp Detail`** | **Arp Mode** (`Off..Random`) | **Chord Voicing** (5) | **56 Worlds** (`SEL`: Category) |
@@ -107,8 +107,14 @@ Tap `ARP` again. The second page adds `GATE` (short/long notes), `RATCHET` (1–
 `VOICING`s (Open, Triad, 7th, Sus2, Octaves). `Random` joins Up/Down/Pendulum/Chord on page 1.
 
 ### SEQ 5/5 — Finer Evolve
-`K1` timer, `K2` melody, `K3` rhythm, `K4` harmony; `SEL + K4` sets the timbre amount. `SEL + K1` targets one track or
-ALL, `SEL + K2` chooses `Mutate / Reseed / Drift`, `SEL + K3` the auto-journey. `OCT+` triggers one evolution now.
+`K1` timer, `K2` melody amount, `K3` rhythm amount, `K4` **Gravity**. Hold `SEL` for the deeper set: auto-journey
+(`K1`), `Mutate / Reseed / Drift` (`K2`), harmony amount (`K3`) and timbre amount (`K4`). `OCT+` triggers one evolution
+now; top keys `1–5` target one track (press again for `ALL`).
+
+**Gravity** is the musical memory of Evolve. At `100` the core stays home: a `Reseed` becomes a core-preserving
+mutation, harmonic jumps stop, and drift only breathes the pulse. At `0` Evolve is free to travel. `60` is the
+default — enough movement to stay alive over hours, never enough to lose the tune. Each World also remembers the
+last eight automatic takes, so a new World cannot repeat a core you just heard.
 
 ### SEQ 1/5 — World Seed (000000–999999)
 Every World now has a **reproducible seed**. Hold `SEL` and turn `K2` on `SEQ 1/5 — Harmony` to dial it; the same
@@ -120,7 +126,9 @@ A style-aware conductor for long sessions. `K1` picks the form (`Off`, `Arc 2m`,
 biases energy, `K3` drums and `K4` melody. Top keys `1–4` set the form, `5` jumps to the next section and `6`
 restarts the form. The screen shows the current section, the next one and the bar countdown. Ambient/Focus/Lo-Fi
 return with tiny variations; Cinema/Electro can build and drop. The director only applies offsets: your stored
-Mood, densities and mutes are never overwritten.
+Mood, densities and mutes are never overwritten. At the end of a phrase it also takes one element away for a bar —
+the drums in the rhythmic styles, the melody in Ambient/Focus — so the form breathes instead of running on. The
+last note rings through the gap: a rest, not a cut.
 
 ### SEQ 7/7 — User Seq
 A 32-step sequencer/editor for your own melody. `K1` chooses `AUTO` (the generated Motif), `USER` (your loop) or

@@ -1619,7 +1619,9 @@ int project_load(void)
         _Static_assert(sizeof ss <= PLAT_STORE_MAX, "the Sillage state must fit one flash object");
         memset(&ss, 0, sizeof ss);
         n = plat_store_load(OBJ_SILLAGE, &ss, sizeof ss);
-        if (n >= 8 && ss.magic == 0x314C4953u && (ss.ver == 13u || ss.ver == 14u || ss.ver == 15u || ss.ver == 16u || ss.ver == 17u)) {
+        if (n >= 8 && ss.magic == 0x314C4953u &&
+            (ss.ver == 13u || ss.ver == 14u || ss.ver == 15u || ss.ver == 16u ||
+             ss.ver == 17u || ss.ver == 18u)) {
             sil = ss.st;
             if (ss.ver < 17u) {                /* User Seq arrived in 17: old states start with no user melody */
                 sil.user_mode = 0;
@@ -1629,6 +1631,12 @@ int project_load(void)
                     sil.user_note[u] = -1;
                     sil.user_vel[u] = 100;
                 }
+            }
+            if (ss.ver < 18u) {                /* Gravity and the seed memory arrived in 18 */
+                sil.evo_grav = 60;
+                sil.seed_hist_n = 0;
+                sil.seed_hist_i = 0;
+                for (int h = 0; h < SIL_NHIST; h++) sil.seed_hist[h] = 0xFFFFFFFFu;
             }
             sil_sanitize();                    /* v13 keeps its prefix; world_seed defaults to 0000 */
         }
@@ -1681,7 +1689,7 @@ int project_save(void)                         /* the banks first, then the proj
     {
         struct { uint32_t magic, ver; sil_state_t st; } ss;
         ss.magic = 0x314C4953u;
-        ss.ver = 17u;
+        ss.ver = 18u;
         ss.st = sil;
         rc = plat_store_save(OBJ_SILLAGE, &ss, sizeof ss);
         if (rc)

@@ -1,5 +1,12 @@
 # Changelog
 
+## Sillage 1.8.11 (2026-12)
+
+- **Evolve `GRAVITY` (`SEQ 5/5`, `K4`):** a musical memory for timed evolution. At `100` a `Reseed` becomes a core-preserving mutation, harmonic jumps stop and `Drift` only breathes the pulse; at `0` Evolve travels freely. `60` is the default. `SEL + K1` now holds the auto-journey, `SEL + K2` the mode, `SEL + K3` the harmony amount and `SEL + K4` the timbre amount.
+- **Seed memory:** each World remembers its last eight automatic takes. A new World or an automatic roll can no longer repeat a core you just heard; a seed typed by hand is always honoured.
+- **Director breath:** at the end of a phrase the Director removes one element for a bar — drums in the rhythmic styles, melody in Ambient/Focus — with the last tail ringing through it. The long form now phrases instead of merely continuing.
+- **Documentation:** manuals (EN/FR), style guide and release notes updated with the new controls and the musical rules behind them.
+
 ## Sillage 1.8.10 (2026-12)
 
 - **One million reproducible World seeds:** `SEQ 1/5 › Harmony`, `SEL + K2`, now dials `000000–999999`. Same World + same seed rebuilds the same melody, chords, drum pockets and sound variations; changing World rolls the next take; the seed is saved with the session.

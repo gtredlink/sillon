@@ -21,6 +21,7 @@ wait 50
 release SEL
 wait 80
 expect sillage_seed 7
+expect sillage_seed_hist >1
 tap HOME
 wait 100
 expect view 23
@@ -114,17 +115,23 @@ shot evolve_fine.png
 spin K2 4
 spin K3 -2
 wait 50
-expect sillage_evo_harm 25
-press SEL
+expect sillage_evo_mel >45
 spin K4 4
+wait 50
+expect sillage_evo_grav >60
+press SEL
+spin K3 4
 wait 50
 release SEL
 wait 80
-expect sillage_evo_sound >20
+expect sillage_evo_harm >25
 press SEL
-spin K1 1
+spin K4 -4
 wait 50
 release SEL
+wait 80
+expect sillage_evo_sound <20
+tapkey b0
 wait 80
 expect sillage_evo_target 0
 

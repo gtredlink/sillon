@@ -77,7 +77,12 @@ The director owns **time and macro-dynamics**, never the stored player values:
 - offsets: energy, melody density, drum density, mute mask, FX
 - transitions on the bar line; targets smoothed over a few blocks
 - repeated sections get a small variation (`dir_var`), but Ambient/Focus/Lo-Fi stay almost imperceptible
-- user knobs are biases, not overwritten values.
+- user knobs are biases, not overwritten values;
+- a **one-bar breath** at phrase ends removes an element (drums in the rhythmic styles, melody in Ambient/Focus)
+  and lets the last tail ring: the form phrases instead of merely continuing;
+- Evolve's **GRAVITY** is the distance limit: high gravity turns a reseed into a core-preserving mutation and
+  stops harmonic jumps; low gravity lets the take travel;
+- the last eight automatic cores are remembered, so the machine cannot hand back a World you just heard.
 
 This is the anti-AI-slop rule: **one clear idea, stated, developed, contrasted, restated and left to breathe**.
 Randomness is only allowed inside the constraints.
@@ -100,7 +105,7 @@ hand the arrangement back to the director when they want the machine to breathe 
   principle: section-level moves, smooth targets, and a break that removes weight instead of adding noise.
 - **Tessera:** **PIECE** (a 1-minute to 4-hour shape), **CHAIN** (shared sections), **ENERGY** as a 3–6-minute
   tide with rests, **EVOLVE/GRAVITY** (mutate but stay near home). Sillage adopts the shared form and energy
-  offsets; the next natural step is a Gravity amount for Evolve.
+  offsets; Sillage now has that **GRAVITY** (`SEQ 5/5`, `K4`) and the phrase-end breath.
 - **ZEN-1:** “nothing is a loop”; rests, echoes, nature and a breathing drone do the work. Sillage's Ambient/Focus
   plans keep drums out of the intro/outro and use long, quiet sections rather than constant events.
 - **AmbWave:** roles (TIDE, TEXTURE, CLOUD, PULSE, DRONE) and an autonomous drone foundation. Sillage already has
@@ -127,7 +132,24 @@ a live instrument; it should keep one clear identity and let the director create
 
 These are constraints for the generator: **state the idea, develop it, contrast it, let it breathe**.
 
-## 7. Sources consulted
+## 7. Adding a theme or a style
+
+A new World or section plan is allowed only if it passes all of these:
+
+1. **Harmonic safety.** Every generated note is in the scale and the active chord; strong beats stay within one
+   degree of a chord tone. No "wrong note" is possible, even after a seed change or a progression change.
+2. **An identity you can hum.** The motif has a short contour and a rhythm that survives mutation and orchestration;
+   the core bits are protected, the ornaments move.
+3. **A real form.** Intro, statement, contrast, return and a breath. A new style must say what its intro, A, B,
+   break and outro actually remove or add, not just rename a loop.
+4. **Restraint.** Ambient/Focus must be listenable for hours: no constant lead, no drop, no density that keeps
+   rising. Cinema may build, but it must also release.
+5. **A reason to exist.** The style must differ in tempo, scale, progression, articulation or orchestration — not
+   only in name. If it cannot be told apart blind, it is a variation, not a new World.
+6. **It passes the ear test.** Render a two-minute take, then a ten-minute one. If the second half has nothing to
+   say, the theme is not ready.
+
+## 8. Sources consulted
 
 - Brian Eno on ambient/generative music and incommensurate loops: The Wire 1995; Pitchfork 2017;
   "Music for Airports" analyses.
@@ -143,3 +165,9 @@ These are constraints for the generator: **state the idea, develop it, contrast 
   GlobalMusix, ethnomusicology resources).
 - Focus: repetition with variation, predictable pulse, low dynamic swing, no constant novelty
   (background-music/attention research summaries).
+- FM-1 ambient/OST ROM manuals read for ideas only (no code copied): **AISLING** (arc, Energy, theme-taking,
+  Memory), **AMB-1 / DUB-1** (Form: Energy/Vary/Motion/Drift, eight-bar arrangement, break/outro),
+  **Tessera** (PIECE, CHAIN, ENERGY tide with rests, EVOLVE/GRAVITY), **ZEN-1** (rests, breathing drone,
+  “nothing is a loop”), **AmbWave** (TIDE/TEXTURE/CLOUD/PULSE/DRONE roles), **OFFWORLD / Penumbra**
+  (pedal, swells, few high-detail events), **Satie-1** (mood + evolve), **Sloop/Videodrome** (song sections,
+  fills, voice leading), **Echofield** (performance effects, not arrangement).

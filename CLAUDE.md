@@ -4,6 +4,13 @@ Harmonic ambient / lo-fi / OST firmware for the M-VAVE FM-1 (GPL-3.0-only), buil
 says how to build. This file is for anyone working on the code with Claude, and for the PR review in
 GitHub Actions. Personal notes go in `CLAUDE.local.md` (ignored).
 
+## Branches and releases
+
+Work on `develop`; `master` is the release branch; a release is the `develop` → `master` merge followed by an
+annotated `vX.Y.Z` tag on `master` (the tag builds and signs the package). `main` is the legacy 1.8.10 history.
+`docs/RELEASING.md` has the checklist; bump docs, manual, changelog and `web-sim/firmwares.json` in the same
+release commit.
+
 ## Commands
 
 ```

@@ -1,4 +1,4 @@
-# SILLAGE v1.8.10 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLAGE v1.8.11 — Manuel complet d'utilisation (M-VAVE FM-1)
 
 > **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -47,7 +47,7 @@ Appuyez sur un bouton pour ouvrir sa section ; appuyez à nouveau pour parcourir
 | **`SEQ 2` — `Euclid`** | **Piste active** (`Motif → Kick → Snare → Hat → Perc`) | **Contour mélodique** (7, dont `Arp Algo`) | **56 Mondes** (`SEL`: Catégorie) |
 | **`SEQ 3` — `Groove`** | **Piste active** (`Motif → Kick → Snare → Hat → Perc`) | **Energy Macro** (0–100) | **56 Mondes** (`SEL`: Catégorie) |
 | **`SEQ 4` — `Perc Kits`** | **Piste Perc** (`Kick / Snare / Hat / Perc`) | **Drum Kit** (1–8) | **56 Mondes** (`SEL`: Catégorie) |
-| **`SEQ 5` — `Evolve`** | **Timer / Cible Evolve** (`Off, 10s..10m`) | **Mode** (`Mutate/Reseed/Drift`) | **56 Mondes** (`SEL`: Catégorie) |
+| **`SEQ 5` — `Evolve`** | **Timer Evolve** (`Off, 10s..10m`) | **Mode / Gravité** (réglage profond) | **56 Mondes** (`SEL`: Catégorie) |
 | **`EDIT` — `Osc / Analog 3`** | **Octave** (`-2` à `+2`) | **Voix Oscillateur** (1–13) | **56 Mondes** (`SEL`: Catégorie) |
 | **`ARP 1` — `Arp · Chord`** | **Mode Arp/Chord** (`Off..Random`) | **Voix Oscillateur** (1–13) | **56 Mondes** (`SEL`: Catégorie) |
 | **`ARP 2/2` — `Arp Detail`** | **Mode Arp** (`Off..Random`) | **Voicing d'accord** (5) | **56 Mondes** (`SEL` : Catégorie) |
@@ -136,8 +136,15 @@ Appuyez à nouveau sur `ARP`. La seconde page ajoute `GATE` (notes courtes/longu
 cinq `VOICING`s d'accord (Open, Triad, 7th, Sus2, Octaves). Le mode `Random` rejoint Up/Down/Pendulum/Chord en page 1.
 
 ### SEQ 5/5 — Evolve plus fin
-`K1` timer, `K2` mélodie, `K3` rythme, `K4` harmonie ; `SEL + K4` règle le timbre. `SEL + K1` cible une piste ou ALL,
-`SEL + K2` choisit `Mutate / Reseed / Drift`, `SEL + K3` l'auto-journey. `OCT+` déclenche une évolution immédiate.
+`K1` timer, `K2` dose de mélodie, `K3` dose de rythme, `K4` **Gravité**. Maintiens `SEL` pour le réglage profond :
+auto-journey (`K1`), `Mutate / Reseed / Drift` (`K2`), dose d'harmonie (`K3`) et de timbre (`K4`). `OCT+` déclenche
+une évolution immédiate ; les touches du haut `1–5` ciblent une piste (appuie encore pour `ALL`).
+
+**La Gravité** est la mémoire musicale d'Evolve. À `100`, le cœur reste à la maison : un `Reseed` devient une mutation
+qui préserve le motif, les sauts harmoniques s'arrêtent et la dérive ne fait respirer que le pouls. À `0`, Evolve est
+libre de voyager. `60` est la valeur par défaut : assez de mouvement pour tenir des heures, jamais assez pour perdre
+l'air. Chaque Monde se souvient aussi des huit dernières prises automatiques : un nouveau Monde ne peut pas répéter
+un cœur que tu viens d'entendre.
 
 ### SEQ 1/5 — Graine du Monde (000000–999999)
 Chaque Monde possède désormais une **graine reproductible**. Maintenez `SEL` et tournez `K2` sur `SEQ 1/5 — Harmony`
@@ -151,6 +158,9 @@ Un chef d’orchestre adapté au style pour les longues sessions. `K1` choisit l
 `5` passe à la section suivante et `6` relance la forme. L’écran montre la section courante, la suivante et le
 compte à rebours en mesures. Ambient/Focus/Lo-Fi reviennent avec des variations infimes ; Cinema/Electro peuvent
 construire et lâcher un drop. Le directeur n’applique que des offsets : tes réglages stockés ne sont jamais écrasés.
+À la fin d’une phrase, il retire aussi un élément pendant une mesure — la batterie dans les styles rythmés, la
+mélodie en Ambient/Focus — pour que la forme respire au lieu de tourner sans fin. La dernière note résonne dans le
+vide : un silence, pas une coupure.
 
 ### SEQ 7/7 — User Seq
 Un séquenceur/éditeur de 32 pas pour ta propre mélodie. `K1` choisit `AUTO` (le Motif généré), `USER` (ta boucle) ou

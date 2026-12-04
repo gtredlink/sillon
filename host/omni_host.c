@@ -498,10 +498,16 @@ static int expect(const char *what, const char *val)
         got = sil.evo_mode;
     else if (!strcmp(what, "sillage_evo_target"))
         got = sil.evo_target;
+    else if (!strcmp(what, "sillage_evo_mel"))
+        got = sil.evo_mel;
     else if (!strcmp(what, "sillage_evo_harm"))
         got = sil.evo_harm;
     else if (!strcmp(what, "sillage_evo_sound"))
         got = sil.evo_sound;
+    else if (!strcmp(what, "sillage_evo_grav"))
+        got = sil.evo_grav;
+    else if (!strcmp(what, "sillage_seed_hist"))
+        got = sil.seed_hist_n;
     else if (!strcmp(what, "dirty"))
         got = ui.dirty;
     else if (!strcmp(what, "loop"))                /* the motion loop: 0 idle, 1 recording, 2 playing */

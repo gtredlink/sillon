@@ -1404,8 +1404,8 @@ static void sil_knob_turn(int i, int32_t e)
     } else if (ui.view == V_SIL_EVOLVE) {
         if (i == 0) {
             if (sel) {
-                sil.evo_target = (uint8_t)(((int)sil.evo_target + d + (SIL_NTRACKS + 1)) % (SIL_NTRACKS + 1));
-                say_c("EVO TARGET", sil.evo_target == SIL_TR_ALL ? "ALL TRACKS" : SIL_TR_NAME[sil.evo_target], K_GOLD);
+                sil.evo_journey = (uint8_t)((sil.evo_journey + d + 3) % 3);
+                say_c("AUTO JOURNEY", SIL_JRNY_NAME[sil.evo_journey], K_GOLD);
             } else {
                 sil.evo_timer = (uint8_t)((sil.evo_timer + d + SIL_NEVOTIMERS) % SIL_NEVOTIMERS);
             }
@@ -1418,8 +1418,7 @@ static void sil_knob_turn(int i, int32_t e)
             }
         } else if (i == 2) {
             if (sel) {
-                sil.evo_journey = (uint8_t)((sil.evo_journey + d + 3) % 3);
-                say_c("AUTO JOURNEY", SIL_JRNY_NAME[sil.evo_journey], K_GOLD);
+                sil.evo_harm = (uint8_t)sil_clamp_i((int)sil.evo_harm + d5, 0, 100);
             } else {
                 sil.evo_perc = (uint8_t)sil_clamp_i((int)sil.evo_perc + d5, 0, 100);
             }
@@ -1427,7 +1426,7 @@ static void sil_knob_turn(int i, int32_t e)
             if (sel) {
                 sil.evo_sound = (uint8_t)sil_clamp_i((int)sil.evo_sound + d5, 0, 100);
             } else {
-                sil.evo_harm = (uint8_t)sil_clamp_i((int)sil.evo_harm + d5, 0, 100);
+                sil.evo_grav = (uint8_t)sil_clamp_i((int)sil.evo_grav + d5, 0, 100);
             }
         }
     } else if (ui.view == V_SIL_MIXER) {

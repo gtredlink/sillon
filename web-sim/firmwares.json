@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.10",
+      "version": "1.8.11",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.10 — one-million reproducible World seeds, independent per-part streams, long-form Director (SEQ 6/6), User Seq recorder (SEQ 7/7), Arp Algo contour, and real Euclid HITS on HOME 2/2 DRUMS.",
+      "about": "Sillage v1.8.11 — Evolve GRAVITY keeps mutations near the core, an eight-take seed memory prevents repeating a World, and the Director leaves a one-bar breath at phrase ends. Long-form Director (SEQ 6/6), User Seq (SEQ 7/7), one-million seeds and independent per-part streams included.",
       "package": "./sillage-current.fwsc"
     }
   ]

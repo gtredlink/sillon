@@ -65,6 +65,7 @@ enum {
 #define SIL_NFORMS 4            /* Off / Arc 2 min / Arc 5 min / Radio */
 #define SIL_NSECT  7            /* Intro / A / B / Break / Build / Drop / Outro */
 #define SIL_USER_STEPS 32       /* the user melody's step grid */
+#define SIL_NHIST  8            /* last World takes remembered, so an automatic roll never repeats one */
 enum {
     SIL_ARP_OFF = 0,
     SIL_ARP_UP,
@@ -205,6 +206,12 @@ typedef struct {
     uint8_t user_step;                /* current step / edit cursor */
     int8_t  user_note[SIL_USER_STEPS];/* -1 rest, else scale degree */
     uint8_t user_vel[SIL_USER_STEPS]; /* 1..127 */
+
+    /* Appended in state version 18: safe for older saves, whose prefix is unchanged. */
+    uint8_t  evo_grav;                /* 0..100: how strongly Evolve holds the current core (0 free, 100 home) */
+    uint32_t seed_hist[SIL_NHIST];    /* the last World takes, so an automatic roll never repeats one */
+    uint8_t  seed_hist_n;             /* valid entries (0..SIL_NHIST) */
+    uint8_t  seed_hist_i;             /* next slot to overwrite once full */
 } sil_state_t;
 
 extern sil_state_t sil;

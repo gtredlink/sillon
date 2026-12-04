@@ -3798,8 +3798,8 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_SIL_EVOLVE) {
             l1 = "TOP: 1-5 Cible (x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Clavier Synthe jouable en live!";
-            l3 = "K1:Timer K2:Mel K3:Rythme K4:Harmonie";
-            l4 = "SEL: Cible/Mode/Journey/Timbre · OCT+:Now";
+            l3 = "K1:Timer K2:Mel K3:Rythme K4:Gravite";
+            l4 = "SEL: Journey/Mode/Harm/Timbre · OCT+:Now";
         } else if (ui.view == V_SIL_GEN) {
             l1 = "TOP: 1-5 Piste (x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Clavier Synthe jouable en live!";
@@ -3905,8 +3905,8 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_SIL_EVOLVE) {
             l1 = "TOP: 1-5 Target (x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Live Playable Synth Keyboard!";
-            l3 = "K1:Timer K2:Melody K3:Rhythm K4:Harmony";
-            l4 = "SEL: Target/Mode/Journey/Timbre · OCT+:Now";
+            l3 = "K1:Timer K2:Melody K3:Rhythm K4:Gravity";
+            l4 = "SEL: Journey/Mode/Harm/Timbre · OCT+:Now";
         } else if (ui.view == V_SIL_GEN) {
             l1 = "TOP: 1-5 Track (x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Live Playable Synth Keyboard!";
@@ -4090,19 +4090,18 @@ static __attribute__((noinline)) void lk_values_sil(void)
         gcol[0] = gcol[1] = gcol[2] = gcol[3] = LK_G;
     } else if (ui.view == V_SIL_EVOLVE) {
         if (held) {
-            lbl[0] = "+TGT"; scopy(val[0], sil.evo_target == SIL_TR_ALL ? "ALL" : SIL_TR_NAME[sil.evo_target < SIL_NTRACKS ? sil.evo_target : 0]);
-            frac[0] = (float)sil.evo_target / (float)SIL_TR_ALL;
+            lbl[0] = "+JRNY"; scopy(val[0], SIL_JRNY_NAME[sil.evo_journey < 3 ? sil.evo_journey : 0]);
+            frac[0] = (float)sil.evo_journey * 0.5f;
             lbl[1] = "+MODE"; scopy(val[1], SIL_EVO_MODE_NAME[sil.evo_mode < 3 ? sil.evo_mode : 0]);
             frac[1] = (float)sil.evo_mode * 0.5f;
-            lbl[2] = "+JRNY"; scopy(val[2], SIL_JRNY_NAME[sil.evo_journey < 3 ? sil.evo_journey : 0]);
-            frac[2] = (float)sil.evo_journey * 0.5f;
+            lbl[2] = "+HARM"; sil_fmt_int(val[2], sil.evo_harm); frac[2] = (float)sil.evo_harm * 0.01f;
             lbl[3] = "+TMBR"; sil_fmt_int(val[3], sil.evo_sound); frac[3] = (float)sil.evo_sound * 0.01f;
         } else {
             lbl[0] = "TIMER"; scopy(val[0], SIL_EVO_NAME[sil.evo_timer < SIL_NEVOTIMERS ? sil.evo_timer : 0]);
             frac[0] = (float)sil.evo_timer / (float)(SIL_NEVOTIMERS - 1);
             lbl[1] = "MEL%";  sil_fmt_int(val[1], sil.evo_mel);  frac[1] = (float)sil.evo_mel * 0.01f;
             lbl[2] = "RHY%";  sil_fmt_int(val[2], sil.evo_perc); frac[2] = (float)sil.evo_perc * 0.01f;
-            lbl[3] = "HARM%"; sil_fmt_int(val[3], sil.evo_harm); frac[3] = (float)sil.evo_harm * 0.01f;
+            lbl[3] = "GRAV";  sil_fmt_int(val[3], sil.evo_grav); frac[3] = (float)sil.evo_grav * 0.01f;
         }
         gcol[0] = LK_G; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_LAYERS) {
