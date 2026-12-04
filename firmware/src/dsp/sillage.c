@@ -373,6 +373,7 @@ typedef struct {
 } sil_ev_t;
 static volatile uint8_t sil_qw = 0, sil_qr = 0;
 static volatile uint8_t sil_busy = 0; /* ISR race-free guard during main-loop preset/dice/mutate/load */
+static float live_motif_s = 0.0f;     /* live keyboard / Arp takeover timer: auto-Motif yields to player */
 static sil_ev_t sil_q[SIL_Q_N];
 
 void sil_trig_motif(int degree, float vel)
@@ -383,6 +384,8 @@ void sil_trig_motif(int degree, float vel)
     sil_q[w].deg = (int8_t)degree;
     sil_q[w].vel = (uint8_t)(fm_clampf(vel, 0.05f, 1.0f) * 127.0f);
     sil_qw = nw;
+    live_motif_s = 4.0f;
+    ratch_rem[SIL_TR_MOTIF] = 0;
 }
 
 void sil_trig_perc(int tr_idx, int degree, float vel)
@@ -908,6 +911,7 @@ static void sil_seq_advance(uint32_t k, float root_midi)
 
     /* Dedicated Oscillator Arpeggiator & Permanent Chord Engine (runs even if EUCLID seq is stopped!) */
     if (sil.arp_mode != SIL_ARP_OFF && (sil.arp_held || sil.arp_latch)) {
+        live_motif_s = 2.5f;
         uint8_t adv = sil.arp_div < SIL_NDIVS ? sil.arp_div : 1;
         arp_phase += beats_per_blk / SIL_DIV_BEATS[adv];
         if (arp_phase >= 1.0f) {
@@ -1007,8 +1011,14 @@ static void sil_seq_advance(uint32_t k, float root_midi)
         if (energy > 100) energy = 100;
     }
 
+    if (live_motif_s > 0.0f) {
+        live_motif_s -= (float)k * (1.0f / DR_SR);
+        if (live_motif_s < 0.0f) live_motif_s = 0.0f;
+    }
+
     for (int i = 0; i < SIL_NTRACKS; i++) {
         sil_track_t *t = &sil.tr[i];
+        int tr_muted = t->mute || (i == SIL_TR_MOTIF && live_motif_s > 0.0f);
         uint8_t dv = t->div < SIL_NDIVS ? t->div : 0;
         float step_beats = SIL_DIV_BEATS[dv];
 
@@ -1018,7 +1028,7 @@ static void sil_seq_advance(uint32_t k, float root_midi)
             if (ratch_ph[i] >= 1.0f) {
                 ratch_ph[i] -= 1.0f;
                 ratch_rem[i]--;
-                if (!t->mute) {
+                if (!tr_muted) {
                     float rvel = 0.55f + 0.15f * (float)ratch_rem[i];
                     if (i == SIL_TR_MOTIF) {
                         int root = (int)(root_midi + 0.5f) + (int)sil.m_oct * 12;
@@ -1042,7 +1052,7 @@ static void sil_seq_advance(uint32_t k, float root_midi)
             int st = (int)t->step;
             if (st >= len) st = 0;
 
-            if (!t->mute) {
+            if (!tr_muted) {
                 int is_hit = sil_euclid_hit(st, len, t->hits, t->rot);
                 int is_ghost = 0;
                 if (!is_hit && t->ghost > 0) {
