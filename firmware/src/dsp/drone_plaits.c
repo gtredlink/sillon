@@ -539,14 +539,13 @@ int (*dr_pl_hand)(void);                    /* the platform's: hand the job to C
 static int pl_out, pl_ran;                  /* CPU0's: a job is out; the last job ran */
 void dr_pl_job(uint32_t arg) { (void)arg; pl_job(); }   /* the job (on the second core) */
 static void pl_off(void);
-int (*dr_c2_hand)(int st, int pl);          /* (OM_PL_EARLY) the platform's: both jobs as one at the block's start */
+int (*dr_c2_hand)(int st, int pl, int sil); /* (OM_PL_EARLY) the platform's: strings + plaits + sillage as one job */
 int (*dr_pl_wait)(void);                    /* (OM_PL_EARLY) the platform's: that job back */
 /* OM_PL_EARLY (the stress test, 2026-11-24): the job asked for and handed over at the block's start, with the strings'
- * (one job: the strings', then the engines'), so it renders beside the whole of CPU0's block, not only the effects.
+ * and Sillage's (one job: Sillage + strings, then the engines), so CPU1 renders beside the whole of CPU0's block.
  * The ring then holds one block ahead at a block's start (the drones read it while the job writes the next): a job
  * asks only for what the drones will read next block, never the samples they read now. The host runs it here too. */
-static int pl_start(int st)                 /* (CPU0, the block's start, no job out) 1: handed over with the strings'
-                                             * job (st: theirs wanted); 0: the strings' alone is the platform's */
+static int pl_start(int st, int sil)        /* (CPU0, the block's start, no job out) 1: handed over to CPU1 */
 {
     int want;
     if (!OM_PL_EARLY)
@@ -566,15 +565,15 @@ static int pl_start(int st)                 /* (CPU0, the block's start, no job 
         }
         return 0;
     }
-    if (!want && !st)
+    if (!want && !st && !sil)
         return 0;
     if (want && !dr_st_avail) {             /* no second core: ours (the strings' job is the platform's to refuse) */
         pl_off();
         want = 0;
-        if (!st)
+        if (!st && !sil)
             return 0;
     }
-    if (dr_c2_hand && dr_c2_hand(st, want)) {
+    if (dr_c2_hand && dr_c2_hand(st, want, sil)) {
         pl_out = want;
         return 1;
     }

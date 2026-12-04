@@ -117,15 +117,17 @@ static void c2_plaits(uint32_t arg)                 /* on CPU1, from the flash: 
         c2_job.max_us = us;
 }
 #if OM_PL_EARLY
-static void c2_both(uint32_t arg)                   /* on CPU1, from the flash: the strings' block (bit 0), then the
-                                                     * engines' (bit 1); the strings' part marked done between them */
+static void c2_both(uint32_t arg)                   /* on CPU1, from the flash: Sillage (bit 2) and strings (bit 0),
+                                                     * marked done (st_done), then the Plaits engines (bit 1) */
 {
     uint32_t t0 = fm1_ticks(), us;
+    if (arg & 4u)
+        dr_sil_job(0);
     if (arg & 1u)
         dr_st_job(0);
     c2_job.st_t = fm1_ticks();
-    fm1_cpu1_sync();                                /* (what the strings wrote, before the mark) */
-    c2_job.st_done = arg >> 2;
+    fm1_cpu1_sync();                                /* (what Sillage & strings wrote, before the mark) */
+    c2_job.st_done = arg >> 3;
     fm1_cpu1_sync();
     if (arg & 2u)
         dr_pl_job(0);
@@ -135,16 +137,18 @@ static void c2_both(uint32_t arg)                   /* on CPU1, from the flash: 
     if (us > c2_job.max_us)
         c2_job.max_us = us;
 }
-static int c2_hand_both(int st, int pl)             /* dr_render, the block's start: one job (the tests: none) */
+static int c2_hand_both(int st, int pl, int sil)    /* dr_render, the block's start: one job (the tests: none) */
 {
     int r;
     dr_st_two = 0;
+    dr_sil_two = 0;
     c2.both = 0;
     if (c2.mode != C2_IDLE || !fm1_cpu1_on)
         return 0;
-    c2.both_seq = (c2.both_seq + 1u) & 0x3FFFFFFFu;
-    r = fm1_cpu1_run(c2_both, (c2.both_seq << 2) | (st ? 1u : 0u) | (pl ? 2u : 0u));
+    c2.both_seq = (c2.both_seq + 1u) & 0x1FFFFFFFu;
+    r = fm1_cpu1_run(c2_both, (c2.both_seq << 3) | (st ? 1u : 0u) | (pl ? 2u : 0u) | (sil ? 4u : 0u));
     dr_st_two = st && r;
+    dr_sil_two = sil && r;
     c2.both = r && pl;
     return r;
 }

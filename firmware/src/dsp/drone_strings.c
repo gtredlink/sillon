@@ -506,12 +506,14 @@ static void st_off(void)                   /* (CPU0, no job out) silent: the nex
     st_job_in.clear = ++st_clears;
 }
 
+static int st_wait_res;                    /* last dr_st_wait() result for this block (1=not waited, 0=ok, -1=failed) */
 static void st_mix_in(float *l, float *r, uint32_t k)   /* st_mix's work, before the tail */
 {
     const float rate = 1.0f / (ST_FADE_S * DR_SR);
     const int on = par[P_ST_MIX] > 0;
     float lvl, pw = 0.0f;
     uint32_t j, n;
+    st_wait_res = 1;
     if (!st_two) {                         /* no job: off, or the second core gone (they stop at once) */
         if (st_ramp > 0.0f)
             st_off();
@@ -519,9 +521,12 @@ static void st_mix_in(float *l, float *r, uint32_t k)   /* st_mix's work, before
     }
     if (st_two == 2 && dr_st_late)
         dr_st_job(0);
-    if (st_two == 1 && dr_st_wait() < 0) { /* the second core retired: the strings stop */
-        st_off();
-        return;
+    if (st_two == 1) {
+        st_wait_res = dr_st_wait();
+        if (st_wait_res < 0) {             /* the second core retired: the strings stop */
+            st_off();
+            return;
+        }
     }
     n = st_job_in.k < k ? st_job_in.k : k;
     if (dr_st_poison) {                    /* (a debug query: the check tried) */

@@ -302,8 +302,9 @@ int sil_scale_note(int root_midi, int scale, int degree)
     return root_midi + oct * 12 + SIL_SC_INT[scale][degree];
 }
 
-/* Smooth harmonic transposition for Drone Harmonic Lock */
+/* Smooth harmonic transposition for Drone Harmonic Lock (CPU1 writes sil_harm_next; CPU0 latches harm_semi_cur) */
 static float harm_semi_cur = 0.0f;
+static float sil_harm_next = 0.0f;
 float sil_drone_harm_semi(void)
 {
     return harm_semi_cur;
@@ -515,6 +516,7 @@ void sil_sanitize(void)
     if (sil.sel_tr > SIL_TR_ALL) sil.sel_tr = 0;
     if (sil.preset_id >= SIL_NPRESETS) sil.preset_id = 0;
     if (sil.show_manual > 1) sil.show_manual = 1;
+    if (sil.lang > 1) sil.lang = 0;
     if (sil.evo_target > SIL_TR_ALL) sil.evo_target = SIL_TR_ALL;
     if (sil.evo_journey > 2) sil.evo_journey = 0;
     if (sil.m_level > 100) sil.m_level = 58;
@@ -799,7 +801,8 @@ void sil_init(void)
     for (int i = 0; i < 4; i++) pvoice[i].active = 0;
     sil.run = 0;
     sil.sel_tr = SIL_TR_MOTIF;
-    sil.show_manual = 1; /* on-screen shortcut hints ON by default (toggle in GLO > Mixer) */
+    sil.show_manual = 1; /* on-screen shortcut hints ON by default (toggle in GLO > Cfg) */
+    sil.lang = 0;        /* 0 = EN (default), 1 = FR (toggle in GLO > Cfg SEL+K1) */
     sil.a3_detune = 32;
     sil.a3_sub = 55;
     sil.a3_cut = 62;
@@ -828,6 +831,7 @@ void sil_init(void)
     evo_acc_s = 0.0f;
     evo_drift_ph = 0.0f;
     harm_semi_cur = 0.0f;
+    sil_harm_next = 0.0f;
     sil_preset(0);
 }
 
@@ -914,7 +918,7 @@ static void sil_seq_advance(uint32_t k, float root_midi)
             tgt = (float)semi;
         }
         float rate = fm_minf((float)k / (0.18f * DR_SR), 1.0f);
-        harm_semi_cur += (tgt - harm_semi_cur) * rate;
+        sil_harm_next += (tgt - sil_harm_next) * rate;
     }
 
     for (int i = 0; i < SIL_NTRACKS; i++) {
@@ -1438,7 +1442,7 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
 
 void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint32_t k, float drone1_midi)
 {
-    float rm = drone1_midi - harm_semi_cur;
+    float rm = drone1_midi - sil_harm_next;
     while (rm < 36.0f) rm += 12.0f;
     while (rm > 60.0f) rm -= 12.0f;
     last_root_midi = rm;
@@ -1452,7 +1456,7 @@ void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint3
     sil_plvl_s += (p_tgt - sil_plvl_s) * 0.25f;
 
     float energy_f = (float)sil.mood * 0.01f;
-    sil_blk_p_t bp;
+    static sil_blk_p_t bp; /* static to keep CPU1 job stack lean */
     bp.m_lvl = sil_mlvl_s;
     bp.p_lvl = sil_plvl_s;
     bp.m_send = (float)sil.m_send * 0.01f;

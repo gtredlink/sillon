@@ -82,10 +82,9 @@ enum { FM1_CPU1_MISREAD = 1, FM1_CPU1_LATE = 2, FM1_CPU1_BARRED = 3, FM1_CPU1_FA
 extern void fm1_cpu1_entry(void);                       /* fm1_cpu1.S */
 extern uint32_t fm1_cpu1_ustack[], fm1_cpu1_sstack_top[];
 #ifndef FM1_CPU1_USTACK_BYTES
-#define FM1_CPU1_USTACK_BYTES 1280                      /* the jobs' stack, bytes (fm1_cpu1.S reads the same macro): a build may
+#define FM1_CPU1_USTACK_BYTES 1792                      /* the jobs' stack, bytes (fm1_cpu1.S reads the same macro): a build may
                                                          * set more for deeper jobs, a multiple of 8, the lowest 256 B a guard.
-                                                         * (Niagara Drift: 1280, felucca-bsp's 2816 less what the strings
-                                                         * don't use: they went 480 B deep on the FM-1) */
+                                                         * (Sillage dual-core: 1792 B for Sillage + Strings + Plaits headroom) */
 #endif
 #define FM1_CPU1_USTACK_WORDS (FM1_CPU1_USTACK_BYTES / 4u)   /* (fm1_cpu1.S) */
 _Static_assert(FM1_CPU1_USTACK_BYTES % 8 == 0 && FM1_CPU1_USTACK_BYTES > 256,

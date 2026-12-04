@@ -5,11 +5,11 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.5.1",
+      "version": "1.5.2",
       "author": "Damien",
       "license": "GPL-3.0",
-      "about": "Sillage v1.5.1 — Correctif anti-glitch audio sur changement de Mondes (debounce 160 ms, fondu doux 45 ms sans pic CPU1/Strings/Grain/Shimmer), Look & Feel 100 % Sillage unifié sur 24 écrans (max 5 pages par bouton), PRESETS = 56 Mondes partout, mode Auto-Journey + Evolve 30 s piste par piste, clavier synthé jouable aussi sur FX/LFO, Analog 3 Osc indépendants, Euclid/Groove ALL, MIDI Clock Sync et aide SEL.",
-      "package": "./sillage-1.5.1.fwsc"
+      "about": "Sillage v1.5.2 — Vrai DSP Dual-Core AC7911 : tout le moteur Sillage (séquenceur 5 pistes + Analog 3 + 12 voix synthé + 4 voix perc) est désormais déporté sur CPU1 en parallèle des Drones et FX sur CPU0 (élimine la saturation CPU0 et les micro-coupures audio) + aide intégrée bilingue EN/FR (EN par défaut, sélecteur +LANG dans GLO > Sillage Cfg).",
+      "package": "./sillage-1.5.2.fwsc"
     }
   ]
 }

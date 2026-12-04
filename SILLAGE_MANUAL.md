@@ -1,6 +1,6 @@
-# SILLAGE v1.5.1 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLAGE v1.5.2 — Manuel complet d'utilisation (M-VAVE FM-1)
 
-> **Astuce ultime — Aide intégrée à l'écran :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 !
+> **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
 **Sillage** est un synthétiseur d'improvisation live et de sound design global pour le **M-VAVE FM-1**, conçu pour l'**Ambient**, le **Lo-Fi**, et la **musique de films / jeux vidéo**.
 Il garantit la cohérence musicale en temps réel grâce à son **Cerveau Harmonique**, tout en offrant un moteur de nappes profondes, un synthé **3 oscillateurs analogique (`Analog 3`)**, **12 autres voix mélodiques**, un **Arpégiateur / Accord permanent**, **8 Drum Kits**, un **séquenceur euclidien 5 pistes** et un moteur **`Evolve` temporisé** (10 s à 10 min).
@@ -20,7 +20,7 @@ Appuyez sur un bouton pour ouvrir sa section ; appuyez à nouveau pour parcourir
 | **`SEQ`** | **HARMONIE · EUCLID · GROOVE · PERC · EVOLVE** | **1. `Harmony`**<br>**2. `Euclid`**<br>**3. `Groove`**<br>**4. `Perc Kits`**<br>**5. `Evolve`** | `BPM` / `+BARS`<br>`LEN` *(1–32)*<br>`ACCNT` *(0–100%)*<br>`LEVEL` / `+KIT` *(8)*<br>`TIMER` / `+TGT` *(ALL/piste)* | `SCALE` *(8 gammes)*<br>`HITS` *(0–LEN)*<br>`GHOST` *(0–100%)*<br>`TONE`<br>`MEL%` / `+JRNY` *(Off/Cat/All)* | `PROG` *(7)* / `+SHP`<br>`ROT` / `+DIV`<br>`RTCHT` *(0–100%)*<br>`DECAY`<br>`PRC%` *(0–100%)* | `ENERGY` *(0–100)*<br>`PROB` / `+EVRY`<br>`SWING` *(0–50%)*<br>`FX`<br>`DRIFT` / `+NOW` |
 | **`LFO`** | **MODULATION** | **1. `LFO Matrix`**<br>**2. `FX LFO`**<br>**3. `Cross Mod`** | Osc LFO I<br>Dly Time LFO<br>Speed Mod | Filt LFO I / `+Nz`<br>Dly Rep LFO<br>Source | Osc LFO II<br>Rev Mix LFO<br>*(vide)* | Filt LFO II / `+Nz`<br>Rev Damp LFO<br>Cross-Mod Amt |
 | **`FX`** | **ESPACE & CORDES** | **1. `Space`**<br>**2. `FX Tone`**<br>**3. `Strings`** | Dly Repeats<br>Dly Drive<br>Strings Mix | Dly Mix<br>Dly Time / `+Type`<br>Strings Chord | Rev Length *(→Inf)*<br>Rev Damp<br>Strings Tone / `+Hol` | Rev Mix<br>Rev Type / `+Route`<br>Strings Length |
-| **`GLO`** | **MIXER & RÉGLAGES FIRMWARE** *(1/3 → 3/3)* | **1. `Mixer`** *(mutes + 7 cat.)*<br>**2. `Sillage Cfg`** *(settings)*<br>**3. `MIDI · Clock`** | `DRONE` / `+MANU`<br>`MANU` *(ON/OFF)* / `+BPM`<br>MIDI Mode | `OSC`<br>`EVOLV` *(30s)* / `+LOCK`<br>Channel | `PERC`<br>`SWING` / `+DICE`<br>Split Note | `BPM` / `+ENRG`<br>`CLOCK` *(INT/SYNC)* / `+SEQ`<br>Clock Sync |
+| **`GLO`** | **MIXER & RÉGLAGES FIRMWARE** *(1/3 → 3/3)* | **1. `Mixer`** *(mutes + 7 cat.)*<br>**2. `Sillage Cfg`** *(settings)*<br>**3. `MIDI · Clock`** | `DRONE` / `+MANU`<br>`HINTS` *(ON/OFF)* / `+LANG` *(EN/FR)*<br>MIDI Mode | `OSC`<br>`EVOLV` *(30s)* / `+LOCK`<br>Channel | `PERC`<br>`SWING` / `+DICE`<br>Split Note | `BPM` / `+ENRG`<br>`CLOCK` *(INT/SYNC)* / `+SEQ`<br>Clock Sync |
 
 ---
 
@@ -49,38 +49,39 @@ Appuyez sur un bouton pour ouvrir sa section ; appuyez à nouveau pour parcourir
 | **`SEQ 5` — `Evolve`** | **Timer Evolve** (`Off, 10s..10m`) | **Energy Macro** (0–100) | **56 Mondes** (`SEL`: Catégorie) |
 | **`EDIT` — `Osc / Analog 3`** | **Octave** (`-2` à `+2`) | **Voix Oscillateur** (1–13) | **56 Mondes** (`SEL`: Catégorie) |
 | **`ARP 1` — `Arp · Chord`** | **Mode Arp/Chord** (`Off..Chord`) | **Voix Oscillateur** (1–13) | **56 Mondes** (`SEL`: Catégorie) |
-| **`ENV` (Drones) / `LFO` / `FX` / `GLO`** | `LFO Rate` | `Movement` | `Gesture Time` |
+| **`ENV` (Drones) / `LFO` / `FX` / `GLO 2–3`** | `LFO Rate` | `Movement` | **56 Mondes** (`SEL`: Catégorie) |
 
 ---
 
-## 3. Guide complet des 11 Touches Noires (Ligne du haut = Sélections rapides en 1 clic)
+## 3. Guide détaillé des 11 Touches Noires (Rangée du haut — Touche par touche)
 
-La **ligne du haut** (11 touches noires) sert de **barre de sélection rapide en 1 clic** adaptée à chaque page, tandis que la **ligne du bas** (16 touches blanches) reste le **clavier synthé jouable en live** !
+La **rangée du haut** (les 11 touches noires `1` à `11`, de gauche à droite `F#3 → F#5`) est votre **barre d'accès direct en 1 clic**, adaptée à chaque section :
 
-| Page affichée | Touches noires (Ligne du haut, 1 à 11) |
-| :--- | :--- |
-| **`HOME` (`Sillage`)** | **1–7** : Accords Live `I–VII` · **8** : `AUTO PROG` · **9** : `HARM LOCK` · **10** : Mode Arp/Chord · **11** : Catégorie de Mondes suivante |
-| **`EDIT 1` (`Osc Synth`)** | **1–11** : **Choix direct en 1 clic des 11 voix synthé** (`Analog 3, Pluck, Bell FM, LoFi Key, Warm Ld, Chip OST, Glass, Tape Pno, Bowed, MusicBox, Harp`) |
-| **`EDIT 2` (`Analog 3`)** | **1–8** : **8 Patchs Analog 3 instantanés** *(Moog Bass, Warm Lead, Brass Pad, Acid Sq, Sub Drone, Pluck Ld, 5ths Lead, Space Gld)* · **9** : Mode Arp · **10** : Arp Latch · **11** : Harm Lock |
-| **`EDIT 3` (`Analog 3 Osc`)** | **1–3** : **Choix direct `OSC 1 / OSC 2 / OSC 3`** *(indépendants façon Minimoog)* · **4–8** : **Onde** (`Saw, Tri, Square, Pulse, Sine`) · **9** : Arp · **10** : Latch · **11** : Harm Lock |
-| **`ARP 1` (`Arp · Chord`)** | **1–5** : **Mode Arp/Chord en 1 clic** *(Off, Arp Up, Arp Dn, Pendul, Chord)* · **6** : Latch · **7** : Harm Lock · **8–11** : Accords rapides `I, IV, V, VI` |
-| **`SEQ` (`Harmony / Euclid / Groove`)** | **1–5** : Sélection piste (`Motif..Perc` — **2e appui = `ALL`** !) · **6–10** : Mute/Unmute piste (`Motif..Perc`) · **11** : **Seq Run / Stop** |
-| **`SEQ 5` (`Evolve`)** | **1–5** : Cible d'évolution (`Motif..Perc` — **2e appui = `ALL`** !) · **6–10** : Mute/Unmute piste · **11** : **Seq Run / Stop** |
-| **`SEQ 4` (`Perc Kits`)** | **1–8** : **Choix direct des 8 Drum Kits en 1 clic** · **9** : Mute All Drums · **10** : Seq Run / Stop · **11** : **DICE** *(nouveau groove)* |
-| **`GLO 1` (`Mixer`)** | **1–7** : **Saut direct en 1 clic vers les 7 catégories de Mondes** (`LO-FI, CINEMA, GAMES, AMBIENT, ELECTRO, WORLD, FOCUS`) · **8** : Monde suivant · **9** : Arp Latch · **10** : Seq Run · **11** : Unmute All |
-| **`ENV` (Drones) / `FX` / `GLO 2–4`** | Commutateurs Drones (`Partner, Sub, Filtre I/II, Pitch Lock, LFO Reset, Pitch Link, Hard Sync, Cross-Mod`) |
-| **`LFO` (`LFO Matrix / FX LFO / Cross Mod`)** | Routage LFO (`I / II / I+II` sur Osc, Filtre et FX) |
+| Page affichée | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`HOME` (`Sillage`)** | Acc `I` | Acc `II` | Acc `III` | Acc `IV` | Acc `V` | Acc `VI` | Acc `VII` | `AUTO` | `LOCK` | `ARP` | `CAT+` |
+| **`EDIT 1` (`Synth Voices`)** | `Analog3` | `Pluck` | `Bell FM` | `LoFiKey` | `WarmLd` | `ChipOST` | `Glass` | `TapePno` | `Bowed` | `MusBox` | `Harp` |
+| **`EDIT 2` (`Analog 3`)** | `MoogBs` | `WarmLd` | `BrassPd` | `AcidSq` | `SubDrn` | `PluckLd` | `5thLd` | `SpcGld` | `ARP` | `LATCH` | `LOCK` |
+| **`EDIT 3` (`Analog 3 Osc`)** | **`OSC 1`** | **`OSC 2`** | **`OSC 3`** | `Saw` | `Tri` | `Square` | `Pulse` | `Sine` | `ARP` | `LATCH` | `LOCK` |
+| **`ARP 1` (`Arp · Chord`)** | `Off` | `Arp Up` | `Arp Dn` | `Pendul` | `Chord` | `LATCH` | `LOCK` | Acc `I` | Acc `IV` | Acc `V` | Acc `VI` |
+| **`SEQ 1–3, 5` / `GLO 2`** | Sel `Motif`* | Sel `Kick`* | Sel `Snare`* | Sel `Hat`* | Sel `Perc`* | Mute `Mot` | Mute `Kck` | Mute `Snr` | Mute `Hat` | Mute `Prc` | `RUN/STP` |
+| **`SEQ 4` (`Perc Kits`)** | `LoFi` | `808` | `Jazz` | `Dub` | `OST` | `Micro` | `Chip` | `Cine` | `MuteDr` | `RUN/STP` | `DICE` |
+| **`GLO 1` (`Mixer`)** | `LO-FI` | `CINEMA` | `GAMES` | `AMBIENT` | `ELECTRO` | `WORLD` | `FOCUS` | `NextWld` | `LATCH` | `RUN/STP` | `AllOn` |
+| **`ENV 1–5` / `FX 1–3` / `GLO 3`** | `Part I` | `Sub I` | `Filt I` | `PLock` | `LFOLck` | `Part II` | `Sub II` | `Filt II` | `PLink` | `HSync` | `XMod` |
+| **`LFO 1–3`** | `OscI LFO` | `OscI Dst` | `FltI LFO` | `FltI Dst` | `LFOLck` | `Osc2 LFO` | `Osc2 Dst` | `Flt2 LFO` | `Flt2 Dst` | `Dly LFO` | `XMod` |
+
+*\* Sur `SEQ` (`Harmony / Euclid / Groove / Evolve`) : un **2e appui** sur la touche déjà sélectionnée (1–5) bascule en mode **`ALL`** (modifie toutes les pistes simultanément) !*
 
 ---
 
-## 4. Guide complet des 16 Touches Blanches (Ligne du bas = Clavier Synthé & Pads)
+## 4. Guide complet des 16 Touches Blanches (Rangée du bas = Clavier Synthé & Pads)
 
 | Menu affiché | Touches blanches 1–8 (`F3–F4`) | Touches blanches 9–12 (`G4–C5`) | Touches blanches 13–16 (`D5–G5`) |
 | :--- | :--- | :--- | :--- |
 | **`HOME` · `EDIT` · `ARP` · `SEQ` (`1–3, 5`) · `FX` · `LFO` · `GLO` (`2–3`)** | **Clavier synthé toujours jouable en live** sur la gamme active *(avec reprise en main intelligente sur `Analog 3` ou les 12 autres voix + Arp/Chord !)* | Suite du clavier synthé *(octave supérieure)* | Suite du clavier synthé *(aigus)* |
 | **`SEQ 4` (`Perc Kits`)** | **1–4** : **Pads Live** (`Kick, Snare, Hat, Perc`)<br>**5–8** : Perc accordée sur l'accord | **9–11** : Suite perc accordée<br>**12** : Mute `Motif` | **13–16** : Mute `Kick, Snare, Hat, Perc` |
 | **`GLO 1` (`Mixer`)** | **1** : Drone I · **2** : Drone II · **3** : Osc/Motif · **4** : Kick · **5** : Snare · **6** : Hat · **7** : Perc · **8** : **ALL DRUMS** | **9** : **ALL DRONES** · **10** : Arp Latch · **11** : Seq Run/Stop · **12** : **UNMUTE ALL** | **13–16** : Presets rapides 1–4 (`SEL` : 5–8) |
-| **`ENV` (Drones) / `FX` / `LFO` / `GLO 2–4`** | **Scènes 1–8** *(appui = morph, pression forte = crossfade, `SAVE` + touche = mémoriser)* | **Gestes à la pression** : `Tick, Chord, Snarl, Stutter` *(`SEL` + touche = changer de banque)* | **Gestes temporels** : `Weight, Shift, Clean, Wash` *(`SEL` + touche = changer de banque)* |
+| **`ENV` (Drones 1–5)** | **Scènes 1–8** *(appui = morph, pression forte = crossfade, `SAVE` + touche = mémoriser)* | **Gestes à la pression** : `Tick, Chord, Snarl, Stutter` *(`SEL` + touche = changer de banque)* | **Gestes temporels** : `Weight, Shift, Clean, Wash` *(`SEL` + touche = changer de banque)* |
 
 ---
 

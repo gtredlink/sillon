@@ -1706,7 +1706,11 @@ static float note_inc(float n)                    /* phase increment (turns per 
 
 #define FRAMES_PER_DRIFT 8192u                    /* a new drift target every ~0.19 s */
 static float mixl[BLK], mixr[BLK];
+static float sil_sendl[BLK], sil_sendr[BLK];
 static float sil_dryl[BLK], sil_dryr[BLK];
+volatile int dr_sil_two;
+static uint32_t sil_job_k;
+static float sil_job_root;
 
 /* ------------------------------------------------------------ the LFO --- */
 static float lfo_tick[2][BLK / CR + 1];          /* each tap's value at each control tick of the block */
@@ -1974,6 +1978,15 @@ static float mw_now(int g);                      /* an engine's second knob as h
 #include "drone_plaits.c"                /* the drones' engines (Plaits'): on the second core beside the strings */
 #include "drone_strings.c"               /* the strings: the second core's job */
 #include "sillage.c"                     /* Sillage: Motif synth, 4-voice Perc, Euclidean/Generative seq */
+
+void dr_sil_job(uint32_t arg)            /* Sillage pre-FX job: runs on CPU1 in parallel with Drones on CPU0 */
+{
+    uint32_t j, k = sil_job_k;
+    (void)arg;
+    for (j = 0; j < k; j++)
+        sil_sendl[j] = sil_sendr[j] = 0.0f;
+    sil_render_pre_fx(sil_sendl, sil_sendr, sil_dryl, sil_dryr, k, sil_job_root);
+}
 
 /* the X-WAVE: wave wi blended with the next by wf (0..1) */
 static inline float xosc(int wi, float wf, float ph, float dt, float pw)
@@ -3066,8 +3079,18 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         uint32_t k = n > BLK ? BLK : n, j;
         int g;
         float frate = fade_rate();
-        pl_start(dr_st_wait ? dr_st_job_on() : 0);   /* OM_PL_EARLY: the engines' job (and the strings') handed over */
+        int sil_on = sil_is_active();
+        int sil_two = 0;
+        if (sil_on) {
+            sil_job_k = k;
+            sil_job_root = grp[0].ps2;
+        }
+        pl_start(dr_st_wait ? dr_st_job_on() : 0, sil_on);   /* CPU1: Sillage (+ Strings, then Plaits) in parallel! */
         st_block_start();
+        if (dr_st_wait) {
+            sil_two = dr_sil_two;
+            dr_sil_two = 0;
+        }
         for (j = 0; j < k; j++)
             mixl[j] = mixr[j] = 0.0f;
         pf_run(k);
@@ -3111,9 +3134,21 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             mixr[j] *= a;
         }
         st_mix(mixl, mixr, k);                   /* the strings: in after the fade, before the effects */
-        int sil_on = sil_is_active();
         if (sil_on) {
-            sil_render_pre_fx(mixl, mixr, sil_dryl, sil_dryr, k, grp[0].ps2);
+            int sil_ok = 0;
+            if (sil_two) {
+                if (st_two == 1)
+                    sil_ok = (st_wait_res >= 0); /* already waited on st_done in st_mix() */
+                else
+                    sil_ok = (dr_st_wait() >= 0);
+            }
+            if (!sil_ok)
+                dr_sil_job(0);                   /* host, safe mode, or CPU1 fallback */
+            harm_semi_cur = sil_harm_next;
+            for (j = 0; j < k; j++) {
+                mixl[j] += sil_sendl[j];
+                mixr[j] += sil_sendr[j];
+            }
         } else {
             for (j = 0; j < k; j++)
                 sil_dryl[j] = sil_dryr[j] = 0.0f;

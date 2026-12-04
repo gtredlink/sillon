@@ -6,16 +6,17 @@
 
 ---
 
-## Highlights (v1.5.1)
+## Highlights (v1.5.2)
 
+- **True Dual-Core AC7911 DSP (CPU0 + CPU1):** All of **Sillage** (5-track Euclidean/Groove sequencer + Analog 3 + 12 synth voices + 4-voice drums) runs in hardware parallel on **CPU1** alongside Rings Strings and Plaits, while **CPU0** handles the Dual Drones, Stereo Delay, Hadamard FDN Reverb, Master Limiter, and UI — eliminating CPU0 saturation and audio dropouts.
 - **100% Unified Sillage Look & Feel (24 Screens, Max 5 Pages per Button):** Midnight-Ocean glass-card UI across every single screen, header, and popup — `HOME` (1/1 Sillage Cockpit) · `ENV` (1/5–5/5 All Drones: Mix, Wave, Sub, Life, Pulse — with Pitch/Reso, Noise/Color, Tuning/Stereo via `+SEL`) · `EDIT` (1/3–3/3 Synth Voices / Analog 3 / Independent Analog 3 Osc) · `ARP` (1/1 Synth Arp & Chord) · `SEQ` (1/5–5/5 Harmony / Euclid `ALL` / Groove `ALL` / Perc Kits / Evolve + Auto-Journey) · `LFO` (1/3–3/3) · `FX` (1/3–3/3) · `GLO` (1/3–3/3 Mixer / Sillage Cfg / MIDI·Clock).
-- **Immediate & Simple Playability + Deep Customization:** Turn **`PRESETS`** on **any screen** to browse all **56 Generative Worlds** (with debounced, glitch-free ~1.6 s smooth Drone/FX crossfades), and play the **synth keyboard** (bottom row) across `HOME`, `EDIT`, `ARP`, `SEQ`, `FX`, and `LFO` with **Smart Live Takeover**.
+- **Immediate & Simple Playability + Deep Customization:** Turn **`PRESETS`** on **any screen** to browse all **56 Generative Worlds** (with debounced, glitch-free ~1.6 s smooth Drone/FX crossfades), and play the **synth keyboard** (bottom row) across `HOME`, `EDIT`, `ARP`, `SEQ`, `FX`, `LFO`, and `GLO` with **Smart Live Takeover**.
 - **Ambient Auto-Journey & Smooth Evolution (`SEQ 5 › Evolve`):** Progressive instrument-by-instrument seed evolution active by default (`30s`), single-track or `ALL` targeting, plus optional **`Auto-Journey`** (`Off / Cat / All`) to glide smoothly from World to World!
 - **Analog 3 (Independent 3-Oscillator Ladder Synth) + 12 Melodic Voices:** Independent Wave, Octave (`-2..+2`), Fine Tune, and Mix for `OSC 1 / OSC 2 / OSC 3`, 24 dB Ladder resonance, Drive, Glide, 8 instant patches, plus 12 additional melodic voices.
 - **Arpeggiator & Permanent Chord Hold:** Works across `Analog 3` and all 12 voices (`Off, Arp Up, Arp Dn, Pendulum, Chord` + `Latch`).
 - **5-Track Euclidean & Groove Sequencer (`SEQ`):** Single-track or **`ALL`** editing for `LEN, HITS, ROT, DIV, PROB, EVERY`, plus **`SEQ › Groove`** (`ACCENT, GHOST, RATCHET, SWING`) and **8 Drum Kits**.
-- **Full MIDI Clock Sync & Built-in Help:** Sample-accurate external MIDI Clock (`0xF8`) + Start/Continue/Stop (`0xFA/FB/FC`), toggleable on-screen shortcut hints (`GLO › Sillage Cfg`), and full-screen contextual **HELP** on long-press **`SEL`** (> 0.45 s).
-- **Dual-Core DSP & Atomic A/B Flash Persistence:** Runs on both AC7911 cores with CRC-32 atomic Flash save (`SAVE`) and full anti-brick build checks.
+- **Full MIDI Clock Sync & Bilingual EN/FR Built-in Help:** Sample-accurate external MIDI Clock (`0xF8`) + Start/Continue/Stop (`0xFA/FB/FC`), toggleable on-screen shortcut hints (`GLO › Sillage Cfg`), and full-screen contextual **HELP** on long-press **`SEL`** (> 0.45 s) in **English (default) or French** (`SEL+K1` in `GLO › Sillage Cfg`).
+- **Atomic A/B Flash Persistence:** CRC-32 atomic Flash save (`SAVE`) with full anti-brick build checks.
 
 ---
 
@@ -39,7 +40,7 @@ Requires the Jieli `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_S
 ./build.sh
 ```
 
-The verified `.fwsc` package is written to `build/omni.fwsc` (and copied to `build/sillage-1.5.1.fwsc` / `web-sim/sillage-1.5.1.fwsc`).
+The verified `.fwsc` package is written to `build/omni.fwsc` (and copied to `build/sillage-1.5.2.fwsc` / `web-sim/sillage-1.5.2.fwsc`).
 
 ## Run the Local Hardware Simulator
 
@@ -53,7 +54,7 @@ The verified `.fwsc` package is written to `build/omni.fwsc` (and copied to `bui
 Use **`m-flasher`** (do not use WebMIDI under Linux):
 
 ```bash
-m-flasher flash web-sim/sillage-1.5.1.fwsc
+m-flasher flash web-sim/sillage-1.5.2.fwsc
 ```
 
 ---

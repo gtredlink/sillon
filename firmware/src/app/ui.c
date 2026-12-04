@@ -1259,8 +1259,10 @@ static void sil_knob_turn(int i, int32_t e)
         }
     } else if (ui.view == V_SIL_CFG) {
         if (i == 0) {
-            if (sel) sil.bpm = (uint8_t)sil_clamp_i((int)sil.bpm + (int)e, 40, 160);
-            else {
+            if (sel) {
+                sil.lang = (uint8_t)!sil.lang;
+                say_c("HELP LANG", sil.lang ? "FRANCAIS" : "ENGLISH", K_GOLD);
+            } else {
                 sil.show_manual = (uint8_t)!sil.show_manual;
                 say_c("MANUAL HINTS", sil.show_manual ? "ON" : "OFF", K_GOLD);
             }
@@ -4206,7 +4208,7 @@ static void draw_splash(uint32_t t0)
             text_c(120, 44 + rise, &FONT_L, "SILLAGE", C_ICE);
             text_c(120, 84 + rise, &FONT_U1, "HARMONIC · AMBIENT · OST", C_TEAL);
         } else {
-            text_c(120, 214 - y0, &FONT_U2, "v1.5.1", C_GOLD);
+            text_c(120, 214 - y0, &FONT_U2, "v1.5.2", C_GOLD);
         }
         if (lit < 16) {
             uint32_t i, n = cv_w * cv_h;

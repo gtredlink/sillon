@@ -391,9 +391,10 @@ void dr_pl_job(uint32_t arg);                  /* the job */
                                                * stress test, 2026-11-24: mid-block, beside the effects alone, CPU0
                                                * waited ~1.3 ms a block); 0: mid-block, after the strings' wait */
 #endif
-extern int (*dr_c2_hand)(int st, int pl);      /* OM_PL_EARLY, the platform at the block's start: hand over the strings'
-                                               * job (st) and the engines' (pl) as one; 1 handed (dr_st_two says if the
-                                               * strings' part is in it) */
+extern int (*dr_c2_hand)(int st, int pl, int sil); /* OM_PL_EARLY, the platform at the block's start: hand over the strings'
+                                               * job (st), the engines' (pl), and Sillage's (sil) as one; 1 handed */
+extern volatile int dr_sil_two;                /* the platform: 1 = it handed this block's Sillage job to CPU1 */
+void dr_sil_job(uint32_t arg);                 /* Sillage pre-FX DSP job (runs on CPU1 in parallel with Drones on CPU0) */
 extern int (*dr_pl_wait)(void);                /* OM_PL_EARLY, the platform: the whole job back (0 done, -1 dropped) */
 float dr_st_heard(void);                       /* the picture's: the strings' level as heard */
 void dr_st_semis(float *dst);                  /* ... each of the 8 strings' notes, semitones over drone I */
