@@ -1,5 +1,13 @@
 # Changelog
 
+## Sillage 1.8.14 (2026-12)
+
+- **Game Retro fixed:** it was the only Games World on a major pentatonic scale, where the new semitone chord frame produced quartal colours that read as out of tune. It now uses Dorian with the Cinema progression, the Chip voice at octave 0, and a warmer tone/decay: still retro, no false notes.
+- **Consonant progressions everywhere:** progression degrees are mapped to the nearest degree whose triad is major, minor or quartal, never a diminished/augmented root that the drone's fixed fifth cannot support. Games use the full four-chord phrase again instead of the old two-chord shortcut, so the bass moves under the melody.
+- **Safer strong beats:** the melody's structural beats resolve to root, third or fifth only; the seventh is kept as a colour tone for the arp and passing notes, not forced on a downbeat.
+- **Less beating against the drone:** the Bowed and Lead unison detunes are narrowed and Analog 3's default oscillator spread is reduced, so sustained synth notes lock to the drone instead of chorusing out of tune.
+- **CI release fix:** the Tests workflow uses the current actions (`checkout`, `setup-python`, `setup-node`, `setup-emsdk`) so it no longer depends on retired Node runtimes. The release workflow now builds private repositories with the same JieLi toolchain and AC79 SDK but without a build attestation; GitHub only offers attestations to private repositories on Enterprise Cloud. Public repositories keep the shared FM-1 builder and its signed package.
+
 ## Sillage 1.8.13 (2026-12)
 
 - **Per-World variation dosage:** each style now has its own amount of melodic movement (Lo-Fi 45, Cinema 35, Games 55, Ambient 20, Electro 75, World 50, Focus 20, with a ±10 seed offset). `SEL + K4` on `SEQ 6/6 Director` trims it from `0` to `100`, so a World can be held still or pushed to develop. Ambient/Focus keep one contour and only receive a sparse passing-note change every eight bars.

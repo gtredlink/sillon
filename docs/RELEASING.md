@@ -54,8 +54,10 @@ git push origin develop
    git push origin v1.8.11
    ```
 
-   The tag triggers `release.yml`, which builds and signs the `.fwsc` with the FM-1 Firmware Hub builder and
-   publishes the GitHub release. Do not tag a commit that is not on `master`.
+   The tag triggers `release.yml`, which builds the `.fwsc` and publishes the GitHub release. A **public**
+   repository uses the FM-1 Firmware Hub's shared builder and its signed attestation; a **private** repository
+   builds with the same JieLi toolchain and AC79 SDK but without an attestation (GitHub only offers attestations
+   to private repositories on Enterprise Cloud). Do not tag a commit that is not on `master`.
 
 ## What a version means
 

@@ -514,6 +514,24 @@ static int expect(const char *what, const char *val)
         got = sil.chord_deg;
     else if (!strcmp(what, "sillage_motif_var"))
         got = sil.motif_var;
+    else if (!strcmp(what, "sillage_scale"))
+        got = sil.scale;
+    else if (!strcmp(what, "sillage_prog"))
+        got = sil.prog;
+    else if (!strcmp(what, "sillage_chord_idx"))
+        got = sil.chord_idx;
+    else if (!strcmp(what, "sillage_chord_ovr"))
+        got = sil.chord_ovr;
+    else if (!strcmp(what, "sillage_run"))
+        got = sil.run;
+    else if (!strcmp(what, "sillage_bar_count"))
+        got = (int)sil_bar_count();
+    else if (!strcmp(what, "sillage_root_note"))
+        got = (int)(dr_pitch[0] + 0.5f);
+    else if (!strcmp(what, "sillage_harm"))
+        got = (int)(sil_drone_harm_semi() * 10.0f + (sil_drone_harm_semi() >= 0.0f ? 0.5f : -0.5f));
+    else if (!strcmp(what, "sillage_voice"))
+        got = sil.m_voice;
     else if (!strcmp(what, "dirty"))
         got = ui.dirty;
     else if (!strcmp(what, "loop"))                /* the motion loop: 0 idle, 1 recording, 2 playing */

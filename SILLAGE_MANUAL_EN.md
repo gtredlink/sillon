@@ -1,4 +1,4 @@
-# SILLAGE v1.8.13 — Complete User Manual (M-VAVE FM-1)
+# SILLAGE v1.8.14 — Complete User Manual (M-VAVE FM-1)
 
 > **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -134,7 +134,9 @@ last note rings through the gap: a rest, not a cut.
 The Motif and the live Arpeggiator now share one **harmonic frame**: a chord is measured in semitones
 (root, third, fifth, seventh) and found back in the chosen scale, rather than counted as "degree + 2 / + 4".
 That keeps pentatonic, Hirajoshi and whole-tone Worlds consonant. Progression degrees written in seven-note
-space are remapped onto five- or six-note scales, so a `VI` no longer becomes `I` by accident. The
+space are remapped onto five- or six-note scales, so a `VI` no longer becomes `I` by accident, and onto the
+nearest **consonant** degree: a diminished or augmented root is avoided because the drone's fixed fifth cannot
+support it. Games now use the full four-chord phrase, so the bass moves under the melody instead of standing still. The
 Motif, Arpeggiator and drum tuning all use the drone's home pitch; the chord offset lives inside the drone
 voices, so bass and line move together instead of in opposite directions.
 

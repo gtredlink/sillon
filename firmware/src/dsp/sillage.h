@@ -247,6 +247,7 @@ void sil_seed_set(uint32_t seed);           /* 000000..999999: regenerate the cu
 void sil_seed_roll(void);                   /* next seed for a World change (000000..999999, deterministic) */
 void sil_director_reset(void);              /* rewind the current World's form to its intro */
 void sil_director_skip(void);               /* jump to the next section (a performance gesture) */
+uint32_t sil_bar_count(void);               /* bars elapsed since the World loaded (telemetry) */
 void sil_user_clear(void);                  /* empty the user melody */
 void sil_user_record(int degree, float vel);/* write a played degree at the current step */
 uint8_t sil_dir_type(uint8_t sec);           /* the section type at an index (SIL_SEC_*, for the UI) */

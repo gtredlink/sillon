@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.13",
+      "version": "1.8.14",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.13 — per-World variation dosage (SEL+K4 on the Director), probability-based phrase development, one harmonic frame for Motif and Arp, corrected bass lock, plus Evolve GRAVITY, seed memory and Director breath.",
+      "about": "Sillage v1.8.14 — consonant four-chord progressions for every style, Games get their full harmonic movement back, safer strong-beat chord tones, narrowed synth detune, Game Retro rebuilt in Dorian, plus per-World variation dosage, Game Quest warmth and the 1.8.11-13 musical engine. CI release fixed for private repositories.",
       "package": "./sillage-current.fwsc"
     }
   ]

@@ -109,7 +109,7 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
      {{16,7,0,1,92,0}, {16,4,0,0,96,0}, {16,2,4,0,92,0}, {16,9,1,0,74,0}, {16,4,3,0,62,0}}},
     {76, 2, 3, 4, 2, 46, 64, SIL_V_MBOX, 62, 76, 76, 2, 36, SIL_KIT_JAZZ, 52, 58, 38,
      {{12,6,0,1,90,0}, {12,2,0,1,76,0}, {12,2,3,1,70,0}, {12,5,1,1,58,0}, {12,3,2,1,54,0}}},
-    {124, 5, 3, 4, 1, 72, 62, SIL_V_CHIP, 70, 42, 34, 1, 46, SIL_KIT_CHIP, 62, 44, 22,
+    {124, 1, 1, 4, 1, 72, 60, SIL_V_CHIP, 60, 50, 40, 0, 48, SIL_KIT_CHIP, 60, 46, 24,
      {{16,7,0,1,92,0}, {16,4,0,0,94,0}, {16,2,4,0,90,0}, {16,8,0,0,74,0}, {16,5,2,0,70,0}}},
     {96, 0, 5, 4, 0, 52, 60, SIL_V_SUBBASS, 46, 56, 54, -1, 44, SIL_KIT_MICRO, 52, 40, 42,
      {{16,6,0,1,88,0}, {16,3,0,0,86,0}, {16,2,6,0,74,0}, {16,8,1,0,62,0}, {13,3,2,0,58,0}}},
@@ -355,28 +355,47 @@ static void sil_chord_offsets(int sc, int cd, int out[4])
     for (int k = 0; k < 4; k++)
         out[k] = sil_offset_for_interval(sc, cd, tg[k]);
 }
-/* A progression degree is written in seven-note diatonic space (I..VII). On a five- or six-note
- * scale, map its pitch class onto the nearest degree of the chosen scale instead of wrapping it
- * modulo 5, which used to turn VI into I and made the bass change under the melody by surprise. */
+/* A triad built on a scale degree can be diminished or augmented. Against a drone whose partner
+ * is a fixed fifth, those roots beat and read as "out of tune"; the melody cannot repair that by
+ * itself. Progressions therefore choose the nearest *consonant* degree (major/minor/quartal), not
+ * the nearest degree at any cost. Whole-tone has no consonant triad, so it keeps its own colour. */
+static int sil_triad_safe(int sc, int d)
+{
+    int n = SIL_SC_N[sc];
+    int third = SIL_SC_INT[sc][(d + 2) % n] - SIL_SC_INT[sc][d % n];
+    int fifth = SIL_SC_INT[sc][(d + 4) % n] - SIL_SC_INT[sc][d % n];
+    if (third < 0) third += 12;
+    if (fifth < 0) fifth += 12;
+    if (third == 3 && fifth == 6) return 0;   /* diminished */
+    if (third == 4 && fifth == 8) return 0;   /* augmented */
+    return 1;
+}
+/* A progression degree is written in seven-note diatonic space (I..VII). Map its pitch class onto
+ * the nearest consonant degree of the chosen scale instead of wrapping modulo 5 (which turned VI
+ * into I) or landing on a diminished chord the drone cannot support. */
 static int sil_map_prog_deg(int pd, int sc)
 {
     int n = SIL_SC_N[sc];
-    if (n >= 7) return ((pd % 7) + 7) % 7;
     int third = SIL_SC_INT[sc][2] - SIL_SC_INT[sc][0];
     if (third < 0) third += 12;
     static const int8_t AEOL[7] = {0, 2, 3, 5, 7, 8, 10};
     static const int8_t ION[7]  = {0, 2, 4, 5, 7, 9, 11};
     const int8_t *ref = (third == 3) ? AEOL : ION;
-    int target = ref[((pd % 7) + 7) % 7];
-    int best = 0, bestd = 99;
+    /* A seven-note scale already carries the real degree; only a five/six-note scale needs the
+     * diatonic reference to keep the progression's function. */
+    int target = (n >= 7) ? SIL_SC_INT[sc][((pd % 7) + 7) % 7]
+                          : ref[((pd % 7) + 7) % 7];
+    int best = -1, bestd = 99, fallback = 0, fbest = 99;
     for (int d = 0; d < n; d++) {
         int semi = SIL_SC_INT[sc][d];
         int dist = semi - target;
         if (dist < 0) dist = -dist;
         if (dist > 6) dist = 12 - dist;
+        if (dist < fbest) { fbest = dist; fallback = d; }
+        if (!sil_triad_safe(sc, d)) continue;
         if (dist < bestd) { bestd = dist; best = d; }
     }
-    return best;
+    return best >= 0 ? best : fallback;
 }
 
 /* The curated contours and motif banks are written in seven-note diatonic steps. On a five- or
@@ -431,8 +450,7 @@ void sil_chord_refresh(void)
         sil.chord_deg = (uint8_t)sil_map_prog_deg(sil.chord_ovr, sil.scale);
         return;
     }
-    int pcat = (sil.preset_id < SIL_NPRESETS) ? (sil.preset_id >> 3) : 0;
-    uint8_t cslot = (pcat == 2) ? (sil.chord_idx & 1u) : (sil.chord_idx & 3u);
+    uint8_t cslot = (sil.chord_idx & 3u);
     sil.chord_deg = (uint8_t)sil_map_prog_deg(SIL_PROGS[sil.prog < SIL_NPROGS ? sil.prog : 0][cslot], sil.scale);
 }
 
@@ -1226,6 +1244,7 @@ static void sil_dir_apply(void)
     dir_mute = dir_t_mute;                   /* section mutes are on the bar line */
     sil_dir_breath();
 }
+uint32_t sil_bar_count(void) { return bar_count; }
 void sil_director_reset(void)
 {
     sil.dir_sec = 0;
@@ -1305,7 +1324,7 @@ void sil_init(void)
     sil.a3_sel = 0;
     sil.a3_wave[0] = 0; sil.a3_wave[1] = 0; sil.a3_wave[2] = 2; /* Saw, Saw, Square Sub */
     sil.a3_oct[0]  = 0; sil.a3_oct[1]  = 0; sil.a3_oct[2]  = -1;
-    sil.a3_det[0]  = 0; sil.a3_det[1]  = 9; sil.a3_det[2]  = -4;
+    sil.a3_det[0]  = 0; sil.a3_det[1]  = 4; sil.a3_det[2]  = -2;
     sil.a3_lvl[0]  = 90; sil.a3_lvl[1] = 80; sil.a3_lvl[2] = 60;
     sil.arp_mode = SIL_ARP_OFF;
     sil.arp_div = 1;  /* 1/8 */
@@ -1663,24 +1682,24 @@ static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate
      * move is always at most one degree, so the line keeps its own shape. */
     int deg = off;
     {
-        int ctpc[4];
-        for (int k = 0; k < 4; k++)
+        int ctpc[3];                 /* root, third, fifth: the safe strong-beat frame */
+        for (int k = 0; k < 3; k++)
             ctpc[k] = SIL_SC_INT[sc][(cd + ctoff[k]) % sc_n];
         int snap = (slot == 0 || slot == 4 || (phrase == 3 && slot == 7));
         if (snap) {
             int dmod = ((deg % sc_n) + sc_n) % sc_n;
             int pc = SIL_SC_INT[sc][dmod];
             int is_ct = 0;
-            for (int k = 0; k < 4; k++)
+            for (int k = 0; k < 3; k++)
                 if (pc == ctpc[k]) { is_ct = 1; break; }
             if (!is_ct) {
                 int up = (dmod + 1) % sc_n;
                 int dn = (dmod + sc_n - 1) % sc_n;
                 int pu = SIL_SC_INT[sc][up], pd = SIL_SC_INT[sc][dn];
-                for (int k = 0; k < 4; k++)
+                for (int k = 0; k < 3; k++)
                     if (pu == ctpc[k]) { deg += 1; is_ct = 1; break; }
                 if (!is_ct)
-                    for (int k = 0; k < 4; k++)
+                    for (int k = 0; k < 3; k++)
                         if (pd == ctpc[k]) { deg -= 1; break; }
             }
         }
@@ -1902,10 +1921,10 @@ static void sil_seq_advance(uint32_t k, float root_midi)
         /* Advance Harmonic Chord Progression & re-align Motif phrase to Beat 1 (zero drift!) */
         uint8_t cb = sil.chord_bars < 1 ? 1 : sil.chord_bars;
         if (sil.chord_ovr < 0 && (bar_count % cb) == 0u) {
-            int pcat = (sil.preset_id < SIL_NPRESETS) ? (sil.preset_id >> 3) : 0;
             sil.chord_idx = (uint8_t)((sil.chord_idx + 1u) & 3u);
-            /* Games OST: keep a clean 2-chord harmonic foundation (Tonic <-> Partner) so catchy leads stay crystal-clear! */
-            uint8_t cslot = (pcat == 2) ? (sil.chord_idx & 1u) : sil.chord_idx;
+            /* Every style now follows the same four-chord phrase; the old Games 2-chord shortcut
+             * made the bass stand still under an otherwise moving melody. */
+            uint8_t cslot = sil.chord_idx;
             sil.chord_deg = (uint8_t)sil_map_prog_deg(SIL_PROGS[sil.prog < SIL_NPROGS ? sil.prog : 0][cslot], sil.scale);
             if (sil.tr[0].len == 8 || sil.tr[0].len == 12 || sil.tr[0].len == 16) {
                 sil.tr[0].step = 0;
@@ -2220,7 +2239,7 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
                     break;
                 }
                 case SIL_V_LEAD: {
-                    v->ph2 += dp * 1.006f;
+                    v->ph2 += dp * 1.0025f;
                     if (v->ph2 >= 1.0f) v->ph2 -= 1.0f;
                     sig = 0.5f * ((2.0f * v->ph1 - 1.0f) + (2.0f * v->ph2 - 1.0f));
                     break;
@@ -2249,7 +2268,7 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
                     break;
                 }
                 case SIL_V_BOWED: {
-                    v->ph2 += dp * 0.996f;
+                    v->ph2 += dp * 0.9985f;
                     if (v->ph2 >= 1.0f) v->ph2 -= 1.0f;
                     sig = 0.45f * ((2.0f * v->ph1 - 1.0f) + (2.0f * v->ph2 - 1.0f));
                     break;

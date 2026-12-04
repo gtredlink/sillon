@@ -91,8 +91,10 @@ A loop repeats; a player develops. Sillage now does both, with rules:
 - **One harmonic frame.** A chord is root, third, fifth and seventh in semitones, found back in the scale.
   `degree + 2 / + 4` is not a triad on a five-note scale, and pretending it is was the source of many
   incoherences.
-- **Progression in real pitch.** A seven-note progression degree is mapped to the nearest degree of the
-  chosen scale by pitch class; `VI` does not collapse to `I` on a pentatonic World.
+- **Progression in real pitch, and consonant.** A seven-note progression degree is mapped to the nearest
+  degree of the chosen scale by pitch class; `VI` does not collapse to `I` on a pentatonic World. Diminished
+  and augmented roots are skipped when a consonant degree is near, because the drone's fixed fifth cannot
+  support them. Games use all four chords, not a two-chord shortcut: the bass must move with the melody.
 - **Note ordinal, not metrical step.** A sparse Euclidean grid must still hear the whole contour, so the
   motif advances by notes played. The contour rotates a little each bar.
 - **Phrase starts on the chord frame.** Root, then third, then fifth, then root at the cadence: the melody

@@ -1,18 +1,22 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# The release package, built by GitHub from the tagged commit and signed (a build attestation), with the FM-1
-# Firmware Hub's shared builder (zvenson/fm1-build, MIT; at v1, the tag the hub has reviewed), as Melodee and Shine On
-# do. The hub shows "Built by GitHub Actions from <commit>, signed" only for packages this workflow attested.
-# Push a tag vX.Y (on master, after the release merge): it builds ./build.sh --release X.Y on Linux (JieLi's toolchain, the
-# AC79 SDK at AC79NN_SDK_V1.2.1_2023-12-13, as BUILDING.md), attests the package and makes the release of that tag;
-# then the release skill gives the release its title and notes and publishes the site from that same file.
-# Check a package: gh attestation verify sillage-X.Y.fwsc --repo gtredlink/sillage
-#   --signer-workflow zvenson/fm1-build/.github/workflows/build.yml
+# The release package, built by GitHub from the tagged commit.
+#
+# A public repository uses the FM-1 Firmware Hub's shared builder (zvenson/fm1-build), which also signs a build
+# attestation; the Hub shows "Built by GitHub Actions from <commit>, signed" only for those packages.
+#
+# A private repository cannot use artifact attestations below GitHub Enterprise Cloud (GitHub's own docs: on Free,
+# Pro and Team, attestations exist for public repositories only). Its package is built by the same commands, with
+# the same JieLi toolchain and AC79 SDK, published with its SHA-256, but without an attestation. The firmware and
+# the build are identical; only the signature is absent.
 name: release
 on:
   push:
     tags: ['v*']
+
 jobs:
-  build:
+  signed:
+    # Public: the shared builder, with its attestation and the Hub's signed badge.
+    if: ${{ !github.event.repository.private }}
     uses: zvenson/fm1-build/.github/workflows/build.yml@v1
     permissions:
       contents: write
@@ -21,3 +25,67 @@ jobs:
     with:
       build: ./build.sh --release "${GITHUB_REF_NAME#v}"
       packages: build/sillage-*.fwsc
+
+  unsigned:
+    # Private: the same build, published with a checksum, without an attestation.
+    if: ${{ github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Python packages
+        run: python3 -m pip install Pillow
+
+      - name: JieLi Linux toolchain (pkgman.jieliapp.com)
+        run: |
+          mkdir -p ~/.jieli
+          curl -fL --retry 3 https://pkgman.jieliapp.com/s/linux-toolchain | tar -xJ -C ~/.jieli
+          TC="$(ls -d ~/.jieli/jieli-linux-toolchains-* | sort | tail -1)"
+          ln -sfn "$(basename "$TC")" ~/.jieli/toolchain
+          echo "JIELI_TOOLCHAIN=$HOME/.jieli/toolchain" >> "$GITHUB_ENV"
+          echo "toolchain: $(basename "$TC")"
+
+      - name: JieLi AC79 SDK (gitee.com, a fixed tag)
+        run: |
+          for i in 1 2 3; do
+            git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+                https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK && break
+            rm -rf ~/fw-AC79_AIoT_SDK
+            sleep 20
+          done
+          test -d ~/fw-AC79_AIoT_SDK
+          echo "AC79_SDK=$HOME/fw-AC79_AIoT_SDK" >> "$GITHUB_ENV"
+
+      - name: Build the tagged version
+        shell: bash
+        run: ./build.sh --release "${GITHUB_REF_NAME#v}"
+
+      - name: Package and SHA-256
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(build/sillage-*.fwsc)
+          [ ${#files[@]} -gt 0 ] || { echo "no package built"; exit 1; }
+          sha256sum "${files[@]}" | tee SHA256SUMS
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: |
+            build/sillage-*.fwsc
+            SHA256SUMS
+          if-no-files-found: error
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            build/sillage-*.fwsc
+            SHA256SUMS
+          generate_release_notes: true

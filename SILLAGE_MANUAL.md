@@ -1,4 +1,4 @@
-# SILLAGE v1.8.13 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLAGE v1.8.14 — Manuel complet d'utilisation (M-VAVE FM-1)
 
 > **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -168,7 +168,9 @@ Le Motif et l’Arpégiateur live partagent désormais un même **cadre harmoniq
 demi-tons (fondamentale, tierce, quinte, septième) puis retrouvé dans la gamme choisie, au lieu d’être compté
 comme « degré + 2 / + 4 ». Les gammes pentatoniques, Hirajoshi et par tons restent consonants. Les degrés de
 progression écrits en espace diatonique à sept notes sont remappés sur les gammes à cinq ou six notes : un `VI`
-ne devient plus `I` par accident. Le Motif, l’Arpégiateur et l’accordage des drums utilisent tous la hauteur
+ne devient plus `I` par accident, et sur le degré **consonant** le plus proche : une fondamentale diminuée ou
+augmentée est évitée, car la quinte fixe du drone ne peut pas la soutenir. Les Games utilisent à nouveau la
+phrase complète de quatre accords, donc la basse bouge sous la mélodie au lieu de rester immobile. Le Motif, l’Arpégiateur et l’accordage des drums utilisent tous la hauteur
 de base du drone ; l’offset d’accord vit dans les voix du drone, donc la basse et la ligne avancent ensemble
 au lieu de partir en sens opposé.
 
