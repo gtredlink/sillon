@@ -466,6 +466,20 @@ static int expect(const char *what, const char *val)
         got = sil.world_seed;
     else if (!strcmp(what, "sillage_contour"))
         got = sil.contour;
+    else if (!strcmp(what, "sillage_form"))
+        got = sil.form;
+    else if (!strcmp(what, "sillage_dir_sec"))
+        got = sil.dir_sec;
+    else if (!strcmp(what, "sillage_dir_type"))
+        got = sil_dir_type(sil.dir_sec);
+    else if (!strcmp(what, "sillage_dir_bar"))
+        got = sil.dir_bar;
+    else if (!strcmp(what, "sillage_user_mode"))
+        got = sil.user_mode;
+    else if (!strcmp(what, "sillage_user_notes")) {
+        got = 0;
+        for (int i = 0; i < SIL_USER_STEPS; i++) got += sil.user_note[i] >= 0;
+    }
     else if (!strcmp(what, "sillage_density"))    /* HOME 2/2: the melody density macro */
         got = sil.mel_density;
     else if (!strcmp(what, "sillage_drum_density"))

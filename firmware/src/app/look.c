@@ -3028,13 +3028,15 @@ static void sil_fmt_int(char *b, int v)
     while (n) b[k++] = t[--n];
     b[k] = 0;
 }
-static void sil_fmt_seed(char *b, uint16_t s)
+static void sil_fmt_seed(char *b, uint32_t s)
 {
-    b[0] = (char)('0' + (s / 1000u) % 10u);
-    b[1] = (char)('0' + (s / 100u) % 10u);
-    b[2] = (char)('0' + (s / 10u) % 10u);
-    b[3] = (char)('0' + s % 10u);
-    b[4] = 0;
+    b[0] = (char)('0' + (s / 100000u) % 10u);
+    b[1] = (char)('0' + (s / 10000u) % 10u);
+    b[2] = (char)('0' + (s / 1000u) % 10u);
+    b[3] = (char)('0' + (s / 100u) % 10u);
+    b[4] = (char)('0' + (s / 10u) % 10u);
+    b[5] = (char)('0' + s % 10u);
+    b[6] = 0;
 }
 
 static __attribute__((noinline)) void lk_pic_sil_euclid(void)
@@ -3118,7 +3120,7 @@ static __attribute__((noinline)) void lk_pic_sil_gen(void)
         text_c(120, 20, &FONT_U2, hdr, sil.harm_lock ? LK_GOLD : LK_LABEL);
     }
     {
-        char sb[12], nb[6];
+        char sb[12], nb[8];
         char *q = scopy(sb, "SEED ");
         sil_fmt_seed(nb, sil.world_seed);
         scopy(q, nb);
@@ -3385,6 +3387,112 @@ static __attribute__((noinline)) void lk_pic_sil_info(void)
                          : (sil.lang ? "K1: 1 DRONE ECO  (Tourner=2 DRN)"
                                      : "K1: 1 DRONE ECO  (Turn = 2 DRN)"),
            sil.drone_cnt ? LK_DRONE[0] : LK_DRONE[1]);
+}
+
+static __attribute__((noinline)) void lk_pic_sil_director(void)
+{
+    /* SEQ 6/6: the long-form director — current section, next, and the three performance biases. */
+    const uint8_t sec = sil.dir_sec;
+    const uint8_t typ = sil_dir_type(sec);
+    const uint8_t len = sil_dir_len(sec);
+    const uint8_t nxt = sil_dir_next();
+    text_c(120, 5, &FONT_U2, "SEQ 6/6 · LONG-FORM DIRECTOR", LK_GOLD);
+    {
+        char b[32];
+        char *q = scopy(b, SIL_FORM_NAME[sil.form < SIL_NFORMS ? sil.form : 0]);
+        q = scopy(q, " · ");
+        q = scopy(q, SIL_SEC_NAME[typ < SIL_NSECT ? typ : 0]);
+        text_c(120, 20, &FONT_H22, b, sil.form ? LK_WHITE : LK_UNLIT);
+    }
+    {
+        char b[32];
+        char *q = scopy(b, "NEXT ");
+        scopy(q, SIL_SEC_NAME[nxt < SIL_NSECT ? nxt : 0]);
+        text_c(120, 42, &FONT_U2, b, LK_DRONE[1]);
+    }
+    /* Section progress */
+    cv_round(20, 56, 200, 8, 3, LK_RULE);
+    if (len > 0) {
+        int w = (int)sil.dir_bar * 200 / len;
+        if (w > 200) w = 200;
+        if (w > 2) cv_round(20, 56, w, 8, 3, LK_GOLD);
+    }
+    {
+        char b[20], n[6];
+        char *q = scopy(b, "BAR ");
+        sil_fmt_int(n, (int)sil.dir_bar + 1);
+        q = scopy(q, n);
+        q = scopy(q, "/");
+        sil_fmt_int(n, (int)len);
+        scopy(q, n);
+        text_c(120, 68, &FONT_U2, b, LK_LABEL);
+    }
+    /* Performance biases */
+    static const char *const BN[3] = {"ENERGY", "DRUMS", "MELODY"};
+    int bv[3] = {sil.dir_energy, sil.dir_drum, sil.dir_mel};
+    const uint16_t bc[3] = {LK_GOLD, LK_DRONE[1], LK_DRONE[0]};
+    for (int i = 0; i < 3; i++) {
+        int y = 72 + i * 14;
+        cv_text(14, y, &FONT_U2, BN[i], bc[i]);
+        cv_round(70, y + 3, 146, 6, 3, LK_RULE);
+        int w = (bv[i] + 50) * 146 / 100;
+        if (w > 2) cv_round(70, y + 3, w, 6, 3, bc[i]);
+        char n[6];
+        sil_fmt_int(n, bv[i]);
+        cv_text(222, y, &FONT_U2, n, LK_WHITE);
+    }
+    if (sil.show_manual)
+        text_c(120, 111, &FONT_U2, "K1:Form K2:Energy K3:Drums K4:Melody", LK_LABEL);
+}
+
+static __attribute__((noinline)) void lk_pic_sil_user(void)
+{
+    /* SEQ 7/7: the user's played melody as a 32-step grid; it overrides the generated Motif in USER/REC. */
+    const uint8_t len = sil.user_len < 1 ? 1 : (sil.user_len > SIL_USER_STEPS ? SIL_USER_STEPS : sil.user_len);
+    const uint8_t cur = sil.user_step < SIL_USER_STEPS ? sil.user_step : 0;
+    text_c(120, 4, &FONT_U2, "SEQ 7/7 · USER SEQ", LK_GOLD);
+    {
+        char b[24];
+        char *q = scopy(b, SIL_USER_MODE_NAME[sil.user_mode < 3 ? sil.user_mode : 0]);
+        q = scopy(q, " · LEN ");
+        char n[6];
+        sil_fmt_int(n, len);
+        scopy(q, n);
+        text_c(120, 21, &FONT_H22, b, sil.user_mode ? LK_WHITE : LK_LABEL);
+    }
+    for (int i = 0; i < SIL_USER_STEPS; i++) {
+        int x = 8 + i * 7;
+        int note = (i < len) ? sil.user_note[i] : -1;
+        uint16_t col = (i == cur && sil.run) ? LK_GOLD : (i < len ? LK_DRONE[1] : LK_UNLIT);
+        if (i == cur)
+            cv_round(x - 1, 28, 8, 68, 2, LK_GOLD);
+        if (note >= 0) {
+            int y = 90 - note * 4;
+            cv_rect(x, y, 6, 4, col);
+        } else {
+            cv_rect(x, 90, 6, 2, i < len ? LK_RULE : LK_UNLIT);
+        }
+    }
+    cv_rect(8, 94, 224, 1, LK_RULE);
+    {
+        char b[28], n[6];
+        char *q = scopy(b, "STEP ");
+        sil_fmt_int(n, (int)cur + 1);
+        q = scopy(q, n);
+        q = scopy(q, "  NOTE ");
+        int note = sil.user_note[cur];
+        if (note < 0) scopy(q, "--");
+        else {
+            sil_fmt_int(n, note);
+            scopy(q, n);
+        }
+        q = scopy(q, "  VEL ");
+        sil_fmt_int(n, sil.user_vel[cur]);
+        scopy(q, n);
+        text_c(120, 99, &FONT_U2, b, LK_WHITE);
+    }
+    if (sil.show_manual)
+        text_c(120, 111, &FONT_U2, "K1:Mode K2:Len K3:Note K4:Vel · BOT:Play/Record", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_a3(void)
@@ -3722,6 +3830,16 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l2 = "RAM · Pool · Batterie · Uptime · Xruns";
             l3 = "K1 ou Top1: 1 Drone ECO / 2 Drones (!CPU)";
             l4 = "2 Drones peut atteindre 100% en scenes";
+        } else if (ui.view == V_SIL_DIRECTOR) {
+            l1 = "DIRECTEUR : Off / Arc 2m / Arc 5m / Radio";
+            l2 = "K1:Forme K2:Energie K3:Drums K4:Melodie";
+            l3 = "TOP: 1-4 Forme 5:Section+ 6:Reset";
+            l4 = "La forme avance sur les mesures, pas au hasard";
+        } else if (ui.view == V_SIL_USER) {
+            l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clear 5:Rec";
+            l2 = "BOT: Clavier : joue et enregistre la melodie";
+            l3 = "K1:Mode K2:Longueur K3:Note K4:Velocite";
+            l4 = "USER prend le dessus; AUTO rend la generation";
         } else if (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) {
             l1 = "TOP: Routage LFO I / II / I+II";
             l2 = "BOT: Clavier Synthe jouable en live!";
@@ -3819,6 +3937,16 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l2 = "RAM · Pool · Battery · Uptime · Xruns";
             l3 = "K1 or Top1: 1 Drone ECO / 2 Drones (!CPU)";
             l4 = "2 Drones may hit 100% on heavy scenes";
+        } else if (ui.view == V_SIL_DIRECTOR) {
+            l1 = "DIRECTOR: Off / Arc 2m / Arc 5m / Radio";
+            l2 = "K1:Form K2:Energy K3:Drums K4:Melody";
+            l3 = "TOP: 1-4 Form 5:Next section 6:Reset";
+            l4 = "The form advances on bars, never at random";
+        } else if (ui.view == V_SIL_USER) {
+            l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clear 5:Rec";
+            l2 = "BOT: Synth keyboard: plays and records the melody";
+            l3 = "K1:Mode K2:Length K3:Note K4:Velocity";
+            l4 = "USER overrides generation; AUTO hands it back";
         } else if (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) {
             l1 = "TOP: LFO Routing I / II / I+II";
             l2 = "BOT: Live Playable Synth Keyboard!";
@@ -4003,6 +4131,24 @@ static __attribute__((noinline)) void lk_values_sil(void)
         lbl[2] = "CPU1"; sil_fmt_int(val[2], (int)plat_cpu1_pct()); frac[2] = (float)plat_cpu1_pct() * 0.01f;
         lbl[3] = "XRUN"; sil_fmt_int(val[3], (int)plat_xruns()); frac[3] = 0.0f;
         gcol[0] = sil.drone_cnt ? 0 : 1; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
+    } else if (ui.view == V_SIL_DIRECTOR) {
+        lbl[0] = "FORM"; scopy(val[0], SIL_FORM_NAME[sil.form < SIL_NFORMS ? sil.form : 0]);
+        frac[0] = (float)sil.form / (float)(SIL_NFORMS - 1);
+        lbl[1] = "ENERGY"; sil_fmt_int(val[1], sil.dir_energy); frac[1] = (float)(sil.dir_energy + 50) * 0.01f;
+        lbl[2] = "DRUMS"; sil_fmt_int(val[2], sil.dir_drum); frac[2] = (float)(sil.dir_drum + 50) * 0.01f;
+        lbl[3] = "MELODY"; sil_fmt_int(val[3], sil.dir_mel); frac[3] = (float)(sil.dir_mel + 50) * 0.01f;
+        gcol[0] = LK_G; gcol[1] = LK_G; gcol[2] = 1; gcol[3] = 0;
+    } else if (ui.view == V_SIL_USER) {
+        int c = sil.user_step < SIL_USER_STEPS ? (int)sil.user_step : 0;
+        lbl[0] = "MODE"; scopy(val[0], SIL_USER_MODE_NAME[sil.user_mode < 3 ? sil.user_mode : 0]);
+        frac[0] = (float)sil.user_mode / 2.0f;
+        lbl[1] = "LEN"; sil_fmt_int(val[1], sil.user_len); frac[1] = (float)sil.user_len / (float)SIL_USER_STEPS;
+        lbl[2] = "NOTE";
+        if (sil.user_note[c] < 0) scopy(val[2], "REST");
+        else sil_fmt_int(val[2], sil.user_note[c]);
+        frac[2] = sil.user_note[c] < 0 ? 0.0f : (float)(sil.user_note[c] + 1) / 16.0f;
+        lbl[3] = "VEL"; sil_fmt_int(val[3], sil.user_vel[c]); frac[3] = (float)sil.user_vel[c] / 127.0f;
+        gcol[0] = LK_G; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_MIXER) {
         int dl = sil.drone_cnt == 0 ? proj.par[DR_GP(0, GP_LEVEL)]
                                     : (proj.par[DR_GP(0, GP_LEVEL)] + proj.par[DR_GP(1, GP_LEVEL)]) / 2;
@@ -4147,6 +4293,8 @@ static void lk_pic(void)
     case V_SIL_GROOVE: lk_pic_sil_groove(); break;
     case V_SIL_CFG: lk_pic_sil_cfg(); break;
     case V_SIL_INFO: lk_pic_sil_info(); break;
+    case V_SIL_DIRECTOR: lk_pic_sil_director(); break;
+    case V_SIL_USER: lk_pic_sil_user(); break;
     default: lk_pic_sil_engine(); break;
     }
     if (msg)

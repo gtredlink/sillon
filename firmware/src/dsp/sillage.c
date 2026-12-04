@@ -6,6 +6,12 @@
 
 sil_state_t sil;
 
+static uint32_t sil_hash32(uint32_t x);
+static uint32_t sil_part_rng(uint8_t role, uint8_t use);
+#define SIL_RNG_SOUND   8u
+#define SIL_RNG_HARMONY 9u
+#define SIL_RNG_EVOLVE  10u
+
 const char *const SIL_TR_NAME[SIL_NTRACKS] = {"Motif", "Kick", "Snare", "Hat", "Perc"};
 const char *const SIL_VOICE_NAME[SIL_NVOICES] = {
     "Analog 3", "Pluck", "Bell FM", "LoFi Key", "Warm Ld", "Chip OST", "Glass", "Tape Pno", "Bowed",
@@ -190,6 +196,39 @@ const char *const SIL_EVO_MODE_NAME[3] = {"Mutate", "Reseed", "Drift"};
 const char *const SIL_JRNY_NAME[3] = {"Off", "Cat", "All"};
 const char *const SIL_A3W_NAME[5] = {"Saw", "Tri", "Square", "Pulse", "Sine"};
 const char *const SIL_LAY_NAME[SIL_NLAYERS] = {"DRONES", "SYNTH", "DRUMS", "FX"};
+const char *const SIL_FORM_NAME[SIL_NFORMS] = {"Off", "Arc 2m", "Arc 5m", "Radio"};
+const char *const SIL_SEC_NAME[SIL_NSECT] = {"INTRO", "A", "B", "BREAK", "BUILD", "DROP", "OUTRO"};
+const char *const SIL_USER_MODE_NAME[3] = {"AUTO", "USER", "REC"};
+enum { SIL_SEC_INTRO, SIL_SEC_A, SIL_SEC_B, SIL_SEC_BREAK, SIL_SEC_BUILD, SIL_SEC_DROP, SIL_SEC_OUTRO };
+#define DM_DRUMS (1u << SIL_LAY_DRUMS)
+#define DM_SYNTH (1u << SIL_LAY_SYNTH)
+#define DM_FX    (1u << SIL_LAY_FX)
+typedef struct { uint8_t type, bars; int8_t energy, mel, drum; uint8_t mute; } sil_dir_step_t;
+/* Style-aware forms: the same DNA idea as the Worlds, but for time. The director applies these as offsets. */
+static const sil_dir_step_t DIR_PLAN[7][9] = {
+    /* LO-FI: 4/8-bar blocks, one element at a time, no hard drop (intro A B break A outro). */
+    {{SIL_SEC_INTRO,4,-10,-10,-30,DM_DRUMS},{SIL_SEC_A,16,0,0,0,0},{SIL_SEC_B,8,5,5,-10,0},
+     {SIL_SEC_BREAK,4,-10,-10,-40,DM_DRUMS},{SIL_SEC_A,16,0,5,0,0},{SIL_SEC_OUTRO,8,-10,-10,-20,0},{0xFF,0,0,0,0,0}},
+    /* CINEMA: intro, theme, build, drop, contrast, break, return, outro */
+    {{SIL_SEC_INTRO,8,-15,-15,-40,DM_DRUMS},{SIL_SEC_A,16,0,0,0,0},{SIL_SEC_BUILD,8,10,5,10,0},
+     {SIL_SEC_DROP,16,20,15,20,0},{SIL_SEC_B,16,5,5,-10,0},{SIL_SEC_BREAK,8,-15,-20,-40,DM_DRUMS},
+     {SIL_SEC_A,16,10,10,5,0},{SIL_SEC_OUTRO,8,-20,-25,-40,0},{0xFF,0,0,0,0,0}},
+    /* GAMES: clean loops, vertical layers, a short break before the return. */
+    {{SIL_SEC_INTRO,8,-10,-10,-30,DM_DRUMS},{SIL_SEC_A,16,0,0,0,0},{SIL_SEC_B,16,5,5,0,0},
+     {SIL_SEC_BREAK,8,-10,-10,-40,DM_DRUMS},{SIL_SEC_A,16,10,10,10,0},{SIL_SEC_OUTRO,8,-10,-10,-20,0},{0xFF,0,0,0,0,0}},
+    /* AMBIENT: long, patient arcs; drums leave room */
+    {{SIL_SEC_INTRO,16,-15,-20,-50,DM_DRUMS},{SIL_SEC_A,32,0,0,0,0},{SIL_SEC_B,32,8,8,-10,0},
+     {SIL_SEC_BREAK,16,-15,-20,-40,DM_DRUMS},{SIL_SEC_A,32,5,5,0,0},{SIL_SEC_OUTRO,16,-20,-25,-50,DM_DRUMS},{0xFF,0,0,0,0,0}},
+    /* ELECTRO: groove, break, build, drop */
+    {{SIL_SEC_INTRO,8,-10,-10,-30,DM_DRUMS},{SIL_SEC_A,32,0,0,0,0},{SIL_SEC_BREAK,8,-10,-10,-40,DM_DRUMS},
+     {SIL_SEC_BUILD,8,10,10,10,0},{SIL_SEC_DROP,32,20,15,20,0},{SIL_SEC_OUTRO,8,-10,-10,-20,0},{0xFF,0,0,0,0,0}},
+    /* WORLD: modal A/B with a percussion break */
+    {{SIL_SEC_INTRO,8,-10,-10,-30,DM_DRUMS},{SIL_SEC_A,16,0,0,0,0},{SIL_SEC_B,16,5,5,-10,0},
+     {SIL_SEC_BREAK,8,-10,-10,-40,DM_DRUMS},{SIL_SEC_A,16,5,5,0,0},{SIL_SEC_OUTRO,8,-15,-15,-30,0},{0xFF,0,0,0,0,0}},
+    /* FOCUS: very long, very little drama */
+    {{SIL_SEC_INTRO,16,-15,-20,-50,DM_DRUMS},{SIL_SEC_A,32,0,0,0,0},{SIL_SEC_B,32,5,5,-10,0},
+     {SIL_SEC_OUTRO,16,-20,-25,-50,DM_DRUMS},{0xFF,0,0,0,0,0}},
+};
 volatile uint8_t sil_journey_req = 0;
 static const uint16_t SIL_EVO_SEC[SIL_NEVOTIMERS] = {0, 10, 30, 60, 120, 300, 600};
 
@@ -536,7 +575,24 @@ void sil_sanitize(void)
     if (sil.mood > 100) sil.mood = 50;
     if (sil.sel_tr > SIL_TR_ALL) sil.sel_tr = 0;
     if (sil.preset_id >= SIL_NPRESETS) sil.preset_id = 0;
-    if (sil.world_seed > 9999) sil.world_seed = 0;
+    if (sil.world_seed > SIL_SEED_MAX) sil.world_seed = 0;
+    if (sil.form >= SIL_NFORMS) sil.form = 0;
+    if (sil.dir_energy < -50) sil.dir_energy = -50;
+    if (sil.dir_energy > 50) sil.dir_energy = 50;
+    if (sil.dir_drum < -50) sil.dir_drum = -50;
+    if (sil.dir_drum > 50) sil.dir_drum = 50;
+    if (sil.dir_mel < -50) sil.dir_mel = -50;
+    if (sil.dir_mel > 50) sil.dir_mel = 50;
+    if (sil.dir_sec > 8) sil.dir_sec = 0;
+    if (sil.dir_bar > 1024) sil.dir_bar = 0;
+    if (sil.user_mode > 2) sil.user_mode = 0;
+    if (sil.user_len < 1 || sil.user_len > SIL_USER_STEPS) sil.user_len = 16;
+    if (sil.user_step >= SIL_USER_STEPS) sil.user_step = 0;
+    for (int i = 0; i < SIL_USER_STEPS; i++) {
+        if (sil.user_note[i] < -1 || sil.user_note[i] > 15) sil.user_note[i] = -1;
+        if (sil.user_vel[i] < 1) sil.user_vel[i] = 100;
+        if (sil.user_vel[i] > 127) sil.user_vel[i] = 127;
+    }
     if (sil.show_manual > 1) sil.show_manual = 1;
     if (sil.lang > 1) sil.lang = 0;
     if (sil.drone_cnt > 1) sil.drone_cnt = 1;
@@ -636,7 +692,7 @@ void sil_mutate(int tr_idx)
     for (int i = a; i <= b; i++) {
         sil_track_t *t = &sil.tr[i];
         int len = t->len < 1 ? 16 : t->len;
-        uint32_t r = sil_rand(&sil_rng_s);
+        uint32_t r = sil_hash32(t->seed ^ 0x85EBCA6Bu);   /* this track's own stream */
         int dh = (int)(r % 3u) - 1;
         int dr = (int)((r >> 4) % 3u) - 1;
         int nh = (int)t->hits + dh;
@@ -677,7 +733,8 @@ void sil_evolve_now(void)
 {
     /* Smooth instrument-by-instrument progressive seed evolution (ALL),
      * or targeted single-track evolution when evo_target is 0..4! */
-    uint32_t r = sil_rand(&sil_rng_s);
+    uint32_t erng = sil_part_rng(SIL_RNG_EVOLVE, (uint8_t)(sil.evo_cnt & 0xFFu));
+    uint32_t r = sil_rand(&erng);
     int changed = 0;
     int single = (sil.evo_target < SIL_NTRACKS);
     int max_tries = single ? 1 : SIL_NTRACKS;
@@ -695,13 +752,13 @@ void sil_evolve_now(void)
             if (single || (sil.evo_mel > 0 && (int)(r % 100u) < (int)sil.evo_mel)) {
                 if (sil.evo_mode == SIL_EVO_RESEED) {
                     int mlen = sil.tr[SIL_TR_MOTIF].len < 1 ? 1 : sil.tr[SIL_TR_MOTIF].len;
-                    sil.tr[SIL_TR_MOTIF].seed = sil_rand(&sil_rng_s);
-                    sil.tr[SIL_TR_MOTIF].hits = (uint8_t)(1u + sil_rand(&sil_rng_s) % (uint32_t)mlen);
+                    sil.tr[SIL_TR_MOTIF].seed = sil_rand(&erng);
+                    sil.tr[SIL_TR_MOTIF].hits = (uint8_t)(1u + sil_rand(&erng) % (uint32_t)mlen);
                 } else if (sil.evo_mode == SIL_EVO_DRIFT) {
-                    sil.tr[SIL_TR_MOTIF].seed ^= sil_rand(&sil_rng_s) & 0x00FFFFFFu;
+                    sil.tr[SIL_TR_MOTIF].seed ^= sil_rand(&erng) & 0x00FFFFFFu;
                 } else {
                     sil_mutate(SIL_TR_MOTIF);
-                    sil.tr[SIL_TR_MOTIF].seed = sil_rand(&sil_rng_s);
+                    sil.tr[SIL_TR_MOTIF].seed = sil_rand(&erng);
                 }
                 if (sil.evo_harm > 0 && ((r >> 8) % 100u) < (uint32_t)sil.evo_harm) {
                     sil.contour = (uint8_t)((sil.contour + 1u + ((r >> 12) % 2u)) % SIL_NCONTOURS);
@@ -714,16 +771,16 @@ void sil_evolve_now(void)
             if (single || (sil.evo_perc > 0 && !sil.tr[ti].mute && (int)((r >> 4) % 100u) < (int)sil.evo_perc)) {
                 if (sil.evo_mode == SIL_EVO_RESEED) {
                     int dlen = sil.tr[ti].len < 1 ? 1 : sil.tr[ti].len;
-                    sil.tr[ti].seed = sil_rand(&sil_rng_s);
-                    sil.tr[ti].hits = (uint8_t)(1u + sil_rand(&sil_rng_s) % (uint32_t)dlen);
-                    sil.tr[ti].rot = (uint8_t)(sil_rand(&sil_rng_s) % (uint32_t)dlen);
+                    sil.tr[ti].seed = sil_rand(&erng);
+                    sil.tr[ti].hits = (uint8_t)(1u + sil_rand(&erng) % (uint32_t)dlen);
+                    sil.tr[ti].rot = (uint8_t)(sil_rand(&erng) % (uint32_t)dlen);
                 } else if (sil.evo_mode == SIL_EVO_DRIFT) {
                     int rlen = sil.tr[ti].len < 1 ? 1 : sil.tr[ti].len;
-                    sil.tr[ti].seed ^= sil_rand(&sil_rng_s) & 0x00FFFFFFu;
+                    sil.tr[ti].seed ^= sil_rand(&erng) & 0x00FFFFFFu;
                     sil.tr[ti].rot = (uint8_t)((sil.tr[ti].rot + 1u) % (uint32_t)rlen);
                 } else {
                     sil_mutate(ti);
-                    sil.tr[ti].seed = sil_rand(&sil_rng_s);
+                    sil.tr[ti].seed = sil_rand(&erng);
                 }
                 /* Gentle groove breath on that single instrument */
                 int gh = (int)sil.tr[ti].ghost + ((int)((r >> 14) % 9u) - 4);
@@ -731,7 +788,7 @@ void sil_evolve_now(void)
                 changed = 1;
             }
         }
-        r = sil_rand(&sil_rng_s);
+        r = sil_rand(&erng);
     }
 
     /* The sound itself can move too: a slow colour drift on the live voices, never a reset. */
@@ -815,15 +872,26 @@ void sil_reseed(uint32_t entropy)
     (void)sil_rand(&sil_rng_s);
 }
 
+/* Per-part deterministic streams: the seed of a World, the part and the purpose each get their own hash.
+ * Mutating HAT therefore cannot move MOTIF, KICK or the harmony, and re-entering a seed rebuilds every part. */
+static uint32_t sil_hash32(uint32_t x)
+{
+    x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
+    return x;
+}
+static uint32_t sil_part_rng(uint8_t role, uint8_t use)
+{
+    uint32_t x = sil.world_seed ^ ((uint32_t)sil.preset_id << 16) ^
+                 ((uint32_t)role * 0x9E3779B9u) ^ ((uint32_t)use * 0x85EBCA6Bu) ^ 0xC2B2AE35u;
+    uint32_t r = sil_hash32(x);
+    return r ? r : 1u;
+}
+
 void sil_preset(int idx)
 {
     sil_busy = 1;
     if (idx < 0 || idx >= SIL_NPRESETS) idx = 0;
     const sil_preset_def_t *p = &SIL_PRESETS[idx];
-    /* The World Seed is the whole generative take: same World + same 0000..9999 seed = the same piece.
-     * A local stream keeps DICE/Evolve from changing what a saved seed means. */
-    uint32_t rng = ((uint32_t)sil.world_seed * 0x9E3779B9u) ^ ((uint32_t)idx * 0x85EBCA6Bu) ^ 0xC2B2AE35u;
-    if (!rng) rng = 1u;
     sil.preset_id = (uint8_t)idx;
     sil.chord_ovr = -1;
     sil.chord_idx = 0; /* always start cleanly on Phrase A (Bar 1 / Chord I) */
@@ -840,15 +908,14 @@ void sil_preset(int idx)
     sil.drum_density = 50;
     sil.contour = p->contour; /* always stay faithful to each World's curated musical contour */
     {
-        int md = (int)p->mood + ((int)(sil_rand(&rng) % 13u) - 6);
+        uint32_t grng = sil_part_rng(SIL_RNG_SOUND, 0);
+        int md = (int)p->mood + ((int)(sil_rand(&grng) % 13u) - 6);
         sil.mood = (uint8_t)(md < 15 ? 15 : md > 95 ? 95 : md);
+        int mt = (int)p->m_tone + ((int)(sil_rand(&grng) % 17u) - 8);
+        sil.m_tone = (uint8_t)(mt < 20 ? 20 : mt > 92 ? 92 : mt);
     }
     sil.m_level = p->m_lvl;
     sil.m_voice = p->m_voice;
-    {
-        int mt = (int)p->m_tone + ((int)(sil_rand(&rng) % 17u) - 8);
-        sil.m_tone = (uint8_t)(mt < 20 ? 20 : mt > 92 ? 92 : mt);
-    }
     sil.m_decay = p->m_dec;
     sil.m_send = p->m_send;
     sil.m_oct = p->m_oct;
@@ -862,6 +929,7 @@ void sil_preset(int idx)
     static const uint8_t CAT_SWING[7] = {22, 6, 10, 4, 14, 16, 6};
     sil.swing = CAT_SWING[cat < 7 ? cat : 0];
     for (int i = 0; i < SIL_NTRACKS; i++) {
+        uint32_t prng = sil_part_rng((uint8_t)i, 0);     /* each track its own stream */
         tr_phase[i] = 0.0f;
         ratch_rem[i] = 0;
         int len = (int)p->tr[i][0];
@@ -872,10 +940,10 @@ void sil_preset(int idx)
             len = 16;
         /* Keep Kick/Snare & Motif downbeat faithful; subtly vary Hat/Perc pocket */
         if (i == SIL_TR_HAT || i == SIL_TR_PERC) {
-            hits += (int)(sil_rand(&rng) % 3u) - 1;
+            hits += (int)(sil_rand(&prng) % 3u) - 1;
             if (hits < 1) hits = 1;
             if (hits >= len) hits = len > 1 ? len - 1 : 1;
-            rot = (rot + (int)(sil_rand(&rng) % 3u)) % (len > 0 ? len : 1);
+            rot = (rot + (int)(sil_rand(&prng) % 3u)) % (len > 0 ? len : 1);
         }
         sil.tr[i].len     = (uint8_t)len;
         sil.tr[i].hits    = (uint8_t)hits;
@@ -884,23 +952,24 @@ void sil_preset(int idx)
         sil.tr[i].prob    = p->tr[i][4];
         sil.tr[i].every   = (i == 4) ? 3 : 0; /* keep Motif locked until Evolve timer, Mutate, or DICE! */
         sil.tr[i].mute    = p->tr[i][5];
-        int acc = ((i == 1 || i == 2) ? 55 : 40) + ((int)(sil_rand(&rng) % 13u) - 6);
+        int acc = ((i == 1 || i == 2) ? 55 : 40) + ((int)(sil_rand(&prng) % 13u) - 6);
         int gh  = ((cat == 6) ? 0 : (i == 2 || i == 3 ? (cat == 0 ? 28 : 16) : (i == 0 ? 12 : 0)));
-        if (gh > 0) gh += (int)(sil_rand(&rng) % 11u) - 5;
-        int rt  = (idx == 31 || idx == 33 || idx == 39) ? 28 : (i == 3 ? 12 : (i == 0 && (sil_rand(&rng) & 3u) == 0 ? 14 : 0));
+        if (gh > 0) gh += (int)(sil_rand(&prng) % 11u) - 5;
+        int rt  = (idx == 31 || idx == 33 || idx == 39) ? 28 : (i == 3 ? 12 : (i == 0 && (sil_rand(&prng) & 3u) == 0 ? 14 : 0));
         sil.tr[i].accent  = (uint8_t)(acc < 0 ? 0 : acc > 100 ? 100 : acc);
         sil.tr[i].ghost   = (uint8_t)(gh < 0 ? 0 : gh > 100 ? 100 : gh);
         sil.tr[i].ratchet = (uint8_t)(rt < 0 ? 0 : rt > 100 ? 100 : rt);
         sil.tr[i].step    = 0;
-        sil.tr[i].seed    = sil_rand(&rng) ^ ((uint32_t)(idx + 1) * 0x9E3779B9u) ^ ((uint32_t)i * 0x85EBCA6Bu);
+        sil.tr[i].seed    = sil_part_rng((uint8_t)i, 1);
     }
     sil.chord_deg = SIL_PROGS[sil.prog][sil.chord_idx & 3u];
     sil_anchor_save(-1);
-    sil_rng_s = rng;                                  /* deterministic continuation for the next performance action */
+    sil_rng_s = sil_part_rng(SIL_RNG_EVOLVE, 0);      /* performance stream: deterministic after a seed */
+    sil_director_reset();
     sil_busy = 0;
 }
 
-void sil_seed_set(uint16_t seed)
+void sil_seed_set(uint32_t seed)
 {
     /* The seed belongs to the World, not to the performance state: keep mutes, melody density, transport and
      * the arpeggiator right where the player left them while the new take is generated. */
@@ -908,7 +977,7 @@ void sil_seed_set(uint16_t seed)
     uint8_t keep_arp_mode = sil.arp_mode, keep_arp_latch = sil.arp_latch;
     uint8_t keep_m_level = sil.m_level, keep_p_level = sil.p_level;
     uint8_t keep_m_send = sil.m_send, keep_p_send = sil.p_send;
-    sil.world_seed = (uint16_t)(seed % 10000u);
+    sil.world_seed = seed % (SIL_SEED_MAX + 1u);
     sil_preset(sil.preset_id);
     sil.run = keep_run;
     sil.lay_mute = keep_mute;
@@ -924,8 +993,117 @@ void sil_seed_set(uint16_t seed)
 void sil_seed_roll(void)
 {
     /* A new take when the World changes: deterministic, but never the same two Worlds in a row. */
-    sil.world_seed = (uint16_t)(((uint32_t)sil.world_seed * 73u + 419u +
-                                 (uint32_t)sil.preset_id * 131u) % 10000u);
+    sil.world_seed = ((uint32_t)sil.world_seed * 73u + 419u +
+                      (uint32_t)sil.preset_id * 131u) % (SIL_SEED_MAX + 1u);
+}
+
+/* -------------------------------------------------------------------------
+ * Long-form director: style-aware sections applied as offsets, never stored into the player's values.
+ * ------------------------------------------------------------------------- */
+static int8_t dir_t_energy, dir_t_mel, dir_t_drum;
+static uint8_t dir_t_mute, dir_mute;
+static float dir_e_s, dir_m_s, dir_d_s;
+
+static int dir_count(void)
+{
+    int cat = (sil.preset_id >> 3) < 7 ? (int)(sil.preset_id >> 3) : 0;
+    const sil_dir_step_t *row = DIR_PLAN[cat];
+    int n = 0;
+    while (n < 9 && row[n].type != 0xFF)
+        n++;
+    return n ? n : 1;
+}
+static const sil_dir_step_t *dir_step(int sec)
+{
+    int cat = (sil.preset_id >> 3) < 7 ? (int)(sil.preset_id >> 3) : 0;
+    const sil_dir_step_t *row = DIR_PLAN[cat];
+    int n = dir_count();
+    if (sec < 0) sec = 0;
+    return &row[sec % n];
+}
+static int dir_bars(const sil_dir_step_t *s)
+{
+    int b = s->bars;
+    if (sil.form == 1)                       /* Arc 2m: shorter sections */
+        b = (b + 1) / 2;
+    if (b < 4) b = 4;
+    return b;
+}
+static void sil_dir_apply(void)
+{
+    if (!sil.form) {
+        dir_t_energy = dir_t_mel = dir_t_drum = 0;
+        dir_t_mute = dir_mute = 0;
+        return;
+    }
+    const sil_dir_step_t *s = dir_step(sil.dir_sec);
+    int cat = (sil.preset_id >> 3) < 7 ? (int)(sil.preset_id >> 3) : 0;
+    /* Ambient/Focus/Lo-Fi must not "wander" every return: their variation stays almost imperceptible. */
+    int vamt = (cat == 3 || cat == 6) ? 1 : (cat == 0 ? 2 : 3);
+    int var = (sil.dir_var & 3) ? (sil.dir_var & 1 ? vamt : -vamt) : 0;
+    int e = (int)s->energy + var;
+    int m = (int)s->mel + var;
+    int d = (int)s->drum + var;
+    dir_t_energy = (int8_t)(e < -50 ? -50 : e > 50 ? 50 : e);
+    dir_t_mel    = (int8_t)(m < -50 ? -50 : m > 50 ? 50 : m);
+    dir_t_drum   = (int8_t)(d < -50 ? -50 : d > 50 ? 50 : d);
+    dir_t_mute = s->mute;
+    dir_mute = dir_t_mute;                   /* section mutes are on the bar line */
+}
+void sil_director_reset(void)
+{
+    sil.dir_sec = 0;
+    sil.dir_bar = 0;
+    sil.dir_var = 0;
+    dir_e_s = dir_m_s = dir_d_s = 0.0f;
+    sil_dir_apply();
+}
+void sil_director_skip(void)
+{
+    if (!sil.form) return;
+    sil.dir_sec = (uint8_t)((sil.dir_sec + 1u) % (uint8_t)dir_count());
+    sil.dir_bar = 0;
+    if (!sil.dir_sec) sil.dir_var++;
+    sil_dir_apply();
+}
+uint8_t sil_dir_type(uint8_t sec) { return dir_step((int)sec)->type; }
+uint8_t sil_dir_len(uint8_t sec) { return (uint8_t)dir_bars(dir_step((int)sec)); }
+uint8_t sil_dir_next(void) { return dir_step(((int)sil.dir_sec + 1) % dir_count())->type; }
+
+void sil_user_clear(void)
+{
+    for (int i = 0; i < SIL_USER_STEPS; i++) {
+        sil.user_note[i] = -1;
+        sil.user_vel[i] = 100;
+    }
+    sil.user_step = 0;
+}
+void sil_user_record(int degree, float vel)
+{
+    if (degree < 0) degree = 0;
+    if (degree > 15) degree = 15;
+    int s = sil.user_len < 1 ? 0 : (int)(sil.user_step % sil.user_len);
+    sil.user_note[s] = (int8_t)degree;
+    int v = (int)(vel * 127.0f + 0.5f);
+    sil.user_vel[s] = (uint8_t)(v < 1 ? 1 : v > 127 ? 127 : v);
+}
+
+static void sil_director_tick(void)
+{
+    if (!sil.form) {
+        dir_t_energy = dir_t_mel = dir_t_drum = 0;
+        dir_t_mute = dir_mute = 0;
+        return;
+    }
+    const sil_dir_step_t *s = dir_step(sil.dir_sec);
+    if (++sil.dir_bar >= (uint16_t)dir_bars(s)) {
+        sil.dir_bar = 0;
+        sil.dir_sec = (uint8_t)((sil.dir_sec + 1u) % (uint8_t)dir_count());
+        if (sil.dir_sec == 0)
+            sil.dir_var++;
+        s = dir_step(sil.dir_sec);
+        sil_dir_apply();
+    }
 }
 
 void sil_init(void)
@@ -983,7 +1161,14 @@ void sil_init(void)
     evo_drift_ph = 0.0f;
     harm_semi_cur = 0.0f;
     sil_harm_next = 0.0f;
-    sil.world_seed = 7; /* a known first take; the player can dial any 0000..9999 on SEQ 1/5 */
+    sil.world_seed = 7; /* a known first take; the player can dial any 000000..999999 on SEQ 1/5 */
+    sil.user_mode = 0;
+    sil.user_len = 16;
+    sil.user_step = 0;
+    for (int i = 0; i < SIL_USER_STEPS; i++) {
+        sil.user_note[i] = -1;
+        sil.user_vel[i] = 100;
+    }
     sil_preset(24); /* Boot on mystical ambient World: Amb Mist (Hirajoshi, Glass, 60 BPM) */
 }
 
@@ -1432,6 +1617,7 @@ static void sil_seq_advance(uint32_t k, float root_midi)
     if (bar_phase >= 1.0f) {
         bar_phase -= 1.0f;
         bar_count++;
+        sil_director_tick();
 
         /* Advance Harmonic Chord Progression & re-align Motif phrase to Beat 1 (zero drift!) */
         uint8_t cb = sil.chord_bars < 1 ? 1 : sil.chord_bars;
@@ -1458,7 +1644,16 @@ static void sil_seq_advance(uint32_t k, float root_midi)
     sil.bar_pos = (uint8_t)((int)(bar_phase * 16.0f) & 15);
 
     /* Live Energy conductor macro (0..100) + gentle organic evo_drift breathing */
-    int energy = (int)sil.mood;
+    /* Director targets are offsets, smoothed at every block; the player's stored Mood/Density never move. */
+    dir_e_s += ((float)dir_t_energy - dir_e_s) * 0.04f;
+    dir_m_s += ((float)dir_t_mel    - dir_m_s) * 0.04f;
+    dir_d_s += ((float)dir_t_drum   - dir_d_s) * 0.04f;
+    int dir_e = (int)(dir_e_s + (dir_e_s >= 0.0f ? 0.5f : -0.5f));
+    int dir_m = (int)(dir_m_s + (dir_m_s >= 0.0f ? 0.5f : -0.5f));
+    int dir_d = (int)(dir_d_s + (dir_d_s >= 0.0f ? 0.5f : -0.5f));
+    int energy = (int)sil.mood + dir_e + (int)sil.dir_energy;
+    if (energy < 5) energy = 5;
+    if (energy > 100) energy = 100;
     if (sil.evo_drift > 0) {
         int d_off = (int)(sil_sin1(evo_drift_ph) * (float)sil.evo_drift * 0.22f);
         energy += d_off;
@@ -1475,13 +1670,20 @@ static void sil_seq_advance(uint32_t k, float root_midi)
         sil_track_t *t = &sil.tr[i];
         int lay_muted = (i == SIL_TR_MOTIF) ? (sil.lay_mute & (1u << SIL_LAY_SYNTH)) != 0
                       : (sil.lay_mute & (1u << SIL_LAY_DRUMS)) != 0;
-        int tr_muted = t->mute || lay_muted || (i == SIL_TR_MOTIF && live_motif_s > 0.0f);
+        int dir_muted = (i == SIL_TR_MOTIF) ? (dir_mute & DM_SYNTH) != 0
+                      : (dir_mute & DM_DRUMS) != 0;
+        int user_rec = (i == SIL_TR_MOTIF && sil.user_mode == 2);
+        int live_mute = (i == SIL_TR_MOTIF && sil.user_mode == 0 && live_motif_s > 0.0f);
+        int tr_muted = t->mute || lay_muted || dir_muted || user_rec || live_mute;
         uint8_t dv = t->div < SIL_NDIVS ? t->div : 0;
         float step_beats = SIL_DIV_BEATS[dv];
-        /* On Motif, high MEL·D (>75) doubles melodic flow speed; very low MEL·D (<20) breathes half-time! */
+        /* Motif density, with the director's offset; the stored value is the player's, never overwritten. */
+        int mden = (int)sil.mel_density + dir_m + (int)sil.dir_mel;
+        if (mden < 0) mden = 0;
+        if (mden > 100) mden = 100;
         if (i == SIL_TR_MOTIF) {
-            if (sil.mel_density >= 76) step_beats *= 0.5f;
-            else if (sil.mel_density > 0 && sil.mel_density <= 20) step_beats *= 2.0f;
+            if (mden >= 76) step_beats *= 0.5f;
+            else if (mden > 0 && mden <= 20) step_beats *= 2.0f;
         }
 
         /* Sub-step Ratchet retriggers (2x / 3x micro-rolls!) */
@@ -1511,13 +1713,27 @@ static void sil_seq_advance(uint32_t k, float root_midi)
         if (tr_phase[i] >= 1.0f) {
             tr_phase[i] -= 1.0f;
             int len = t->len < 1 ? 1 : t->len;
+            if (i == SIL_TR_MOTIF && (sil.user_mode == 1 || sil.user_mode == 2))
+                len = sil.user_len < 1 ? 1 : (sil.user_len > SIL_USER_STEPS ? SIL_USER_STEPS : sil.user_len);
             int st = (int)t->step;
             if (st >= len) st = 0;
+            /* a per-track, per-bar, per-step stream: this part's human choices never shift another part */
+            uint32_t srng = sil_hash32(t->seed ^ ((uint32_t)st * 0x9E3779B9u) ^
+                                       ((uint32_t)bar_count * 0x85EBCA6Bu) ^ ((uint32_t)i * 0xC2B2AE35u));
 
-            if (!tr_muted) {
-                /* Melody density is a live macro (0 sparse .. 50 faithful .. 100 dense). The drums' presence is
-                 * not a second macro: HOME 2/2 edits their real Euclid hits, so the sequencer reads t->hits as-is. */
-                int dens = (i == SIL_TR_MOTIF) ? (int)sil.mel_density : 50;
+            if (!tr_muted && i == SIL_TR_MOTIF && sil.user_mode == 1) {
+                int un = sil.user_note[st];
+                if (un >= 0) {
+                    int root = (int)(root_midi + 0.5f) + (int)sil.m_oct * 12;
+                    float uv = (float)sil.user_vel[st] * (1.0f / 127.0f);
+                    start_motif_note(sil_scale_note(root, sil.scale, un), uv);
+                }
+            } else if (!tr_muted) {
+                /* Melody: live macro + director offset. Drums: HOME 2/2 edits the real Euclid hits, while the
+                 * director may thin/thicken the performance around them (50 = the stored pattern as written). */
+                int dens = (i == SIL_TR_MOTIF) ? mden : 50 + dir_d + (int)sil.dir_drum;
+                if (dens < 0) dens = 0;
+                if (dens > 100) dens = 100;
                 int eff_hits = (int)t->hits;
                 int ghost_amt = (int)t->ghost;
                 if (dens <= 0) {
@@ -1551,7 +1767,7 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                         uint32_t gh = ((uint32_t)(st + 1) * 73u) ^ t->seed;
                         if (dens > 50 && (int)(gh % 100u) < ghost_amt)
                             is_ghost = 1;
-                    } else if ((int)(sil_rand(&sil_rng_s) % 100u) < ghost_amt) {
+                    } else if ((int)(sil_rand(&srng) % 100u) < ghost_amt) {
                         is_ghost = 1;
                     }
                 }
@@ -1573,13 +1789,13 @@ static void sil_seq_advance(uint32_t k, float root_midi)
 
                     int roll = (i == SIL_TR_MOTIF)
                                    ? (st == 0 ? 0 : ((st & 3) == 0 ? 15 : (int)((((uint32_t)st * 37u) ^ t->seed) % 85u) + 15))
-                                   : (int)(sil_rand(&sil_rng_s) % 100u);
+                                   : (int)(sil_rand(&srng) % 100u);
                     if (roll < pr) {
                         float vel;
                         if (is_ghost) {
-                            vel = 0.32f + 0.16f * sil_randf(&sil_rng_s);
+                            vel = 0.32f + 0.16f * sil_randf(&srng);
                         } else {
-                            vel = (0.46f + 0.30f * (float)energy * 0.01f) + 0.18f * sil_randf(&sil_rng_s);
+                            vel = (0.46f + 0.30f * (float)energy * 0.01f) + 0.18f * sil_randf(&srng);
                             /* Accent on strong beats: true 3/4 & 6/8 waltz lilt on 12-step patterns, 4/4 otherwise! */
                             int strong_b = (len == 12) ? ((st % 3) == 0) : ((st & 3) == 0);
                             if (strong_b && t->accent > 0) {
@@ -1601,13 +1817,13 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                             start_motif_note(sil_scale_note(root, sil.scale, deg), vel);
                             next_dec_mul = 1.0f;
                         } else {
-                            deg = (int)((sil_rand(&sil_rng_s) ^ t->seed) % 7u);
+                            deg = (int)((sil_rand(&srng) ^ t->seed) % 7u);
                             start_perc_hit(i, deg, vel);
                         }
 
                         /* Ratchet roll check on main hits */
-                        if (is_hit && t->ratchet > 0 && (int)(sil_rand(&sil_rng_s) % 100u) < (int)t->ratchet) {
-                            ratch_rem[i] = (sil_rand(&sil_rng_s) & 1u) ? 2 : 1; /* 2x or 3x roll */
+                        if (is_hit && t->ratchet > 0 && (int)(sil_rand(&srng) % 100u) < (int)t->ratchet) {
+                            ratch_rem[i] = (sil_rand(&srng) & 1u) ? 2 : 1; /* 2x or 3x roll */
                             ratch_ph[i] = 0.0f;
                             ratch_deg[i] = (int8_t)deg;
                         }
@@ -1615,6 +1831,8 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                 }
             }
             t->step = (uint8_t)((st + 1) % len);
+            if (i == SIL_TR_MOTIF)
+                sil.user_step = t->step;
         }
     }
 }
@@ -2130,8 +2348,8 @@ void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint3
     static float m_cut_base = 1200.0f, a3_cut_base = 1200.0f, a3_res = 0.5f;
     bp.m_lvl = sil_mlvl_s;
     bp.p_lvl = sil_plvl_s;
-    bp.m_send = (sil.lay_mute & (1u << SIL_LAY_FX)) ? 0.0f : (float)sil.m_send * 0.01f;
-    bp.p_send = (sil.lay_mute & (1u << SIL_LAY_FX)) ? 0.0f : (float)sil.p_send * 0.01f;
+    bp.m_send = ((sil.lay_mute | dir_mute) & (1u << SIL_LAY_FX)) ? 0.0f : (float)sil.m_send * 0.01f;
+    bp.p_send = ((sil.lay_mute | dir_mute) & (1u << SIL_LAY_FX)) ? 0.0f : (float)sil.p_send * 0.01f;
     bp.m_dry = 1.0f - bp.m_send * 0.65f;
     bp.p_dry = 1.0f - bp.p_send * 0.55f;
 

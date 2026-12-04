@@ -48,6 +48,13 @@ wait 100
 expect view 24
 wait 1300
 shot home_layers.png
+# fast presence turns must travel: down to near zero, back to the World's default
+spin K2 -12
+wait 50
+expect sillage_density <10
+spin K2 12
+wait 50
+expect sillage_density >45
 # mute SYNTH, then bring every layer back
 tapkey b1
 wait 80
@@ -57,7 +64,7 @@ wait 80
 expect sillage_layer_mute 0
 # direct Presence / Hit-Dispersion of SYNTH (K2) and DRUMS (K3), plus SEL+K3 volume
 spin K2 4
-spin K3 4
+spin K3 2
 wait 50
 press SEL
 spin K3 -4
@@ -83,7 +90,7 @@ wait 1300
 shot arp_detail.png
 spin K1 -3
 spin K2 2
-spin K3 4
+spin K3 2
 spin K4 2
 wait 80
 expect sillage_arp_gate <70
@@ -120,6 +127,54 @@ wait 50
 release SEL
 wait 80
 expect sillage_evo_target 0
+
+# SEQ 6/6: long-form director (intro -> A -> B ...), section skip and reset.
+tap SEQ
+wait 100
+expect view 34
+spin K1 1
+wait 80
+expect sillage_form 1
+expect sillage_dir_sec 0
+expect sillage_dir_type 0
+wait 4500
+expect sillage_dir_bar >0
+tapkey b4
+wait 80
+expect sillage_dir_sec 1
+expect sillage_dir_type 1
+tapkey b5
+wait 80
+expect sillage_dir_sec 0
+tapkey b0
+wait 80
+expect sillage_form 0
+
+# SEQ 7/7: User Seq — record a played melody, loop it, then hand back to AUTO.
+tap SEQ
+wait 100
+expect view 35
+tapkey b2
+wait 80
+expect sillage_user_mode 2
+tapkey w0
+wait 120
+tapkey w2
+wait 120
+tapkey w4
+wait 120
+tapkey w7
+wait 150
+expect sillage_user_notes >0
+tapkey b1
+wait 80
+expect sillage_user_mode 1
+tapkey b3
+wait 80
+expect sillage_user_notes 0
+tapkey b0
+wait 80
+expect sillage_user_mode 0
 
 # GLO 4/4: the live resource page (CPU0, CPU1, RAM, pool, battery, uptime).
 tap GLO

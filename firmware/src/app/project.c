@@ -1619,8 +1619,17 @@ int project_load(void)
         _Static_assert(sizeof ss <= PLAT_STORE_MAX, "the Sillage state must fit one flash object");
         memset(&ss, 0, sizeof ss);
         n = plat_store_load(OBJ_SILLAGE, &ss, sizeof ss);
-        if (n >= 8 && ss.magic == 0x314C4953u && (ss.ver == 13u || ss.ver == 14u)) {
+        if (n >= 8 && ss.magic == 0x314C4953u && (ss.ver == 13u || ss.ver == 14u || ss.ver == 15u || ss.ver == 16u || ss.ver == 17u)) {
             sil = ss.st;
+            if (ss.ver < 17u) {                /* User Seq arrived in 17: old states start with no user melody */
+                sil.user_mode = 0;
+                sil.user_len = 16;
+                sil.user_step = 0;
+                for (int u = 0; u < SIL_USER_STEPS; u++) {
+                    sil.user_note[u] = -1;
+                    sil.user_vel[u] = 100;
+                }
+            }
             sil_sanitize();                    /* v13 keeps its prefix; world_seed defaults to 0000 */
         }
     }
@@ -1672,7 +1681,7 @@ int project_save(void)                         /* the banks first, then the proj
     {
         struct { uint32_t magic, ver; sil_state_t st; } ss;
         ss.magic = 0x314C4953u;
-        ss.ver = 14u;
+        ss.ver = 17u;
         ss.st = sil;
         rc = plat_store_save(OBJ_SILLAGE, &ss, sizeof ss);
         if (rc)

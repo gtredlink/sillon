@@ -1,0 +1,145 @@
+# Sillage · Style & Form Guide
+
+This is the musical brief behind the Worlds, the seed/stream system and the long-form director. It is
+deliberately constrained: **the style decides the rules, the seed chooses a take, the director shapes time**.
+
+## 1. Seeds and independent streams
+
+A World take is `World + Seed` (`000000–999999`). The same pair rebuilds the same piece. Each musical role
+draws from its own deterministic stream:
+
+```
+stream(role, use) = hash(world_seed, world, role, use)
+```
+
+Roles: harmony, motif/lead, kick, snare, hat, perc, arp, sound/FX, evolve.
+Uses: pattern, pitch, humanisation, mutation, sound.
+
+Consequences:
+- mutating HAT cannot move MOTIF, KICK or the harmony;
+- a saved seed always means the same original take;
+- `DICE` is a performance gesture, not a silent redefinition of the seed;
+- the last eight cores (progression, bass map, groove) can be protected from repetition.
+
+## 2. What each style needs
+
+The rules below come from the genre's own practice, not from a generic "random notes" model.
+
+### Lo-Fi
+- 70–90 BPM, swing 30–45 %, softer on the kick, late snare.
+- 2–4 bar loop, seventh/ninth chords, ii–V–I or falling progressions.
+- one element at a time, 4/8-bar blocks; no big drop.
+- intro (chords), A (drums+bass), B (melody), break (drums out), A (one change), outro.
+- low-pass, tape/vinyl noise, low loudness, leave gaps.
+
+### Cinema / OST
+- leitmotif first: a short, recognisable idea, transformed by orchestration, harmony and register.
+- pedal points, ostinati, 4–8 bar harmonic rhythm, long legato; tension/release through dynamics.
+- form: intro → theme → build → climax/drop → contrast → break → return → outro.
+- silence is an instrument; no constant lead.
+
+### Games
+- clean loops, short stingers, vertical layers; changes on bar/beat boundaries.
+- clear 2-chord or 4-chord foundation, memorable 8th-note hook.
+- intro → A → B → break → A' → outro; layers add/remove rather than hard cuts.
+- must survive the hundredth repetition: small variations, not constant novelty.
+
+### Ambient
+- field, not narrative: long loops, incommensurate cycles, silence at least as long as sound.
+- open fifths/sus2, slow attacks/releases, low note density, wide register, long reverb.
+- no hard drop; changes are gradual and timbral more than melodic.
+- intro/A/B/break/A/outro with very small variation on return.
+
+### Electro
+- 4/4, 8/16/32-bar phrases, pulse and syncopation.
+- intro → groove → breakdown → build → drop → outro; one or two drops.
+- tension through filter, riser, snare roll and space before the drop; not through random notes.
+- second drop must add or vary something, never a copy.
+
+### World
+- modal, cyclic, ostinato-based; 6/8, 7/8, 3+3+2 and call-and-response are structural, not decoration.
+- layered interlocking patterns; one pattern may vary while the others hold.
+- intro → A → B → percussion break → A' → outro.
+- ornamentation and micro-timing carry the life, not harmonic density.
+
+### Focus
+- steady, predictable, low cognitive load; 60–90 BPM, restrained dynamics.
+- repetition with subtle variation; no catchy lead that steals attention.
+- long A/B sections, very slow timbral movement, low density, long tails.
+- avoid constant novelty and avoid dramatic drops.
+
+## 3. Long-form director
+
+The director owns **time and macro-dynamics**, never the stored player values:
+
+- sections: `INTRO · A · B · BREAK · BUILD · DROP/CLIMAX · OUTRO`
+- section lengths: 4/8/16/32 bars, style-dependent
+- offsets: energy, melody density, drum density, mute mask, FX
+- transitions on the bar line; targets smoothed over a few blocks
+- repeated sections get a small variation (`dir_var`), but Ambient/Focus/Lo-Fi stay almost imperceptible
+- user knobs are biases, not overwritten values.
+
+This is the anti-AI-slop rule: **one clear idea, stated, developed, contrasted, restated and left to breathe**.
+Randomness is only allowed inside the constraints.
+
+## 4. User Seq (the exception that proves the rule)
+
+The generator is a fallback, not a prison. `SEQ 7/7 — User Seq` records a played melody into a 32-step grid and
+loops it over the Motif. `AUTO` returns the same generated pattern that Evolve/Mutate/Dice have been shaping while
+the user loop was in front. This is a deliberate escape hatch: the player can state an idea, keep it stable, and
+hand the arrangement back to the director when they want the machine to breathe again.
+
+## 5. What the other FM-1 ambient ROMs teach
+
+- **AISLING (Irish ambient):** an explicit arc (EMERGE → FLOW → SOLO → BRIDGE), Energy that follows the arc,
+  a lead that *takes the player's phrase as its theme* and develops it, and Memory that decides how long an idea
+  stays. Sillage now echoes that with **SEQ 6/6 Director** (arc/sections, energy) and **SEQ 7/7 User Seq** (your
+  phrase becomes the Motif).
+- **AMB-1 / DUB-1:** the Form page's **Energy, Vary, Motion, Drift** — variation as slow rides and moves, not
+  random note churn; an eight-bar arrangement with a break and intro/main/outro. Sillage's director uses the same
+  principle: section-level moves, smooth targets, and a break that removes weight instead of adding noise.
+- **Tessera:** **PIECE** (a 1-minute to 4-hour shape), **CHAIN** (shared sections), **ENERGY** as a 3–6-minute
+  tide with rests, **EVOLVE/GRAVITY** (mutate but stay near home). Sillage adopts the shared form and energy
+  offsets; the next natural step is a Gravity amount for Evolve.
+- **ZEN-1:** “nothing is a loop”; rests, echoes, nature and a breathing drone do the work. Sillage's Ambient/Focus
+  plans keep drums out of the intro/outro and use long, quiet sections rather than constant events.
+- **AmbWave:** roles (TIDE, TEXTURE, CLOUD, PULSE, DRONE) and an autonomous drone foundation. Sillage already has
+  Drones + Motif + Drums + FX; the role idea is useful for future per-World arrangement.
+- **OFFWORLD / GRAV-1 / Penumbra:** space/film atmosphere comes from a pedal, slow swells and a few high-detail
+  events, not from density.
+
+What **not** to copy: a full song arranger, constant “shake all”, or dozens of simultaneous generators. Sillage is
+a live instrument; it should keep one clear identity and let the director create contrast around it.
+
+## 6. Composer rules to keep in the DNA
+
+- **Hans Zimmer:** pedal/ostinato, additive layering, slow harmonic rhythm, long build, one rhythmic idea
+  transformed by texture and register. Never busy for the sake of busy.
+- **John Williams:** leitmotif first; transform it through orchestration, harmony and rhythm. Strong cadences,
+  clear tonal centres, heroic fifths, counter-lines that support the theme.
+- **Danny Elfman:** minor/modal colour, chromatic turns, odd accents, gothic whimsy; contrast dark and bright
+  versions of the same motif.
+- **Brian Eno:** ambient as a field, not a narrative; incommensurate loops, silence at least as long as sound,
+  few elements, gradual timbral change.
+- **Max Richter / Nils Frahm:** repetitive cells, slow emotional arc, felt/close timbre, long tails, restraint.
+- **Joe Hisaishi / Vangelis / Bernard Herrmann:** lush 7th/9th harmony and nostalgic contour; broad slow swells;
+  dissonant minor-major colour and ostinato for tension.
+
+These are constraints for the generator: **state the idea, develop it, contrast it, let it breathe**.
+
+## 7. Sources consulted
+
+- Brian Eno on ambient/generative music and incommensurate loops: The Wire 1995; Pitchfork 2017;
+  "Music for Airports" analyses.
+- Film music: leitmotif, thematic transformation, pedal/ostinato and tension/release (music-in-film
+  teaching resources; film-music analysis on Williams/Barry/Herrmann).
+- Lo-fi: 2–4 bar loops, 7th/9th harmony, 4/8-bar arrangement blocks, swing and late snare (Native
+  Instruments, EDMProd, RouteNote, Zynthion guides).
+- Games: horizontal re-sequencing, vertical layering, stingers and seamless loops (Berklee Online,
+  Audiokinetic, Game Developer/GDC).
+- Electronic: 8/16/32-bar phrases, intro/build/drop/breakdown (Ableton's *Making Music*, EDM arrangement
+  guides).
+- World: ostinato, cyclic form, call-and-response, interlocking patterns (World Music textbooks,
+  GlobalMusix, ethnomusicology resources).
+- Focus: repetition with variation, predictable pulse, low dynamic swing, no constant novelty
+  (background-music/attention research summaries).

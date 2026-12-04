@@ -61,6 +61,10 @@ enum {
 #define SIL_NEVOTIMERS 7
 #define SIL_NVOICINGS 5
 #define SIL_NLAYERS 4
+#define SIL_SEED_MAX 999999u   /* 000000..999999: one million reproducible World takes */
+#define SIL_NFORMS 4            /* Off / Arc 2 min / Arc 5 min / Radio */
+#define SIL_NSECT  7            /* Intro / A / B / Break / Build / Drop / Outro */
+#define SIL_USER_STEPS 32       /* the user melody's step grid */
 enum {
     SIL_ARP_OFF = 0,
     SIL_ARP_UP,
@@ -184,7 +188,23 @@ typedef struct {
     int8_t  chord_ovr;               /* -1 auto, 0..6 live manual chord override */
     uint8_t last_note;               /* last MIDI note played by Motif */
     uint8_t mutated;                 /* 1 if current pattern differs from anchor */
-    uint16_t world_seed;             /* 0000..9999: the World's reproducible generative seed */
+    uint32_t world_seed;             /* 000000..999999: the World's reproducible generative seed */
+
+    /* Long-form director: it moves macros by offsets, never overwrites the player's stored values. */
+    uint8_t form;                    /* SIL_NFORMS: Off / Arc 2m / Arc 5m / Radio */
+    int8_t  dir_energy;              /* -50..+50 player bias on the section's energy */
+    int8_t  dir_drum;                /* -50..+50 player bias on the section's drum density */
+    int8_t  dir_mel;                 /* -50..+50 player bias on the section's melody density */
+    uint8_t dir_sec;                 /* current section 0..SIL_NSECT-1 */
+    uint8_t dir_var;                 /* how many times the plan has looped (variation) */
+    uint16_t dir_bar;                /* bars elapsed in the current section */
+
+    /* SEQ 7/7 — User Seq: a played melody that overrides the generated Motif until switched back to AUTO. */
+    uint8_t user_mode;                /* 0 AUTO, 1 USER loop, 2 RECORD */
+    uint8_t user_len;                 /* 1..SIL_USER_STEPS */
+    uint8_t user_step;                /* current step / edit cursor */
+    int8_t  user_note[SIL_USER_STEPS];/* -1 rest, else scale degree */
+    uint8_t user_vel[SIL_USER_STEPS]; /* 1..127 */
 } sil_state_t;
 
 extern sil_state_t sil;
@@ -206,12 +226,22 @@ extern const char *const SIL_EVO_MODE_NAME[3];
 extern const char *const SIL_JRNY_NAME[3];
 extern const char *const SIL_A3W_NAME[5];
 extern const char *const SIL_LAY_NAME[SIL_NLAYERS];
+extern const char *const SIL_FORM_NAME[SIL_NFORMS];
+extern const char *const SIL_SEC_NAME[SIL_NSECT];
+extern const char *const SIL_USER_MODE_NAME[3];
 extern volatile uint8_t sil_journey_req;
 
 void sil_init(void);
 void sil_reseed(uint32_t entropy);          /* mix wall-clock entropy for DICE/performance randomness */
-void sil_seed_set(uint16_t seed);           /* 0000..9999: regenerate the current World deterministically */
-void sil_seed_roll(void);                   /* next seed for a World change (0000..9999, deterministic) */
+void sil_seed_set(uint32_t seed);           /* 000000..999999: regenerate the current World deterministically */
+void sil_seed_roll(void);                   /* next seed for a World change (000000..999999, deterministic) */
+void sil_director_reset(void);              /* rewind the current World's form to its intro */
+void sil_director_skip(void);               /* jump to the next section (a performance gesture) */
+void sil_user_clear(void);                  /* empty the user melody */
+void sil_user_record(int degree, float vel);/* write a played degree at the current step */
+uint8_t sil_dir_type(uint8_t sec);           /* the section type at an index (SIL_SEC_*, for the UI) */
+uint8_t sil_dir_len(uint8_t sec);            /* its length in bars at the current form speed */
+uint8_t sil_dir_next(void);                  /* the type of the next section */
 void sil_evolve_now(void);                  /* trigger one musical evolution step immediately */
 uint8_t sil_evo_next(void);                 /* the track the next ALL evolution will touch (SIL_TR_*) */
 void sil_sanitize(void);                    /* clamp all fields after flash load (anti-crash) */

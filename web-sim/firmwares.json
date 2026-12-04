@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.9",
+      "version": "1.8.10",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.9 — reproducible World Seed (0000–9999, SEL+K2 on SEQ 1/5), Arp Algo melody contour, and HOME 2/2 DRUMS presence now edits the real Euclid HITS (KICK/SNARE/HAT/PERC).",
+      "about": "Sillage v1.8.10 — one-million reproducible World seeds, independent per-part streams, long-form Director (SEQ 6/6), User Seq recorder (SEQ 7/7), Arp Algo contour, and real Euclid HITS on HOME 2/2 DRUMS.",
       "package": "./sillage-current.fwsc"
     }
   ]

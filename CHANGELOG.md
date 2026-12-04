@@ -1,5 +1,15 @@
 # Changelog
 
+## Sillage 1.8.10 (2026-12)
+
+- **One million reproducible World seeds:** `SEQ 1/5 › Harmony`, `SEL + K2`, now dials `000000–999999`. Same World + same seed rebuilds the same melody, chords, drum pockets and sound variations; changing World rolls the next take; the seed is saved with the session.
+- **Independent per-part streams:** harmony, motif, kick, snare, hat, perc, arp and sound each draw from their own deterministic stream. Mutating or evolving one part no longer shifts another, and the sequencer's human choices are per-track/per-bar deterministic.
+- **Long-form Director (`SEQ 6/6`):** style-aware forms (intro / A / B / break / build / drop / outro), section lengths in bars, energy/drum/melody biases, mutes and smooth targets. Ambient/Focus/Lo-Fi use very small return variations; Cinema/Electro can build and drop. `K1` form, `K2` energy, `K3` drums, `K4` melody; top keys set the form, skip a section or reset.
+- **`SEQ 7/7 — User Seq`:** record a melody on the bottom keyboard into a 32-step grid, loop it over the Motif, edit notes/velocity/length, and switch back to `AUTO` at any time so Evolve/Mutate/Dice take over again.
+- **`Arp Algo` contour:** a seventh melodic contour that turns the ARP page's algorithm (Up, Down, Pendulum, Random, Converge, Diverge, CnvDiv, Thumb) into melodic direction over the current chord and scale, while keeping A/A'/B/A_cadence and common-tone gravity.
+- **`HOME 2/2` DRUMS presence** edits the real Euclid `HITS` of KICK/SNARE/HAT/PERC, so HOME and `SEQ 2/5` always agree; fast encoder turns now travel proportionally for every presence macro.
+- **Style guide:** `docs/SILLAGE_STYLE_GUIDE.md` records the musical rules and the sources behind each World family.
+
 ## Sillage 1.8.9 (2026-12)
 
 - **`Arp Algo` melody contour:** a seventh contour on `SEQ 2/5 › Euclid` (and the `ALGORITHM` encoder) that turns the ARP page's algorithm (Up, Down, Pendulum, Random, Converge, Diverge, CnvDiv, Thumb) into the melody's direction over the current chord and scale, while keeping the A/A'/B/A_cadence phrasing and common-tone gravity.

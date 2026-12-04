@@ -1,4 +1,4 @@
-# SILLAGE v1.8.9 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLAGE v1.8.10 — Manuel complet d'utilisation (M-VAVE FM-1)
 
 > **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -17,7 +17,7 @@ Appuyez sur un bouton pour ouvrir sa section ; appuyez à nouveau pour parcourir
 | **`ENV`** | **MOTEUR DRONES** *(1/5 → 5/5, tout regroupé)* | **1. `Drones Mix`**<br>**2. `Drones Wave`**<br>**3. `Drones Sub`**<br>**4. `Drones Life`**<br>**5. `Drone Pulse`** *(SEL+ENV)* | Level I / `+Pitch I`<br>Wave I / `+Eng I`<br>Osc/Sub I / `+SubW I`<br>Feedback / `+Noise I`<br>Rate / `+Tuning` | Cutoff I / `+Reso I`<br>PW I / `+Harm I`<br>Drive I<br>Drift / `+Color I`<br>Depth / `+440Hz` | Level II / `+Pitch II`<br>Wave II / `+Eng II`<br>Osc/Sub II / `+SubW II`<br>Character / `+Noise II`<br>Shape / `+Stereo` | Cutoff II / `+Reso II`<br>PW II / `+Harm II`<br>Drive II<br>Age / `+Color II`<br>Swing / `+Press` |
 | **`EDIT`** | **SYNTHÉ & 3 OSCILLATEURS** | **1. `Synth Voices`**<br>**2. `Analog 3`** *(Ladder)*<br>**3. `Analog 3 Osc`** *(Osc 1/2/3)* | `LEVEL` / `+OCT`<br>`OSC 2` (Det/5th/Oct)<br>`WAVE` *(5 ondes)* | `VOICE` (13 voix)<br>`SUB 3` (-1 oct)<br>`OCT` *(-2..+2)* | `TONE` / `+DEC`<br>`LADDR` / `+RESO`<br>`TUNE` *(cents)* / `+CUT` | `FX` / `+LOCK`<br>`DRIVE` / `+GLID`<br>`MIX` *(0–100)* / `+RES` |
 | **`ARP`** | **ARP · CHORD** *(100 % Synthé)* | **1. `Arp · Chord`**<br>**2. `Arp Detail`** | `MODE` *(Off/Up/Dn/Pend/Chord/Random)*<br>`GATE` | `RATE` *(1/16..1 bar)*<br>`RATCHET` *(1–4×)* | `SPAN` *(1–3 oct)*<br>`ACCENT` | `LATCH` *(Hold)* / `+PULS`<br>`VOICING` *(5)* |
-| **`SEQ`** | **HARMONIE · EUCLID · GROOVE · PERC · EVOLVE** | **1. `Harmony`**<br>**2. `Euclid`**<br>**3. `Groove`**<br>**4. `Perc Kits`**<br>**5. `Evolve`** | `BPM` / `+BARS`<br>`LEN` *(1–32)*<br>`ACCNT` *(0–100%)*<br>`LEVEL` / `+KIT` *(8)*<br>`TIMER` / `+TGT` *(ALL/piste)* | `SCALE` *(8 gammes)*<br>`HITS` *(0–LEN)*<br>`GHOST` *(0–100%)*<br>`TONE` / **`+TUNE` *(±24st)***<br>`MEL%` / `+MODE` *(Mutate/Reseed/Drift)* | `PROG` *(7)* / `+SHP`<br>`ROT` / `+DIV`<br>`RTCHT` *(0–100%)*<br>`DECAY` / **`+DEC` *(pad)***<br>`RHY%` *(0–100%)* | `ENERGY` *(0–100)*<br>`PROB` / `+EVRY`<br>`SWING` *(0–50%)*<br>`FX` / **`+VOL` *(pad)***<br>`HARM%` / `+TMBR` |
+| **`SEQ`** | **HARMONIE · EUCLID · GROOVE · PERC · EVOLVE** | **1. `Harmony`**<br>**2. `Euclid`**<br>**3. `Groove`**<br>**4. `Perc Kits`**<br>**5. `Evolve`**<br>**6. `Director`**<br>**7. `User Seq`** | `BPM` / `+BARS`<br>`LEN` *(1–32)*<br>`ACCNT` *(0–100%)*<br>`LEVEL` / `+KIT` *(8)*<br>`TIMER` / `+TGT` *(ALL/piste)* | `SCALE` *(8 gammes)*<br>`HITS` *(0–LEN)*<br>`GHOST` *(0–100%)*<br>`TONE` / **`+TUNE` *(±24st)***<br>`MEL%` / `+MODE` *(Mutate/Reseed/Drift)* | `PROG` *(7)* / `+SHP`<br>`ROT` / `+DIV`<br>`RTCHT` *(0–100%)*<br>`DECAY` / **`+DEC` *(pad)***<br>`RHY%` *(0–100%)* | `ENERGY` *(0–100)*<br>`PROB` / `+EVRY`<br>`SWING` *(0–50%)*<br>`FX` / **`+VOL` *(pad)***<br>`HARM%` / `+TMBR` |
 | **`LFO`** | **MODULATION** | **1. `LFO Matrix`**<br>**2. `FX LFO`**<br>**3. `Cross Mod`** | Osc LFO I<br>Dly Time LFO<br>Speed Mod | Filt LFO I / `+Nz`<br>Dly Rep LFO<br>Source | Osc LFO II<br>Rev Mix LFO<br>*(vide)* | Filt LFO II / `+Nz`<br>Rev Damp LFO<br>Cross-Mod Amt |
 | **`FX`** | **ESPACE & CORDES** | **1. `Space`**<br>**2. `FX Tone`**<br>**3. `Strings`** | Dly Repeats<br>Dly Drive<br>Strings Mix | Dly Mix<br>Dly Time / `+Type`<br>Strings Chord | Rev Length *(→Inf)*<br>Rev Damp<br>Strings Tone / `+Hol` | Rev Mix<br>Rev Type / `+Route`<br>Strings Length |
 | **`GLO`** | **MIXER, RÉGLAGES & SYSTÈME** *(1/4 → 4/4)* | **1. `Mixer`** *(mutes + D2 ON/OFF + 7 cat.)*<br>**2. `Sillage Cfg`** *(settings)*<br>**3. `MIDI · Clock`**<br>**4. `Resources`** | `DRONE` / `+MANU`<br>`HINTS` *(ON/OFF)* / `+LANG` *(EN/FR)*<br>MIDI Mode<br>**`DRNS` (`1 ECO` / `2 CPU!`)** | `OSC`<br>`EVOLV` *(30s)* / **`+DRNS` (`1/2 DRN`)**<br>Channel<br>*(CPU0 live)* | `PERC`<br>`SWING` / `+DICE`<br>Split Note<br>*(CPU1 live)* | `BPM` / `+ENRG`<br>`CLOCK` *(INT/SYNC)* / `+SEQ`<br>Clock Sync<br>*(XRUN live)* |
@@ -139,11 +139,25 @@ cinq `VOICING`s d'accord (Open, Triad, 7th, Sus2, Octaves). Le mode `Random` rej
 `K1` timer, `K2` mélodie, `K3` rythme, `K4` harmonie ; `SEL + K4` règle le timbre. `SEL + K1` cible une piste ou ALL,
 `SEL + K2` choisit `Mutate / Reseed / Drift`, `SEL + K3` l'auto-journey. `OCT+` déclenche une évolution immédiate.
 
-### SEQ 1/5 — Graine du Monde (0000–9999)
+### SEQ 1/5 — Graine du Monde (000000–999999)
 Chaque Monde possède désormais une **graine reproductible**. Maintenez `SEL` et tournez `K2` sur `SEQ 1/5 — Harmony`
 pour la régler : même Monde + même graine reconstruit exactement la même mélodie, les mêmes accords, le même groove et
 les mêmes variations de son. Changer de Monde tire automatiquement la graine suivante ; elle est sauvegardée avec la
 session, donc un take qui t'a plu peut être rappelé à l'identique.
+
+### SEQ 6/6 — Directeur de forme longue
+Un chef d’orchestre adapté au style pour les longues sessions. `K1` choisit la forme (`Off`, `Arc 2m`, `Arc 5m`,
+`Radio`), `K2` dose l’énergie, `K3` la batterie et `K4` la mélodie. Les touches du haut `1–4` choisissent la forme,
+`5` passe à la section suivante et `6` relance la forme. L’écran montre la section courante, la suivante et le
+compte à rebours en mesures. Ambient/Focus/Lo-Fi reviennent avec des variations infimes ; Cinema/Electro peuvent
+construire et lâcher un drop. Le directeur n’applique que des offsets : tes réglages stockés ne sont jamais écrasés.
+
+### SEQ 7/7 — User Seq
+Un séquenceur/éditeur de 32 pas pour ta propre mélodie. `K1` choisit `AUTO` (le Motif généré), `USER` (ta boucle) ou
+`REC` (enregistrement). En `REC`, joue le clavier du bas : chaque touche écrit son degré de gamme au pas courant. `K2`
+règle la longueur, `K3` édite la note au curseur, `K4` sa vélocité ; `SELECT` déplace le curseur et `ALGORITHM`
+efface le pas courant. Les touches du haut `1–4` choisissent AUTO/USER/REC/Clear, `5` bascule l’enregistrement. `USER`
+prend le dessus sur le Motif ; `AUTO` rend la main au générateur, à Evolve, Mutate et Dice.
 
 ### GLO 4/4 — Ressources live & Option moteur 2 / 1 Drones
 Appuyez quatre fois sur `GLO` pour consulter la charge réelle et indépendante de **CPU0** et **CPU1** en temps réel, la RAM, le pool, la tension/charge batterie, l'uptime et les xruns.
