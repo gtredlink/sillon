@@ -893,22 +893,51 @@ void sil_anchor_restore(int tr_idx)
 
 void sil_mutate(int tr_idx)
 {
+    /* Elastic Anchor-Bounded Mutation: even after 20+ consecutive MUTATE ALL presses, every track
+     * stays musically coherent around its Anchor (Kick/Snare pocket never turns into a machine-gun
+     * or vanishes, Motif stays in a singable density band, Hat/Perc stay inside a tight groove!). */
     sil_busy = 1;
     int a = (tr_idx < 0) ? 0 : tr_idx;
     int b = (tr_idx < 0) ? SIL_NTRACKS - 1 : tr_idx;
     for (int i = a; i <= b; i++) {
         sil_track_t *t = &sil.tr[i];
         int len = t->len < 1 ? 16 : t->len;
+        int anc = (int)t->anc_hits;
         uint32_t r = sil_hash32(t->seed ^ 0x85EBCA6Bu);   /* this track's own stream */
         int dh = (int)(r % 3u) - 1;
         int dr = (int)((r >> 4) % 3u) - 1;
+
+        /* Elastic pull back toward Anchor if already deviated, so repeated mutations breathe instead of drifting */
+        int dev = (int)t->hits - anc;
+        int max_dev = (i == SIL_TR_KICK || i == SIL_TR_SNARE) ? 1 : 2;
+        if (dev >= max_dev && dh > 0) dh = -1;
+        else if (dev <= -max_dev && dh < 0) dh = 1;
+
+        int lo = anc - max_dev;
+        int hi = anc + max_dev;
+        if (i == SIL_TR_SNARE && lo < anc) lo = anc; /* never drop the Snare backbeat below anchor */
+        if (i == SIL_TR_KICK && hi > 5 && anc <= 5) hi = 5;
+        if (i == SIL_TR_SNARE && hi > 3 && anc <= 3) hi = 3;
+        if (i == SIL_TR_MOTIF && lo < 2 && anc >= 2) lo = 2;
+        if (lo < 1 && anc > 0) lo = 1;
+        if (lo < 0) lo = 0;
+        if (hi > len - 1 && anc < len) hi = len - 1;
+        if (hi > len) hi = len;
+        if (hi < lo) hi = lo;
+
         int nh = (int)t->hits + dh;
-        if (nh < 0) nh = 0;
-        if (nh < 1 && t->anc_hits > 0) nh = 1;
-        if (nh > len) nh = len;
+        if (nh < lo) nh = lo;
+        if (nh > hi) nh = hi;
         t->hits = (uint8_t)nh;
-        /* Never shift Beat 1 off the downbeat (Motif/Kick) or Snare off the backbeat! */
+
+        /* Never shift Beat 1 off the downbeat (Motif/Kick) or Snare off the backbeat!
+         * Bound Hat/Perc rotation to +-2 steps around anc_rot so groove pocket stays tight. */
         if (i != SIL_TR_MOTIF && i != SIL_TR_KICK && i != SIL_TR_SNARE) {
+            int rdev = (int)t->rot - (int)t->anc_rot;
+            if (rdev > len / 2) rdev -= len;
+            if (rdev < -len / 2) rdev += len;
+            if (rdev >= 2 && dr > 0) dr = -1;
+            else if (rdev <= -2 && dr < 0) dr = 1;
             int nr = (int)t->rot + dr;
             if (nr < 0) nr += len;
             if (nr >= len) nr %= len;

@@ -1,5 +1,9 @@
 # Changelog
 
+## Sillage 1.9.5 (2026-12)
+
+- **Elastic Anchor-Bounded `MUTATE` (`sillage.c`):** Repeated `MUTATE ALL` presses now breathe elastically around each track's Anchor (`Kick` ±1 max 5, `Snare` +0..+1 max 3, `Motif` ±2, `Hat/Perc` ±2 hits & ±2 rotation) instead of random-walking away — keeping the groove 100% musically coherent even after 20+ mutations!
+
 ## Sillage 1.9.4 (2026-12)
 
 - **7 Pure, Coherent World Categories (64 Worlds, Zero Genre Mixing) (`sillage.h`, `sillage.c`, `ui.c`, `look.c`):**
