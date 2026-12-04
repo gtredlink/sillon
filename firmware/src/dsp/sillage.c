@@ -596,40 +596,46 @@ void sil_mutate(int tr_idx)
     sil_busy = 0;
 }
 
+static uint8_t evo_turn = 0;
+
 void sil_evolve_now(void)
 {
+    /* Smooth instrument-by-instrument progressive seed evolution:
+     * only ONE track evolves per cycle so transitions feel organic and musical! */
+    static const uint8_t EVO_ORDER[SIL_NTRACKS] = {
+        SIL_TR_HAT, SIL_TR_MOTIF, SIL_TR_PERC, SIL_TR_SNARE, SIL_TR_KICK
+    };
     uint32_t r = sil_rand(&sil_rng_s);
     int changed = 0;
 
-    /* Melody / Harmony Evolution scaled by evo_mel (0..100%) */
-    if (sil.evo_mel > 0 && (int)(r % 100u) < (int)sil.evo_mel) {
-        sil_mutate(SIL_TR_MOTIF);
-        changed = 1;
-        if (sil.evo_mel >= 35 && ((r >> 8) % 100u) < (uint32_t)sil.evo_mel) {
-            sil.contour = (uint8_t)((sil.contour + 1u + ((r >> 12) % 3u)) % SIL_NCONTOURS);
-        }
-        if (sil.evo_mel >= 65 && ((r >> 16) % 100u) < (uint32_t)(sil.evo_mel - 30)) {
-            /* Gentle chord progression evolution (keeps same scale & key!) */
-            if (sil.chord_ovr < 0)
-                sil.prog = (uint8_t)(1u + ((sil.prog + ((r >> 20) % 3u)) % (SIL_NPROGS - 1u)));
-        }
-    }
+    for (int tries = 0; tries < SIL_NTRACKS && !changed; tries++) {
+        int ti = EVO_ORDER[evo_turn % SIL_NTRACKS];
+        evo_turn = (uint8_t)((evo_turn + 1u) % SIL_NTRACKS);
 
-    /* Percussion / Rhythm Evolution scaled by evo_perc (0..100%) */
-    r = sil_rand(&sil_rng_s);
-    if (sil.evo_perc > 0) {
-        for (int ti = SIL_TR_KICK; ti <= SIL_TR_PERC; ti++) {
-            if ((int)((r >> ((ti - 1) * 7)) % 100u) < (int)sil.evo_perc) {
+        if (ti == SIL_TR_MOTIF) {
+            if (sil.evo_mel > 0 && (int)(r % 100u) < (int)sil.evo_mel) {
+                sil_mutate(SIL_TR_MOTIF);
+                sil.tr[SIL_TR_MOTIF].seed = sil_rand(&sil_rng_s);
+                if (sil.evo_mel >= 40 && ((r >> 8) % 100u) < (uint32_t)sil.evo_mel) {
+                    sil.contour = (uint8_t)((sil.contour + 1u + ((r >> 12) % 2u)) % SIL_NCONTOURS);
+                }
+                if (sil.evo_mel >= 70 && ((r >> 16) % 100u) < (uint32_t)(sil.evo_mel - 35)) {
+                    if (sil.chord_ovr < 0)
+                        sil.prog = (uint8_t)(1u + ((sil.prog + ((r >> 20) % 2u)) % (SIL_NPROGS - 1u)));
+                }
+                changed = 1;
+            }
+        } else {
+            if (sil.evo_perc > 0 && !sil.tr[ti].mute && (int)((r >> 4) % 100u) < (int)sil.evo_perc) {
                 sil_mutate(ti);
+                sil.tr[ti].seed = sil_rand(&sil_rng_s);
+                /* Gentle groove breath on that single instrument */
+                int gh = (int)sil.tr[ti].ghost + ((int)((r >> 14) % 9u) - 4);
+                sil.tr[ti].ghost = (uint8_t)(gh < 0 ? 0 : gh > 75 ? 75 : gh);
                 changed = 1;
             }
         }
-        /* At high Perc %, occasionally breathe kick/perc mute for ambient breakdowns */
-        if (sil.evo_perc >= 70 && ((r >> 24) % 100u) < (uint32_t)(sil.evo_perc - 45)) {
-            int ti = SIL_TR_KICK + (int)((r >> 2) % 4u);
-            sil.tr[ti].mute = (uint8_t)!sil.tr[ti].mute;
-            changed = 1;
-        }
+        r = sil_rand(&sil_rng_s);
     }
 
     if (changed) {
@@ -780,11 +786,11 @@ void sil_init(void)
     sil.arp_latch = 0;
     sil.arp_root = 0;
     sil.arp_held = 0;
-    sil.evo_timer = 0;  /* Off by default; pick 10s, 30s, 1m, 2m, 5m, 10m */
-    sil.evo_mel = 40;
+    sil.evo_timer = 2;  /* Smooth 30s default progressive evolution (configurable Off, 10s..10m on SEQ > Evolve) */
+    sil.evo_mel = 45;
     sil.evo_perc = 35;
-    sil.evo_drift = 25;
-    sil.evo_rem_s = 0;
+    sil.evo_drift = 35;
+    sil.evo_rem_s = 30;
     sil.evo_cnt = 0;
     evo_acc_s = 0.0f;
     evo_drift_ph = 0.0f;

@@ -53,8 +53,8 @@ enum { V_PLAY, V_PLAY2, V_LIFE, V_TONE, V_OSC, V_SOURCE, V_LFO, V_LFO2, V_PARTNE
 static inline int is_sil_view(int v) { return v >= V_SIL_EUCLID && v <= V_SIL_GROOVE; }
 static uint8_t sil_help_on;
 static const char *const VIEW_NAME[NVIEWS] = {"Drones Mix", "Drones Pitch", "Drones Life", "Drones Noise", "Drones Wave", "Drones Sub", "LFO Matrix",
-                                              "Cross Mod", "Partner", "Glide", "System", "Room", "Drone Pulse", "Space", "FX Tone",
-                                              "Strings", "Noise FX", "MIDI", "FX LFO",
+                                              "Cross Mod", "Partner", "Glide", "System", "Tuning · Audio", "Drone Pulse", "Space", "FX Tone",
+                                              "Strings", "Noise FX", "MIDI · Clock", "FX LFO",
                                               "Euclid", "Harmony", "Synth Voices", "Perc Kits", "Sillage", "Analog 3", "Arp · Chord", "Evolve", "Mixer", "Groove"};
 /* what each knob moves on each page: a drone's parameter (g 0 or 1, GP_*), a global one (g G, P_*), or
  * nothing (g NONE) */
@@ -170,7 +170,7 @@ static const char *sel_job_name(int p)
 static const struct {
     uint8_t btn, first, n;
 } PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 1}, {B_ENV, V_PLAY, 6}, {B_EDIT, V_SIL_MOTIF, 2}, {B_LFO, V_LFO, 3},
-                {B_SEQ, V_SIL_GEN, 5}, {B_GLO, V_SIL_MIXER, 4}, {B_FX, V_FX, 3},
+                {B_SEQ, V_SIL_GEN, 5}, {B_GLO, V_SIL_MIXER, 3}, {B_FX, V_FX, 3},
                 {B_ARP, V_SIL_ARP, 2}};
 #define NPAGE_BTN (sizeof PAGE_BTN / sizeof PAGE_BTN[0])
 /* a button's page k: its first + k; but ENV's are Noise, Noise setup, Life (Evan, 2026-11-24: the noise is more to
@@ -199,8 +199,8 @@ static int pg_view(int i, int k)
     if (PAGE_BTN[i].btn == B_LFO && k)
         return k == 1 ? V_FXLFO : V_LFO2;
     if (PAGE_BTN[i].btn == B_GLO) {
-        static const uint8_t GLO_PG[4] = {V_SIL_MIXER, V_SETUP, V_SETUP2, V_MIDI};
-        return GLO_PG[k < 4 ? k : 0];
+        static const uint8_t GLO_PG[3] = {V_SIL_MIXER, V_SETUP2, V_MIDI};
+        return GLO_PG[k < 3 ? k : 0];
     }
     return PAGE_BTN[i].first + k;
 }
