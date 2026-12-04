@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.3",
+      "version": "1.8.4",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.3 — Hi-Hat bronze 6 oscillateurs + Snare acoustique bi-mode + decays studio resserrés (zéro pschit d'air comprimé), ligne ALL visible sur SEQ 2/5 Euclid, logo splash screen Sillage, Dual-Core optimisé (2 Drones par défaut) et compositeur cinématique.",
+      "about": "Sillage v1.8.4 — Démarrage sur l'ambiance mystique Temple Zen, 28 motifs par genre (Zimmer, Williams, Elfman, Hisaishi, Vangelis, Eno, Nujabes, Richter), dynamiques expressives & balancement valse 6/8, Hi-Hat bronze 6 oscillateurs + Snare acoustique sec, ligne ALL sur Euclid et logo splash screen Sillage.",
       "package": "./sillage-current.fwsc"
     }
   ]

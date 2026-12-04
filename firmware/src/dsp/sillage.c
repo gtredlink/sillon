@@ -924,43 +924,82 @@ void sil_init(void)
     evo_drift_ph = 0.0f;
     harm_semi_cur = 0.0f;
     sil_harm_next = 0.0f;
-    sil_preset(0);
+    sil_preset(27); /* Boot on mystical ambient World: Temple Zen (Hirajoshi, Harp, 62 BPM) */
 }
 
 /* -------------------------------------------------------------------------
- * Cinematic & Ambient Phrase Composer (Zimmer / Williams / Elfman / Hisaishi)
- * - 12 curated 8-step lyrical & film-score motifs (stepwise + heroic 5ths)
+ * Master Film-Score & Genre Phrase Composer (28 Curated Motifs x 7 Genres)
+ * - 7 genre-authentic motif banks (LoFi 7th/9th, Zimmer/Williams/Elfman/Vangelis,
+ *   Hisaishi/Zelda/OST, Eno Ambient, Berlin/Synthwave, World Modal, Richter/Frahm)
  * - True A -> A' -> B (lift) -> A_cadence (resolution) 4-bar musical form
- * - Smooth octave-folded voice leading across chord changes (no wild leaps!)
+ * - 100% deterministic per seed: stays locked & memorable until Evolve / Mutate / DICE
  * ------------------------------------------------------------------------- */
-static int pick_motif_degree(int step, uint32_t seed)
+static int pick_motif_degree(int step, uint32_t seed, float *vel_io, float *gate_io)
 {
-    static const int8_t MOTIFS[12][8] = {
-        {0, 4, 2, 4,  0, 4, 5, 4}, /* 0: Zimmer Time / Interstellar pulsing ostinato */
-        {0, 1, 2, 4,  3, 2, 1, 0}, /* 1: Zimmer Gladiator / Dune solemn arch */
-        {0, 4, 5, 4,  2, 3, 2, 0}, /* 2: John Williams heroic 5th leap & resolution */
-        {0, 2, 4, 7,  6, 4, 3, 2}, /* 3: John Williams Starlight soaring sweep */
-        {0, 2, 1, 0,  4, 3, 2, 0}, /* 4: Danny Elfman gothic music-box turn */
-        {4, 5, 4, 2,  3, 2, 1, 0}, /* 5: Danny Elfman poignant descending lament */
-        {0, 2, 4, 6,  5, 4, 2, 0}, /* 6: Joe Hisaishi Ghibli nostalgic 7th peak */
-        {4, 3, 2, 0,  2, 4, 6, 4}, /* 7: Vangelis Blade Runner majestic brass call */
-        {0, 2, 1, 2,  4, 2, 1, 0}, /* 8: Max Richter / Nils Frahm crystalline wave */
-        {2, 4, 3, 2,  0,-1, 0, 2}, /* 9: Morricone poetic expressive 3rd */
-        {0, 4, 3, 2,  0, 2, 4, 0}, /* 10: Brian Eno spacious ambient horizon */
-        {0, 0, 2, 4,  3, 2, 1, 0}, /* 11: Nujabes soulful pickup & cascade */
+    static const int8_t MOTIFS_CAT[7][4][8] = {
+        /* 0: LO-FI (Nujabes / J Dilla / Bill Evans — lush 7th/9th cascades & soulful pickups) */
+        {
+            {0, 2, 6, 4,  3, 2, 1, 0},
+            {2, 4, 6, 5,  4, 2, 1, 0},
+            {0, 0, 2, 4,  6, 4, 2, 1},
+            {4, 6, 4, 2,  3, 2, 0,-1},
+        },
+        /* 1: CINEMA (Zimmer Time/Interstellar, John Williams 5ths, Danny Elfman Gothic, Vangelis) */
+        {
+            {0, 4, 2, 4,  0, 4, 5, 4}, /* Zimmer pulsing pedal ostinato */
+            {0, 4, 5, 4,  2, 3, 2, 0}, /* John Williams heroic 5th leap & noble cadence */
+            {0, 2, 1, 0,  4, 3, 2, 0}, /* Danny Elfman gothic music-box turn */
+            {4, 3, 2, 0,  2, 4, 6, 4}, /* Vangelis majestic brass horizon */
+        },
+        /* 2: GAMES (Joe Hisaishi Ghibli, Koji Kondo Zelda, Mitsuda Chrono, Lena Raine Celeste) */
+        {
+            {0, 2, 4, 6,  5, 4, 2, 0}, /* Hisaishi nostalgic 7th peak */
+            {0, 2, 4, 7,  6, 4, 3, 2}, /* Kondo soaring adventure theme */
+            {2, 4, 5, 4,  2, 1, 2, 0}, /* Mitsuda bittersweet arch */
+            {0, 4, 3, 4,  7, 5, 4, 2}, /* Celeste sparkling cascade */
+        },
+        /* 3: AMBIENT (Brian Eno / Stars of the Lid / Boards of Canada — spacious open 5ths & sus2) */
+        {
+            {0, 4, 3, 2,  0, 2, 4, 0},
+            {0, 1, 4, 2,  0, 4, 2, 0},
+            {4, 2, 0, 1,  2, 4, 2, 0},
+            {0, 2, 4, 1,  0,-1, 0, 2},
+        },
+        /* 4: ELECTRO (Tangerine Dream / Kavinsky / Bonobo — hypnotic driving bass-arp hooks) */
+        {
+            {0, 0, 4, 2,  0, 4, 5, 4},
+            {0, 4, 7, 4,  2, 4, 6, 4},
+            {0, 2, 4, 4,  3, 2, 0, 4},
+            {0, 7, 4, 2,  0, 4, 2, 1},
+        },
+        /* 5: WORLD (Wardruna / Celtic 6/8 / Desert / Gamelan — modal fifths & exotic turns) */
+        {
+            {0, 1, 4, 3,  2, 1, 0,-1},
+            {0, 2, 4, 5,  4, 2, 0, 4},
+            {4, 3, 2, 1,  0, 2, 4, 2},
+            {0, 3, 4, 2,  1, 0, 2, 0},
+        },
+        /* 6: FOCUS (Max Richter Sleep / Nils Frahm / Olafur Arnalds — crystalline minimalist waves) */
+        {
+            {0, 2, 1, 2,  4, 2, 1, 0},
+            {0, 1, 2, 1,  0, 2, 4, 2},
+            {2, 1, 0, 1,  2, 4, 2, 0},
+            {0, 4, 2, 4,  3, 2, 1, 0},
+        },
     };
+    const int cat = (sil.preset_id >> 3) < 7 ? (int)(sil.preset_id >> 3) : 0;
     const int sc_n = SIL_SC_N[sil.scale < SIL_NSCALES ? sil.scale : 0];
     const int phrase = (int)(sil.chord_idx & 3u); /* 0:A, 1:A', 2:B (lift), 3:A_cadence */
     /* Voice-led chord root folded into singing register [-sc_n/2 .. +sc_n/2] */
     int cd_vl = (int)sil.chord_deg % sc_n;
     if (cd_vl > sc_n / 2) cd_vl -= sc_n;
 
-    const int mid = (int)((seed >> 4) % 12u);
+    const int mid = (int)((seed >> 4) & 3u);
     const int slot = step & 7;
     int off;
 
     switch (sil.contour) {
-    case 0: { /* Ostinato: hypnotic 4-step Zimmer figure */
+    case 0: { /* Ostinato: hypnotic 4-step Zimmer / Berlin figure */
         static const int8_t OST[4] = {0, 4, 2, 4};
         off = OST[step & 3];
         if (phrase == 2 && (step & 3) == 3) off = 5;
@@ -973,26 +1012,26 @@ static int pick_motif_degree(int step, uint32_t seed)
         if (phrase == 2 && slot == 3) off = 7;
         break;
     }
-    case 2: { /* Pendulum: breathing minimalist wave */
+    case 2: { /* Pendulum: breathing minimalist wave (Richter / Ghibli) */
         static const int8_t PND[8] = {0, 1, 2, 4, 3, 2, 1, 0};
         off = PND[slot];
         if (phrase == 2) off += 2;
         break;
     }
-    case 3: { /* Drift: full 8-step curated cinematic motif (A - A' - B - A_cadence) */
-        off = MOTIFS[mid][slot];
+    case 3: { /* Drift: full 8-step genre-curated motif (A - A' - B - A_cadence) */
+        off = MOTIFS_CAT[cat][mid][slot];
         if (phrase == 1 && slot == 7) off += 1;
         else if (phrase == 2) off += 2;
-        else if (phrase == 3 && slot >= 6) off = (slot == 6) ? 2 : 0;
+        else if (phrase == 3 && slot >= 6) off = (slot == 6) ? (sil.prog == 5 ? -1 : 2) : 0;
         break;
     }
-    case 4: { /* Call-Response: curated motif Call (0..3) -> calm stepwise Answer (4..7) */
+    case 4: { /* Call-Response: genre motif Call (0..3) -> calm stepwise Answer (4..7) */
         if (slot < 4) {
-            off = MOTIFS[mid][slot];
+            off = MOTIFS_CAT[cat][mid][slot];
             if (phrase == 2) off += 2;
         } else {
             static const int8_t ANS[4] = {3, 2, 1, 0};
-            off = (phrase == 3) ? ANS[slot - 4] : MOTIFS[mid][slot];
+            off = (phrase == 3) ? ANS[slot - 4] : MOTIFS_CAT[cat][mid][slot];
         }
         break;
     }
@@ -1004,6 +1043,18 @@ static int pick_motif_degree(int step, uint32_t seed)
         break;
     }
     }
+
+    /* Expressive musical phrasing dynamics & legato articulation:
+     * lean into downbeats and melodic peaks, crescendo gently on Bar 3 (B), settle on Bar 4 cadence! */
+    float vm = 1.0f, gm = 1.0f;
+    if (step == 0) { vm *= 1.12f; gm *= 1.15f; }
+    else if (off >= 4) { vm *= 1.08f; gm *= 1.18f; }
+    else if (slot == 7) { vm *= 0.90f; gm *= 1.10f; }
+    else { vm *= 0.92f; }
+    if (phrase == 2) vm *= 1.08f;      /* Bar 3 cinematic lift */
+    else if (phrase == 3) vm *= 0.94f; /* Bar 4 tender resolution */
+    *vel_io = fm_clampf(*vel_io * vm, 0.25f, 1.0f);
+    *gate_io = gm;
 
     int deg = cd_vl + off;
     /* Pure deterministic singing register clamp (zero drift across bars: theme stays 100% memorable!) */
@@ -1306,21 +1357,28 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                             vel = 0.32f + 0.16f * sil_randf(&sil_rng_s);
                         } else {
                             vel = (0.46f + 0.30f * (float)energy * 0.01f) + 0.18f * sil_randf(&sil_rng_s);
-                            /* Accent on strong beats (step 0 or every 4th step) */
-                            if ((st & 3) == 0 && t->accent > 0) {
+                            /* Accent on strong beats: true 3/4 & 6/8 waltz lilt on 12-step patterns, 4/4 otherwise! */
+                            int strong_b = (len == 12) ? ((st % 3) == 0) : ((st & 3) == 0);
+                            if (strong_b && t->accent > 0) {
                                 float ab = (float)t->accent * 0.0045f * (st == 0 ? 1.0f : 0.65f);
                                 if (i != SIL_TR_MOTIF)
                                     ab += (float)((int)sil.drum_density - 50) * 0.0025f;
                                 vel += ab;
+                            } else if (i == SIL_TR_HAT && !strong_b) {
+                                /* Natural human "T-t-T-t" hi-hat groove breathing (softer off-beats!) */
+                                vel *= 0.62f;
                             }
                         }
                         if (vel > 1.0f) vel = 1.0f;
 
                         int deg;
                         if (i == SIL_TR_MOTIF) {
-                            deg = pick_motif_degree(st, t->seed);
+                            float mgate = 1.0f;
+                            deg = pick_motif_degree(st, t->seed, &vel, &mgate);
                             int root = (int)(root_midi + 0.5f) + (int)sil.m_oct * 12;
+                            next_dec_mul = mgate;
                             start_motif_note(sil_scale_note(root, sil.scale, deg), vel);
+                            next_dec_mul = 1.0f;
                         } else {
                             deg = (int)((sil_rand(&sil_rng_s) ^ t->seed) % 7u);
                             start_perc_hit(i, deg, vel);

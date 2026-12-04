@@ -1,5 +1,12 @@
 # Changelog
 
+## Sillage 1.8.4 (2026-12)
+
+- **28 Genre-Master Composition Motifs & Expressive Phrasing (`sillage.c`):**
+  - Expanded the melodic brain to **7 dedicated genre banks × 4 curated motifs (28 total)**: Lo-Fi 7th/9th jazz cascades (Nujabes / J Dilla), Cinema film-score themes (Zimmer pulsing ostinatos, John Williams heroic 5ths, Danny Elfman gothic turns, Vangelis brass horizons), Games OST (Hisaishi Ghibli, Zelda, Chrono Trigger, Celeste), Ambient open 5ths/sus2 (Brian Eno), Electro driving arps (Tangerine Dream / Synthwave), World modal turns, and Focus minimalist waves (Max Richter / Nils Frahm).
+  - **Expressive Musical Dynamics & Legato Articulation:** Automatic phrasing velocity & gate breathing (downbeat emphasis, peak-note swell, Bar 3 climax lift, Bar 4 tender cadence settle), authentic **3/4 & 6/8 waltz lilt** on 12-step patterns, and natural `"T-t-T-t"` off-beat Hi-Hat velocity breathing.
+  - **Mystical Ambient Boot World (`Temple Zen`):** Boots directly into `Temple Zen` (Hirajoshi scale, Harp, 62 BPM, Ambient progression `i → iv → VI → v`) for an immediately enchanting mystical atmosphere at power-on.
+
 ## Sillage 1.8.3 (2026-12)
 
 - **6-Oscillator Bronze Hi-Hat & Dual-Mode Acoustic Snare (`sillage.c`):** Replaced white-noise-heavy hat/snare tails (which sounded like compressed-air sprays) with a fast integer **6-oscillator inharmonic bronze cymbal bank** (`205.3..800 Hz`, TR-808 / acoustic bronze ratios, live-tuned via `SEL+K2`) + crisp 3 ms stick transient + dual-mode drumhead Snare shell (`1.58×` overtone) + tight studio Snare (~45–55 ms) and Hat (~22–38 ms) default decays.

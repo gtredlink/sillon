@@ -1617,7 +1617,7 @@ int project_load(void)
         struct { uint32_t magic, ver; sil_state_t st; } ss;
         _Static_assert(sizeof ss <= PLAT_STORE_MAX, "the Sillage state must fit one flash object");
         if (plat_store_load(OBJ_SILLAGE, &ss, sizeof ss) == (int)sizeof ss &&
-            ss.magic == 0x314C4953u && ss.ver == 11u) {
+            ss.magic == 0x314C4953u && ss.ver == 12u) {
             sil = ss.st;
             sil_sanitize();
         }
@@ -1670,7 +1670,7 @@ int project_save(void)                         /* the banks first, then the proj
     {
         struct { uint32_t magic, ver; sil_state_t st; } ss;
         ss.magic = 0x314C4953u;
-        ss.ver = 11u;
+        ss.ver = 12u;
         ss.st = sil;
         rc = plat_store_save(OBJ_SILLAGE, &ss, sizeof ss);
         if (rc)
