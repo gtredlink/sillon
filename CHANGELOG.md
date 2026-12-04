@@ -1,5 +1,9 @@
 # Changelog
 
+## Sillage 1.9.9 (2026-12)
+
+- **Full Drum Punch & Headroom on Ambient Worlds (`sillage.c`):** Preserved dry drum transients at high Ambient FX send (`p_dry = 1 - 0.25 * p_send` instead of `0.55`) and added progressive upper-range drum gain (`+3 dB` headroom when pushing Drums level toward `100` in manual play or live layering, while keeping default Ambient levels gentle).
+
 ## Sillage 1.9.8 (2026-12)
 
 - **Bar-Locked Motif Phase Resync on `SYNTH PRESENCE` (0.5× / 1× / 2×) & Manual Arp → Auto Return (`sillage.c`):**

@@ -3122,7 +3122,10 @@ void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint3
     if (ml < 0) ml = 0;
     if (ml > 100) ml = 100;
     float m_tgt = (sil.lay_mute & (1u << SIL_LAY_SYNTH)) ? 0.0f : (float)ml * 0.0038f;
-    float p_tgt = (sil.lay_mute & (1u << SIL_LAY_DRUMS)) ? 0.0f : (float)sil.p_level * 0.0034f;
+    float p_norm = (float)sil.p_level * 0.01f;
+    /* Preserve gentle Ambient defaults (24..48), while giving real +3 dB punch when pushed toward 100! */
+    float p_gain = p_norm * (0.34f + 0.14f * p_norm);
+    float p_tgt = (sil.lay_mute & (1u << SIL_LAY_DRUMS)) ? 0.0f : p_gain;
     sil_mlvl_s += (m_tgt - sil_mlvl_s) * 0.25f;
     sil_plvl_s += (p_tgt - sil_plvl_s) * 0.25f;
 
@@ -3135,7 +3138,7 @@ void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint3
     bp.m_send = ((sil.lay_mute | dir_mute) & (1u << SIL_LAY_FX)) ? 0.0f : (float)sil.m_send * 0.01f;
     bp.p_send = ((sil.lay_mute | dir_mute) & (1u << SIL_LAY_FX)) ? 0.0f : (float)sil.p_send * 0.01f;
     bp.m_dry = 1.0f - bp.m_send * 0.65f;
-    bp.p_dry = 1.0f - bp.p_send * 0.55f;
+    bp.p_dry = 1.0f - bp.p_send * 0.25f; /* keep dry drum transients punchy even at high Ambient FX send! */
 
     /* Fast parameter fingerprint: skip 21 Flash fm_exp2f/fm_sinf calls on 99.9% of audio blocks! */
     uint8_t k0 = pvoice[0].active ? pvoice[0].kit : sil.p_kit;
