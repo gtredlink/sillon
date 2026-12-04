@@ -1,4 +1,4 @@
-# SILLAGE v1.6.0 — Complete User Manual (M-VAVE FM-1)
+# SILLAGE v1.6.1 — Complete User Manual (M-VAVE FM-1)
 
 > **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -13,7 +13,7 @@ Tap a button to open its section; tap again to cycle through its sub-pages. Hold
 
 | Button | Section | Sub-pages | KNOB 1 (+ `SEL`) | KNOB 2 (+ `SEL`) | KNOB 3 (+ `SEL`) | KNOB 4 (+ `SEL`) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`HOME`** | **Live Cockpit & Layers** *(1/2 → 2/2)* | **1. `Sillage`** *(Cockpit)*<br>**2. `Layers`** *(Mix & Presence)* | `DRONE` / `+DCUT`<br>`DRONE` / `+PRES` | `MOTIF` / `+VOIC`<br>`SYNTH` / `+PRES` | `PERC` / `+KIT`<br>`DRUMS` / `+PRES` | `ENRGY` / `+LOCK`<br>`FX` / `+PRES` |
+| **`HOME`** | **Live Cockpit & Presence** *(1/2 → 2/2)* | **1. `Sillage`** *(Volumes)*<br>**2. `Layers`** *(Presence & Mutes)* | `DRONE` / `+DCUT`<br>`DRN·P` *(Tone)* / `+DRN` | `MOTIF` / `+VOIC`<br>`MEL·D` *(Hits)* / `+SYN` | `PERC` / `+KIT`<br>`DRM·D` *(Hits)* / `+DRM` | `ENRGY` / `+LOCK`<br>`FX·SP` *(Tail)* / `+FX` |
 | **`ENV`** | **DRONES ENGINE** *(1/5 → 5/5, all in one button)* | **1. `Drones Mix`**<br>**2. `Drones Wave`**<br>**3. `Drones Sub`**<br>**4. `Drones Life`**<br>**5. `Drone Pulse`** *(SEL+ENV)* | Level I / `+Pitch I`<br>Wave I / `+Eng I`<br>Osc/Sub I / `+SubW I`<br>Feedback / `+Noise I`<br>Rate / `+Tuning` | Cutoff I / `+Reso I`<br>PW I / `+Harm I`<br>Drive I<br>Drift / `+Color I`<br>Depth / `+440Hz` | Level II / `+Pitch II`<br>Wave II / `+Eng II`<br>Osc/Sub II / `+SubW II`<br>Character / `+Noise II`<br>Shape / `+Stereo` | Cutoff II / `+Reso II`<br>PW II / `+Harm II`<br>Drive II<br>Age / `+Color II`<br>Swing / `+Press` |
 | **`EDIT`** | **SYNTH & 3 OSCILLATORS** | **1. `Synth Voices`**<br>**2. `Analog 3`** *(Ladder)*<br>**3. `Analog 3 Osc`** *(Osc 1/2/3)* | `LEVEL` / `+OCT`<br>`OSC 2` (Det/5th/Oct)<br>`WAVE` *(5 waves)* | `VOICE` (13 voices)<br>`SUB 3` (-1 oct)<br>`OCT` *(-2..+2)* | `TONE` / `+DEC`<br>`LADDR` / `+RESO`<br>`TUNE` *(cents)* / `+CUT` | `FX` / `+LOCK`<br>`DRIVE` / `+GLID`<br>`MIX` *(0–100)* / `+RES` |
 | **`ARP`** | **ARP · CHORD** *(100% Synth)* | **1. `Arp · Chord`**<br>**2. `Arp Detail`** | `MODE` *(Off/Up/Dn/Pend/Chord/Random)*<br>`GATE` | `RATE` *(1/16..1 bar)*<br>`RATCHET` *(1–4×)* | `SPAN` *(1–3 oct)*<br>`ACCENT` | `LATCH` *(Hold)* / `+PULS`<br>`VOICING` *(5)* |

@@ -822,6 +822,15 @@ DR_FAR_FN(void, fxt_block, (float))
 DR_FAR_FN(float, dly_ms_now, (void))
 DR_FAR_FN(void, rv_clear, (void))
 DR_FAR_FN(void, rv_coefs, (float))
+static uint8_t fx_stopped_snap;              /* snapshot of (fade <= 0 && fade_target <= 0) for CPU1 fx_run */
+#ifdef OM_HOST
+#define DR_SPARE
+#else
+#define DR_SPARE __attribute__((section(".spare")))
+#endif
+#define FX_C1_CH 64u
+static float fx_sl[FX_C1_CH] DR_SPARE, fx_sr[FX_C1_CH] DR_SPARE;
+static float fx_inm[FX_C1_CH] DR_SPARE, fx_wetm[FX_C1_CH] DR_SPARE; /* dedicated 1 KB FX scratch in .spare (CPU1-safe) */
 DR_FAR_FN(void, rv_block, (uint32_t, float))
 static DR_RAM_CODE void fx_run(float *l, float *r, uint32_t n)
 {
@@ -843,10 +852,11 @@ static DR_RAM_CODE void fx_run(float *l, float *r, uint32_t n)
     const float damt = depth_amt(par[P_DLY_LFO_DEPTH]) * 0.25f * pfs[P_MOVE] * 0.02f;   /* x the MOVEMENT */
     const dly_type_t *dt = &DLY_TYPE[(unsigned)par[P_DLY_TYPE] < DT_NTYPES ? par[P_DLY_TYPE] : DT_TAPE];
     const float ease = fm_minf((float)n * (1.0f / (0.25f * DR_SR)), 1.0f);   /* a type's glide: ~0.25 s */
-    /* the reverb's send (mono, in sl) and its wet, a block; the drones into the delay, and its echoes, mono (the
-     * routes' sends): in the drones' scratch, unused by now (each written before it's read, in the drones and here:
-     * 4 KB of RAM for the strings, the same samples) */
-    float *const sl = snq, *const sr = sfr, *const in_m = pgain, *const wet_m = xbuf;
+    /* Dedicated .spare FX scratch for CPU1 64-sample chunks; drones' scratch on synchronous host fallback */
+    float *const sl = n <= FX_C1_CH ? fx_sl : snq;
+    float *const sr = n <= FX_C1_CH ? fx_sr : sfr;
+    float *const in_m = n <= FX_C1_CH ? fx_inm : pgain;
+    float *const wet_m = n <= FX_C1_CH ? fx_wetm : xbuf;
     const int route = (unsigned)par[P_DLY_ROUTE] < DR_NROUTE ? par[P_DLY_ROUTE] : 0;
     float rw0[DR_NROUTE], drw[DR_NROUTE];
     float dgain;
@@ -899,7 +909,7 @@ static DR_RAM_CODE void fx_run(float *l, float *r, uint32_t n)
                  * clock: a fast spin of Time had sent the echoes to 3-5x speed for an instant, a bright zip (row 38,
                  * Evan 2026-11-18); a slow turn never reaches the limit, and the LFO's movement isn't limited */
                 const float k = ms * 0.001f * DR_SR;
-                dly_kt = fade <= 0.0f && fade_target <= 0.0f ? k :   /* stopped: there at once */
+                dly_kt = fx_stopped_snap ? k :   /* stopped: there at once */
                          k > dly_kt + 0.5f ? dly_kt + 0.5f : k < dly_kt - 0.5f ? dly_kt - 0.5f : k;
             }
             t = dly_kt * (1.0f + damt * lfo);

@@ -1003,6 +1003,7 @@ static float fade_rate(void)                      /* per sample: 0.05 s * 1200^(
 }
 
 static void fx_clear(void);                      /* drone_fx.c, included below */
+static uint32_t fx_pipe_k, fx_job_k;             /* dual-core FX pipeline block length */
 static void macro_reset(void);                   /* the macros' moves at rest (below) */
 static void st_init(void);                       /* the strings (drone_strings.c, included below) */
 void sil_init(void);                             /* Sillage: Motif + Perc + Euclidean sequencer */
@@ -1038,6 +1039,7 @@ void dr_init(void)
     dr_fade = 0.0f;
     st_init();
     sil_init();
+    fx_pipe_k = 0;
     rng = 0x12345678u;                           /* the random ones from the same start: every init sounds the same */
     lfo_seed = 0x9E3779B9u;
     lfo_ph = lfo_s[0] = lfo_s[1] = 0.0f;
@@ -1709,6 +1711,7 @@ static float mixl[BLK], mixr[BLK];
 static float sil_sendl[BLK], sil_sendr[BLK];
 static float sil_dryl[BLK], sil_dryr[BLK];
 volatile int dr_sil_two;
+volatile int dr_fx_two;
 static uint32_t sil_job_k;
 static float sil_job_root;
 
@@ -2918,7 +2921,19 @@ static void pf_run(uint32_t n)
 
 #define OUT_KNEE 0.7f
 DR_FAR_FN(void, render_group, (int, uint32_t))   /* the flash calls it in RAM the same way */
+static float fx_pipe_l[BLK], fx_pipe_r[BLK];
+static float fx_pipe_dryl[BLK], fx_pipe_dryr[BLK];
 DR_FAR_FN(void, fx_run, (float *, float *, uint32_t))
+
+void dr_fx_job(uint32_t arg)                     /* Stereo Delay + 8-line FDN Reverb on CPU1 (1-block pipelined) */
+{
+    uint32_t o;
+    (void)arg;
+    for (o = 0; o < fx_job_k; o += FX_C1_CH) {
+        uint32_t c = fx_job_k - o < FX_C1_CH ? fx_job_k - o : FX_C1_CH;
+        DR_FAR(fx_run)(fx_pipe_l + o, fx_pipe_r + o, c);
+    }
+}
 /* the output clip: straight up to OUT_KNEE, then a tanh into full scale (a tanh all the way put a 3rd harmonic
  * on everything, -18 dB on a sine at 4/5, and cancelled a triangle's own) */
 static inline float outclip(float x)
@@ -3080,21 +3095,32 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         int g;
         float frate = fade_rate();
         int sil_on = sil_is_active();
-        int sil_two = 0;
+        int sil_two = 0, fx_two = 0;
+        int fx_active = (fade > 0.0f || fade_target > 0.0f || sil_on || fx_quiet < 160u);
+        int fx_on = (dr_st_wait != 0) && dr_st_avail && fx_active && (fx_pipe_k > 0u);
+        pf_run(k);
+        lfo_run(k);                              /* runs while stopped too: frozen read-only before CPU1 starts! */
+        if (!(fade > 0.0f || fade_target > 0.0f)) {
+            pf_run(0);
+            lfo_wx[0] = lfo_wx[1] = 1.0f;
+        }
         if (sil_on) {
             sil_job_k = k;
             sil_job_root = grp[0].ps2;
         }
-        pl_start(dr_st_wait ? dr_st_job_on() : 0, sil_on);   /* CPU1: Sillage (+ Strings, then Plaits) in parallel! */
+        fx_stopped_snap = (uint8_t)(fade <= 0.0f && fade_target <= 0.0f);
+        if (fx_on)
+            fx_job_k = fx_pipe_k;
+        pl_start(dr_st_wait ? dr_st_job_on() : 0, sil_on, fx_on); /* CPU1: Sillage+Strings, then FX+Plaits! */
         st_block_start();
         if (dr_st_wait) {
             sil_two = dr_sil_two;
             dr_sil_two = 0;
+            fx_two = dr_fx_two;
+            dr_fx_two = 0;
         }
         for (j = 0; j < k; j++)
             mixl[j] = mixr[j] = 0.0f;
-        pf_run(k);
-        lfo_run(k);                              /* runs while stopped too: the rate lights keep moving */
         for (j = 0; j < k; j++) {
             xbuf[j] = 0.0f;
             sbuf[j] = 0;
@@ -3105,10 +3131,10 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             sc_clk += k;
         } else {                                 /* stopped: the pitches go straight where they're set, */
             pulse_a = par[P_PULSE] ? 1.0f : 0.0f;    /* and the switches are where they're set */
-            pf_run(0);
-            dly_rt = dly_rp = (uint8_t)par[P_DLY_LFO];
-            dly_rw = 1.0f;
-            lfo_wx[0] = lfo_wx[1] = 1.0f;
+            if (!fx_two) {
+                dly_rt = dly_rp = (uint8_t)par[P_DLY_LFO];
+                dly_rw = 1.0f;
+            }
             for (g = 0; g < DR_NGROUPS; g++) {   /* so the screen shows them, and PLAY starts there */
                 grp_t *v = &grp[g];
                 int q;
@@ -3153,29 +3179,60 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             for (j = 0; j < k; j++)
                 sil_dryl[j] = sil_dryr[j] = 0.0f;
         }
-        /* the effects, after the fade: the tails ring on when stopped. Stopped, and silent (below -120 dB)
-         * for longer than the delay's line (743 ms: an echo still in it would have come out by then), they
-         * rest until PLAY */
-        if (fade > 0.0f || fade_target > 0.0f || sil_on || fx_quiet < 160u) {
+        /* the effects, after the fade: on dual-core FM-1 pipelined 1 block (1.45 ms) onto CPU1 so CPU0 and CPU1
+         * balance ~50/50; on host / single-core fallback, synchronous in-place on CPU0 (bit-identical tests). */
+        if (fx_two) {
+            if (pl_end_wait(1) < 0)
+                DR_FAR(fx_run)(fx_pipe_l, fx_pipe_r, fx_pipe_k); /* CPU1 retired fallback */
             float pk = 0.0f;
-            DR_FAR(fx_run)(mixl, mixr, k);
-            clean_hold(mixl, mixr, k);
-            if (sil_on) {
-                for (j = 0; j < k; j++) {
-                    mixl[j] += sil_dryl[j];
-                    mixr[j] += sil_dryr[j];
-                }
+            clean_hold(fx_pipe_l, fx_pipe_r, fx_pipe_k);
+            for (j = 0; j < k; j++) {
+                float outl = (j < fx_pipe_k ? fx_pipe_l[j] + fx_pipe_dryl[j] : 0.0f);
+                float outr = (j < fx_pipe_k ? fx_pipe_r[j] + fx_pipe_dryr[j] : 0.0f);
+                fx_pipe_l[j] = mixl[j];          /* queue THIS block's pre-FX for next block's CPU1 dr_fx_job */
+                fx_pipe_r[j] = mixr[j];
+                fx_pipe_dryl[j] = sil_dryl[j];
+                fx_pipe_dryr[j] = sil_dryr[j];
+                mixl[j] = outl;
+                mixr[j] = outr;
+                pk = fm_maxf(pk, fm_maxf(fm_fabsf(outl), fm_fabsf(outr)));
             }
-            for (j = 0; j < k; j++)
-                pk = fm_maxf(pk, fm_maxf(fm_fabsf(mixl[j]), fm_fabsf(mixr[j])));
+            fx_pipe_k = k;
             fx_quiet = pk < 1e-6f ? fx_quiet + 1u : 0u;
             dr_tail = pk;
+        } else if (fade > 0.0f || fade_target > 0.0f || sil_on || fx_quiet < 160u) {
+            if (dr_st_wait && dr_st_avail) {     /* dual-core block 0 prime (1.45 ms) */
+                for (j = 0; j < k; j++) {
+                    fx_pipe_l[j] = mixl[j];
+                    fx_pipe_r[j] = mixr[j];
+                    fx_pipe_dryl[j] = sil_dryl[j];
+                    fx_pipe_dryr[j] = sil_dryr[j];
+                    mixl[j] = mixr[j] = 0.0f;
+                }
+                fx_pipe_k = k;
+            } else {                             /* host or single-core fallback: synchronous in-place */
+                float pk = 0.0f;
+                fx_stopped_snap = (uint8_t)(fade <= 0.0f && fade_target <= 0.0f);
+                DR_FAR(fx_run)(mixl, mixr, k);
+                clean_hold(mixl, mixr, k);
+                if (sil_on) {
+                    for (j = 0; j < k; j++) {
+                        mixl[j] += sil_dryl[j];
+                        mixr[j] += sil_dryr[j];
+                    }
+                }
+                for (j = 0; j < k; j++)
+                    pk = fm_maxf(pk, fm_maxf(fm_fabsf(mixl[j]), fm_fabsf(mixr[j])));
+                fx_quiet = pk < 1e-6f ? fx_quiet + 1u : 0u;
+                dr_tail = pk;
+            }
         } else {                                 /* resting: the delay goes straight to its knobs */
             fx_rest();
+            fx_pipe_k = 0;
             dr_tail = 0.0f;
         }
         DR_FAR(blk_tail)(out, k, gain, mout);
-        pl_end();                                /* the engines' job back (drone_plaits.c) */
+        pl_end();                                /* the engines' job back if not already waited above */
         out += 2 * k;
         n -= k;
     }

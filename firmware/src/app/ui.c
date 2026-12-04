@@ -1260,10 +1260,10 @@ static void sil_knob_turn(int i, int32_t e)
     } else if (ui.view == V_SIL_LAYERS) {
         int l = i < SIL_NLAYERS ? i : SIL_LAY_DRONE;
         if (sel)
-            lay_pres_add(l, d * 2);
-        else
             lay_vol_add(l, d5);
-        sil_glab(sel ? "PRESENCE" : "VOLUME", SIL_LAY_NAME[l]);
+        else
+            lay_pres_add(l, d * 4);
+        sil_glab(sel ? "VOLUME" : "PRESENCE", SIL_LAY_NAME[l]);
     } else if (ui.view == V_SIL_ARP2) {
         if (i == 0) sil.arp_gate = (uint8_t)sil_clamp_i((int)sil.arp_gate + d * 5, 5, 100);
         else if (i == 1) sil.arp_ratchet = (uint8_t)sil_clamp_i((int)sil.arp_ratchet + d, 1, 4);
@@ -1461,22 +1461,22 @@ static void sil_apply_world_now(int pr)
         uint8_t rev_t, rev_mix, rev_len, rev_dmp;
     } sil_drone_style_t;
 
-    /* CPU-safe, click-free Drone & FX profiles (no auto Rings Strings / Grain / Shimmer CPU spikes!) */
+    /* Genre-balanced Drone & FX profiles (Drones never overpower Lo-Fi/Games/Electro; lush on Ambient/Cinema/Focus) */
     static const sil_drone_style_t STYLE[SIL_NCATS] = {
-        /* 0: LO-FI — warm dusty tape pad + subtle vinyl noise + Tape delay + cozy Room */
-        {32, 20, 56, 50, 14, 22, 14, 78, 360, 320, 120, 55, 58, 45, 12, 3, 24, 40, 0, 38, 48, 65},
-        /* 1: CINEMA — rich orchestral saw/strings swell + Wide delay + Cathedral */
-        {64, 54, 64, 60, 18,  8,  6, 60, 460, 420, 180, 25, 15, 55, 22, 1, 28, 48, 2, 60, 76, 35},
-        /* 2: GAMES — crisp pulse/retro pad + Clean delay + Hall */
-        {82, 70, 50, 46, 15,  0,  0, 50, 540, 480, 200, 12,  5, 18, 10, 0, 26, 42, 1, 36, 52, 30},
-        /* 3: AMBIENT — silky ethereal sine/tri + mist + Tape delay + Chorus hall */
-        {12, 24, 64, 60,  6, 14, 16, 50, 420, 460, 160, 20, 22, 65, 26, 3, 36, 58, 3, 68, 84, 28},
-        /* 4: ELECTRO — punchy resonant analog saw/pulse + Drive + Ping-pong + Hall */
-        {72, 85, 54, 52, 36,  4,  0, 40, 580, 520, 300, 35, 18, 25, 22, 2, 30, 52, 1, 42, 58, 45},
-        /* 5: WORLD — organic reed/tanpura drone + warm breath + Cathedral */
-        {45, 38, 62, 58, 14, 10,  8, 62, 480, 440, 220, 28, 14, 50, 18, 3, 22, 38, 2, 54, 70, 42},
-        /* 6: FOCUS — ultra-smooth dark meditative pillow + soft rain + velvety Cathedral */
-        { 5, 10, 62, 56,  0, 18, 12, 85, 290, 270,  80, 10, 15, 40,  8, 1, 24, 44, 2, 64, 82, 68},
+        /* 0: LO-FI — warm dusty tape bed sitting softly under Rhodes & Boom-Bap */
+        {32, 20, 36, 28, 12, 18, 12, 78, 310, 270, 110, 52, 58, 42, 10, 3, 22, 36, 0, 34, 46, 68},
+        /* 1: CINEMA — rich orchestral / Vangelis strings & brass bed + Cathedral */
+        {64, 54, 56, 50, 14,  6,  5, 62, 420, 380, 160, 22, 14, 52, 18, 1, 26, 46, 2, 58, 76, 38},
+        /* 2: GAMES — clean subtle synth pad behind crisp melodies & drums */
+        {78, 66, 30, 24, 12,  0,  0, 50, 400, 350, 160, 10,  4, 16,  8, 0, 22, 38, 1, 32, 48, 34},
+        /* 3: AMBIENT — silky ethereal sine/tri pads as the centerpiece + Chorus hall */
+        {12, 24, 64, 58,  6, 12, 14, 52, 400, 440, 150, 18, 20, 65, 24, 3, 34, 56, 3, 66, 84, 30},
+        /* 4: ELECTRO — tight warm analog bed letting Analog 3 bass/arp & 808 punch through */
+        {70, 82, 34, 26, 16,  2,  0, 42, 380, 340, 220, 24, 14, 22, 14, 2, 26, 46, 1, 38, 54, 48},
+        /* 5: WORLD — warm organic tanpura/reed drone + Cathedral */
+        {45, 38, 44, 36, 12,  8,  6, 62, 440, 400, 190, 24, 14, 48, 16, 3, 20, 36, 2, 50, 68, 44},
+        /* 6: FOCUS — velvety dark meditative pillow + gentle Cathedral */
+        { 5, 10, 54, 48,  0, 14, 10, 85, 270, 250,  75,  8, 14, 38,  8, 1, 22, 42, 2, 62, 82, 70},
     };
 
     sil_reseed(plat_ms());
@@ -1484,22 +1484,27 @@ static void sil_apply_world_now(int pr)
     int cat = (pr >= 0 && pr < SIL_NPRESETS) ? (pr >> 3) : 0;
     const sil_drone_style_t *s = &STYLE[cat];
     uint16_t cut0 = s->cut0, cut1 = s->cut1, reso = s->reso;
+    uint8_t lvl0 = s->lvl0, lvl1 = s->lvl1;
     uint8_t nz0 = s->nz0, chr = s->chr, age = s->age, fb = s->fb;
     uint8_t rev_t = s->rev_t, rev_mix = s->rev_mix, rev_len = s->rev_len;
 
     if (pr == 10) { /* Cine Horror: eerie dark tension */
-        cut0 = 300; cut1 = 280; reso = 400; fb = 44; nz0 = 28; rev_t = 2; rev_len = 86;
-    } else if (pr == 2) { /* LoFi Vinyl: extra warm tape & crackle */
-        nz0 = 32; age = 70; chr = 64;
+        cut0 = 290; cut1 = 260; reso = 380; fb = 40; nz0 = 24; rev_t = 2; rev_len = 86;
+    } else if (pr == 12) { /* Cine SciFi: warm Vangelis / Blade Runner brass bed */
+        cut0 = 400; cut1 = 360; reso = 180; rev_t = 2; rev_mix = 62; rev_len = 82;
+    } else if (pr == 2) { /* LoFi Vinyl: extra warm tape & subtle crackle */
+        nz0 = 26; age = 68; chr = 60;
     } else if (pr == 25 || pr == 55) { /* Amb Space / Zero Grav: deep lush hall */
         rev_t = 3; rev_len = 88; rev_mix = 72;
+    } else if (pr == 40 || pr == 47) { /* Nordic Ice / Tibetan: deeper tanpura drone presence */
+        lvl0 = 58; lvl1 = 52; rev_len = 80;
     }
 
     if (proj.par[P_DLY_TYPE] != s->dly_t) param_set(P_DLY_TYPE, s->dly_t);
     if (proj.par[P_REV_TYPE] != rev_t)    param_set(P_REV_TYPE, rev_t);
 
     const int16_t tgts[SIL_NMORPH] = {
-        s->w0, s->w1, s->lvl0, s->lvl1, (int16_t)cut0, (int16_t)cut1, (int16_t)reso, (int16_t)reso,
+        s->w0, s->w1, lvl0, lvl1, (int16_t)cut0, (int16_t)cut1, (int16_t)reso, (int16_t)reso,
         s->drv, s->drv, nz0, s->nz1, s->ncol, s->ncol, chr, age, s->drift, fb
     };
     const int16_t fxt[5] = {s->dly_mix, s->dly_rep, rev_mix, rev_len, s->rev_dmp};

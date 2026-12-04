@@ -1,70 +1,65 @@
-# SILLAGE — Harmonic Ambient, Lo-Fi & OST Synthesizer for M-VAVE FM-1
+# SILLAGE — Turn Your M-VAVE FM-1 into a Living Ambient, Lo-Fi & Cinematic Sound Machine
 
-**Sillage** is a custom standalone firmware (`.fwsc`) and local hardware simulator for the **M-VAVE FM-1**, designed for live improvisation and global sound design in **Ambient**, **Lo-Fi**, **Film OST**, and **Video Game Music**.
+**Pick a World. Press Play. Shape the atmosphere in real time.**
+
+**Sillage** is a custom standalone dual-core synthesizer firmware (`.fwsc`) and local hardware simulator for the **M-VAVE FM-1**, crafted for effortless live improvisation and deep sound design across **Ambient**, **Lo-Fi**, **Film OST**, **Video Game Music**, **Electro**, **World**, and **Focus**.
+
+No menu diving to start making music: a single turn of **`PRESETS`** morphs smoothly into any of **56 handcrafted generative Worlds** — complete with canonical genre tempos, tailored atmospheric pads, studio-voiced drum kits, and a **Harmonic Brain** that keeps every note, chord, arpeggio, and percussion hit musically locked together. Then dive as deep as you want: independent 3-oscillator virtual-analog synthesis, Euclidean & groove sculpting, live stem mutes & hit-dispersion macros, autonomous musical evolution, and real-time dual-core telemetry.
 
 > **User Manuals:** [English Manual (SILLAGE_MANUAL_EN.md)](SILLAGE_MANUAL_EN.md) · [Manuel Français (SILLAGE_MANUAL.md)](SILLAGE_MANUAL.md)
 
 ---
 
-## Highlights (v1.6.0)
+## Why Sillage?
 
-- **True Dual-Core AC7911 DSP (CPU0 + CPU1):** All of **Sillage** (5-track Euclidean/Groove sequencer + Analog 3 + 12 synth voices + 4-voice drums) runs in hardware parallel on **CPU1** alongside Rings Strings and Plaits, while **CPU0** handles the Dual Drones, Stereo Delay, Hadamard FDN Reverb, Master Limiter, and UI — eliminating CPU0 saturation and audio dropouts.
-- **100% Unified Sillage Look & Feel (24 Screens, Max 5 Pages per Button):** Midnight-Ocean glass-card UI across every single screen, header, and popup — `HOME` (1/1 Sillage Cockpit) · `ENV` (1/5–5/5 All Drones: Mix, Wave, Sub, Life, Pulse — with Pitch/Reso, Noise/Color, Tuning/Stereo via `+SEL`) · `EDIT` (1/3–3/3 Synth Voices / Analog 3 / Independent Analog 3 Osc) · `ARP` (1/1 Synth Arp & Chord) · `SEQ` (1/5–5/5 Harmony / Euclid `ALL` / Groove `ALL` / Perc Kits / Evolve + Auto-Journey) · `LFO` (1/3–3/3) · `FX` (1/3–3/3) · `GLO` (1/3–3/3 Mixer / Sillage Cfg / MIDI·Clock).
-- **Immediate & Simple Playability + Deep Customization:** Turn **`PRESETS`** on **any screen** to browse all **56 Generative Worlds** (with debounced, glitch-free ~1.6 s smooth Drone/FX crossfades), and play the **synth keyboard** (bottom row) across `HOME`, `EDIT`, `ARP`, `SEQ`, `FX`, `LFO`, and `GLO` with **Smart Live Takeover**.
-- **Ambient Auto-Journey & Smooth Evolution (`SEQ 5 › Evolve`):** Progressive instrument-by-instrument seed evolution active by default (`30s`), single-track or `ALL` targeting, plus optional **`Auto-Journey`** (`Off / Cat / All`) to glide smoothly from World to World!
-- **Analog 3 (Independent 3-Oscillator Ladder Synth) + 12 Melodic Voices:** Independent Wave, Octave (`-2..+2`), Fine Tune, and Mix for `OSC 1 / OSC 2 / OSC 3`, 24 dB Ladder resonance, Drive, Glide, 8 instant patches, plus 12 additional melodic voices.
-- **Arpeggiator & Permanent Chord Hold:** Works across `Analog 3` and all 12 voices (`Off, Arp Up, Arp Dn, Pendulum, Chord` + `Latch`).
-- **5-Track Euclidean & Groove Sequencer (`SEQ`):** Single-track or **`ALL`** editing for `LEN, HITS, ROT, DIV, PROB, EVERY`, plus **`SEQ › Groove`** (`ACCENT, GHOST, RATCHET, SWING`) and **8 Drum Kits**.
-- **Full MIDI Clock Sync & Bilingual EN/FR Built-in Help:** Sample-accurate external MIDI Clock (`0xF8`) + Start/Continue/Stop (`0xFA/FB/FC`), toggleable on-screen shortcut hints (`GLO › Sillage Cfg`), and full-screen contextual **HELP** on long-press **`SEL`** (> 0.45 s) in **English (default) or French** (`SEL+K1` in `GLO › Sillage Cfg`).
-- **HOME 2/2 — Layer Mix & Presence:** four live stems (`DRONES / SYNTH / DRUMS / FX`), one-press mutes, four volumes, and a `SEL`-held presence macro per stem (tone, melody density, drum dynamics, space) without leaving the cockpit.
-- **ARP 2/2 — Arp Detail:** gate, 1–4× ratchet, accent and five chord voicings, plus a `Random` mode, on top of the classic Up/Down/Pendulum/Chord modes.
-- **SEQ 5/5 — Finer Evolve:** separate melody, rhythm, harmony and timbre amounts, `Mutate / Reseed / Drift` modes, single-track or ALL targeting, and the same smooth 30 s default.
-- **GLO 4/4 — Live Resources:** real-time CPU0/CPU1 load, RAM and pool use, battery voltage/charge, uptime and xruns on the FM-1 screen.
-- **Atomic A/B Flash Persistence:** CRC-32 atomic Flash save (`SAVE`) with full anti-brick build checks.
+- **Instant Inspiration, Zero Friction:** 56 generative Worlds across 7 genres (*Lo-Fi, Cinema, Games, Ambient, Electro, World, Focus*) — inspired by iconic references from Nujabes & J Dilla to Vangelis, Hans Zimmer, Brian Eno, Tangerine Dream, and Joe Hisaishi — with click-free ~1.6 s smooth Drone & FX crossfades from **any screen**.
+- **True 50/50 Dual-Core AC7911 DSP (`v1.6.1`):** Both 240 MHz cores work in hardware parallel — **CPU0** renders the dual atmospheric drones, limiter, and 60 fps Midnight-Ocean UI while **CPU1** renders the entire Sillage synth/sequencer/drum engine **plus** the Stereo Delay, 8-line Hadamard FDN Reverb, Rings Sympathetic Strings, and Plaits engines. Smooth, glitch-free performance with real-time telemetry right on **`GLO 4/4 › Resources`**.
+- **Live Stem Control & Real Hit-Dispersion (`HOME 2/2 › Layers`):** Mute/unmute `DRONES`, `SYNTH`, `DRUMS`, or `FX` in one press, and sculpt **real presence & density** directly on `K1–K4` — smoothly thinning or thickening Euclidean melody and drum hits from sparse atmospheric air (`0`) to dense lively grooves (`100`), with volumes on `SEL + K1–K4`.
+- **Analog 3 (Independent 3-Oscillator Ladder Synth) + 12 Melodic Voices:** Shape `OSC 1 / OSC 2 / OSC 3` independently (Wave, Octave `-2..+2`, Fine Tune, Mix) through a lush 24 dB Ladder filter with Drive & Glide, or pick from 12 additional voices (*Tape Piano, Bowed Strings, Glass, Harp, Music Box, Organ, Chip OST, Sub Bass, FM Bell...*) — always playable on the bottom keyboard with **Smart Live Takeover**.
+- **Deep Arpeggiator & Chord Engine (`ARP 1/2 & 2/2`):** 6 modes (*Off, Up, Down, Pendulum, Chord, Random*), Latch, Rate, Span, plus **Gate, Ratchet (1–4×), Accent, and 5 Chord Voicings** (*Open, Triad, 7th, Sus2, Octaves*) across `Analog 3` and all 12 voices.
+- **Refined Studio Drum Kits & 5-Track Euclidean / Groove Sequencer (`SEQ`):** 8 genre-authentic drum kits (silky brushed air hats, deep cinematic taiko/toms, warm Lo-Fi wood rims, classic 808/Dub kits, retro chiptune strictly where it belongs), single-track or **`ALL`** Euclidean editing, `ACCENT / GHOST / RATCHET / SWING`, and **timed `Evolve`** (10 s–10 min, `Mutate / Reseed / Drift`, independent `MEL / RHY / HARM / TMBR` amounts, and optional `Auto-Journey`).
+- **Cohesive 100% Sillage Interface & Built-in Bilingual Help:** Unified Midnight-Ocean glass-card UI across every screen, sample-accurate external **MIDI Clock Sync (`0xF8 / FA / FB / FC`)**, atomic CRC-32 A/B Flash save (`SAVE`), and full-screen contextual **EN/FR Help** on long-press **`SEL`** (> 0.45 s).
 
 ---
 
-## Screenshots (Actual 240×240 FM-1 Captures)
+## Real 240×240 FM-1 Captures
 
-| Live Cockpit (`HOME`) | Drones Mix (`ENV 1/5`) | Analog 3 Osc (`EDIT 3/3`) | Built-in Help (`SEL` hold) |
+| Live Cockpit (`HOME 1/2`) | Presence & Mutes (`HOME 2/2`) | Analog 3 Osc (`EDIT 3/3`) | Built-in EN/FR Help (`SEL`) |
 | :---: | :---: | :---: | :---: |
-| ![Sillage Cockpit](docs/screens/home.png) | ![Drones Mix](docs/screens/drones_mix.png) | ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![Contextual Help](docs/screens/help.png) |
+| ![Sillage Cockpit](docs/screens/home.png) | ![Presence & Mutes](docs/screens/home_layers.png) | ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![Contextual Help](docs/screens/help.png) |
 
-| Euclid (`SEQ 2/5`) | Groove (`SEQ 3/5`) | Evolve (`SEQ 5/5`) | Live Mixer (`GLO 1/4`) |
+| Arp Detail (`ARP 2/2`) | Fine Evolve (`SEQ 5/5`) | Euclid (`SEQ 2/5`) | Live Resources (`GLO 4/4`) |
 | :---: | :---: | :---: | :---: |
-| ![Euclid](docs/screens/euclid.png) | ![Groove](docs/screens/groove.png) | ![Evolve](docs/screens/evolve.png) | ![Live Mixer](docs/screens/mixer.png) |
-
-| Layer Mix (`HOME 2/2`) | Arp Detail (`ARP 2/2`) | Live Resources (`GLO 4/4`) | Fine Evolve (`SEQ 5/5`) |
-| :---: | :---: | :---: | :---: |
-| ![Layer Mix](docs/screens/home_layers.png) | ![Arp Detail](docs/screens/arp_detail.png) | ![Live Resources](docs/screens/resources.png) | ![Fine Evolve](docs/screens/evolve.png) |
+| ![Arp Detail](docs/screens/arp_detail.png) | ![Fine Evolve](docs/screens/evolve.png) | ![Euclid](docs/screens/euclid.png) | ![Live Resources](docs/screens/resources.png) |
 
 ---
 
-## Build from Source
+## Quick Start
 
-Requires the Jieli `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_SDK`:
-
-```bash
-./build.sh --release 1.6.0
-```
-
-The verified `.fwsc` package is written to `build/omni.fwsc` (and, for a release build, to
-`build/sillage-1.6.0.fwsc`). `run-sim.sh` copies the newest `build/sillage-*.fwsc` into `web-sim/` for the simulator.
-
-## Run the Local Hardware Simulator
+### 1. Try It Instantly in Your Browser (Local Hardware Simulator)
 
 ```bash
 ./run-sim.sh 8765
 # Open http://localhost:8765/?fw=sillage
 ```
 
-## Flashing to an M-VAVE FM-1 (Linux)
+### 2. Flash to Your M-VAVE FM-1 (Linux)
 
-Use **`m-flasher`** (do not use WebMIDI under Linux):
+Use **`m-flasher`** *(recommended on Linux instead of WebMIDI)*:
 
 ```bash
-m-flasher flash web-sim/sillage-1.6.0.fwsc
+m-flasher flash build/sillage-1.6.1.fwsc
 ```
+
+### 3. Build from Source
+
+Requires the JieLi `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_SDK`:
+
+```bash
+./build.sh --release 1.6.1
+```
+
+The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-1.6.1.fwsc`.
 
 ---
 
@@ -74,13 +69,7 @@ m-flasher flash web-sim/sillage-1.6.0.fwsc
 
 ### Lineage & Direct Code Origins
 
-Sillage stands on a chain, not a single base: **Felucca** (the FM-1 platform, HAL, USB, loader, storage and installer)
-→ **X0X / FoMni** (the platform reshaped for one instrument, the host simulator and the browser emulator) →
-**Niagara Drift** (Sillage's direct base: dual drones, effects, scenes, UI and build) → **Sillage** (Harmonic Brain,
-Worlds, Motif/Analog 3, Euclidean/Groove, Evolve, layers, resources page and the Sillage look). The full file-by-file
-provenance is in [LICENSING.md](LICENSING.md).
-
-
+Sillage stands on the shoulders of an open-source FM-1 lineage: **Felucca** (FM-1 hardware HAL, USB, bootloader, atomic storage, installer) → **X0X / FoMni** (single-instrument app framework, host simulator, browser emulator) → **Niagara Drift** (Sillage's direct codebase base: dual drones, effects, scenes, UI & build system) → **Sillage** (Harmonic Brain, 56 Worlds, Analog 3 & 12 synth voices, refined 8 drum kits, Euclidean/Groove/Evolve engines, dual-core Sillage+FX offload, live presence/mutes, resources monitor, bilingual help & Midnight-Ocean UI). See [LICENSING.md](LICENSING.md) for the complete file-by-file audit.
 
 | Component | Project & Author | License |
 | :--- | :--- | :--- |
@@ -94,13 +83,13 @@ provenance is in [LICENSING.md](LICENSING.md).
 | **WebAssembly Hardware Simulator (`web-sim/`) & `fm1-live` Emulator** | [fm1-emu](https://github.com/joakimeriksson/fm1-emu) by Joakim Eriksson | Open Source |
 | **Build-Time AC79 Boot/Config Blobs** *(not committed in repo)* | [JieLi AC79 AIoT SDK](https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK) | Apache-2.0 |
 | **UI Fonts & Icons** | Barlow Semi Condensed (SIL OFL 1.1) · [Phosphor Icons](https://github.com/phosphor-icons/core) (MIT) | SIL OFL 1.1 / MIT |
-| **Sillage Engine (`sillage.h`, `sillage.c`), Analog 3, Harmonic Brain, 56 Worlds, Groove/Evolve, Mixer & Contextual Help** | Sillage by Damien (`gtredlink`) | GPL-3.0-only |
+| **Sillage Engine, Dual-Core Sillage+FX Offload, Analog 3, 56 Worlds, Groove/Evolve, Live Presence/Mutes, Resources Monitor & Bilingual Help** | Sillage by Damien (`gtredlink`) | GPL-3.0-only |
 
 ### Community & Conceptual Inspirations *(ideas only — no code copied)*
 
-- **Aisling** — Inspiration for timed autonomous musical evolution (`Evolve` 10s–10min).
-- **JIANT FM** — Inspiration for 1-press live layer mutes (`GLO › Mixer`) and per-track expressive groove controls (`Accent`, `Ghost`, `Ratchet`, `Swing`).
+- **Aisling** — Inspiration for timed autonomous musical evolution (`Evolve` 10 s–10 min).
+- **JIANT FM** — Inspiration for 1-press live layer mutes and expressive per-track groove controls (`Accent`, `Ghost`, `Ratchet`, `Swing`).
+- **Clipper / SLOOP** by isod89 — Inspiration for detailed arpeggiator controls (`Gate`, `Ratchet`, `Accent`, `Voicing`).
 - **Groove OS** by Peter Gombos — Inspiration for running FM-1 firmwares directly in a web browser emulator.
-- **Clipper / SLOOP** by isod89 — Inspiration for the Arp Detail page (gate, ratchet, accent, chord voicing), after Clipper's sequencer/arpeggiator workflow; no code copied.
 
 *M-VAVE and FM-1 are trademarks of their respective owners. Sillage is an independent community firmware and is not affiliated with or endorsed by M-VAVE.*

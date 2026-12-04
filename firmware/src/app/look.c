@@ -3160,29 +3160,30 @@ static __attribute__((noinline)) void lk_pic_sil_home(void)
 
 static __attribute__((noinline)) void lk_pic_sil_layers(void)
 {
-    /* HOME 2/2: the four live stems, their mutes, volumes and presence macros */
+    /* HOME 2/2: the four live stems — direct Presence/Dispersion (K1-4), Volumes (+SEL), 1-click Mutes (TOP 1-4) */
     const uint16_t LC[4] = {LK_DRONE[0], LK_DRONE[0], LK_DRONE[1], LK_GOLD};
-    text_c(120, 5, &FONT_U2, "HOME 2/2 · LAYER MIX & PRESENCE", LK_GOLD);
+    text_c(120, 4, &FONT_U2, "HOME 2/2 · PRESENCE & MUTES", LK_GOLD);
     for (int i = 0; i < SIL_NLAYERS; i++) {
         int x = 7 + i * 58;
         int vol = lay_vol_get(i);
         int pre = lay_pres_get(i);
         int mute = lay_muted(i);
-        cv_round(x, 18, 54, 70, 5, mute ? LK_UNLIT : LK_BAND);
+        cv_round(x, 18, 54, 74, 5, mute ? LK_UNLIT : LK_BAND);
         text_c(x + 27, 22, &FONT_U2, SIL_LAY_NAME[i], mute ? LK_UNLIT : LC[i]);
-        /* volume bar (K1-4) */
-        cv_round(x + 7, 40, 40, 7, 3, LK_RULE);
-        if (!mute && vol > 0) cv_round(x + 7, 40, vol * 40 / 100, 7, 3, LK_WHITE);
-        /* presence bar (SEL + K1-4) */
-        cv_round(x + 7, 55, 40, 7, 3, LK_RULE);
-        if (!mute && pre > 0) cv_round(x + 7, 55, pre * 40 / 100, 7, 3, LC[i]);
-        text_c(x + 27, 66, &FONT_U2, "VOL", LK_LABEL);
-        text_c(x + 27, 78, &FONT_U2, mute ? "MUTE" : "LIVE", mute ? LK_UNLIT : LK_WHITE);
+        /* presence / hit-dispersion bar (K1-4, primary) */
+        cv_round(x + 7, 39, 40, 8, 3, LK_RULE);
+        if (!mute && pre > 0) cv_round(x + 7, 39, pre * 40 / 100, 8, 3, LC[i]);
+        /* volume bar (SEL + K1-4, secondary) */
+        cv_round(x + 7, 52, 40, 5, 2, LK_RULE);
+        if (!mute && vol > 0) cv_round(x + 7, 52, vol * 40 / 100, 5, 2, LK_WHITE);
+        text_c(x + 27, 61, &FONT_U2, mute ? "MUTE" : "LIVE", mute ? LK_UNLIT : LK_WHITE);
+        text_c(x + 27, 75, &FONT_U2, i == 0 ? "TONE" : i == 1 ? "HITS" : i == 2 ? "HITS" : "TAIL", LK_LABEL);
     }
     if (sil.show_manual)
-        text_c(120, 99, &FONT_U2, "K1-4:Volume  SEL+K1-4:Presence  TOP:Mute", LK_LABEL);
-    text_c(120, 110, &FONT_U2, sil.lang ? "PRESENCE: Grain · Densité · Dynamique · Espace"
-                                       : "PRESENCE: Tone · Density · Dynamics · Space", LK_DRONE[1]);
+        text_c(120, 96, &FONT_U2, sil.lang ? "K1-4:Presence  +SEL:Vol  TOP1-4:Mute"
+                                           : "K1-4:Presence  +SEL:Vol  TOP1-4:Mute", LK_LABEL);
+    text_c(120, 108, &FONT_U2, sil.lang ? "Grain · Melodie · Drums · Espace"
+                                       : "Tone · Melody · Drums · Space", LK_DRONE[1]);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_arp2(void)
@@ -3190,7 +3191,7 @@ static __attribute__((noinline)) void lk_pic_sil_arp2(void)
     /* ARP 2/2: gate, ratchet, accent and chord voicing */
     text_c(120, 5, &FONT_U2, "ARP 2/2 · DETAIL", LK_GOLD);
     {
-        char b[16];
+        char b[32];
         char *q = scopy(b, SIL_ARP_NAME[sil.arp_mode < SIL_NARPMODES ? sil.arp_mode : 0]);
         q = scopy(q, " · ");
         scopy(q, SIL_VOICING_NAME[sil.arp_voicing < SIL_NVOICINGS ? sil.arp_voicing : 1]);
@@ -3344,7 +3345,7 @@ static __attribute__((noinline)) void lk_pic_sil_arp(void)
 static __attribute__((noinline)) void lk_pic_sil_evolve(void)
 {
     /* Timed Musical Evolution visualiser (10s .. 10m + live countdown + target ALL/single) */
-    cv_round(12, 8, 216, 48, 5, LK_BAND);
+    cv_round(12, 4, 216, 56, 5, LK_BAND);
     {
         char eh[32];
         char *q = scopy(eh, "EVOLVE · ");
@@ -3355,22 +3356,22 @@ static __attribute__((noinline)) void lk_pic_sil_evolve(void)
             q = scopy(q, " · J:");
             scopy(q, SIL_JRNY_NAME[sil.evo_journey < 3 ? sil.evo_journey : 0]);
         }
-        text_c(120, 12, &FONT_U2, eh, sil.evo_journey > 0 ? LK_GOLD : (sil.evo_target == SIL_TR_ALL ? LK_GOLD : LK_DRONE[1]));
+        text_c(120, 7, &FONT_U2, eh, sil.evo_journey > 0 ? LK_GOLD : (sil.evo_target == SIL_TR_ALL ? LK_GOLD : LK_DRONE[1]));
     }
     if (sil.evo_timer == 0) {
-        text_c(120, 30, &FONT_H22, "OFF", LK_UNLIT);
+        text_c(120, 26, &FONT_H22, "OFF", LK_UNLIT);
     } else {
         char buf[24], sb[8];
         char *q = scopy(buf, "NEXT IN ");
         sil_fmt_int(sb, (int)sil.evo_rem_s);
         q = scopy(q, sb);
         scopy(q, "s");
-        text_c(120, 30, &FONT_H22, buf, LK_GOLD);
+        text_c(120, 22, &FONT_H22, buf, LK_GOLD);
         uint8_t nx = sil_evo_next();
         char nb[24];
         q = scopy(nb, sil.lang ? "PROCHAINE: " : "NEXT TRACK: ");
         scopy(q, SIL_TR_NAME[nx < SIL_NTRACKS ? nx : 0]);
-        text_c(120, 47, &FONT_U2, nb, LK_DRONE[1]);
+        text_c(120, 45, &FONT_U2, nb, LK_DRONE[1]);
     }
 
     /* The four amounts: melody, rhythm, harmony and timbre */
@@ -3378,7 +3379,7 @@ static __attribute__((noinline)) void lk_pic_sil_evolve(void)
     const int ev[4] = {sil.evo_mel, sil.evo_perc, sil.evo_harm, sil.evo_sound};
     const uint16_t ec[4] = {LK_DRONE[0], LK_DRONE[1], LK_GOLD, LK_WHITE};
     for (int i = 0; i < 4; i++) {
-        int y = 60 + i * 13;
+        int y = 63 + i * 12;
         cv_text(14, y, &FONT_U2, EN[i], ec[i]);
         cv_round(50, y + 3, 174, 7, 3, LK_RULE);
         if (ev[i] > 0)
@@ -3389,7 +3390,7 @@ static __attribute__((noinline)) void lk_pic_sil_evolve(void)
         char *q = scopy(st, "SEL:Mode  OCT+:Now  #");
         sil_fmt_int(cb, (int)sil.evo_cnt);
         scopy(q, cb);
-        text_c(120, 113, &FONT_U2, st, LK_LABEL);
+        text_c(120, 111, &FONT_U2, st, LK_LABEL);
     }
 }
 
@@ -3544,8 +3545,8 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_SIL_LAYERS) {
             l1 = "TOP: 1-4 Mute 5:AllOff 6:AllOn 9:Arp";
             l2 = "BOT: Clavier Synthe jouable en live!";
-            l3 = "K1-4: Volume des 4 pistes";
-            l4 = "SEL+K1-4: Grain / Densité / Dyn / Espace";
+            l3 = "K1-4: Presence/Hits (Grain/Mel/Drm/FX)";
+            l4 = "SEL+K1-4: Volumes des 4 couches";
         } else if (ui.view == V_SIL_MOTIF) {
             l1 = "TOP: 1-11 Choix direct Voix Synthe";
             l2 = "BOT: Clavier Synthe (+ Arp/Chord)";
@@ -3641,8 +3642,8 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_SIL_LAYERS) {
             l1 = "TOP: 1-4 Mute 5:AllOff 6:AllOn 9:Arp";
             l2 = "BOT: Live Playable Synth Keyboard!";
-            l3 = "K1-4: Volume of the four stems";
-            l4 = "SEL+K1-4: Tone / Density / Dyn / Space";
+            l3 = "K1-4: Presence/Hits (Tone/Mel/Drm/FX)";
+            l4 = "SEL+K1-4: Volumes of the 4 layers";
         } else if (ui.view == V_SIL_MOTIF) {
             l1 = "TOP: 1-11 Direct Synth Voice select";
             l2 = "BOT: Synth Keyboard (+ Arp/Chord)";
@@ -3860,10 +3861,17 @@ static __attribute__((noinline)) void lk_values_sil(void)
         }
         gcol[0] = LK_G; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_LAYERS) {
-        lbl[0] = "DRONE"; sil_fmt_int(val[0], lay_vol_get(SIL_LAY_DRONE)); frac[0] = (float)lay_vol_get(SIL_LAY_DRONE) * 0.01f;
-        lbl[1] = "SYNTH"; sil_fmt_int(val[1], lay_vol_get(SIL_LAY_SYNTH)); frac[1] = (float)lay_vol_get(SIL_LAY_SYNTH) * 0.01f;
-        lbl[2] = "DRUMS"; sil_fmt_int(val[2], lay_vol_get(SIL_LAY_DRUMS)); frac[2] = (float)lay_vol_get(SIL_LAY_DRUMS) * 0.01f;
-        lbl[3] = "FX";    sil_fmt_int(val[3], lay_vol_get(SIL_LAY_FX));    frac[3] = (float)lay_vol_get(SIL_LAY_FX) * 0.01f;
+        if (held) {
+            lbl[0] = "+DRN"; sil_fmt_int(val[0], lay_vol_get(SIL_LAY_DRONE)); frac[0] = (float)lay_vol_get(SIL_LAY_DRONE) * 0.01f;
+            lbl[1] = "+SYN"; sil_fmt_int(val[1], lay_vol_get(SIL_LAY_SYNTH)); frac[1] = (float)lay_vol_get(SIL_LAY_SYNTH) * 0.01f;
+            lbl[2] = "+DRM"; sil_fmt_int(val[2], lay_vol_get(SIL_LAY_DRUMS)); frac[2] = (float)lay_vol_get(SIL_LAY_DRUMS) * 0.01f;
+            lbl[3] = "+FX";  sil_fmt_int(val[3], lay_vol_get(SIL_LAY_FX));    frac[3] = (float)lay_vol_get(SIL_LAY_FX) * 0.01f;
+        } else {
+            lbl[0] = "DRN·P"; sil_fmt_int(val[0], lay_pres_get(SIL_LAY_DRONE)); frac[0] = (float)lay_pres_get(SIL_LAY_DRONE) * 0.01f;
+            lbl[1] = "MEL·D"; sil_fmt_int(val[1], lay_pres_get(SIL_LAY_SYNTH)); frac[1] = (float)lay_pres_get(SIL_LAY_SYNTH) * 0.01f;
+            lbl[2] = "DRM·D"; sil_fmt_int(val[2], lay_pres_get(SIL_LAY_DRUMS)); frac[2] = (float)lay_pres_get(SIL_LAY_DRUMS) * 0.01f;
+            lbl[3] = "FX·SP"; sil_fmt_int(val[3], lay_pres_get(SIL_LAY_FX));    frac[3] = (float)lay_pres_get(SIL_LAY_FX) * 0.01f;
+        }
         gcol[0] = 0; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_ARP2) {
         lbl[0] = "GATE"; sil_fmt_int(val[0], sil.arp_gate); frac[0] = (float)(sil.arp_gate - 5) / 95.0f;

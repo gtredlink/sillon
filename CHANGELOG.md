@@ -1,5 +1,14 @@
 # Changelog
 
+## Sillage 1.6.1 (2026-12)
+
+True 50/50 dual-core balancing, direct hit-dispersion presence on `HOME 2/2`, genre-authentic drum kits & Worlds, and CI cleanup:
+
+- **50/50 Dual-Core Balance (`CPU0` / `CPU1`) + Accurate `CPU1 %` Meter:** Stereo Delay and 8-line Hadamard FDN Reverb (`fx_run`) are now pipelined (1 block) onto **CPU1** right after Sillage + Strings, dropping CPU0 from ~75–80% down to ~40–45% while CPU1 runs ~45–55% (`123 M insns/s` on CPU1, half the icache decodes). Fixed `audio_cpu1_pct` smoothing so it reflects full block load and decays cleanly to `0%` when idle.
+- **`HOME 2/2` Direct Presence & Real Hit-Dispersion:** Normal `K1–K4` now directly control **Presence / Hit-Dispersion** (`DRN·P`, `MEL·D`, `DRM·D`, `FX·SP`) with `SEL+K1–K4` for Volumes, and `mel_density` / `drum_density` now genuinely scale Euclidean hits, probability, and ghosts from sparse (`0`) through faithful (`50`) to dense (`100`).
+- **Studio-Refined Drum Kits, Canonical Tempos & Genre Drone Balances:** Replaced harsh 2.2 kHz ring-mod hats with silky 2-stage brushed air hats; replaced piercing high FM-bell perc on Cinema/Lo-Fi/Jazz/808/Micro with deep cinematic Taiko/Toms, warm wooden rims, and tactile micro-perc (Chiptune pulse stays exclusively in `SIL_KIT_CHIP`); calibrated all 56 Worlds' tempos and Drone-vs-Synth/Drums balances against iconic genre references.
+- **Fixes & GitHub CI:** Fixed `char b[16]` stack buffer overflow on `ARP 2/2` (`Pendul · Octaves`), fixed text overlaps in `home_layers.png` and `evolve.png`, removed broken upstream `claude*.yml` / `same-samples.yml` workflows so GitHub CI runs Sillage's green test suite cleanly.
+
 ## Sillage 1.6.0 (2026-12)
 
 The live-performance pass: the four stems are playable from HOME, the arpeggiator gains a detail page, Evolve gets

@@ -55,10 +55,9 @@ static uint32_t c2_table[C2_WORDS];
 static uint32_t c2_sum;                             /* the table's, as CPU0 made it */
 static volatile uint32_t audio_cpu1_pct;            /* the second core's job time, % of a block */
 static struct {                                     /* the job's (CPU1 writes, CPU0 reads after the wait) */
-    volatile uint32_t passes, bad, last_us, max_us;
+    volatile uint32_t passes, bad, last_us, max_us, blk_us;
     volatile uint32_t echo[C2_ECHO];
-    volatile uint32_t st_done, st_t;                /* OM_PL_EARLY: the strings' part of this job done (its number), and
-                                                     * when (fm1_ticks): the engines' part is timed from there */
+    volatile uint32_t st_done, st_t;                /* OM_PL_EARLY: Phase A (Sillage+Strings) done mark & timestamp */
 } c2_job __attribute__((aligned(32)));
 static struct {                                     /* CPU0's */
     uint32_t two, off_ms, wait_max_us, rails_boot, bad_echo, seed;
@@ -118,8 +117,8 @@ static void c2_plaits(uint32_t arg)                 /* on CPU1, from the flash: 
         c2_job.max_us = us;
 }
 #if OM_PL_EARLY
-static void c2_both(uint32_t arg)                   /* on CPU1, from the flash: Sillage (bit 2) and strings (bit 0),
-                                                     * marked done (st_done), then the Plaits engines (bit 1) */
+static void c2_both(uint32_t arg)                   /* on CPU1: Phase A = Sillage (bit 2) + Strings (bit 0) -> st_done;
+                                                     * Phase B = FX Delay/Reverb (bit 3) + Plaits (bit 1) */
 {
     uint32_t t0 = fm1_ticks(), us;
     if (arg & 4u)
@@ -128,35 +127,34 @@ static void c2_both(uint32_t arg)                   /* on CPU1, from the flash: 
         dr_st_job(0);
     c2_job.st_t = fm1_ticks();
     fm1_cpu1_sync();                                /* (what Sillage & strings wrote, before the mark) */
-    c2_job.st_done = arg >> 3;
+    c2_job.st_done = arg >> 4;
     fm1_cpu1_sync();
+    if (arg & 8u)
+        dr_fx_job(0);
     if (arg & 2u)
         dr_pl_job(0);
     us = (fm1_ticks() - t0) / FM1_TICKS_PER_US;
     c2_job.passes++;
     c2_job.last_us = us;
+    c2_job.blk_us += us;
     if (us > c2_job.max_us)
         c2_job.max_us = us;
-    {
-        static uint32_t acc;
-        const uint32_t budget = HALF_FRAMES * 1000000u / FS;
-        acc = acc - (acc >> 4) + (us * 4096u) / budget;
-        audio_cpu1_pct = ((acc + 128u) >> 8) * 100u >> 8;
-    }
 }
-static int c2_hand_both(int st, int pl, int sil)    /* dr_render, the block's start: one job (the tests: none) */
+static int c2_hand_both(int st, int pl, int sil, int fx) /* dr_render, block start: single dual-core dispatch */
 {
     int r;
     dr_st_two = 0;
     dr_sil_two = 0;
+    dr_fx_two = 0;
     c2.both = 0;
     if (c2.mode != C2_IDLE || !fm1_cpu1_on)
         return 0;
-    c2.both_seq = (c2.both_seq + 1u) & 0x1FFFFFFFu;
-    r = fm1_cpu1_run(c2_both, (c2.both_seq << 3) | (st ? 1u : 0u) | (pl ? 2u : 0u) | (sil ? 4u : 0u));
+    c2.both_seq = (c2.both_seq + 1u) & 0x0FFFFFFFu;
+    r = fm1_cpu1_run(c2_both, (c2.both_seq << 4) | (st ? 1u : 0u) | (pl ? 2u : 0u) | (sil ? 4u : 0u) | (fx ? 8u : 0u));
     dr_st_two = st && r;
     dr_sil_two = sil && r;
-    c2.both = r && pl;
+    dr_fx_two = fx && r;
+    c2.both = r && (pl || fx);
     return r;
 }
 #endif
@@ -285,6 +283,7 @@ static void render_block(int32_t *o)                /* ALNK0: one half, measured
 #if OM_CPU2
     int on2;
     c2.blk_wait_us = 0;
+    c2_job.blk_us = 0;
     on2 = c2_hand_over();
 #endif
     om_dbg.in_audio = 1;
@@ -324,12 +323,14 @@ static void render_block(int32_t *o)                /* ALNK0: one half, measured
         om_dbg.cpu_q8 = (cpu_acc + 128u) >> 8;
     }
 #if OM_CPU2
-    {                                               /* the part of it spent waiting for CPU1 (ledger 104: the load
-                                                     * alone can't tell CPU0's own work from the wait) */
-        static uint32_t wait_acc;
+    {                                               /* the part of it spent waiting for CPU1, plus true CPU1 load */
+        static uint32_t wait_acc, c1_acc;
+        uint32_t c1_us = c2_job.blk_us;
         c2.wait_last_us = c2.blk_wait_us;
         wait_acc = wait_acc - (wait_acc >> 4) + (c2.blk_wait_us * 4096u) / budget;
         c2.wait_q8 = (wait_acc + 128u) >> 8;
+        c1_acc = c1_acc - (c1_acc >> 4) + (c1_us * 4096u) / budget;
+        audio_cpu1_pct = (((c1_acc + 128u) >> 8) * 100u) >> 8;
     }
 #endif
     audio_cpu_pct = (om_dbg.cpu_q8 * 100u) >> 8;

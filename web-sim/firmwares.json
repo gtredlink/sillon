@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "author": "Damien (gtredlink)",
       "license": "GPL-3.0",
-      "about": "Sillage v1.6 — harmonic ambient / lo-fi / OST engine: dual drones, Analog 3, 12 synth voices, 8 drum kits, 5-track Euclidean/Groove, 56 Worlds, arp/chord detail, Evolve, HOME layer mixer and GLO live resources. Bilingual EN/FR help.",
+      "about": "Sillage v1.6.1 — Équilibrage Dual-Core 50/50 (CPU0 Drones+Limiter / CPU1 Sillage+Delay+Reverb+Strings+Plaits), présence & dispersion réelle de hits sur HOME 2/2 (K1-4 direct), 56 Mondes aux tempos/mixages/kits batterie raffinés, Arp Detail 2/2, Evolve fin, moniteur CPU/RAM/Batterie GLO 4/4 et aide EN/FR.",
       "package": "./sillage-current.fwsc"
     }
   ]

@@ -19,16 +19,16 @@ expect sillage_layer_mute 2
 tapkey b1
 wait 80
 expect sillage_layer_mute 0
-# volume of DRUMS (K3), then the SYNTH melody density and DRUMS presence (SEL + K2/K3)
-spin K3 -6
-wait 50
-press SEL
+# direct Presence / Hit-Dispersion of SYNTH (K2) and DRUMS (K3), plus SEL+K3 volume
 spin K2 4
 spin K3 4
 wait 50
+press SEL
+spin K3 -4
+wait 50
 release SEL
 wait 80
-expect sillage_density >45
+expect sillage_density >50
 expect sillage_drum_density >50
 tap HOME
 wait 100

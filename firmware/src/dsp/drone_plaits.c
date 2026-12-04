@@ -539,13 +539,11 @@ int (*dr_pl_hand)(void);                    /* the platform's: hand the job to C
 static int pl_out, pl_ran;                  /* CPU0's: a job is out; the last job ran */
 void dr_pl_job(uint32_t arg) { (void)arg; pl_job(); }   /* the job (on the second core) */
 static void pl_off(void);
-int (*dr_c2_hand)(int st, int pl, int sil); /* (OM_PL_EARLY) the platform's: strings + plaits + sillage as one job */
+int (*dr_c2_hand)(int st, int pl, int sil, int fx); /* (OM_PL_EARLY) strings + plaits + sillage + FX as one job */
 int (*dr_pl_wait)(void);                    /* (OM_PL_EARLY) the platform's: that job back */
-/* OM_PL_EARLY (the stress test, 2026-11-24): the job asked for and handed over at the block's start, with the strings'
- * and Sillage's (one job: Sillage + strings, then the engines), so CPU1 renders beside the whole of CPU0's block.
- * The ring then holds one block ahead at a block's start (the drones read it while the job writes the next): a job
- * asks only for what the drones will read next block, never the samples they read now. The host runs it here too. */
-static int pl_start(int st, int sil)        /* (CPU0, the block's start, no job out) 1: handed over to CPU1 */
+/* OM_PL_EARLY: the job asked for and handed over at the block's start (Phase A: Sillage + Strings, then st_done;
+ * Phase B: FX Delay/Reverb + Plaits), so CPU0 (Drones + Limiter) and CPU1 (Sillage + FX) run ~50/50 in parallel. */
+static int pl_start(int st, int sil, int fx) /* (CPU0, block start, no job out) 1: handed over to CPU1 */
 {
     int want;
     if (!OM_PL_EARLY)
@@ -565,15 +563,15 @@ static int pl_start(int st, int sil)        /* (CPU0, the block's start, no job 
         }
         return 0;
     }
-    if (!want && !st && !sil)
+    if (!want && !st && !sil && !fx)
         return 0;
-    if (want && !dr_st_avail) {             /* no second core: ours (the strings' job is the platform's to refuse) */
+    if (want && !dr_st_avail) {             /* no second core: ours */
         pl_off();
         want = 0;
-        if (!st && !sil)
+        if (!st && !sil && !fx)
             return 0;
     }
-    if (dr_c2_hand && dr_c2_hand(st, want, sil)) {
+    if (dr_c2_hand && dr_c2_hand(st, want, sil, fx)) {
         pl_out = want;
         return 1;
     }
@@ -600,17 +598,25 @@ static void pl_mid(void)                    /* (CPU0, after the strings' wait) w
         pl_off();                           /* no second core: ours */
     }
 }
+static int pl_end_wait(int fx_two)          /* (CPU0) wait for Phase B (FX + Plaits) to finish on CPU1 */
+{
+    int had_pl = pl_out;
+    if (!had_pl && !fx_two)
+        return 0;
+    pl_out = 0;
+    if ((OM_PL_EARLY && dr_pl_wait ? dr_pl_wait() : dr_st_wait()) < 0) {
+        dr_st_avail = 0;
+        if (had_pl)
+            pl_off();
+        return -1;
+    }
+    if (had_pl)
+        pl_ran = 1;
+    return 0;
+}
 static void pl_end(void)                    /* (CPU0, the block's end) the job back */
 {
-    if (!pl_out)
-        return;
-    pl_out = 0;
-    if ((OM_PL_EARLY && dr_pl_wait ? dr_pl_wait() : dr_st_wait()) < 0) {   /* the second core retired: ours again */
-        dr_st_avail = 0;
-        pl_off();
-        return;
-    }
-    pl_ran = 1;
+    (void)pl_end_wait(0);
 }
 
 static void pl_off(void)                    /* (CPU0) the second core gone: ours again, at once */
