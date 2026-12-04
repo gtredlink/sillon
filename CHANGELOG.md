@@ -1,5 +1,13 @@
 # Changelog
 
+## Sillage 1.8.1 (2026-12)
+
+- **True Dual-Core Optimization for Heavy Drone Scenes (2 Drones Restored by Default!):**
+  - **Smart Plaits Crossfade Cap (`PL_BUDGET_SIL = 680`):** While Sillage shares CPU1, simultaneous Plaits engine crossfades automatically use Plaits' built-in graceful crossfade (`pl_thru`/`nz_thru`) instead of running 3–4 engines concurrently — saving ~2.0 ms/block on CPU1 during rapid `ENV` Drone Scene transitions.
+  - **Smarter FX Offload Placement (`drone.c`):** Stereo Delay + 8-line FDN Reverb (`fx_run`) now stays on **CPU1** across all light/medium Plaits & Strings scenes and only shifts onto CPU0 when **both** Sympathetic Strings + Plaits run simultaneously or Plaits load exceeds `620` — eliminating the 95–100% CPU0 spikes on scene transitions!
+  - **Honest Independent `CPU0` vs `CPU1` Metering (`main_fm1.c`):** `CPU0 %` now measures true CPU0 compute time (excluding idle spin-wait on CPU1), while `CPU1 %` measures true CPU1 compute time.
+  - **2 Drones Restored by Default:** Both atmospheric drones run in full stereo out of the box (`sil.drone_cnt = 1`), while the optional **1 Drone (ECO)** toggle remains available from `GLO 1/4 › Mixer` (`D2`), `GLO 2/4 › Sillage Cfg` (`SEL+K2`), and `GLO 4/4 › Resources` (`K1`).
+
 ## Sillage 1.8.0 (2026-12)
 
 - **Cinematic & Ambient Phrase Composer (Zimmer · Williams · Elfman · Hisaishi · Vangelis · Eno):** Completely rebuilt the generative melody brain (`pick_motif_degree` + deterministic motif rhythm in `sillage.c`):

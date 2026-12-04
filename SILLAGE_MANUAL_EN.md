@@ -1,4 +1,4 @@
-# SILLAGE v1.8.0 — Complete User Manual (M-VAVE FM-1)
+# SILLAGE v1.8.1 — Complete User Manual (M-VAVE FM-1)
 
 > **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -86,7 +86,7 @@ The **top row** (11 black keys `1` to `11`, left-to-right `F#3 → F#5`) provide
 | :--- | :--- | :--- | :--- |
 | **`HOME` · `EDIT` · `ARP` · `SEQ` (`1–3, 5`) · `FX` · `LFO` · `GLO` (`2–3`)** | **Always-playable Synth Keyboard** locked to the active scale *(with Smart Live Takeover on `Analog 3` or any of the 12 voices + Arp/Chord!)* | Upper octave of the synth keyboard | High octave of the synth keyboard |
 | **`SEQ 4` (`Perc Kits`)** | **1–4**: **Live Pads + Select for tuning** (`Kick, Snare, Hat, Perc`)<br>**5–8**: Chord-tuned Perc | **9–11**: Chord-tuned Perc<br>**12**: Mute `Motif` | **13–16**: Mute `Kick, Snare, Hat, Perc` |
-| **`GLO 1` (`Mixer`)** | **1**: Drone I · **2**: **Drone II Engine ON/OFF** *(ECO OFF by default, CPU warning on enable)* · **3**: Osc/Motif · **4**: Kick · **5**: Snare · **6**: Hat · **7**: Perc · **8**: **ALL DRUMS** | **9**: **ALL DRONES** · **10**: Arp Latch · **11**: Seq Run/Stop · **12**: **UNMUTE ALL** | **13–16**: Quick Presets 1–4 (`SEL`: 5–8) |
+| **`GLO 1` (`Mixer`)** | **1**: Drone I · **2**: **Drone II Engine ON/OFF** *(2 Drones ON by default, 1 tap = ECO)* · **3**: Osc/Motif · **4**: Kick · **5**: Snare · **6**: Hat · **7**: Perc · **8**: **ALL DRUMS** | **9**: **ALL DRONES** · **10**: Arp Latch · **11**: Seq Run/Stop · **12**: **UNMUTE ALL** | **13–16**: Quick Presets 1–4 (`SEL`: 5–8) |
 | **`ENV` (Drones 1–5)** | **Scenes 1–8** *(tap = morph, pressure = blend, `SAVE` + key = store)* | **Pressure Gestures**: `Tick, Chord, Snarl, Stutter` *(`SEL` + key = change bank)* | **Timed Gestures**: `Weight, Shift, Clean, Wash` *(`SEL` + key = change bank)* |
 
 ---
@@ -110,14 +110,13 @@ Tap `ARP` again. The second page adds `GATE` (short/long notes), `RATCHET` (1–
 `K1` timer, `K2` melody, `K3` rhythm, `K4` harmony; `SEL + K4` sets the timbre amount. `SEL + K1` targets one track or
 ALL, `SEL + K2` chooses `Mutate / Reseed / Drift`, `SEL + K3` the auto-journey. `OCT+` triggers one evolution now.
 
-### GLO 4/4 — Live Resources & 1 / 2 Drones Engine Option
-Tap `GLO` four times to monitor real-time **CPU0 / CPU1** load, RAM and pool use, battery voltage/charge, uptime, and xruns.
-- **`1 DRONE (ECO)` default mode**: Drone II's DSP engine is completely bypassed (zero CPU0/CPU1 cycles, including its Plaits oscillator and Plaits noise slots), while Drone I automatically centers in stereo with `+2.2 dB` make-up gain for ample CPU headroom even on heavy `ENV` Drone Scene transitions.
-- **Toggle 1 ↔ 2 Drones** (3 synchronized places, persisted via `SAVE`):
+### GLO 4/4 — Live Resources & 2 / 1 Drones Engine Option
+Tap `GLO` four times to monitor independent real-time **CPU0 / CPU1** compute load, RAM and pool use, battery voltage/charge, uptime, and xruns.
+- **`2 DRONES (FULL)` default mode**: Both stereo drones run out of the box with the optimized Dual-Core scheduler (FX kept on CPU1 + smart Plaits crossfade budget capping at `680` to prevent 100% spikes on heavy `ENV` Drone Scene transitions).
+- **Toggle `2 Drones` ↔ `1 Drone (ECO)`** (3 synchronized places, persisted via `SAVE`):
   1. **`GLO 1/4 › Mixer`**: White key **2 (`D2`)**.
   2. **`GLO 2/4 › Sillage Cfg`**: **`SEL + K2`** (`+DRNS`).
   3. **`GLO 4/4 › Resources`**: **`K1`** or **Top Key 1** (right next to the live CPU0/CPU1 meters).
-  Enabling **2 Drones** displays a 3-second warning banner (`2 DRONES: HIGH CPU! / Scenes may hit 100%!`).
 
 ## 5. The 56 Generative Worlds (7 Categories × 8)
 

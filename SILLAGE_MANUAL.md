@@ -1,4 +1,4 @@
-# SILLAGE v1.8.0 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLAGE v1.8.1 — Manuel complet d'utilisation (M-VAVE FM-1)
 
 > **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 
@@ -85,7 +85,7 @@ La **rangée du haut** (les 11 touches noires `1` à `11`, de gauche à droite `
 | :--- | :--- | :--- | :--- |
 | **`HOME` · `EDIT` · `ARP` · `SEQ` (`1–3, 5`) · `FX` · `LFO` · `GLO` (`2–3`)** | **Clavier synthé toujours jouable en live** sur la gamme active *(avec reprise en main intelligente sur `Analog 3` ou les 12 autres voix + Arp/Chord !)* | Suite du clavier synthé *(octave supérieure)* | Suite du clavier synthé *(aigus)* |
 | **`SEQ 4` (`Perc Kits`)** | **1–4** : **Pads Live + Sélection tuning** (`Kick, Snare, Hat, Perc`)<br>**5–8** : Perc accordée sur l'accord | **9–11** : Suite perc accordée<br>**12** : Mute `Motif` | **13–16** : Mute `Kick, Snare, Hat, Perc` |
-| **`GLO 1` (`Mixer`)** | **1** : Drone I · **2** : **Drone II Moteur ON/OFF** *(ECO par défaut, alerte CPU à l'activation)* · **3** : Osc/Motif · **4** : Kick · **5** : Snare · **6** : Hat · **7** : Perc · **8** : **ALL DRUMS** | **9** : **ALL DRONES** · **10** : Arp Latch · **11** : Seq Run/Stop · **12** : **UNMUTE ALL** | **13–16** : Presets rapides 1–4 (`SEL` : 5–8) |
+| **`GLO 1` (`Mixer`)** | **1** : Drone I · **2** : **Drone II Moteur ON/OFF** *(2 Drones actifs par défaut, 1 clic = mode ECO)* · **3** : Osc/Motif · **4** : Kick · **5** : Snare · **6** : Hat · **7** : Perc · **8** : **ALL DRUMS** | **9** : **ALL DRONES** · **10** : Arp Latch · **11** : Seq Run/Stop · **12** : **UNMUTE ALL** | **13–16** : Presets rapides 1–4 (`SEL` : 5–8) |
 | **`ENV` (Drones 1–5)** | **Scènes 1–8** *(appui = morph, pression forte = crossfade, `SAVE` + touche = mémoriser)* | **Gestes à la pression** : `Tick, Chord, Snarl, Stutter` *(`SEL` + touche = changer de banque)* | **Gestes temporels** : `Weight, Shift, Clean, Wash` *(`SEL` + touche = changer de banque)* |
 
 ---
@@ -139,14 +139,13 @@ cinq `VOICING`s d'accord (Open, Triad, 7th, Sus2, Octaves). Le mode `Random` rej
 `K1` timer, `K2` mélodie, `K3` rythme, `K4` harmonie ; `SEL + K4` règle le timbre. `SEL + K1` cible une piste ou ALL,
 `SEL + K2` choisit `Mutate / Reseed / Drift`, `SEL + K3` l'auto-journey. `OCT+` déclenche une évolution immédiate.
 
-### GLO 4/4 — Ressources live & Option moteur 1 / 2 Drones
-Appuyez quatre fois sur `GLO` pour consulter la charge **CPU0 / CPU1** en temps réel, la RAM, le pool, la tension/charge batterie, l'uptime et les xruns.
-- **Mode `1 DRONE (ECO)` par défaut** : le moteur DSP du Drone II est entièrement coupé (0 cycle CPU0/CPU1, y compris ses moteurs Plaits/Noise) et le Drone I est automatiquement centré en stéréo avec `+2,2 dB` de compensation pour garder une marge CPU confortable même lors de transitions brutales de scènes Drones dans `ENV`.
-- **Activer / désactiver le 2e Drone** (3 accès synchronisés, sauvegardés par `SAVE`) :
+### GLO 4/4 — Ressources live & Option moteur 2 / 1 Drones
+Appuyez quatre fois sur `GLO` pour consulter la charge réelle et indépendante de **CPU0** et **CPU1** en temps réel, la RAM, le pool, la tension/charge batterie, l'uptime et les xruns.
+- **Mode `2 DRONES (FULL)` par défaut** : les deux drones stéréo tournent par défaut avec l'ordonnanceur Dual-Core optimisé (FX maintenus sur CPU1 + plafonnement intelligent des crossfades Plaits à `680` pour éviter les pics à 100 % en transition de scènes `ENV`).
+- **Basculer `2 Drones` ↔ `1 Drone (ECO)`** (3 accès synchronisés, sauvegardés par `SAVE`) :
   1. **`GLO 1/4 › Mixer`** : touche blanche **2 (`D2`)**.
   2. **`GLO 2/4 › Sillage Cfg`** : **`SEL + K2`** (`+DRNS`).
   3. **`GLO 4/4 › Resources`** : **`K1`** ou **touche noire 1** (directement devant les jauges CPU0/CPU1).
-  À l'activation du mode **2 Drones**, un avertissement s'affiche pendant 3 secondes (`2 DRONES: CPU ELEVE! / Scenes = pic 100% CPU!`).
 
 ## 5. Recettes d'improvisation live
 

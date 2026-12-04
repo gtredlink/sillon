@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.0",
+      "version": "1.8.1",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.0 — Compositeur de phrases cinématiques & ambient (Zimmer, Williams, Elfman, Hisaishi, Vangelis, Eno : 12 motifs, forme A-A'-B-Cadence, voice leading), refonte complète des 8 Drum Kits + Hi-Hat SVF 12 dB/oct naturel + tuning par élément (±24 st, Decay, Vol sur SEQ 4/5 Perc), moteur 1 Drone ECO par défaut avec option 2 Drones et ordonnanceur Dual-Core adaptatif 50/50.",
+      "about": "Sillage v1.8.1 — Optimisation Dual-Core sur scènes lourdes (2 Drones stéréo par défaut, FX Delay/Reverb maintenus sur CPU1, plafonnement intelligent des crossfades Plaits et mesure réelle CPU0/CPU1 indépendante), compositeur de phrases cinématiques (Zimmer/Williams/Elfman/Hisaishi), 8 Drum Kits refondus + Hi-Hat SVF naturel + tuning par élément.",
       "package": "./sillage-current.fwsc"
     }
   ]

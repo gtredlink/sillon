@@ -278,6 +278,12 @@ static const uint16_t PL_ECOST[PL_NALL] = {0, 273, 377, 156, 218, 338, 173, 178,
                                              * unheard aux outputs skipped, JamesOS's exact speed-ups; the budget's
                                              * line unchanged, so more crossfades play both engines) */
 #define PL_BUDGET 1420u
+#define PL_BUDGET_SIL 680u                  /* Sillage shares CPU1: cap simultaneous Plaits crossfades to prevent 100% spikes */
+int sil_is_active(void);
+static uint32_t pl_budget(void)
+{
+    return sil_is_active() ? PL_BUDGET_SIL : PL_BUDGET;
+}
 static uint8_t pl_thru[2];                  /* CPU0's: that drone's engine change goes through ours */
 static uint8_t nz_last[2], nz_old[2];       /* CPU0's: each drone's noise engine playing (on while ours fades back
                                              * in); the one it crossfades from (PL_OURS: none) */
@@ -413,7 +419,7 @@ static void nz_after(int g, int ran)        /* (CPU0, no job out) drone g's nois
         nz_thru[g] = 0;                     /* through ours: there (the new one fades in now), or back to where it was */
     s = nz_sel(g);
     if (s && s != nz_last[g] && nz_last[g] != PL_OURS && pl_nzx1[g] > 0.0f && nz_old[g] == PL_OURS &&
-        pl_load() + PL_ECOST[s] > PL_BUDGET) {
+        pl_load() + PL_ECOST[s] > pl_budget()) {
         nz_thru[g] = 1;                     /* the job's budget: through ours, each half over half the time */
         nz_ft[g] *= 0.5f;
         s = PL_OURS;
@@ -509,7 +515,7 @@ static void pl_after(int ran)               /* (CPU0, no job out) what the job m
                             pl_xs[h] = (1.0f - pl_xf[h]) / half;
                     }
                     now = 0;
-                } else if (pl_old[g] == PL_OURS && pl_load() + PL_ECOST[s] > PL_BUDGET) {
+                } else if (pl_old[g] == PL_OURS && pl_load() + PL_ECOST[s] > pl_budget()) {
                     /* the job's budget: through ours, each half over half the time left */
                     pl_thru[g] = 1;
                     pl_fs[g] = 2.0f / (win > PL_FADE_MIN_S * DR_SR ? win : PL_FADE_MIN_S * DR_SR);

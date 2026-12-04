@@ -14,7 +14,7 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 
 - **Instant Inspiration, Zero Friction:** 56 generative Worlds across 7 genres (*Lo-Fi, Cinema, Games, Ambient, Electro, World, Focus*) — inspired by iconic references from Nujabes & J Dilla to Vangelis, Hans Zimmer, Brian Eno, Tangerine Dream, and Joe Hisaishi — with click-free ~1.6 s smooth Drone & FX crossfades from **any screen**.
 - **Cinematic & Ambient Phrase Composer (`v1.8.0`):** 56 generative Worlds driven by a film-score melodic brain (**Zimmer, Williams, Elfman, Hisaishi, Vangelis, Eno**) with 12 lyrical motifs, true **`A → A' → B → A_cadence`** 4-bar phrasing, smooth voice-led chord tracking, and deterministic motif rhythm — plus **8 genuinely distinct Studio Drum Kits**, a natural **12 dB/oct SVF Hi-Hat**, and **per-element Drum Tuning (`±24 st`, Decay, Volume)** on **`SEQ 4/5 › Perc Kits`**.
-- **True 50/50 Adaptive Dual-Core AC7911 DSP & 1/2-Drone ECO Engine (`v1.7.0`):** Both 240 MHz cores work in hardware parallel — **CPU0** renders the atmospheric drone engine, limiter, and 60 fps Midnight-Ocean UI while **CPU1** renders the entire Sillage synth/sequencer/drum engine **plus** the Stereo Delay, 8-line Hadamard FDN Reverb, Rings Sympathetic Strings, and Plaits engines. Defaults to **1 Drone (ECO)** for rock-solid CPU headroom even on heavy `ENV` Drone Scene transitions, with an instant toggle to **2 Drones** (with High-CPU warning) from **`GLO 1/4 › Mixer` (`D2`)**, **`GLO 2/4 › Cfg` (`SEL+K2`)**, or **`GLO 4/4 › Resources` (`K1`)**.
+- **True 50/50 Adaptive Dual-Core AC7911 DSP (`v1.8.1`):** Both 240 MHz cores work in hardware parallel — **CPU0** renders the dual atmospheric drones, limiter, and 60 fps Midnight-Ocean UI while **CPU1** renders the entire Sillage synth/sequencer/drum engine **plus** the Stereo Delay, 8-line Hadamard FDN Reverb, Rings Sympathetic Strings, and Plaits engines (with automatic Plaits crossfade budget capping so heavy `ENV` Drone Scene transitions stay glitch-free with **both Drones active by default**, plus an optional `1 Drone ECO` mode in `GLO`). Real-time independent `CPU0` / `CPU1` telemetry lives on **`GLO 4/4 › Resources`**.
 - **Live Stem Control & Real Hit-Dispersion (`HOME 2/2 › Layers`):** Mute/unmute `DRONES`, `SYNTH`, `DRUMS`, or `FX` in one press, and sculpt **real presence & density** directly on `K1–K4` — smoothly thinning or thickening Euclidean melody and drum hits from sparse atmospheric air (`0`) to dense lively grooves (`100`), with volumes on `SEL + K1–K4`.
 - **Analog 3 (Independent 3-Oscillator Ladder Synth) + 12 Melodic Voices:** Shape `OSC 1 / OSC 2 / OSC 3` independently (Wave, Octave `-2..+2`, Fine Tune, Mix) through a lush 24 dB Ladder filter with Drive & Glide, or pick from 12 additional voices (*Tape Piano, Bowed Strings, Glass, Harp, Music Box, Organ, Chip OST, Sub Bass, FM Bell...*) — always playable on the bottom keyboard with **Smart Live Takeover**.
 - **Deep Arpeggiator & Chord Engine (`ARP 1/2 & 2/2`):** 6 modes (*Off, Up, Down, Pendulum, Chord, Random*), Latch, Rate, Span, plus **Gate, Ratchet (1–4×), Accent, and 5 Chord Voicings** (*Open, Triad, 7th, Sus2, Octaves*) across `Analog 3` and all 12 voices.
@@ -49,7 +49,7 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 Use **`m-flasher`** *(recommended on Linux instead of WebMIDI)*:
 
 ```bash
-m-flasher flash build/sillage-1.8.0.fwsc
+m-flasher flash build/sillage-1.8.1.fwsc
 ```
 
 ### 3. Build from Source
@@ -57,10 +57,10 @@ m-flasher flash build/sillage-1.8.0.fwsc
 Requires the JieLi `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_SDK`:
 
 ```bash
-./build.sh --release 1.8.0
+./build.sh --release 1.8.1
 ```
 
-The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-1.8.0.fwsc`.
+The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-1.8.1.fwsc`.
 
 ---
 

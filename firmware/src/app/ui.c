@@ -1096,16 +1096,9 @@ static void sil_set_drone_cnt(uint8_t cnt)
     if (sil.drone_cnt) {
         if (DR_OUT(proj.par[P_II_OUT], 1))
             param_set(P_II_OUT, proj.par[P_II_OUT] & ~1);
-        if (sil.lang)
-            say_c("2 DRONES: CPU ELEVE!", "Scenes = pic 100% CPU!", K_DRONE[0]);
-        else
-            say_c("2 DRONES: HIGH CPU!", "Scenes may hit 100%!", K_DRONE[0]);
-        ui.msg_until = plat_ms() + 3000u; /* hold high-CPU warning banner for 3 s */
+        say_c("2 DRONES (FULL)", sil.lang ? "Double Drone Stereo" : "Stereo Dual-Drone", K_DRONE[0]);
     } else {
-        if (sil.lang)
-            say_c("1 DRONE (ECO)", "Marge CPU optimale", K_DRONE[1]);
-        else
-            say_c("1 DRONE (ECO)", "Optimal CPU headroom", K_DRONE[1]);
+        say_c("1 DRONE (ECO)", sil.lang ? "Mode Eco (Drone I)" : "Single-Drone ECO", K_DRONE[1]);
     }
     ui.sig[0] = ui.sig[1] = ui.sig[2] = 0;
 }

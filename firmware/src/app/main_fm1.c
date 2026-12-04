@@ -315,11 +315,14 @@ static void render_block(int32_t *o)                /* ALNK0: one half, measured
     dr_st_avail = fm1_cpu1_on;                      /* (retired: the strings' page says so) */
 #endif
     us = (fm1_ticks() - t0) / FM1_TICKS_PER_US;
-    {                                               /* the load over ~16 blocks, kept at x65536: at x256 the
-                                                     * division by 16 rounded down every block, so the reading
-                                                     * stuck up to 15/256 (~6 points) under the blocks' own */
+    {                                               /* true CPU0 compute load (excluding idle spin-wait on CPU1!) */
         static uint32_t cpu_acc;
-        cpu_acc = cpu_acc - (cpu_acc >> 4) + (us * 4096u) / budget;
+#if OM_CPU2
+        uint32_t c0_us = us > c2.blk_wait_us ? (us - c2.blk_wait_us) : 0u;
+#else
+        uint32_t c0_us = us;
+#endif
+        cpu_acc = cpu_acc - (cpu_acc >> 4) + (c0_us * 4096u) / budget;
         om_dbg.cpu_q8 = (cpu_acc + 128u) >> 8;
     }
 #if OM_CPU2

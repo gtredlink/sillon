@@ -3244,7 +3244,7 @@ static __attribute__((noinline)) void lk_pic_sil_info(void)
     char b[24], n[10];
     cv_text(10, 4, &FONT_U2, "GLO 4/4 · RESOURCES", LK_GOLD);
     cv_round(160, 2, 72, 14, 3, LK_BAND);
-    text_c(196, 4, &FONT_U2, sil.drone_cnt ? "2 DRN !CPU" : "1 DRN ECO",
+    text_c(196, 4, &FONT_U2, sil.drone_cnt ? "2 DRONES" : "1 DRN ECO",
            sil.drone_cnt ? LK_DRONE[0] : LK_DRONE[1]);
 
     /* CPU 0 / CPU 1 */
@@ -3305,14 +3305,14 @@ static __attribute__((noinline)) void lk_pic_sil_info(void)
     sil_fmt_int(n, (int)plat_xruns());
     scopy(q, n);
     text_c(176, 84, &FONT_U2, b, plat_xruns() ? LK_GOLD : LK_WHITE);
-    /* Engine drone count bar (K1 / Top Key 1 toggles 1 Drone ECO <-> 2 Drones HIGH CPU) */
+    /* Engine drone count bar (K1 / Top Key 1 toggles 2 Drones <-> 1 Drone ECO) */
     cv_round(10, 102, 220, 15, 3, LK_BAND);
     text_c(120, 105, &FONT_U2,
-           sil.drone_cnt ? (sil.lang ? "! 2 DRONES: CPU ELEVE ! (K1=ECO)"
-                                     : "! 2 DRONES: HIGH CPU ! (K1=ECO)")
+           sil.drone_cnt ? (sil.lang ? "K1: 2 DRONES FULL (Tourner=ECO)"
+                                     : "K1: 2 DRONES FULL (Turn = ECO)")
                          : (sil.lang ? "K1: 1 DRONE ECO  (Tourner=2 DRN)"
                                      : "K1: 1 DRONE ECO  (Turn = 2 DRN)"),
-           sil.drone_cnt ? LK_GOLD : LK_DRONE[1]);
+           sil.drone_cnt ? LK_DRONE[0] : LK_DRONE[1]);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_a3(void)
@@ -3535,10 +3535,10 @@ static __attribute__((noinline)) void lk_pic_sil_cfg(void)
     }
     cv_round(10, 79, 220, 22, 4, LK_BAND);
     text_c(120, 86, &FONT_U2,
-           sil.drone_cnt ? (sil.lang ? "MOTEUR: 2 DRONES (! CPU ELEVE !)"
-                                     : "ENGINE: 2 DRONES (! HIGH CPU !)")
-                         : (sil.lang ? "MOTEUR: 1 DRONE (ECO · OPT CPU)"
-                                     : "ENGINE: 1 DRONE (ECO · OPT CPU)"),
+           sil.drone_cnt ? (sil.lang ? "MOTEUR: 2 DRONES (STEREO FULL)"
+                                     : "ENGINE: 2 DRONES (STEREO FULL)")
+                         : (sil.lang ? "MOTEUR: 1 DRONE (MODE ECO)"
+                                     : "ENGINE: 1 DRONE (ECO MODE)"),
            sil.drone_cnt ? LK_DRONE[0] : LK_DRONE[1]);
     if (sil.show_manual)
         text_c(120, 106, &FONT_U2, sil.lang ? "SEL+K1:EN/FR  SEL+K2:1/2 DRN  SAVE"
@@ -3925,7 +3925,7 @@ static __attribute__((noinline)) void lk_values_sil(void)
         frac[3] = (float)sil.arp_voicing / (float)(SIL_NVOICINGS - 1);
         gcol[0] = 0; gcol[1] = LK_G; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_INFO) {
-        lbl[0] = "DRNS"; scopy(val[0], sil.drone_cnt ? "2 CPU!" : "1 ECO"); frac[0] = sil.drone_cnt ? 1.0f : 0.0f;
+        lbl[0] = "DRNS"; scopy(val[0], sil.drone_cnt ? "2 FULL" : "1 ECO"); frac[0] = sil.drone_cnt ? 1.0f : 0.0f;
         lbl[1] = "CPU0"; sil_fmt_int(val[1], (int)plat_cpu_pct()); frac[1] = (float)plat_cpu_pct() * 0.01f;
         lbl[2] = "CPU1"; sil_fmt_int(val[2], (int)plat_cpu1_pct()); frac[2] = (float)plat_cpu1_pct() * 0.01f;
         lbl[3] = "XRUN"; sil_fmt_int(val[3], (int)plat_xruns()); frac[3] = 0.0f;
@@ -3946,7 +3946,7 @@ static __attribute__((noinline)) void lk_values_sil(void)
     } else if (ui.view == V_SIL_CFG) {
         if (held) {
             lbl[0] = "+LANG"; scopy(val[0], sil.lang ? "FR" : "EN"); frac[0] = sil.lang ? 1.0f : 0.0f;
-            lbl[1] = "+DRNS"; scopy(val[1], sil.drone_cnt ? "2 DRN!" : "1 ECO"); frac[1] = sil.drone_cnt ? 1.0f : 0.0f;
+            lbl[1] = "+DRNS"; scopy(val[1], sil.drone_cnt ? "2 FULL" : "1 ECO"); frac[1] = sil.drone_cnt ? 1.0f : 0.0f;
             lbl[2] = "+DICE"; scopy(val[2], "ROLL!"); frac[2] = 1.0f;
             lbl[3] = "+SEQ";  scopy(val[3], sil.run ? "RUN" : "STOP"); frac[3] = sil.run ? 1.0f : 0.0f;
         } else {

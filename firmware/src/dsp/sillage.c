@@ -534,7 +534,7 @@ void sil_sanitize(void)
     if (sil.preset_id >= SIL_NPRESETS) sil.preset_id = 0;
     if (sil.show_manual > 1) sil.show_manual = 1;
     if (sil.lang > 1) sil.lang = 0;
-    if (sil.drone_cnt > 1) sil.drone_cnt = 0;
+    if (sil.drone_cnt > 1) sil.drone_cnt = 1;
     if (sil.evo_target > SIL_TR_ALL) sil.evo_target = SIL_TR_ALL;
     if (sil.evo_journey > 2) sil.evo_journey = 0;
     if (sil.m_level > 100) sil.m_level = 58;
@@ -814,7 +814,7 @@ void sil_preset(int idx)
     sil.lay_mute = 0;
     sil.mel_density = 50;
     sil.drum_density = 50;
-    sil.contour = ((sil_rand(&sil_rng_s) % 100u) < 65u) ? p->contour : (uint8_t)(sil_rand(&sil_rng_s) % SIL_NCONTOURS);
+    sil.contour = p->contour; /* always stay faithful to each World's curated musical contour */
     {
         int md = (int)p->mood + ((int)(sil_rand(&sil_rng_s) % 13u) - 6);
         sil.mood = (uint8_t)(md < 15 ? 15 : md > 95 ? 95 : md);
@@ -841,12 +841,12 @@ void sil_preset(int idx)
         int len = (int)p->tr[i][0];
         int hits = (int)p->tr[i][1];
         int rot = (int)p->tr[i][2];
-        /* Keep Kick/Snare backbone faithful; subtly vary Motif/Hat/Perc density & rotation */
-        if (i == SIL_TR_MOTIF || i == SIL_TR_HAT || i == SIL_TR_PERC) {
+        /* Keep Kick/Snare & Motif downbeat faithful; subtly vary Hat/Perc pocket */
+        if (i == SIL_TR_HAT || i == SIL_TR_PERC) {
             hits += (int)(sil_rand(&sil_rng_s) % 3u) - 1;
             if (hits < 1) hits = 1;
             if (hits >= len) hits = len > 1 ? len - 1 : 1;
-            rot = (rot + (int)(sil_rand(&sil_rng_s) % (i == SIL_TR_MOTIF ? 4u : 3u))) % (len > 0 ? len : 1);
+            rot = (rot + (int)(sil_rand(&sil_rng_s) % 3u)) % (len > 0 ? len : 1);
         }
         sil.tr[i].len     = (uint8_t)len;
         sil.tr[i].hits    = (uint8_t)hits;
@@ -880,7 +880,7 @@ void sil_init(void)
     sil.sel_tr = SIL_TR_MOTIF;
     sil.show_manual = 1; /* on-screen shortcut hints ON by default (toggle in GLO > Cfg) */
     sil.lang = 0;        /* 0 = EN (default), 1 = FR (toggle in GLO > Cfg SEL+K1) */
-    sil.drone_cnt = 0;   /* 0 = 1 Drone ECO (default, optimal CPU), 1 = 2 Drones (high CPU warning) */
+    sil.drone_cnt = 1;   /* 1 = 2 Drones (default), 0 = 1 Drone ECO */
     sil.a3_detune = 32;
     sil.a3_sub = 55;
     sil.a3_cut = 62;
