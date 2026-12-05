@@ -1596,6 +1596,8 @@ static void sil_apply_world_now(int pr)
         {45, 38, 24, 18, 12,  8,  6, 62, 440, 400, 190, 24, 14, 48, 16, 3, 20, 36, 2, 50, 68, 44},
         /* 6: FOCUS — velvety dark meditative pillow + gentle Cathedral */
         { 5, 10, 54, 48,  0, 14, 10, 85, 270, 250,  75,  8, 14, 38,  8, 1, 22, 42, 2, 62, 82, 70},
+        /* 7: GROOVE — ultra-clean discreet pad letting 808/909/Dubstep Bass & Drums slam */
+        {58, 72, 14, 10, 10,  2,  0, 44, 300, 260, 150, 14,  8, 18, 10, 2, 22, 38, 1, 26, 40, 52},
     };
 
     sil_reseed(plat_ms());
@@ -1696,9 +1698,9 @@ static void sil_left_enc(int enc, int32_t e)
 {
     const int d = e > 0 ? 1 : -1;
     if (enc == EN_PRESET) {
-        /* PRESETS encoder on all Sillage pages: 64 Worlds in 7 coherent Categories!
+        /* PRESETS encoder on all Sillage pages: 72 Worlds in 8 pure Categories!
          * Turn = next/prev preset; SEL + Turn = jump straight to next/prev Category! */
-        static const char *const CAT[SIL_NCATS] = {"LO-FI", "CINEMA", "GAMES", "AMBIENT", "ELECTRO", "WORLD", "FOCUS"};
+        static const char *const CAT[SIL_NCATS] = {"LO-FI", "CINEMA", "GAMES", "AMBIENT", "ELECTRO", "WORLD", "FOCUS", "GROOVE"};
         int pr;
         if (ui.btn >> B_SEL & 1u) {
             ui.btn_used |= 1u << B_SEL;
@@ -3499,7 +3501,7 @@ static void input(void)
     ui.keys = keys;
     if (is_sil_view(ui.view)) {
         /* Top row (11 black keys): 1-press quick selectors tailored to each Sillage page! */
-        static const char *const CAT7[SIL_NCATS] = {"LO-FI", "CINEMA", "GAMES", "AMBIENT", "ELECTRO", "WORLD", "FOCUS"};
+        static const char *const CAT7[SIL_NCATS] = {"LO-FI", "CINEMA", "GAMES", "AMBIENT", "ELECTRO", "WORLD", "FOCUS", "GROOVE"};
         for (i = 0; i < 11u; i++) {
             if (!((ch & keys) >> BLACK_K[i] & 1u))
                 continue;
@@ -3596,12 +3598,15 @@ static void input(void)
                     say_c("CHORD", SIL_DEG_NAME[deg], K_GOLD);
                 }
             } else if (ui.view == V_SIL_PERC) {
-                /* 1..8: 8 Drum Kits 1-press, 9: Mute All Drums, 10: Run/Stop, 11: Dice */
-                if (i < SIL_NKITS) {
+                /* 1..8: Drum Kits 1-press (key 8 cycles extra kits 8..11!), 9: Mute All Drums, 10: Run/Stop, 11: Dice */
+                if (i < 8u) {
                     int pe = (sil.sel_tr >= SIL_TR_KICK && sil.sel_tr <= SIL_TR_PERC) ? (int)(sil.sel_tr - SIL_TR_KICK) : 0;
-                    sil.p_kit = (uint8_t)i;
+                    if (i == 7u && sil.p_kit >= 7u)
+                        sil.p_kit = (uint8_t)(7u + ((sil.p_kit - 7u + 1u) % (SIL_NKITS - 7u)));
+                    else
+                        sil.p_kit = (uint8_t)i;
                     if (!sil.run) sil_trig_perc(pe + 1, 0, 0.85f);
-                    say_c("DRUM KIT", SIL_KIT_NAME[i], K_DRONE[1]);
+                    say_c("DRUM KIT", SIL_KIT_NAME[sil.p_kit], K_DRONE[1]);
                 } else if (i == 8u) {
                     int any_on = !(sil.tr[1].mute && sil.tr[2].mute && sil.tr[3].mute && sil.tr[4].mute);
                     for (int ti = 1; ti < SIL_NTRACKS; ti++) sil.tr[ti].mute = (uint8_t)any_on;
@@ -3614,14 +3619,11 @@ static void input(void)
                     sil_say_dice();
                 }
             } else if (ui.view == V_SIL_MIXER) {
-                /* 1..7: Direct 1-press jump to all 7 World Categories! 8: Harm Lock, 9: Latch, 10: Run, 11: Unmute All */
+                /* 1..8: Direct 1-press jump to all 8 pure World Categories! 9: Latch, 10: Run, 11: Unmute All */
                 if (i < SIL_NCATS) {
                     int pr = (int)SIL_CAT_START[i];
                     sil_load_world(pr);
                     say_c(CAT7[i], SIL_PRESET_NAME[pr], K_GOLD);
-                } else if (i == 7u) {
-                    sil.harm_lock = (uint8_t)!sil.harm_lock;
-                    say_c("HARM LOCK", sil.harm_lock ? "ON" : "OFF", K_GOLD);
                 } else if (i == 8u) {
                     sil.arp_latch = (uint8_t)!sil.arp_latch;
                     say_c("ARP LATCH", sil.arp_latch ? "HOLD ON" : "OFF", K_GOLD);
@@ -4437,7 +4439,8 @@ static void leds(void)
             k[BLACK_K[7]] = sil.harm_lock ? 255 : 0;
             for (i = 8u; i < 11u; i++) k[BLACK_K[i]] = LED_KDIM;
         } else if (ui.view == V_SIL_PERC) {
-            for (i = 0; i < SIL_NKITS; i++) k[BLACK_K[i]] = (sil.p_kit == i) ? 255 : LED_KDIM;
+            for (i = 0; i < 8u; i++)
+                k[BLACK_K[i]] = (i == 7u ? (sil.p_kit >= 7u) : (sil.p_kit == i)) ? 255 : LED_KDIM;
             int drums_on = !(sil.tr[1].mute && sil.tr[2].mute && sil.tr[3].mute && sil.tr[4].mute);
             k[BLACK_K[8]] = drums_on ? 220 : 0;
             k[BLACK_K[9]] = sil.run ? 255 : LED_KDIM;
@@ -4445,7 +4448,6 @@ static void leds(void)
         } else if (ui.view == V_SIL_MIXER) {
             int cur_cat = sil_preset_cat(sil.preset_id);
             for (i = 0; i < SIL_NCATS; i++) k[BLACK_K[i]] = ((int)i == cur_cat) ? 255 : LED_KDIM;
-            k[BLACK_K[7]] = sil.harm_lock ? 255 : LED_KDIM;
             k[BLACK_K[8]] = sil.arp_latch ? 255 : LED_KDIM;
             k[BLACK_K[9]] = sil.run ? 255 : LED_KDIM;
             k[BLACK_K[10]] = 180;

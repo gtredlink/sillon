@@ -73,7 +73,7 @@ wait 50
 release SEL
 wait 80
 expect sillage_density >0
-expect sillage_hits1 2
+expect sillage_hits1 3
 expect sillage_hits2 3
 expect sillage_drum_density >0
 tap HOME

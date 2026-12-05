@@ -1,5 +1,13 @@
 # Changelog
 
+## Sillage 1.9.12 (2026-12)
+
+- **80 Worlds (New Pure 8th Category `GROOVE` × 16), 20 Synth Voices (+4), 11 Drum Kits (+3) — 0 B Extra RAM (`sillage.h`, `sillage.c`, `ui.c`, `look.c`):**
+  - **+4 Expressive Synth Voices (`16 → 20`):** **`Wobble`** (tempo-synced 8th-note Dubstep/Bass-House LFO SVF bass), **`FM Bass`** (punchy DX7/Funk/Hip-Hop 2-op FM bass), **`Choir`** (ethereal formant vocal pad with 4.8 Hz vibrato), and **`Acid 303`** (squelchy resonant TB-303 saw/pulse).
+  - **+3 Punchy Drum Kits (`8 → 11`):** **`909 Club`** (punchy TR-909 kick/clap/hat/tom), **`Trap 808`** (deep booming 808 sub-kick + snappy trap clap + iconic Memphis/Phonk 808 cowbell), and **`Dub/DnB`** (tight dry kick + heavy 200 Hz Dubstep/DnB resonant snare).
+  - **New Pure 8th Category `GROOVE` (16 Worlds, `64..79`):** **`Boom-Bap`**, **`Dark Trap`**, **`Dubstep`**, **`Liquid DnB`**, **`UK Garage`**, **`Deep House`**, **`Techno 909`**, **`FrenchFunk`**, **`Bass House`** (*Phlegmatic Dogs / Night Bass* 126 BPM wobble), **`Phonk`** (*Memphis 808 cowbell + trap hats*), **`Neurofunk`** (160 BPM), **`Breakbeat`**, **`ElectroFnk`**, **`Psytrance`**, **`Afrobeats`**, and **`Reggaeton`**. Direct 1-press access to all 8 categories on `GLO 1/4 › Mixer` top keys `1..8`.
+  - **Richer Ambient Drum Presence:** Raised default drum levels (`36..42`), unmuted soft organic kicks, trimmed excessive FX send (`64..74`), and lowered the energy gate (`22 → 12`) across all 7 `AMBIENT` Worlds.
+
 ## Sillage 1.9.11 (2026-12)
 
 - **Cleaner Default Drone Mix Across Rhythmic Genres (`ui.c`):** Lowered default Drone levels on **`LO-FI`** (`22/16`), **`GAMES`** (`16/12`), **`ELECTRO`** (`16/12`), **`WORLD`** (`24/18`), and standard **`CINEMA`** (`40/34`) so Lead, Bass, and Drums breathe with maximum clarity, while preserving full lush Drone beds on **`AMBIENT`** (`64/58`), **`FOCUS`** (`54/48`), **`Cine SciFi` / `Cine Inter` / `Cine Abyss` / `Cine Horr`** (`54..58`), and **`Nordic Ice` / `Tibetan`**.
