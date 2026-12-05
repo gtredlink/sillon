@@ -3248,11 +3248,14 @@ static __attribute__((noinline)) void lk_pic_sil_home(void)
     /* Energy conductor bar */
     {
         int ew = (int)sil.mood * 216 / 100;
-        cv_round(12, 85, 216, 10, 4, LK_RULE);
-        if (ew > 2) cv_round(12, 85, ew, 10, 4, sil.mood < 25 ? LK_VIOLET : sil.mood < 75 ? LK_DRONE[1] : LK_GOLD);
+        cv_round(12, 81, 216, 8, 4, LK_RULE);
+        if (ew > 2) cv_round(12, 81, ew, 8, 4, sil.mood < 25 ? LK_VIOLET : sil.mood < 75 ? LK_DRONE[1] : LK_GOLD);
     }
-    if (sil.show_manual)
-        text_c(120, 103, &FONT_U2, "SEL=Shift:Cut/Voic/Kit/Lck · +OCT+:DICE", LK_LABEL);
+    if (sil.show_manual) {
+        text_c(120, 93, &FONT_U2, "OCT+:Mut · OCT-:Anc · SEL+OCT+:DICE", LK_DRONE[1]);
+        text_c(120, 106, &FONT_U2, sil.lang ? "SEL=Shift:Cut/Voic/Kit/Lck · Long:Aide"
+                                            : "SEL=Shift:Cut/Voic/Kit/Lck · Hold:Help", LK_LABEL);
+    }
 }
 
 static __attribute__((noinline)) void lk_pic_sil_layers(void)
