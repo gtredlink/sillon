@@ -1,5 +1,11 @@
 # Changelog
 
+## Sillage 1.9.18 (2026-12)
+
+- **New `EDIT 4/4 › Bass Line` (Dedicated Bass Line Tuning & Sculpting, `sillage.h`, `sillage.c`, `ui.c`, `look.c`):**
+  - Added full control over the chord-locked Bass voice (`bvoice`): **`K1: LEVEL`** (`0–100`, `0` = muted), **`K2: TUNE`** (`-12..+12` semitones), **`K3: TONE`** (`0` deep sub sine ↔ `100` growling analog saw + LP cutoff), and **`K4: DECAY`** (`0–100`, `0.33×..3.0×` envelope length).
+  - **`TOP 1..5`** jump directly to `-12 / -7 / 0 / +7 / +12 st`, **`TOP 6..8`** select `Deep Sub / Punchy / Growl Saw`, **`TOP 9`** mutes/unmutes Bass, **`TOP 10`** resets Bass, and **`OCT-` / `OCT+`** jump ±1 octave.
+
 ## Sillage 1.9.17 (2026-12)
 
 - **Full Hands-On Melody & Harmony Control on `SEQ 1/6 › Harmony` (`ui.c`, `look.c`):**

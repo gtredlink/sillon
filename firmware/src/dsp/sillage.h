@@ -247,6 +247,12 @@ typedef struct {
     uint8_t  fx_drive;                /* 0..100: warm tape/tube saturation */
     uint8_t  fx_punch;                /* bitmask 0..7: active momentary/latched Punch-In FX! */
     uint8_t  fx_latch;                /* 0: momentary while key held, 1: latch toggle */
+
+    /* Appended in state version 23: EDIT 4/4 Dedicated Bass Line Tuning & Sculpting. */
+    uint8_t  b_level;                 /* 0..100: dedicated bass line volume (75 = neutral, 0 = muted) */
+    int8_t   b_tune;                  /* -12..+12: semitone bass line tuning / transpose */
+    uint8_t  b_tone;                  /* 0..100: bass cutoff & sub<->analog saw character (50 = neutral) */
+    uint8_t  b_decay;                 /* 0..100: bass envelope length (50 = neutral) */
 } sil_state_t;
 
 extern sil_state_t sil;

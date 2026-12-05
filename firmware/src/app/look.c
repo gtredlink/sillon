@@ -3486,6 +3486,35 @@ static __attribute__((noinline)) void lk_pic_sil_director(void)
         text_c(120, 109, &FONT_U2, "TOP7:Arp · SEL=Shift:Syn/Var", LK_LABEL);
 }
 
+static __attribute__((noinline)) void lk_pic_sil_bass(void)
+{
+    /* EDIT 4/4: Dedicated Chord-Locked Bass Line Tuning & Sculpting */
+    cv_text(10, 4, &FONT_U2, "EDIT 4/4 · BASS LINE", LK_GOLD);
+    cv_round(170, 2, 62, 14, 3, sil.b_level ? LK_DRONE[1] : LK_BAND);
+    text_c(201, 4, &FONT_U2, sil.b_level ? "ACTIVE" : "MUTED", sil.b_level ? LK_BG : LK_LABEL);
+
+    cv_round(12, 22, 216, 52, 5, LK_BAND);
+    {
+        char tb[24];
+        int v = (int)sil.b_tune;
+        char *q = scopy(tb, "TUNE ");
+        *q++ = v >= 0 ? '+' : '-';
+        if (v < 0) v = -v;
+        if (v >= 10) *q++ = (char)('0' + v / 10);
+        *q++ = (char)('0' + v % 10);
+        scopy(q, " ST");
+        text_c(120, 28, &FONT_H22, tb, LK_WHITE);
+    }
+    {
+        const char *ch = sil.b_tone <= 25 ? "DEEP SUB" : (sil.b_tone < 72 ? "PUNCHY ANALOG" : "GROWL SAW");
+        text_c(120, 56, &FONT_U2, ch, LK_DRONE[0]);
+    }
+    if (sil.show_manual) {
+        text_c(120, 82, &FONT_U2, "TOP 1-5:-12/-7/0/+7/+12  6-8:Sub/Pnc/Grw", LK_GOLD);
+        text_c(120, 99, &FONT_U2, "TOP 9:Mute 10:Reset · OCT-/+:Octave", LK_DRONE[1]);
+    }
+}
+
 static __attribute__((noinline)) void lk_pic_sil_fx(void)
 {
     /* FX 3/3: Live Punch-In Performance FX (hold TOP 1-8) + 4 permanent Color FX knobs */
@@ -3902,6 +3931,11 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l2 = "K1:Forme K2:Energie K3:Drums K4:Melodie";
             l3 = "SEL+K3:Synth SEL+K4:Variation · TOP: 1-4 Forme";
             l4 = "TOP 5:Section 6:Reset 7:AutoArp · sur les mesures";
+        } else if (ui.view == V_SIL_BASS) {
+            l1 = "TOP 1-5:Tune (-12/-7/0/+7/+12 st)";
+            l2 = "TOP 6-8:Sub/Punch/Growl 9:Mute 10:Reset";
+            l3 = "K1:Level K2:Tune K3:Tone K4:Decay";
+            l4 = "OCT-/+:Saut +/-1 Octave · Enc G:Tune/Tone";
         } else if (ui.view == V_SIL_FX) {
             l1 = "TOP 1-8:Maintenir FX (LP/HP/Crush/Chop)";
             l2 = "TOP 9:Latch  10:Reset  11:Run/Stop";
@@ -4014,6 +4048,11 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l2 = "K1:Form K2:Energy K3:Drums K4:Melody";
             l3 = "SEL+K3:Synth SEL+K4:Variation · TOP: 1-4 Form";
             l4 = "TOP 5:Section 6:Reset 7:AutoArp · on bars";
+        } else if (ui.view == V_SIL_BASS) {
+            l1 = "TOP 1-5:Tune (-12/-7/0/+7/+12 st)";
+            l2 = "TOP 6-8:Sub/Punch/Growl 9:Mute 10:Reset";
+            l3 = "K1:Level K2:Tune K3:Tone K4:Decay";
+            l4 = "OCT-/+:Jump +/-1 Octave · Enc:Tune/Tone";
         } else if (ui.view == V_SIL_FX) {
             l1 = "TOP 1-8:Hold Punch FX (LP/HP/Crush/Chop)";
             l2 = "TOP 9:Latch  10:Reset  11:Run/Stop";
@@ -4216,6 +4255,12 @@ static __attribute__((noinline)) void lk_values_sil(void)
             lbl[3] = "MELODY"; sil_fmt_int(val[3], sil.dir_mel); frac[3] = (float)(sil.dir_mel + 50) * 0.01f;
         }
         gcol[0] = LK_G; gcol[1] = LK_G; gcol[2] = 1; gcol[3] = 0;
+    } else if (ui.view == V_SIL_BASS) {
+        lbl[0] = "LEVEL"; sil_fmt_int(val[0], sil.b_level); frac[0] = (float)sil.b_level * 0.01f;
+        lbl[1] = "TUNE";  sil_fmt_int(val[1], sil.b_tune);  frac[1] = (float)(sil.b_tune + 12) * (1.0f / 24.0f);
+        lbl[2] = "TONE";  sil_fmt_int(val[2], sil.b_tone);  frac[2] = (float)sil.b_tone * 0.01f;
+        lbl[3] = "DECAY"; sil_fmt_int(val[3], sil.b_decay); frac[3] = (float)sil.b_decay * 0.01f;
+        gcol[0] = 0; gcol[1] = LK_G; gcol[2] = 1; gcol[3] = 1;
     } else if (ui.view == V_SIL_FX) {
         lbl[0] = "CRUSH"; sil_fmt_int(val[0], sil.fx_crush); frac[0] = (float)sil.fx_crush * 0.01f;
         if (held) {
@@ -4389,6 +4434,7 @@ static void lk_pic(void)
     case V_SIL_DIRECTOR: lk_pic_sil_director(); break;
     case V_SIL_USER: lk_pic_sil_user(); break;
     case V_SIL_FX: lk_pic_sil_fx(); break;
+    case V_SIL_BASS: lk_pic_sil_bass(); break;
     default: lk_pic_sil_engine(); break;
     }
     if (msg)

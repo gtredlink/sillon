@@ -691,9 +691,13 @@ static void start_motif_note(int midi_note, float vel)
 
 static void start_bass_note(int midi_note, float vel, float dec_s)
 {
-    /* Keep dedicated bass strictly in tight sub/bass register C2..C3 (MIDI 36..48) below Drones & Lead! */
+    if (sil.b_level == 0) return;
+    /* Keep base bass strictly in tight sub/bass register C2..C3 (MIDI 36..48), then apply user b_tune (-12..+12 st)! */
     while (midi_note < 36) midi_note += 12;
     while (midi_note > 48) midi_note -= 12;
+    midi_note += (int)sil.b_tune;
+    if (midi_note < 24) midi_note = 24;
+    if (midi_note > 64) midi_note = 64;
     bvoice.freq = sil_midi_hz((float)midi_note + dr_tune_semi());
     if (!bvoice.active) {
         bvoice.ph = 0.0f;
@@ -703,7 +707,8 @@ static void start_bass_note(int midi_note, float vel, float dec_s)
     bvoice.env = 1.0f;
     bvoice.fenv = 0.38f + 0.62f * fm_clampf(vel, 0.15f, 1.0f);
     bvoice.vel = fm_clampf(vel, 0.15f, 1.0f);
-    bvoice.dec_c = fm_exp2f(-1.4427f / (fm_clampf(dec_s, 0.14f, 2.2f) * DR_SR));
+    float dmul = fm_exp2f(((float)sil.b_decay - 50.0f) * 0.032f);
+    bvoice.dec_c = fm_exp2f(-1.4427f / (fm_clampf(dec_s * dmul, 0.08f, 3.2f) * DR_SR));
     bvoice.active = 1;
 }
 
@@ -895,6 +900,14 @@ void sil_sanitize(void)
     if (sil.fx_drive > 100) sil.fx_drive = 0;
     sil.fx_punch = 0;
     if (sil.fx_latch > 1) sil.fx_latch = 0;
+    if (sil.b_level == 0 && sil.b_tone == 0 && sil.b_decay == 0) {
+        sil.b_level = 75; sil.b_tone = 50; sil.b_decay = 50;
+    }
+    if (sil.b_level > 100) sil.b_level = 75;
+    if (sil.b_tune < -12) sil.b_tune = -12;
+    if (sil.b_tune > 12) sil.b_tune = 12;
+    if (sil.b_tone > 100) sil.b_tone = 50;
+    if (sil.b_decay > 100) sil.b_decay = 50;
     if (sil.seed_hist_n > SIL_NHIST) sil.seed_hist_n = SIL_NHIST;
     if (sil.seed_hist_i >= SIL_NHIST) sil.seed_hist_i = 0;
     for (int i = 0; i < SIL_NHIST; i++)
@@ -1606,6 +1619,10 @@ void sil_init(void)
     sil.fx_drive = 0;
     sil.fx_punch = 0;
     sil.fx_latch = 0;   /* AUTO ARP accompanies the theme on non-Ambient Worlds */
+    sil.b_level = 75;
+    sil.b_tune = 0;
+    sil.b_tone = 50;
+    sil.b_decay = 50;
     sil.evo_rem_s = 30;
     sil.evo_cnt = 0;
     sil.seed_hist_n = 0;
@@ -3299,9 +3316,9 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
             }
         }
 
-        /* Dedicated Chord-Locked Bass Voice (6 ms micro-sidechain attack, tight warm sub+analog LP) */
+        /* Dedicated Chord-Locked Bass Voice (6 ms micro-sidechain attack, user-tunable Level/Tone/Decay) */
         float bl = 0.0f;
-        if (bvoice.active && bp->m_lvl > 0.0001f) {
+        if (bvoice.active && bp->m_lvl > 0.0001f && sil.b_level > 0) {
             if (bvoice.atk < 1.0f) {
                 bvoice.atk += (1.0f / (0.006f * DR_SR));
                 if (bvoice.atk > 1.0f) bvoice.atk = 1.0f;
@@ -3310,10 +3327,14 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
             if (bvoice.ph >= 1.0f) bvoice.ph -= 1.0f;
             float sub = sil_sin1(bvoice.ph);
             float saw = 2.0f * bvoice.ph - 1.0f;
-            float raw = 0.74f * sub + 0.26f * saw;
-            float bfc = 0.052f + 0.15f * bvoice.fenv;
+            float bt = (float)sil.b_tone * 0.01f;
+            float saw_m = 0.08f + 0.42f * bt;
+            float raw = (1.0f - saw_m * 0.7f) * sub + saw_m * saw;
+            float bfc = (0.028f + 0.14f * bt) + (0.06f + 0.20f * bt) * bvoice.fenv;
+            if (bfc > 0.45f) bfc = 0.45f;
             bvoice.lp += bfc * (raw - bvoice.lp);
-            bl = sil_tanh_fast(bvoice.lp * 1.32f) * bvoice.atk * bvoice.env * bvoice.vel * bp->m_lvl * 0.90f;
+            float blvl = (float)sil.b_level * (1.0f / 75.0f);
+            bl = sil_tanh_fast(bvoice.lp * (1.20f + 0.45f * bt)) * bvoice.atk * bvoice.env * bvoice.vel * bp->m_lvl * blvl * 0.90f;
             bvoice.env *= bvoice.dec_c;
             bvoice.fenv *= 0.9994f;
             if (bvoice.env < 0.0008f) bvoice.active = 0;
