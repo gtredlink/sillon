@@ -3483,6 +3483,33 @@ static __attribute__((noinline)) void lk_pic_sil_director(void)
         text_c(120, 109, &FONT_U2, "TOP7:Arp · SEL=Shift:Syn/Var", LK_LABEL);
 }
 
+static __attribute__((noinline)) void lk_pic_sil_fx(void)
+{
+    /* FX 3/3: Live Punch-In Performance FX (hold TOP 1-8) + 4 permanent Color FX knobs */
+    cv_text(10, 4, &FONT_U2, "FX 3/3 · LIVE PUNCH-IN FX", LK_GOLD);
+    cv_round(174, 2, 58, 14, 3, sil.fx_latch ? LK_GOLD : LK_BAND);
+    text_c(203, 4, &FONT_U2, sil.fx_latch ? "LATCH" : "HOLD", sil.fx_latch ? LK_BG : LK_LABEL);
+
+    /* 2x4 grid of the 8 momentary/latched Punch-In FX pads (TOP 1..8) */
+    for (int i = 0; i < 8; i++) {
+        int col = i & 3;
+        int row = i >> 2;
+        int x = 8 + col * 57;
+        int y = 21 + row * 34;
+        int on = (sil.fx_punch >> i) & 1u;
+        cv_round(x, y, 53, 29, 4, on ? LK_GOLD : LK_BAND);
+        char kn[3] = {(char)('1' + i), 0, 0};
+        cv_text(x + 4, y + 2, &FONT_U2, kn, on ? LK_BG : LK_LABEL);
+        text_c(x + 27, y + 13, &FONT_U2, SIL_PFX_NAME[i], on ? LK_BG : LK_WHITE);
+    }
+
+    if (sil.show_manual) {
+        text_c(120, 93, &FONT_U2, sil.lang ? "TOP1-8:Maintenir FX · 9:Latch · 10:Reset"
+                                           : "TOP1-8:Hold Punch FX · 9:Latch · 10:Reset", LK_DRONE[1]);
+        text_c(120, 106, &FONT_U2, "SEL=Shift:Reso/Width/Reset · Hold:Help", LK_LABEL);
+    }
+}
+
 static __attribute__((noinline)) void lk_pic_sil_user(void)
 {
     /* SEQ 6/6: the user's played melody as a 32-step grid; it overrides the generated Motif in USER/REC. */
@@ -3872,6 +3899,11 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l2 = "K1:Forme K2:Energie K3:Drums K4:Melodie";
             l3 = "SEL+K3:Synth SEL+K4:Variation · TOP: 1-4 Forme";
             l4 = "TOP 5:Section 6:Reset 7:AutoArp · sur les mesures";
+        } else if (ui.view == V_SIL_FX) {
+            l1 = "TOP 1-8:Maintenir FX (LP/HP/Crush/Chop)";
+            l2 = "TOP 9:Latch  10:Reset  11:Run/Stop";
+            l3 = "K1-4:Crush/Filt/Pump/Drive  SEL=Shift:+";
+            l4 = "Multi-doigts actifs le temps de l'appui!";
         } else if (ui.view == V_SIL_USER) {
             l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clear 5:Rec";
             l2 = "BOT: Clavier : joue et enregistre la melodie";
@@ -3979,6 +4011,11 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l2 = "K1:Form K2:Energy K3:Drums K4:Melody";
             l3 = "SEL+K3:Synth SEL+K4:Variation · TOP: 1-4 Form";
             l4 = "TOP 5:Section 6:Reset 7:AutoArp · on bars";
+        } else if (ui.view == V_SIL_FX) {
+            l1 = "TOP 1-8:Hold Punch FX (LP/HP/Crush/Chop)";
+            l2 = "TOP 9:Latch  10:Reset  11:Run/Stop";
+            l3 = "K1-4:Crush/Filt/Pump/Drive  SEL=Shift:+";
+            l4 = "Multi-finger active while keys are held!";
         } else if (ui.view == V_SIL_USER) {
             l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clear 5:Rec";
             l2 = "BOT: Synth keyboard: plays and records the melody";
@@ -4179,6 +4216,21 @@ static __attribute__((noinline)) void lk_values_sil(void)
             lbl[3] = "MELODY"; sil_fmt_int(val[3], sil.dir_mel); frac[3] = (float)(sil.dir_mel + 50) * 0.01f;
         }
         gcol[0] = LK_G; gcol[1] = LK_G; gcol[2] = 1; gcol[3] = 0;
+    } else if (ui.view == V_SIL_FX) {
+        lbl[0] = "CRUSH"; sil_fmt_int(val[0], sil.fx_crush); frac[0] = (float)sil.fx_crush * 0.01f;
+        if (held) {
+            lbl[1] = "+RESO"; sil_fmt_int(val[1], sil.fx_reso); frac[1] = (float)sil.fx_reso * 0.01f;
+            lbl[2] = "+WIDE"; sil_fmt_int(val[2], sil.fx_width); frac[2] = (float)sil.fx_width * 0.01f;
+            lbl[3] = "+RST";  scopy(val[3], "CLR"); frac[3] = 0.0f;
+        } else {
+            lbl[1] = "FILT";
+            if (sil.fx_filt == 0) scopy(val[1], "OFF");
+            else sil_fmt_int(val[1], sil.fx_filt);
+            frac[1] = (float)(sil.fx_filt + 50) * 0.01f;
+            lbl[2] = "PUMP";  sil_fmt_int(val[2], sil.fx_pump);  frac[2] = (float)sil.fx_pump * 0.01f;
+            lbl[3] = "DRIVE"; sil_fmt_int(val[3], sil.fx_drive); frac[3] = (float)sil.fx_drive * 0.01f;
+        }
+        gcol[0] = LK_G; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_USER) {
         int c = sil.user_step < SIL_USER_STEPS ? (int)sil.user_step : 0;
         lbl[0] = "MODE"; scopy(val[0], SIL_USER_MODE_NAME[sil.user_mode < 3 ? sil.user_mode : 0]);
@@ -4336,6 +4388,7 @@ static void lk_pic(void)
     case V_SIL_INFO: lk_pic_sil_info(); break;
     case V_SIL_DIRECTOR: lk_pic_sil_director(); break;
     case V_SIL_USER: lk_pic_sil_user(); break;
+    case V_SIL_FX: lk_pic_sil_fx(); break;
     default: lk_pic_sil_engine(); break;
     }
     if (msg)

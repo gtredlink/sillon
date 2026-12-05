@@ -51,8 +51,8 @@
 enum { V_PLAY, V_PLAY2, V_LIFE, V_TONE, V_OSC, V_SOURCE, V_LFO, V_LFO2, V_PARTNER, V_MOVES, V_SETUP, V_SETUP2,
        V_PULSE, V_FX, V_FX2, V_STRINGS, V_NOISE2, V_MIDI, V_FXLFO,
        V_SIL_EUCLID, V_SIL_GEN, V_SIL_MOTIF, V_SIL_PERC, V_SIL_HOME, V_SIL_LAYERS, V_SIL_A3, V_SIL_ARP, V_SIL_EVOLVE,
-       V_SIL_MIXER, V_SIL_GROOVE, V_SIL_CFG, V_SIL_A3_OSC, V_SIL_ARP2, V_SIL_INFO, V_SIL_DIRECTOR, V_SIL_USER, NVIEWS };
-static inline int is_sil_view(int v) { return v >= V_SIL_EUCLID && v <= V_SIL_USER; }
+       V_SIL_MIXER, V_SIL_GROOVE, V_SIL_CFG, V_SIL_A3_OSC, V_SIL_ARP2, V_SIL_INFO, V_SIL_DIRECTOR, V_SIL_USER, V_SIL_FX, NVIEWS };
+static inline int is_sil_view(int v) { return v >= V_SIL_EUCLID && v <= V_SIL_FX; }
 static inline int is_kbd_view(int v) {
     return (is_sil_view(v) && v != V_SIL_MIXER && v != V_SIL_PERC)
         || v == V_FX || v == V_FX2 || v == V_STRINGS
@@ -63,7 +63,7 @@ static const char *const VIEW_NAME[NVIEWS] = {"Drones Mix", "Drones Pitch", "Dro
                                               "Cross Mod", "Partner", "Glide", "System", "Drones Tune", "Drone Pulse", "Space", "FX Tone",
                                               "Strings", "Noise FX", "MIDI · Clock", "FX LFO",
                                               "Euclid", "Harmony", "Synth Voices", "Perc Kits", "Sillage", "Layers", "Analog 3", "Arp · Chord", "Evolve",
-                                              "Mixer", "Groove", "Sillage Cfg", "Analog 3 Osc", "Arp Detail", "Resources", "Director", "User Seq"};
+                                              "Mixer", "Groove", "Sillage Cfg", "Analog 3 Osc", "Arp Detail", "Resources", "Director", "User Seq", "Live FX"};
 /* what each knob moves on each page: a drone's parameter (g 0 or 1, GP_*), a global one (g G, P_*), or
  * nothing (g NONE) */
 #define G 2
@@ -111,6 +111,7 @@ static const knob_t VIEW_KNOB[NVIEWS][4] = {
      * reverb's, its mix and damp, named and placed as on Space and Details */
     {{G, P_DLY_LFO_DEPTH}, {G, P_FXL_REPEATS}, {G, P_FXL_REVMIX}, {G, P_FXL_REVTONE}},
     /* Sillage pages: handled directly by sil_knob_turn() */
+    {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
@@ -232,6 +233,10 @@ static int pg_view(int i, int k)
     if (PAGE_BTN[i].btn == B_GLO) {
         static const uint8_t GLO_PG[4] = {V_SIL_MIXER, V_SIL_CFG, V_MIDI, V_SIL_INFO};
         return GLO_PG[k < 4 ? k : 0];
+    }
+    if (PAGE_BTN[i].btn == B_FX) {
+        /* FX 3/3 replaced CPU-heavy Strings with ultra-light Live Punch-In & Color FX! */
+        return k == 0 ? V_FX : (k == 1 ? V_FX2 : V_SIL_FX);
     }
     return PAGE_BTN[i].first + k;
 }
@@ -1364,6 +1369,24 @@ static void sil_knob_turn(int i, int32_t e)
                 sil.motif_var = (uint8_t)sil_clamp_i((int)sil.motif_var + d5, 0, 100);
             else
                 sil.dir_mel = (int8_t)sil_clamp_i((int)sil.dir_mel + (int)e, -50, 50);
+        }
+    } else if (ui.view == V_SIL_FX) {
+        if (i == 0) {
+            sil.fx_crush = (uint8_t)sil_clamp_i((int)sil.fx_crush + d5, 0, 100);
+        } else if (i == 1) {
+            if (sel) sil.fx_reso = (uint8_t)sil_clamp_i((int)sil.fx_reso + d5, 0, 100);
+            else sil.fx_filt = (int8_t)sil_clamp_i((int)sil.fx_filt + (int)e * 2, -50, 50);
+        } else if (i == 2) {
+            if (sel) sil.fx_width = (uint8_t)sil_clamp_i((int)sil.fx_width + d5, 0, 100);
+            else sil.fx_pump = (uint8_t)sil_clamp_i((int)sil.fx_pump + d5, 0, 100);
+        } else {
+            if (sel) {
+                sil.fx_crush = 0; sil.fx_filt = 0; sil.fx_reso = 25;
+                sil.fx_pump = 0; sil.fx_width = 50; sil.fx_drive = 0; sil.fx_punch = 0;
+                say_c("LIVE FX", "RESET", K_GOLD);
+            } else {
+                sil.fx_drive = (uint8_t)sil_clamp_i((int)sil.fx_drive + d5, 0, 100);
+            }
         }
     } else if (ui.view == V_SIL_USER) {
         int c = sil.user_step < SIL_USER_STEPS ? (int)sil.user_step : 0;
@@ -3499,6 +3522,15 @@ static void input(void)
     }
     ch = keys ^ ui.keys;                               /* the black keys: switches, on the press */
     ui.keys = keys;
+    /* Momentary Live Punch-In FX on FX 3/3: active strictly while TOP 1..8 keys are held (multi-finger!) */
+    if (ui.view == V_SIL_FX && !sil.fx_latch) {
+        uint8_t held = 0;
+        for (i = 0; i < 8u; i++)
+            if ((keys >> BLACK_K[i]) & 1u) held |= (uint8_t)(1u << i);
+        sil.fx_punch = held;
+    } else if (ui.view != V_SIL_FX && !sil.fx_latch) {
+        sil.fx_punch = 0;
+    }
     if (is_sil_view(ui.view)) {
         /* Top row (11 black keys): 1-press quick selectors tailored to each Sillage page! */
         static const char *const CAT7[SIL_NCATS] = {"LO-FI", "CINEMA", "GAMES", "AMBIENT", "ELECTRO", "WORLD", "FOCUS", "GROOVE"};
@@ -3735,6 +3767,27 @@ static void input(void)
                 } else if (i == 6u) {
                     sil.auto_arp = (uint8_t)!sil.auto_arp;
                     say_c("AUTO ARP", sil.auto_arp ? "ON" : "OFF", K_GOLD);
+                }
+            } else if (ui.view == V_SIL_FX) {
+                /* FX 3/3 Live FX: TOP 1..8 Punch-In FX (momentary or latched), 9: Latch, 10: Reset, 11: Run */
+                if (i < 8u) {
+                    if (sil.fx_latch) {
+                        sil.fx_punch ^= (uint8_t)(1u << i);
+                        say_c(SIL_PFX_NAME[i], (sil.fx_punch & (1u << i)) ? "LATCH ON" : "OFF", K_GOLD);
+                    } else {
+                        say_c("PUNCH FX", SIL_PFX_NAME[i], K_GOLD);
+                    }
+                } else if (i == 8u) {
+                    sil.fx_latch = (uint8_t)!sil.fx_latch;
+                    if (!sil.fx_latch) sil.fx_punch = 0;
+                    say_c("FX LATCH", sil.fx_latch ? "HOLD ON" : "MOMENTARY", K_GOLD);
+                } else if (i == 9u) {
+                    sil.fx_crush = 0; sil.fx_filt = 0; sil.fx_reso = 25;
+                    sil.fx_pump = 0; sil.fx_width = 50; sil.fx_drive = 0; sil.fx_punch = 0;
+                    say_c("LIVE FX", "ALL CLEAR", K_GOLD);
+                } else {
+                    sil.run = (uint8_t)!sil.run;
+                    say_c("SEQ", sil.run ? "RUNNING" : "STOPPED", K_GOLD);
                 }
             } else if (ui.view == V_SIL_INFO) {
                 if (i == 0u)
@@ -4451,6 +4504,11 @@ static void leds(void)
             k[BLACK_K[8]] = sil.arp_latch ? 255 : LED_KDIM;
             k[BLACK_K[9]] = sil.run ? 255 : LED_KDIM;
             k[BLACK_K[10]] = 180;
+        } else if (ui.view == V_SIL_FX) {
+            for (i = 0; i < 8u; i++) k[BLACK_K[i]] = (sil.fx_punch & (1u << i)) ? 255 : LED_KDIM;
+            k[BLACK_K[8]] = sil.fx_latch ? 255 : LED_KDIM;
+            k[BLACK_K[9]] = 160;
+            k[BLACK_K[10]] = sil.run ? 255 : LED_KDIM;
         } else if (ui.view == V_SIL_EVOLVE) {
             for (i = 0; i < 5u; i++) {
                 uint8_t base = (sil.evo_target == SIL_TR_ALL || sil.evo_target == i) ? 255 : LED_KDIM;

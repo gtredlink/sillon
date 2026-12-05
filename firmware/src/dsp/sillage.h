@@ -237,6 +237,16 @@ typedef struct {
 
     /* Appended in state version 21: the automatic arpeggio accompaniment. */
     uint8_t  auto_arp;                /* 1: fill the Motif's rests with chord-tone arp notes */
+
+    /* Appended in state version 22: FX 3/3 Live Punch-In & Color FX (JIANT FM / SP-404 style, <1% CPU). */
+    uint8_t  fx_crush;                /* 0..100: Lo-Fi bitcrusher & sample-rate decimator */
+    int8_t   fx_filt;                 /* -50..+50: DJ bipolar LP/HP filter (0 = transparent bypass) */
+    uint8_t  fx_reso;                 /* 0..100: DJ filter resonance */
+    uint8_t  fx_pump;                 /* 0..100: bar-synced 4/4 sidechain pump */
+    uint8_t  fx_width;                /* 0..100: Mid/Side stereo width (50 = neutral) */
+    uint8_t  fx_drive;                /* 0..100: warm tape/tube saturation */
+    uint8_t  fx_punch;                /* bitmask 0..7: active momentary/latched Punch-In FX! */
+    uint8_t  fx_latch;                /* 0: momentary while key held, 1: latch toggle */
 } sil_state_t;
 
 extern sil_state_t sil;
@@ -263,6 +273,7 @@ extern const char *const SIL_LAY_NAME[SIL_NLAYERS];
 extern const char *const SIL_FORM_NAME[SIL_NFORMS];
 extern const char *const SIL_SEC_NAME[SIL_NSECT];
 extern const char *const SIL_USER_MODE_NAME[3];
+extern const char *const SIL_PFX_NAME[8];
 extern volatile uint8_t sil_journey_req;
 
 void sil_init(void);

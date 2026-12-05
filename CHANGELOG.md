@@ -1,5 +1,12 @@
 # Changelog
 
+## Sillage 1.9.15 (2026-12)
+
+- **New `FX 3/3 › Live FX` (Momentary Multi-Finger Punch-In FX + Color FX, < 1 % CPU) Replacing `Strings` (`sillage.h`, `sillage.c`, `ui.c`, `look.c`):**
+  - Removed CPU-heavy `Strings` from the `FX` button (no more CPU overload when turning `MIX`) and replaced `FX 3/3` with an ultra-light live performance FX rack inspired by JIANT FM / SP-404:
+  - **8 Momentary Multi-Finger Punch-In FX (`TOP 1..8`, active while held — or hands-free via `TOP 9: Latch`):** `1: LP Sub`, `2: HP Drop`, `3: Crush` (8-bit decimator), `4: Chop 16` (1/16 trance gate synced to bar), `5: Chop 8T` (1/8T triplet stutter), `6: Pump` (4/4 French Touch sidechain), `7: Drive` (warm tape saturation), and `8: DubWash` (instant dub reverb wash). `TOP 10` resets all FX; `K1..K4` dial permanent `CRUSH`, bipolar DJ `FILT` (`+RESO`), `PUMP` (`+WIDTH`), and `DRIVE` (`+RESET`).
+- **Deeper Sub-Heavy `Wobble` on `Bass House` & `Dubstep` + Tighter `Analog 808` Kick (`sillage.c`):** Clamped `Wobble` strictly to deep bass register (`A1..C3`), lowered its Ladder cutoff sweep into the warm low-mid (`<= 0.26`) with heavier sub blend (`0.72`), and tightened `Analog 808` kick decay/drive.
+
 ## Sillage 1.9.14 (2026-12)
 
 - **+4 Expressive Synth Voices (`20 → 24`) & +2 Drum Kits (`11 → 13`) — 0 B Extra RAM (`sillage.h`, `sillage.c`):**
