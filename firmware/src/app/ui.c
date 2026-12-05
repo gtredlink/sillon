@@ -1579,20 +1579,21 @@ static void sil_apply_world_now(int pr)
         uint8_t rev_t, rev_mix, rev_len, rev_dmp;
     } sil_drone_style_t;
 
-    /* Genre-balanced Drone & FX profiles (Drones never overpower Lo-Fi/Games/Electro; lush on Ambient/Cinema/Focus) */
+    /* Genre-balanced Drone & FX profiles (subtle background glue on Lo-Fi/Games/Electro/World;
+     * lush centerpiece on Ambient/Focus and Sci-Fi/Space Cinema!) */
     static const sil_drone_style_t STYLE[SIL_NCATS] = {
-        /* 0: LO-FI — warm dusty tape bed sitting softly under Rhodes & Boom-Bap */
-        {32, 20, 36, 28, 12, 18, 12, 78, 310, 270, 110, 52, 58, 42, 10, 3, 22, 36, 0, 34, 46, 68},
-        /* 1: CINEMA — rich orchestral / Vangelis strings & brass bed + Cathedral */
-        {64, 54, 56, 50, 14,  6,  5, 62, 420, 380, 160, 22, 14, 52, 18, 1, 26, 46, 2, 58, 76, 38},
-        /* 2: GAMES — velvety warm pad tucked cleanly between Bass and bright Lead */
-        {78, 66, 28, 22, 10,  0,  0, 50, 340, 300, 140, 10,  4, 16,  8, 0, 22, 38, 1, 32, 48, 34},
+        /* 0: LO-FI — subtle warm tape glue tucked far beneath Rhodes, Bass & Boom-Bap */
+        {32, 20, 22, 16, 12, 18, 12, 78, 310, 270, 110, 52, 58, 42, 10, 3, 22, 36, 0, 34, 46, 68},
+        /* 1: CINEMA — refined orchestral bed (Sci-Fi/Inter/Abyss/Horror boost below) */
+        {64, 54, 40, 34, 14,  6,  5, 62, 420, 380, 160, 22, 14, 52, 18, 1, 26, 46, 2, 58, 76, 38},
+        /* 2: GAMES — airy light pad keeping Bass, Drums & Lead razor-clear */
+        {78, 66, 16, 12, 10,  0,  0, 50, 340, 300, 140, 10,  4, 16,  8, 0, 22, 38, 1, 32, 48, 34},
         /* 3: AMBIENT — silky ethereal sine/tri pads as the centerpiece + Chorus hall */
         {12, 24, 64, 58,  6, 12, 14, 52, 400, 440, 150, 18, 20, 65, 24, 3, 34, 56, 3, 66, 84, 30},
-        /* 4: ELECTRO — velvety analog bed letting Kick+Bass & Lead shine with zero mud */
-        {70, 82, 30, 24, 14,  2,  0, 42, 330, 295, 190, 22, 14, 22, 14, 2, 26, 46, 1, 38, 54, 48},
-        /* 5: WORLD — warm organic tanpura/reed drone + Cathedral */
-        {45, 38, 44, 36, 12,  8,  6, 62, 440, 400, 190, 24, 14, 48, 16, 3, 20, 36, 2, 50, 68, 44},
+        /* 4: ELECTRO — discreet analog cushion letting Kick+Bass & Lead shine with zero mud */
+        {70, 82, 16, 12, 14,  2,  0, 42, 330, 295, 190, 22, 14, 22, 14, 2, 26, 46, 1, 38, 54, 48},
+        /* 5: WORLD — gentle organic cushion (Nordic/Tibetan tanpura boost below) */
+        {45, 38, 24, 18, 12,  8,  6, 62, 440, 400, 190, 24, 14, 48, 16, 3, 20, 36, 2, 50, 68, 44},
         /* 6: FOCUS — velvety dark meditative pillow + gentle Cathedral */
         { 5, 10, 54, 48,  0, 14, 10, 85, 270, 250,  75,  8, 14, 38,  8, 1, 22, 42, 2, 62, 82, 70},
     };
@@ -1606,22 +1607,24 @@ static void sil_apply_world_now(int pr)
     uint8_t nz0 = s->nz0, chr = s->chr, age = s->age, fb = s->fb;
     uint8_t rev_t = s->rev_t, rev_mix = s->rev_mix, rev_len = s->rev_len;
 
-    if (pr == 13) { /* Cine Horr: eerie dark tension */
-        cut0 = 290; cut1 = 260; reso = 380; fb = 40; nz0 = 24; rev_t = 2; rev_len = 86;
-    } else if (pr == 15) { /* Cine SciFi: warm Vangelis / Blade Runner brass bed */
-        cut0 = 400; cut1 = 360; reso = 180; rev_t = 2; rev_mix = 62; rev_len = 82;
+    if (pr == 13) { /* Cine Horr: eerie dark tension drone */
+        lvl0 = 54; lvl1 = 48; cut0 = 290; cut1 = 260; reso = 380; fb = 40; nz0 = 24; rev_t = 2; rev_len = 86;
+    } else if (pr == 15) { /* Cine SciFi: lush Vangelis / Blade Runner brass drone bed */
+        lvl0 = 58; lvl1 = 52; cut0 = 400; cut1 = 360; reso = 180; rev_t = 2; rev_mix = 62; rev_len = 82;
+    } else if (pr == 20) { /* Cine Abyss: deep cinematic underwater drone */
+        lvl0 = 54; lvl1 = 48; rev_t = 2; rev_len = 84;
     } else if (pr == 2) { /* LoFi Vinyl: extra warm tape & subtle crackle */
         nz0 = 26; age = 68; chr = 60;
     } else if (pr == 30 || pr == 63) { /* Amb Space / Zero Grav: deep lush hall */
         rev_t = 3; rev_len = 88; rev_mix = 72;
     } else if (pr == 47 || pr == 54 || pr == 35) { /* Nordic Ice / Tibetan / Amb Temple: deep tanpura drone */
-        lvl0 = 58; lvl1 = 52; rev_len = 82;
+        lvl0 = 54; lvl1 = 48; rev_len = 82;
     } else if (pr == 19) { /* Cine Inter: Interstellar cathedral organ drone */
         cut0 = 430; cut1 = 390; lvl0 = 58; lvl1 = 52; rev_t = 2; rev_len = 86; rev_mix = 66;
     } else if (pr == 34) { /* Amb Aurora: icy shimmering Chorus Hall aurora */
         lvl0 = 62; lvl1 = 56; cut0 = 420; cut1 = 460; rev_t = 3; rev_len = 88; rev_mix = 72;
     } else if (pr == 44) { /* Space Rock: wide cosmic Pink Floyd hall */
-        lvl0 = 44; lvl1 = 38; cut0 = 380; cut1 = 350; rev_t = 2; rev_len = 80; rev_mix = 60;
+        lvl0 = 34; lvl1 = 28; cut0 = 380; cut1 = 350; rev_t = 2; rev_len = 80; rev_mix = 60;
     }
 
     if (proj.par[P_DLY_TYPE] != s->dly_t) param_set(P_DLY_TYPE, s->dly_t);

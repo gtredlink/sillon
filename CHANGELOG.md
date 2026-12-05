@@ -1,5 +1,9 @@
 # Changelog
 
+## Sillage 1.9.11 (2026-12)
+
+- **Cleaner Default Drone Mix Across Rhythmic Genres (`ui.c`):** Lowered default Drone levels on **`LO-FI`** (`22/16`), **`GAMES`** (`16/12`), **`ELECTRO`** (`16/12`), **`WORLD`** (`24/18`), and standard **`CINEMA`** (`40/34`) so Lead, Bass, and Drums breathe with maximum clarity, while preserving full lush Drone beds on **`AMBIENT`** (`64/58`), **`FOCUS`** (`54/48`), **`Cine SciFi` / `Cine Inter` / `Cine Abyss` / `Cine Horr`** (`54..58`), and **`Nordic Ice` / `Tibetan`**.
+
 ## Sillage 1.9.10 (2026-12)
 
 - **Explicit `OCT+` / `OCT-` Hints on `HOME 1/3` (`look.c`):** Added a clear two-line footer on `HOME 1/3` displaying `OCT+:Mut · OCT-:Anc · SEL+OCT+:DICE` right above `SEL=Shift:Cut/Voic/Kit/Lck · Hold:Help` so Mutate, Anchor, DICE, and Shift shortcuts are immediately discoverable without opening the manual.

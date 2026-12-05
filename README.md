@@ -62,7 +62,7 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 Use **`m-flasher`** *(recommended on Linux instead of WebMIDI)*:
 
 ```bash
-m-flasher flash build/sillage-1.9.10.fwsc
+m-flasher flash build/sillage-1.9.11.fwsc
 ```
 
 ### 3. Build from Source
@@ -70,10 +70,10 @@ m-flasher flash build/sillage-1.9.10.fwsc
 Requires the JieLi `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_SDK`:
 
 ```bash
-./build.sh --release 1.9.10
+./build.sh --release 1.9.11
 ```
 
-The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-1.9.10.fwsc`.
+The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-1.9.11.fwsc`.
 
 ### 4. Branches, tags & releases
 
