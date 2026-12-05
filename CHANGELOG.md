@@ -1,5 +1,11 @@
 # Changelog
 
+## Sillage 1.9.13 (2026-12)
+
+- **Clean 24 dB/oct Ladder DSP for `Wobble` & `Acid 303` + Curated 8-World `GROOVE` Family (`sillage.h`, `sillage.c`):**
+  - **Zero Filter Screech & Exact Bar-Synced Wobble:** Moved `Wobble` and `Acid 303` from the unstable high-Q Chamberlin SVF to the warm, rock-solid **4-pole 24 dB/oct Moog Ladder filter**, locked the Wobble LFO directly to `bar_phase` (sample-accurate 8th-note sync to the Kick & Snare!), made all bass voices (`Wobble`, `FM Bass`, `Acid 303`, `Sub Bass`) strictly monophonic, and disabled redundant `bvoice` doubling when a Bass voice is already playing the Motif.
+  - **Quality Over Quantity (`72` Distinct Worlds):** Trimmed repetitive club presets down to **8 genuinely unique `GROOVE` Worlds** (`Boom-Bap`, `Dark Trap`, `Dubstep`, `Bass House` *Phlegmatic Dogs / Night Bass*, `Liquid DnB`, `UK Garage`, `Techno 909`, `FrenchFunk`) — zero duplicates, every World musically distinct.
+
 ## Sillage 1.9.12 (2026-12)
 
 - **80 Worlds (New Pure 8th Category `GROOVE` × 16), 20 Synth Voices (+4), 11 Drum Kits (+3) — 0 B Extra RAM (`sillage.h`, `sillage.c`, `ui.c`, `look.c`):**

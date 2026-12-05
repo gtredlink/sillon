@@ -34,7 +34,7 @@ const char *const SIL_CONTOUR_NAME[SIL_NCONTOURS] = {
 };
 const char *const SIL_DIV_NAME[SIL_NDIVS] = {"1/16", "1/8", "1/8T", "1/4", "1/2", "1 bar", "1/12"};
 const char *const SIL_EVERY_NAME[SIL_NEVERY] = {"Off", "1 bar", "2 bars", "4 bars", "8 bars"};
-const uint8_t SIL_CAT_START[SIL_NCATS + 1] = {0, 11, 21, 29, 36, 47, 56, 64, 80};
+const uint8_t SIL_CAT_START[SIL_NCATS + 1] = {0, 11, 21, 29, 36, 47, 56, 64, 72};
 
 int sil_preset_cat(int idx)
 {
@@ -63,9 +63,8 @@ const char *const SIL_PRESET_NAME[SIL_NPRESETS] = {
     "Nordic Ice", "Celtic", "Desert", "Gamelan", "Bossa LoFi", "Balkan", "Medieval", "Tibetan", "Afro Pulse",
     /* 56..63: FOCUS (8) */
     "Deep Sleep", "Rain Drops", "NightTrain", "Dawn Light", "Submerge", "Alpha Flow", "Cloud Nine", "Zero Grav",
-    /* 64..79: GROOVE (16: Hip-Hop / Trap / Dubstep / DnB / Bass House / Phonk / Psy / Amapiano...) */
-    "Boom-Bap", "Dark Trap", "Dubstep", "Liquid DnB", "UK Garage", "Deep House", "Techno 909", "FrenchFunk",
-    "Bass House", "Phonk", "Neurofunk", "Breakbeat", "ElectroFnk", "Psytrance", "Afrobeats", "Reggaeton"
+    /* 64..71: GROOVE (8 distinct club/urban/bass Worlds — zero duplicates!) */
+    "Boom-Bap", "Dark Trap", "Dubstep", "Bass House", "Liquid DnB", "UK Garage", "Techno 909", "FrenchFunk"
 };
 
 /* Compact 32-theme preset table in Flash (4 categories x 8, 0 bytes RAM!) */
@@ -228,55 +227,31 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
     {48, 2, 0, 8, 5, 16, 58, SIL_V_GLASS, 42, 96, 94, 1, 22, SIL_KIT_CINE, 32, 84, 86,
      {{16,2,0,5,66,0}, {16,1,0,5,40,1}, {16,1,8,5,35,1}, {16,2,3,4,38,0}, {13,2,1,4,48,0}}},
 
-    /* === 64..71: GROOVE (8: Boom-Bap / Dark Trap / Dubstep / Liquid DnB / UKG / House / 909 / Funk) === */
+    /* === 64..71: GROOVE (8 genuinely distinct club/urban/bass Worlds) === */
     /* 64 Boom-Bap: 90 BPM J Dilla / Premier Hip-Hop, FM Bass + Trap 808 */
     {90, 0, 1, 4, 4, 62, 66, SIL_V_FMBASS, 56, 56, 36, -1, 56, SIL_KIT_TRAP, 52, 54, 18,
      {{16,6,0,1,90,0}, {16,3,0,0,98,0}, {16,2,4,0,96,0}, {16,8,0,0,76,0}, {16,3,2,1,52,0}}},
-    /* 65 Dark Trap: 140 BPM half-time (snare on beat 3 = step 8), eerie Choir + booming Trap 808 */
+    /* 65 Dark Trap: 140 BPM half-time (snare on beat 3 = step 8), eerie Choir + Trap 808 + cowbell */
     {140, 7, 5, 4, 3, 72, 64, SIL_V_CHOIR, 54, 78, 68, 1, 58, SIL_KIT_TRAP, 62, 68, 26,
      {{16,6,0,1,88,0}, {16,3,0,0,98,0}, {16,1,8,0,98,0}, {16,12,0,0,86,0}, {16,3,2,0,62,0}}},
-    /* 66 Dubstep: 140 BPM half-time heavy 200Hz snare on beat 3 + tempo-synced Wobble bass! */
-    {140, 0, 5, 4, 0, 82, 72, SIL_V_WOBBLE, 68, 72, 34, -1, 60, SIL_KIT_DNB, 64, 58, 22,
-     {{16,6,0,1,94,0}, {16,2,0,0,100,0}, {16,1,8,0,100,0}, {16,8,0,0,84,0}, {16,2,4,0,64,0}}},
-    /* 67 Liquid DnB: 160 BPM rolling breakbeat + lush Tape Piano & sub bass */
+    /* 66 Dubstep: 140 BPM half-time heavy 200Hz snare on beat 3 + bar-synced Ladder Wobble bass */
+    {140, 0, 5, 4, 0, 82, 70, SIL_V_WOBBLE, 66, 74, 28, -1, 60, SIL_KIT_DNB, 64, 58, 22,
+     {{16,4,0,1,96,0}, {16,2,0,0,100,0}, {16,1,8,0,100,0}, {16,8,0,0,84,0}, {16,2,4,0,64,0}}},
+    /* 67 Bass House: Phlegmatic Dogs / Night Bass 126 BPM 909 4/4 + tight synced Ladder Wobble bass */
+    {126, 0, 5, 4, 0, 80, 70, SIL_V_WOBBLE, 68, 58, 22, -1, 60, SIL_KIT_909, 64, 50, 18,
+     {{16,6,0,1,96,0}, {16,4,0,0,100,0}, {16,2,4,0,100,0}, {16,8,2,0,90,0}, {16,4,2,0,62,0}}},
+    /* 68 Liquid DnB: 160 BPM rolling breakbeat + lush Tape Piano & sub bass */
     {160, 1, 2, 4, 2, 74, 64, SIL_V_TAPE_PNO, 60, 72, 58, 1, 56, SIL_KIT_DNB, 60, 44, 28,
      {{16,6,0,1,90,0}, {16,3,0,0,96,0}, {16,2,4,0,96,0}, {16,8,0,0,86,0}, {16,4,2,0,66,0}}},
-    /* 68 UK Garage: 128 BPM 2-step syncopated Organ + 909 Club */
+    /* 69 UK Garage: 128 BPM 2-step syncopated Organ + 909 Club */
     {128, 1, 2, 4, 4, 68, 64, SIL_V_ORGAN, 58, 54, 44, 0, 54, SIL_KIT_909, 58, 46, 24,
      {{16,8,0,1,90,0}, {16,3,0,0,96,0}, {16,2,4,0,94,0}, {16,8,1,0,82,0}, {16,3,3,0,60,0}}},
-    /* 69 Deep House: 122 BPM 909 four-on-the-floor + warm Rhodes stabs */
-    {122, 1, 2, 4, 3, 66, 62, SIL_V_LOFI, 52, 64, 52, 0, 56, SIL_KIT_909, 54, 50, 26,
-     {{16,6,0,1,88,0}, {16,4,0,0,100,0}, {16,2,4,0,96,0}, {16,8,2,0,84,0}, {16,3,1,0,58,0}}},
-    /* 70 Techno 909: 132 BPM relentless 909 kick + squelchy TB-303 Acid! */
-    {132, 0, 0, 4, 1, 84, 66, SIL_V_ACID, 70, 48, 38, -1, 60, SIL_KIT_909, 66, 52, 24,
-     {{16,10,0,0,94,0}, {16,4,0,0,100,0}, {16,2,4,0,94,0}, {16,8,2,0,88,0}, {16,4,1,0,66,0}}},
+    /* 70 Techno 909: 132 BPM relentless 909 kick + squelchy Ladder Acid 303 */
+    {132, 0, 0, 4, 1, 84, 66, SIL_V_ACID, 68, 48, 34, -1, 60, SIL_KIT_909, 66, 52, 24,
+     {{16,8,0,0,94,0}, {16,4,0,0,100,0}, {16,2,4,0,94,0}, {16,8,2,0,88,0}, {16,4,1,0,66,0}}},
     /* 71 FrenchFunk: 116 BPM French Touch / Daft Punk FM Bass + 909 Club */
     {116, 1, 2, 4, 4, 72, 68, SIL_V_FMBASS, 66, 50, 32, -1, 56, SIL_KIT_909, 60, 48, 20,
-     {{16,10,0,1,94,0}, {16,4,0,0,100,0}, {16,2,4,0,98,0}, {16,8,2,0,86,0}, {16,4,2,0,64,0}}},
-    /* 72 Bass House: Phlegmatic Dogs / Night Bass 126 BPM 909 4/4 + growling Wobble bass! */
-    {126, 0, 5, 4, 0, 82, 72, SIL_V_WOBBLE, 70, 62, 26, -1, 60, SIL_KIT_909, 64, 50, 18,
-     {{16,10,0,1,96,0}, {16,4,0,0,100,0}, {16,2,4,0,100,0}, {16,8,2,0,90,0}, {16,4,2,0,66,0}}},
-    /* 73 Phonk: Memphis / Drift Phonk 130 BPM Harm Min + booming Trap 808 + iconic cowbell! */
-    {130, 7, 5, 4, 0, 78, 66, SIL_V_ANALOG3, 62, 54, 40, 0, 60, SIL_KIT_TRAP, 64, 62, 24,
-     {{16,8,0,1,94,0}, {16,3,0,0,100,0}, {16,1,8,0,100,0}, {16,12,0,0,88,0}, {16,6,0,0,86,0}}},
-    /* 74 Neurofunk: Noisia / Heavy DnB 160 BPM Harm Min + aggressive Wobble + razor Dub/DnB drums */
-    {160, 7, 5, 4, 1, 86, 70, SIL_V_WOBBLE, 74, 58, 28, -1, 62, SIL_KIT_DNB, 68, 46, 20,
-     {{16,8,0,1,94,0}, {16,3,0,0,100,0}, {16,2,4,0,100,0}, {16,8,0,0,90,0}, {16,4,2,0,70,0}}},
-    /* 75 Breakbeat: Prodigy / Big Beat 132 BPM + squelchy Acid 303 + punchy Dub/DnB break */
-    {132, 0, 0, 4, 0, 80, 68, SIL_V_ACID, 72, 52, 32, -1, 60, SIL_KIT_DNB, 64, 48, 22,
-     {{16,10,0,0,94,0}, {16,3,0,0,100,0}, {16,2,4,0,100,0}, {16,8,0,0,88,0}, {16,4,1,0,68,0}}},
-    /* 76 ElectroFnk: 114 BPM 808 Electro Boogie / Funk FM Bass */
-    {114, 1, 2, 4, 4, 72, 68, SIL_V_FMBASS, 68, 52, 30, -1, 56, SIL_KIT_808, 60, 50, 20,
-     {{16,10,0,1,94,0}, {16,3,0,0,100,0}, {16,2,4,0,98,0}, {16,8,0,0,86,0}, {16,4,2,0,66,0}}},
-    /* 77 Psytrance: 138 BPM Harm Min rolling Acid 303 + relentless 909 kick */
-    {138, 7, 0, 4, 1, 86, 66, SIL_V_ACID, 76, 44, 42, -1, 60, SIL_KIT_909, 68, 46, 28,
-     {{16,12,0,0,96,0}, {16,4,0,0,100,0}, {16,2,4,0,92,0}, {16,8,2,0,90,0}, {16,4,1,0,64,0}}},
-    /* 78 Afrobeats: 112 BPM Amapiano / Afrobeats warm Kalimba + bouncy Trap 808 sub */
-    {112, 1, 2, 4, 2, 66, 66, SIL_V_KALIMBA, 62, 64, 48, 1, 56, SIL_KIT_TRAP, 56, 56, 24,
-     {{16,8,0,1,92,0}, {16,4,0,0,98,0}, {16,3,3,0,90,0}, {16,8,1,0,80,0}, {16,4,2,0,72,0}}},
-    /* 79 Reggaeton: 96 BPM Dembow bounce + crisp Pluck + Trap 808 */
-    {96, 0, 1, 4, 3, 72, 66, SIL_V_PLUCK, 64, 54, 38, 0, 58, SIL_KIT_TRAP, 58, 54, 20,
-     {{16,8,0,1,92,0}, {16,4,0,0,100,0}, {16,3,3,0,96,0}, {16,8,0,0,80,0}, {16,3,2,0,64,0}}}
+     {{16,8,0,1,94,0}, {16,4,0,0,100,0}, {16,2,4,0,98,0}, {16,8,2,0,86,0}, {16,4,2,0,64,0}}}
 };
 const char *const SIL_ARP_NAME[SIL_NARPMODES] = {
     "Off", "Arp Up", "Arp Dn", "Pendul", "Chord", "Random", "Convrg", "Divrg", "CnvDiv", "Thumb"
@@ -673,9 +648,11 @@ void sil_trig_perc(int tr_idx, int degree, float vel)
 
 static void start_motif_note(int midi_note, float vel)
 {
-    /* Analog 3 uses mono voice 0 for true Minimoog-style legato glide; others round-robin 2 voices */
-    int slot = (sil.m_voice == SIL_V_ANALOG3) ? 0 : (int)mvoice_rr;
-    if (sil.m_voice != SIL_V_ANALOG3)
+    /* Mono bass/lead voices use voice 0 cleanly (no muddy overlapping bass chords!) */
+    int is_mono = (sil.m_voice == SIL_V_ANALOG3 || sil.m_voice == SIL_V_WOBBLE ||
+                   sil.m_voice == SIL_V_FMBASS || sil.m_voice == SIL_V_ACID || sil.m_voice == SIL_V_SUBBASS);
+    int slot = is_mono ? 0 : (int)mvoice_rr;
+    if (!is_mono)
         mvoice_rr = (uint8_t)((mvoice_rr + 1u) % SIL_MV);
     sil_mvoice_t *v = &mvoice[slot];
     if (midi_note < 24) midi_note = 24;
@@ -1306,8 +1283,8 @@ void sil_preset(int idx)
     /* Genre-authentic human swing pocket */
     static const uint8_t CAT_SWING[SIL_NCATS] = {22, 6, 0, 4, 14, 16, 6, 12};
     sil.swing = CAT_SWING[cat];
-    if (idx == 64 || idx == 68 || idx == 78) sil.swing = 20; /* Boom-Bap / UKG / Afrobeats swing pocket */
-    else if (idx == 65 || idx == 66 || idx == 67 || idx == 70 || idx == 73 || idx == 74 || idx == 77) sil.swing = 0; /* Trap/Dubstep/DnB/Techno/Phonk/Neuro/Psy razor-tight */
+    if (idx == 64 || idx == 69) sil.swing = 20; /* Boom-Bap / UK Garage swing pocket */
+    else if (idx == 65 || idx == 66 || idx == 67 || idx == 68 || idx == 70) sil.swing = 0; /* Trap/Dubstep/BassHouse/DnB/Techno razor-tight */
 
     /* World-tailored Analog 3 synth patches (gives distinct analog timbres across Worlds!) */
     if (idx == 43) { /* Acid Drift: squelchy 303 high resonance + drive */
@@ -1368,7 +1345,7 @@ void sil_preset(int idx)
         if ((cat == 2 || cat == 4 || cat == 7) && i != SIL_TR_MOTIF) {
             sil.tr[i].prob = 100;
             sil.tr[i].ghost = (i == SIL_TR_PERC) ? 6 : 0;
-            sil.tr[i].ratchet = ((idx == 65 || idx == 73) && i == SIL_TR_HAT) ? 18 : 0; /* Trap/Phonk hi-hat rolls! */
+            sil.tr[i].ratchet = (idx == 65 && i == SIL_TR_HAT) ? 18 : 0; /* Dark Trap hi-hat rolls! */
         }
         sil.tr[i].step    = 0;
         sil.tr[i].seed    = sil_part_rng((uint8_t)i, 1);
@@ -2575,9 +2552,11 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                         } else {
                             deg = (int)((sil_rand(&srng) ^ t->seed) % 7u);
                             start_perc_hit(i, deg, vel);
-                            /* Kick <-> Bass Pocket Lock: whenever Kick hits on rhythmic/melodic Worlds,
-                             * lock the dedicated Chord-Root Bass right onto the Kick with soft 6 ms attack! */
-                            if (i == SIL_TR_KICK && !is_amb &&
+                            /* Kick <-> Bass Pocket Lock: skip bvoice when the Motif itself is already a dedicated
+                             * mono Bass voice (Wobble, FM Bass, Acid 303, Sub Bass) so two basses never muddy each other! */
+                            int motif_is_bass = (sil.m_voice == SIL_V_WOBBLE || sil.m_voice == SIL_V_FMBASS ||
+                                                 sil.m_voice == SIL_V_SUBBASS || (sil.m_voice == SIL_V_ACID && sil.m_oct < 0));
+                            if (i == SIL_TR_KICK && !is_amb && !motif_is_bass &&
                                 sil.m_level > 0 && !(sil.lay_mute & (1u << SIL_LAY_SYNTH)) &&
                                 !((dir_mute | dir_rest) & DM_SYNTH) && sil.user_mode == 0) {
                                 float b_dec = (scat == 1) ? 1.50f
@@ -2819,15 +2798,12 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
                     break;
                 }
                 case SIL_V_WOBBLE: {
-                    /* Tempo-synced Dubstep / Bass Music wobble: saturated saw + sub driven through LFO SVF */
+                    /* Bar-locked Dubstep / Bass House wobble: thick warm saw+sub driven into 24dB Ladder */
                     v->ph2 += dp * 0.5f;
                     if (v->ph2 >= 1.0f) v->ph2 -= 1.0f;
-                    v->ph3 += bp->wob_inc;
-                    if (v->ph3 >= 1.0f) v->ph3 -= 1.0f;
                     float saw = 2.0f * v->ph1 - 1.0f;
-                    float sqr = (v->ph1 < 0.5f) ? 0.75f : -0.75f;
                     float sub = sil_sin1(v->ph2);
-                    sig = sil_tanh_fast((0.55f * saw + 0.30f * sqr + 0.55f * sub) * 1.75f);
+                    sig = sil_tanh_fast((0.62f * saw + 0.58f * sub) * 1.45f);
                     break;
                 }
                 case SIL_V_FMBASS: {
@@ -2896,26 +2872,32 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
                 }
 
                 float filt_out;
-                if (v->voice == SIL_V_ANALOG3) {
-                    float g = bp->mv_fcoef[vi];
-                    float u = sil_tanh_fast(sig - bp->mv_q[vi] * v->l4);
+                if (v->voice == SIL_V_ANALOG3 || v->voice == SIL_V_WOBBLE || v->voice == SIL_V_ACID) {
+                    /* 24 dB/oct 4-pole Moog Ladder Filter (rock-solid stability, warm fat punch, ZERO screech!) */
+                    float g, res;
+                    if (v->voice == SIL_V_WOBBLE) {
+                        /* Sample-accurate bar-locked 8th-note wobble LFO synced directly to Kick & Snare */
+                        float wph = bar_phase * 8.0f;
+                        wph -= (float)(int)wph;
+                        float wob = 0.5f - 0.5f * sil_sin1(wph + 0.25f);
+                        g = fm_clampf(0.032f + wob * wob * 0.34f * bp->m_tone_f, 0.025f, 0.48f);
+                        res = 1.45f;
+                    } else if (v->voice == SIL_V_ACID) {
+                        g = fm_clampf(0.040f + v->fenv * v->fenv * 0.42f * bp->m_tone_f, 0.030f, 0.55f);
+                        res = 2.35f;
+                    } else {
+                        g = bp->mv_fcoef[vi];
+                        res = bp->mv_q[vi];
+                    }
+                    float u = sil_tanh_fast(sig - res * v->l4);
                     v->l1 += g * (u - v->l1);
                     v->l2 += g * (v->l1 - v->l2);
                     v->l3 += g * (v->l2 - v->l3);
                     v->l4 += g * (v->l3 - v->l4);
-                    filt_out = fm_clampf(v->l4 * 1.25f, -1.4f, 1.4f);
+                    filt_out = fm_clampf(v->l4 * 1.32f, -1.4f, 1.4f);
                 } else {
                     float fcoef = bp->mv_fcoef[vi];
-                    float fq = bp->mv_q[vi];
-                    if (v->voice == SIL_V_WOBBLE) {
-                        float wob = 0.5f + 0.5f * sil_sin1(v->ph3);
-                        fcoef = fm_clampf(0.038f + wob * wob * 0.64f * bp->m_tone_f, 0.032f, 0.94f);
-                        fq = 0.42f;
-                    } else if (v->voice == SIL_V_ACID) {
-                        fcoef = fm_clampf(0.045f + v->fenv * v->fenv * 0.78f * bp->m_tone_f, 0.04f, 0.96f);
-                        fq = 0.34f;
-                    }
-                    float hp = sig - v->lp - fq * v->bp;
+                    float hp = sig - v->lp - bp->mv_q[vi] * v->bp;
                     v->bp = fm_clampf(v->bp + fcoef * hp, -1.8f, 1.8f);
                     v->lp = fm_clampf(v->lp + fcoef * v->bp, -1.8f, 1.8f);
                     filt_out = v->lp;

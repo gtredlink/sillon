@@ -64,7 +64,7 @@ enum {
 #define SIL_NCONTOURS 7
 #define SIL_NDIVS 7
 #define SIL_NEVERY 5
-#define SIL_NPRESETS 80
+#define SIL_NPRESETS 72
 #define SIL_NCATS 8
 
 #define SIL_NARPMODES 10
