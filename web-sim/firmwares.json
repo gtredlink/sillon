@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.9.16",
+      "version": "1.9.17",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.9.16 — 72 distinct Worlds, 24 synth voices, 13 drum kits, Master Bus FX 3/3 Live Punch-In FX on the entire mix & true low-register 909/DnB/Acoustic toms (zero high-pitched beeps).",
+      "about": "Sillage v1.9.17 — 72 Worlds, 24 voices, 13 kits, Master Bus FX 3/3 Live FX, and direct hands-on Melody/Harmony control on SEQ 1/6 (Level, Scale, Melody, Density, Tone, Voice, Octave & Live Chords).",
       "package": "./sillage-current.fwsc"
     }
   ]

@@ -1,5 +1,11 @@
 # Changelog
 
+## Sillage 1.9.17 (2026-12)
+
+- **Full Hands-On Melody & Harmony Control on `SEQ 1/6 › Harmony` (`ui.c`, `look.c`):**
+  - Replaced duplicate `BPM`/`ENERGY` knobs on `SEQ 1/6 › Harmony` with direct 1-hand Melody & Harmony controls: **`K1: LEVEL`** (`SEL: +BARS`), **`K2: SCALE`** (`SEL: +SEED`), **`K3: MELODY`** contour (`SEL: +PROG`), and **`K4: DENS`** melody density (`SEL: +TONE`).
+  - Left encoders now control **`CHORD PROG`** (top-left) and **`SYNTH VOICE` (1–24)** (mid-left), **`OCT-`/`OCT+`** directly transpose the Lead octave (`-2..+2`), and **`TOP 1..11`** provide live chords `I–VII`, `AUTO`, `LOCK`, `MUTE MELODY`, and `RUN/STP`.
+
 ## Sillage 1.9.16 (2026-12)
 
 - **Master Bus `FX 3/3 › Live FX` on the Entire Mix (`sillage.c`, `drone.c`):**

@@ -3134,18 +3134,21 @@ static __attribute__((noinline)) void lk_pic_sil_gen(void)
         text_c(120, 38, &FONT_H22, ch, LK_WHITE);
     }
     {
-        char db[20], nb[6];
-        char *q = scopy(db, "MEL DENSITY ");
-        sil_fmt_int(nb, sil.mel_density);
-        scopy(q, nb);
-        text_c(120, 57, &FONT_U2, db, LK_DRONE[0]);
+        char vb[28];
+        static const char *const OCT_S[5] = {"-2", "-1", "0", "+1", "+2"};
+        char *q = scopy(vb, SIL_VOICE_NAME[sil.m_voice < SIL_NVOICES ? sil.m_voice : 0]);
+        q = scopy(q, " · OCT ");
+        q = scopy(q, OCT_S[(sil.m_oct >= -2 && sil.m_oct <= 2) ? sil.m_oct + 2 : 2]);
+        q = scopy(q, " · ");
+        scopy(q, SIL_PROG_NAME[sil.prog < SIL_NPROGS ? sil.prog : 0]);
+        text_c(120, 57, &FONT_U2, vb, LK_DRONE[0]);
     }
 
     /* Key map hints */
     if (sil.show_manual) {
-        text_c(120, 72, &FONT_U2, sil.lang ? "TOP 1-5:Piste  6-10:Mute  11:Run" : "TOP 1-5:Track  6-10:Mute  11:Run", LK_GOLD);
-        text_c(120, 89, &FONT_U2, sil.lang ? "SEL=Shift:+Bars/Seed/Shp · +OCT+:DICE" : "SEL=Shift:+Bars/Seed/Shp · +OCT+:DICE", LK_DRONE[1]);
-        text_c(120, 106, &FONT_U2, sil.lang ? "OCT+:Mut  OCT-:Anc  SEL long:Aide" : "OCT+:Mut  OCT-:Anc  Hold SEL:Help", LK_VIOLET);
+        text_c(120, 72, &FONT_U2, sil.lang ? "TOP 1-7:Accords  8:Auto  9:Lock 10:Mute" : "TOP 1-7:Chords   8:Auto  9:Lock 10:Mute", LK_GOLD);
+        text_c(120, 89, &FONT_U2, sil.lang ? "SEL:+Bars/+Seed/+Prog/+Tone · OCT:Octave" : "SEL:+Bars/+Seed/+Prog/+Tone · OCT:Octave", LK_DRONE[1]);
+        text_c(120, 106, &FONT_U2, sil.lang ? "Enc G:Prog/Voix · SEL+OCT+:DICE" : "Left Enc:Prog/Voice · SEL+OCT+:DICE", LK_VIOLET);
     }
 }
 
@@ -3865,10 +3868,10 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l3 = "K1:Timer K2:Mel K3:Rythme K4:Gravite";
             l4 = "SEL: Journey/Mode/Harm/Timbre · OCT+:Now";
         } else if (ui.view == V_SIL_GEN) {
-            l1 = "TOP: 1-5 Piste (x2=ALL) 6-10:Mute 11:Run";
-            l2 = "BOT: Clavier Synthe jouable en live!";
-            l3 = "K1:BPM K2:Gamme K3:Prog K4:Energie";
-            l4 = "SEL+K2:Graine SEL+K3:Forme SEL+K4:Dens.";
+            l1 = "TOP: 1-7 Accords 8:Auto 9:Lock 10:Mute";
+            l2 = "OCT-/+:Octave Lead · Enc G:Prog & Voix";
+            l3 = "K1:Level K2:Gamme K3:Melodie K4:Densite";
+            l4 = "SEL:+Bars/+Seed/+Prog/+Tone · +OCT+:DICE";
         } else if (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) {
             l1 = "TOP: 1-5 Piste (x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Clavier Synthe jouable en live!";
@@ -3977,10 +3980,10 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l3 = "K1:Timer K2:Melody K3:Rhythm K4:Gravity";
             l4 = "SEL: Journey/Mode/Harm/Timbre · OCT+:Now";
         } else if (ui.view == V_SIL_GEN) {
-            l1 = "TOP: 1-5 Track (x2=ALL) 6-10:Mute 11:Run";
-            l2 = "BOT: Live Playable Synth Keyboard!";
-            l3 = "K1:BPM K2:Scale K3:Prog K4:Energy";
-            l4 = "SEL+K2:Seed SEL+K3:Shape SEL+K4:Dens.";
+            l1 = "TOP: 1-7 Chords 8:Auto 9:Lock 10:Mute";
+            l2 = "OCT-/+:Lead Octave · Left Enc:Prog/Voice";
+            l3 = "K1:Level K2:Scale K3:Melody K4:Density";
+            l4 = "SEL:+Bars/+Seed/+Prog/+Tone · +OCT+:DICE";
         } else if (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) {
             l1 = "TOP: 1-5 Track (x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Live Playable Synth Keyboard!";
@@ -4090,17 +4093,14 @@ static __attribute__((noinline)) void lk_values_sil(void)
     } else if (ui.view == V_SIL_GEN) {
         if (held) {
             lbl[0] = "+BARS"; sil_fmt_int(val[0], sil.chord_bars); frac[0] = (float)sil.chord_bars / 8.0f;
-            lbl[2] = "+SHP"; scopy(val[2], SIL_CONTOUR_NAME[sil.contour < SIL_NCONTOURS ? sil.contour : 0]); frac[2] = (float)sil.contour / (float)(SIL_NCONTOURS - 1);
-        } else {
-            lbl[0] = "BPM"; sil_fmt_int(val[0], sil.bpm); frac[0] = (float)(sil.bpm - 40) / 120.0f;
-            lbl[2] = "PROG"; scopy(val[2], SIL_PROG_NAME[sil.prog < SIL_NPROGS ? sil.prog : 0]); frac[2] = (float)sil.prog / (float)(SIL_NPROGS - 1);
-        }
-        if (held) {
             lbl[1] = "+SEED"; sil_fmt_seed(val[1], sil.world_seed); frac[1] = (float)sil.world_seed / 9999.0f;
-            lbl[3] = "+DENS"; sil_fmt_int(val[3], sil.mel_density); frac[3] = (float)sil.mel_density * 0.01f;
+            lbl[2] = "+PROG"; scopy(val[2], SIL_PROG_NAME[sil.prog < SIL_NPROGS ? sil.prog : 0]); frac[2] = (float)sil.prog / (float)(SIL_NPROGS - 1);
+            lbl[3] = "+TONE"; sil_fmt_int(val[3], sil.m_tone); frac[3] = (float)sil.m_tone * 0.01f;
         } else {
+            lbl[0] = "LEVEL"; sil_fmt_int(val[0], sil.m_level); frac[0] = (float)sil.m_level * 0.01f;
             lbl[1] = "SCALE"; scopy(val[1], SIL_SCALE_NAME[sil.scale < SIL_NSCALES ? sil.scale : 0]); frac[1] = (float)sil.scale / (float)(SIL_NSCALES - 1);
-            lbl[3] = "ENERGY"; sil_fmt_int(val[3], sil.mood); frac[3] = (float)sil.mood * 0.01f;
+            lbl[2] = "MELODY"; scopy(val[2], SIL_CONTOUR_NAME[sil.contour < SIL_NCONTOURS ? sil.contour : 0]); frac[2] = (float)sil.contour / (float)(SIL_NCONTOURS - 1);
+            lbl[3] = "DENS"; sil_fmt_int(val[3], sil.mel_density); frac[3] = (float)sil.mel_density * 0.01f;
         }
     } else if (ui.view == V_SIL_MOTIF) {
         if (held) {
