@@ -1,5 +1,11 @@
 # Changelog
 
+## Sillage 1.9.14 (2026-12)
+
+- **+4 Expressive Synth Voices (`20 → 24`) & +2 Drum Kits (`11 → 13`) — 0 B Extra RAM (`sillage.h`, `sillage.c`):**
+  - **New Synth Voices:** **`Reese`** (massive detuned DnB/Cyber 24 dB Ladder Reese bass), **`Sitar`** (oriental plucked string with sympathetic jawari harmonic buzz — now default on `Desert`), **`Wurlitz`** (warm Wurlitzer electric piano with 5.4 Hz tremolo — now default on `LoFi Soul`), and **`HouseStb`** (iconic 90s House/UKG 3-osc minor chord stab through 24 dB Ladder — now default on `UK Garage`).
+  - **New Drum Kits:** **`Acoustic`** (natural punchy Rock/Funk/Pop kit) and **`AfroPerc`** (organic djembe, clave rim, shaker & tuned conga — now default on `Afro Pulse`).
+
 ## Sillage 1.9.13 (2026-12)
 
 - **Clean 24 dB/oct Ladder DSP for `Wobble` & `Acid 303` + Curated 8-World `GROOVE` Family (`sillage.h`, `sillage.c`):**

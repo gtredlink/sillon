@@ -20,7 +20,7 @@ enum {
     SIL_TR_PERC  = 4
 };
 
-#define SIL_NVOICES 20
+#define SIL_NVOICES 24
 enum {
     SIL_V_ANALOG3 = 0,  /* 3-Oscillator Analog + 24dB Ladder Filter (Minimoog style) */
     SIL_V_PLUCK,
@@ -38,13 +38,17 @@ enum {
     SIL_V_KALIMBA,      /* Warm wooden thumb-piano / kalimba with soft metallic overtone */
     SIL_V_CELLO,        /* Expressive solo cinematic cello with warm vibrato */
     SIL_V_BRASS,        /* Lush Vangelis / CS-80 analog brass swell */
-    SIL_V_WOBBLE,       /* Tempo-synced Dubstep / Bass Music LFO wobble bass */
+    SIL_V_WOBBLE,       /* Bar-synced Dubstep / Bass House 24dB Ladder wobble bass */
     SIL_V_FMBASS,       /* Punchy DX7 / Funk / Hip-Hop percussive FM bass */
     SIL_V_CHOIR,        /* Ethereal formant choir / vocal pad (Trap, Cinema, Ambient) */
-    SIL_V_ACID          /* Squelchy TB-303 resonant acid lead/bass */
+    SIL_V_ACID,         /* Squelchy TB-303 24dB Ladder acid lead/bass */
+    SIL_V_REESE,        /* Massive detuned DnB / Neuro / Cyber 24dB Ladder Reese bass */
+    SIL_V_SITAR,        /* Resonant oriental plucked string with sympathetic buzz */
+    SIL_V_WURLI,        /* Warm Wurlitzer electric piano with 5.4 Hz amplitude tremolo */
+    SIL_V_STAB          /* Iconic 90s House / UKG minor-chord stab through 24dB Ladder */
 };
 
-#define SIL_NKITS 11
+#define SIL_NKITS 13
 enum {
     SIL_KIT_LOFI = 0,
     SIL_KIT_CINE,
@@ -56,7 +60,9 @@ enum {
     SIL_KIT_CHIP,
     SIL_KIT_909,        /* TR-909 punchy club kick, crisp clap/snare, metallic hat & tom */
     SIL_KIT_TRAP,       /* Deep 808 sub-kick, snappy trap clap/snare, crisp hat & cowbell */
-    SIL_KIT_DNB         /* Tight Dubstep/DnB dry kick, heavy 200Hz resonant snare & break hat */
+    SIL_KIT_DNB,        /* Tight Dubstep/DnB dry kick, heavy 200Hz resonant snare & break hat */
+    SIL_KIT_ACOUST,     /* Natural punchy acoustic Rock/Funk/Pop kit */
+    SIL_KIT_AFRO        /* Organic Afro/Latin djembe, clave rim, shaker & tuned conga */
 };
 
 #define SIL_NSCALES 8

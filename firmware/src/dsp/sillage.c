@@ -16,11 +16,11 @@ const char *const SIL_TR_NAME[SIL_NTRACKS] = {"Motif", "Kick", "Snare", "Hat", "
 const char *const SIL_VOICE_NAME[SIL_NVOICES] = {
     "Analog 3", "Pluck", "Bell FM", "LoFi Key", "Warm Ld", "Chip OST", "Glass", "Tape Pno", "Bowed",
     "MusicBox", "Organ", "Harp", "Sub Bass", "Kalimba", "Cello", "CS Brass",
-    "Wobble", "FM Bass", "Choir", "Acid 303"
+    "Wobble", "FM Bass", "Choir", "Acid 303", "Reese", "Sitar", "Wurlitz", "HouseStb"
 };
 const char *const SIL_KIT_NAME[SIL_NKITS] = {
     "LoFi Tape", "Cinematic", "Micro IDM", "Studio OST", "Analog 808", "Vinyl Jazz", "Dark Dub", "Chiptune",
-    "909 Club", "Trap 808", "Dub/DnB"
+    "909 Club", "Trap 808", "Dub/DnB", "Acoustic", "AfroPerc"
 };
 const char *const SIL_SCALE_NAME[SIL_NSCALES] = {
     "Minor", "Dorian", "Lydian", "Hirajoshi", "Pent Min", "Pent Maj", "Whole", "Harm Min"
@@ -90,7 +90,7 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
      {{16,6,0,1,82,0}, {16,3,0,0,84,0}, {16,2,4,0,80,0}, {16,6,1,0,62,0}, {16,3,2,1,50,0}}},
     {72, 1, 4, 4, 3, 40, 62, SIL_V_TAPE_PNO, 40, 78, 72, 0, 40, SIL_KIT_LOFI, 36, 54, 34,
      {{16,4,0,1,78,0}, {16,2,0,0,84,0}, {16,2,4,0,78,0}, {16,5,2,0,54,0}, {16,2,3,1,46,0}}},
-    {78, 4, 2, 2, 4, 54, 64, SIL_V_ORGAN, 50, 70, 58, 0, 46, SIL_KIT_JAZZ, 48, 52, 24,
+    {78, 4, 2, 2, 4, 54, 64, SIL_V_WURLI, 54, 72, 56, 0, 46, SIL_KIT_JAZZ, 48, 52, 24,
      {{12,5,0,1,84,0}, {12,3,0,0,88,0}, {12,2,3,0,84,0}, {12,6,1,0,66,0}, {12,3,2,1,54,0}}},
     {88, 4, 1, 2, 0, 65, 62, SIL_V_ANALOG3, 54, 62, 38, 0, 52, SIL_KIT_808, 56, 68, 20,
      {{16,5,0,0,88,0}, {16,3,0,0,94,0}, {16,2,4,0,88,0}, {16,7,0,0,72,0}, {16,3,2,0,56,0}}},
@@ -141,7 +141,7 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
      {{12,6,0,1,90,0}, {12,2,0,1,76,0}, {12,2,3,1,70,0}, {12,5,1,1,58,0}, {12,3,2,1,54,0}}},
     {124, 1, 1, 4, 1, 72, 60, SIL_V_CHIP, 60, 50, 40, 0, 48, SIL_KIT_CHIP, 60, 46, 24,
      {{16,8,0,0,94,0}, {16,4,0,0,94,0}, {16,2,4,0,90,0}, {16,8,0,0,74,0}, {16,4,2,0,70,0}}},
-    {96, 0, 5, 4, 0, 52, 60, SIL_V_SUBBASS, 46, 56, 54, -1, 44, SIL_KIT_MICRO, 52, 40, 42,
+    {96, 0, 5, 4, 0, 52, 62, SIL_V_REESE, 52, 62, 50, -1, 44, SIL_KIT_MICRO, 52, 40, 42,
      {{16,6,0,1,88,0}, {16,3,0,0,86,0}, {16,2,6,0,74,0}, {16,8,1,0,62,0}, {16,3,2,0,58,0}}},
 
     /* === 29..35: AMBIENT (7: Eno / Stars of the Lid / Silvestri The Abyss / Arnalds) === */
@@ -170,18 +170,18 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
      {{16,11,0,0,90,0}, {16,2,0,1,80,0}, {16,2,4,1,66,0}, {16,6,0,0,58,0}, {16,3,1,1,52,0}}},
     {78, 0, 5, 4, 4, 56, 60, SIL_V_LOFI, 42, 66, 72, 0, 48, SIL_KIT_LOFI, 40, 56, 46,
      {{16,4,0,1,80,0}, {16,3,0,0,92,0}, {16,2,4,0,88,0}, {16,6,1,0,60,0}, {16,3,3,1,54,0}}},
-    {92, 1, 4, 4, 2, 58, 62, SIL_V_ORGAN, 50, 72, 68, 0, 44, SIL_KIT_DUB, 48, 52, 44,
+    {92, 1, 4, 4, 2, 58, 62, SIL_V_WURLI, 54, 72, 64, 0, 44, SIL_KIT_DUB, 48, 52, 44,
      {{16,6,0,1,84,0}, {16,3,0,0,90,0}, {16,2,4,0,84,0}, {16,7,1,0,64,0}, {16,4,2,1,60,0}}},
-    {98, 2, 3, 4, 5, 52, 64, SIL_V_BOWED, 60, 82, 82, 1, 40, SIL_KIT_JAZZ, 54, 62, 54,
+    {98, 2, 3, 4, 5, 52, 64, SIL_V_CHOIR, 60, 82, 82, 1, 42, SIL_KIT_ACOUST, 54, 62, 54,
      {{16,6,0,1,86,0}, {16,3,0,0,82,0}, {16,2,4,0,76,0}, {16,7,0,0,60,0}, {16,3,1,1,54,0}}},
     {74, 5, 2, 4, 3, 42, 62, SIL_V_LOFI, 42, 80, 82, 0, 40, SIL_KIT_JAZZ, 38, 60, 52,
      {{16,5,0,1,80,0}, {16,2,0,0,84,0}, {16,2,4,0,78,0}, {16,5,2,0,56,0}, {16,3,1,1,52,0}}},
-    {122, 1, 0, 4, 0, 72, 64, SIL_V_ANALOG3, 62, 48, 52, 0, 48, SIL_KIT_LOFI, 58, 44, 32,
+    {122, 1, 0, 4, 0, 72, 64, SIL_V_ANALOG3, 62, 48, 52, 0, 50, SIL_KIT_ACOUST, 58, 46, 32,
      {{16,8,0,0,90,0}, {16,4,0,0,96,0}, {16,2,4,0,92,0}, {16,8,0,0,76,0}, {16,4,1,0,58,0}}},
-    {124, 0, 1, 2, 1, 78, 64, SIL_V_ANALOG3, 72, 44, 48, -1, 48, SIL_KIT_808, 62, 62, 28,
-     {{16,11,0,0,92,0}, {16,4,0,0,96,0}, {16,2,4,0,90,0}, {16,9,1,0,74,0}, {16,4,2,0,62,0}}},
+    {124, 0, 1, 2, 1, 78, 66, SIL_V_ACID, 70, 46, 44, -1, 48, SIL_KIT_808, 62, 62, 28,
+     {{16,10,0,0,92,0}, {16,4,0,0,96,0}, {16,2,4,0,90,0}, {16,8,1,0,74,0}, {16,4,2,0,62,0}}},
     /* Space Rock, Mid Dub, IDM Glitch (44..46) */
-    {94, 0, 6, 4, 5, 64, 64, SIL_V_BRASS, 62, 80, 76, 1, 46, SIL_KIT_CINE, 52, 62, 48,
+    {94, 0, 6, 4, 5, 64, 64, SIL_V_BRASS, 62, 80, 76, 1, 48, SIL_KIT_ACOUST, 54, 60, 48,
      {{16,6,0,1,90,0}, {16,4,0,0,92,0}, {16,2,4,0,88,0}, {16,8,0,0,70,0}, {16,4,2,0,58,0}}},
     {72, 0, 5, 4, 4, 56, 60, SIL_V_LOFI, 44, 58, 78, 0, 48, SIL_KIT_DUB, 50, 50, 58,
      {{16,4,2,1,82,0}, {16,3,0,0,92,0}, {16,2,6,0,80,0}, {16,6,1,0,62,0}, {16,3,3,1,58,0}}},
@@ -193,7 +193,7 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
      {{16,4,0,3,80,0}, {16,2,0,1,88,0}, {16,1,8,1,68,0}, {16,3,2,1,44,0}, {16,3,1,1,62,0}}},
     {92, 1, 1, 2, 2, 58, 64, SIL_V_HARP, 62, 68, 62, 1, 44, SIL_KIT_OST, 54, 54, 42,
      {{12,7,0,1,88,0}, {12,3,0,0,88,0}, {12,2,3,0,80,0}, {12,6,1,0,64,0}, {12,4,2,1,66,0}}},
-    {96, 7, 5, 4, 3, 62, 62, SIL_V_HARP, 60, 62, 64, 1, 46, SIL_KIT_OST, 56, 52, 46,
+    {96, 7, 5, 4, 3, 62, 62, SIL_V_SITAR, 60, 66, 62, 1, 46, SIL_KIT_OST, 56, 52, 46,
      {{16,6,0,1,86,0}, {16,4,0,0,90,0}, {16,3,3,0,82,0}, {16,7,1,0,66,0}, {16,4,2,0,70,0}}},
     {102, 3, 0, 4, 1, 64, 62, SIL_V_BELL, 66, 68, 66, 1, 44, SIL_KIT_OST, 60, 62, 48,
      {{16,7,0,0,88,0}, {16,3,0,0,84,0}, {16,2,4,0,78,0}, {16,7,2,0,64,0}, {16,6,0,0,80,0}}},
@@ -206,7 +206,7 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
     {52, 3, 0, 8, 5, 24, 60, SIL_V_GLASS, 44, 94, 92, 0, 34, SIL_KIT_CINE, 34, 88, 82,
      {{16,3,0,4,70,0}, {16,1,0,4,65,0}, {16,1,8,4,40,1}, {16,2,3,3,40,0}, {13,2,1,3,68,0}}},
     /* Afro Pulse (55) */
-    {114, 1, 0, 4, 0, 74, 60, SIL_V_PLUCK, 62, 50, 44, 1, 48, SIL_KIT_OST, 58, 52, 30,
+    {114, 1, 0, 4, 0, 74, 60, SIL_V_PLUCK, 62, 50, 44, 1, 50, SIL_KIT_AFRO, 58, 52, 28,
      {{16,7,0,0,88,0}, {16,5,0,0,92,0}, {16,3,2,0,84,0}, {16,9,1,0,72,0}, {16,5,3,0,78,0}}},
 
     /* === 56..63: FOCUS (8: Max Richter Sleep / Nils Frahm / Deep Work) === */
@@ -243,8 +243,8 @@ static const sil_preset_def_t SIL_PRESETS[SIL_NPRESETS] = {
     /* 68 Liquid DnB: 160 BPM rolling breakbeat + lush Tape Piano & sub bass */
     {160, 1, 2, 4, 2, 74, 64, SIL_V_TAPE_PNO, 60, 72, 58, 1, 56, SIL_KIT_DNB, 60, 44, 28,
      {{16,6,0,1,90,0}, {16,3,0,0,96,0}, {16,2,4,0,96,0}, {16,8,0,0,86,0}, {16,4,2,0,66,0}}},
-    /* 69 UK Garage: 128 BPM 2-step syncopated Organ + 909 Club */
-    {128, 1, 2, 4, 4, 68, 64, SIL_V_ORGAN, 58, 54, 44, 0, 54, SIL_KIT_909, 58, 46, 24,
+    /* 69 UK Garage: 128 BPM 2-step syncopated House Chord Stab + 909 Club */
+    {128, 1, 2, 4, 4, 68, 64, SIL_V_STAB, 62, 52, 42, 0, 54, SIL_KIT_909, 58, 46, 24,
      {{16,8,0,1,90,0}, {16,3,0,0,96,0}, {16,2,4,0,94,0}, {16,8,1,0,82,0}, {16,3,3,0,60,0}}},
     /* 70 Techno 909: 132 BPM relentless 909 kick + squelchy Ladder Acid 303 */
     {132, 0, 0, 4, 1, 84, 66, SIL_V_ACID, 68, 48, 34, -1, 60, SIL_KIT_909, 66, 52, 24,
@@ -650,7 +650,8 @@ static void start_motif_note(int midi_note, float vel)
 {
     /* Mono bass/lead voices use voice 0 cleanly (no muddy overlapping bass chords!) */
     int is_mono = (sil.m_voice == SIL_V_ANALOG3 || sil.m_voice == SIL_V_WOBBLE ||
-                   sil.m_voice == SIL_V_FMBASS || sil.m_voice == SIL_V_ACID || sil.m_voice == SIL_V_SUBBASS);
+                   sil.m_voice == SIL_V_FMBASS || sil.m_voice == SIL_V_ACID ||
+                   sil.m_voice == SIL_V_SUBBASS || sil.m_voice == SIL_V_REESE);
     int slot = is_mono ? 0 : (int)mvoice_rr;
     if (!is_mono)
         mvoice_rr = (uint8_t)((mvoice_rr + 1u) % SIL_MV);
@@ -729,24 +730,24 @@ static void start_perc_hit(int tr_idx, int degree, float vel)
 
     if (idx == 0) {
         /* KICK: 8 genuinely distinct kit pitch sweeps & weights, scaled by p_tune[0] */
-        static const float KF0[SIL_NKITS] = {118.0f,  82.0f, 220.0f, 145.0f, 172.0f, 106.0f, 132.0f, 290.0f, 168.0f,  96.0f, 190.0f};
-        static const float KF1[SIL_NKITS] = { 46.0f,  31.0f,  66.0f,  52.0f,  36.0f,  50.0f,  39.0f,  44.0f,  46.0f,  30.0f,  48.0f};
+        static const float KF0[SIL_NKITS] = {118.0f,  82.0f, 220.0f, 145.0f, 172.0f, 106.0f, 132.0f, 290.0f, 168.0f,  96.0f, 190.0f, 135.0f, 140.0f};
+        static const float KF1[SIL_NKITS] = { 46.0f,  31.0f,  66.0f,  52.0f,  36.0f,  50.0f,  39.0f,  44.0f,  46.0f,  30.0f,  48.0f,  48.0f,  62.0f};
         p->freq = fm_clampf(KF0[kit] * tmul, 42.0f, 900.0f);
         p->freq_end = fm_clampf(KF1[kit] * tmul, 22.0f, 360.0f);
     } else if (idx == 1) {
         /* SNARE / RIM / BRUSH / CLAP: kit-specific body pitch scaled by p_tune[1] */
-        static const float SF0[SIL_NKITS] = {180.0f, 116.0f, 375.0f, 305.0f, 195.0f, 210.0f, 465.0f, 250.0f, 240.0f, 285.0f, 200.0f};
+        static const float SF0[SIL_NKITS] = {180.0f, 116.0f, 375.0f, 305.0f, 195.0f, 210.0f, 465.0f, 250.0f, 240.0f, 285.0f, 200.0f, 225.0f, 410.0f};
         p->freq = fm_clampf(SF0[kit] * tmul, 65.0f, 1800.0f);
         p->freq_end = p->freq * (kit == SIL_KIT_808 || kit == SIL_KIT_909 || kit == SIL_KIT_TRAP ? 1.68f : 0.62f);
     } else if (idx == 2) {
         /* HAT / SHAKER / RIDE / MICRO-TICK: base metallic/clock pitch (SVF bandpass/HP tunes live in sil_render_pre_fx!) */
-        static const float HF0[SIL_NKITS] = {580.0f, 660.0f, 820.0f, 540.0f, 540.0f, 710.0f, 460.0f, 9200.0f, 740.0f, 860.0f, 780.0f};
+        static const float HF0[SIL_NKITS] = {580.0f, 660.0f, 820.0f, 540.0f, 540.0f, 710.0f, 460.0f, 9200.0f, 740.0f, 860.0f, 780.0f, 640.0f, 520.0f};
         p->freq = fm_clampf(HF0[kit] * tmul, 180.0f, 16500.0f);
         p->freq_end = p->freq * 1.447f;
     } else {
-        /* PERC VOICE: 11 distinct kit characters, transposed by p_tune[3] semitones */
+        /* PERC VOICE: 13 distinct kit characters, transposed by p_tune[3] semitones */
         static const int8_t CT[4] = {0, 2, 4, 7};
-        static const float PRAT[SIL_NKITS] = {1.5f, 1.0f, 2.75f, 4.0f, 1.0f, 1.62f, 2.38f, 1.0f, 1.0f, 1.4815f, 1.0f};
+        static const float PRAT[SIL_NKITS] = {1.5f, 1.0f, 2.75f, 4.0f, 1.0f, 1.62f, 2.38f, 1.0f, 1.0f, 1.4815f, 1.0f, 1.0f, 1.33f};
         int root;
         if (kit == SIL_KIT_CINE) {
             root = (int)(last_root_midi + 0.5f) - 12;
@@ -2542,7 +2543,7 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                              * Bass (C2..C3) & Drones (D3..A3) hold the low-mid, keep the Lead singing cleanly
                              * above A3 (MIDI 57+) unless Sub Bass is explicitly chosen! */
                             if (!is_amb && sil.m_voice != SIL_V_SUBBASS && sil.m_voice != SIL_V_WOBBLE &&
-                                sil.m_voice != SIL_V_FMBASS && sil.m_oct >= 0) {
+                                sil.m_voice != SIL_V_FMBASS && sil.m_voice != SIL_V_REESE && sil.m_oct >= 0) {
                                 while (mnote < 57) mnote += 12;
                                 while (mnote > 84) mnote -= 12;
                             }
@@ -2555,7 +2556,8 @@ static void sil_seq_advance(uint32_t k, float root_midi)
                             /* Kick <-> Bass Pocket Lock: skip bvoice when the Motif itself is already a dedicated
                              * mono Bass voice (Wobble, FM Bass, Acid 303, Sub Bass) so two basses never muddy each other! */
                             int motif_is_bass = (sil.m_voice == SIL_V_WOBBLE || sil.m_voice == SIL_V_FMBASS ||
-                                                 sil.m_voice == SIL_V_SUBBASS || (sil.m_voice == SIL_V_ACID && sil.m_oct < 0));
+                                                 sil.m_voice == SIL_V_SUBBASS || sil.m_voice == SIL_V_REESE ||
+                                                 (sil.m_voice == SIL_V_ACID && sil.m_oct < 0));
                             if (i == SIL_TR_KICK && !is_amb && !motif_is_bass &&
                                 sil.m_level > 0 && !(sil.lay_mute & (1u << SIL_LAY_SYNTH)) &&
                                 !((dir_mute | dir_rest) & DM_SYNTH) && sil.user_mode == 0) {
@@ -2832,10 +2834,55 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
                     break;
                 }
                 case SIL_V_ACID: {
-                    /* Squelchy TB-303 Acid saw + pulse blend (resonant envelope sweep below) */
+                    /* Squelchy TB-303 Acid saw + pulse blend (24dB Ladder sweep below) */
                     float saw = 2.0f * v->ph1 - 1.0f;
                     float pls = (v->ph1 < 0.35f) ? 0.85f : -0.85f;
                     sig = sil_tanh_fast((0.68f * saw + 0.32f * pls) * 1.55f);
+                    break;
+                }
+                case SIL_V_REESE: {
+                    /* Massive detuned DnB / Neuro / Cyber Reese bass: dual detuned saw + warm sub into 24dB Ladder */
+                    v->ph2 += dp * 1.0085f;
+                    if (v->ph2 >= 1.0f) v->ph2 -= 1.0f;
+                    v->ph3 += dp * 0.9915f;
+                    if (v->ph3 >= 1.0f) v->ph3 -= 1.0f;
+                    float s1 = 2.0f * v->ph2 - 1.0f;
+                    float s2 = 2.0f * v->ph3 - 1.0f;
+                    float sub = sil_sin1(v->ph1 * 0.5f);
+                    sig = sil_tanh_fast((0.46f * s1 + 0.46f * s2 + 0.50f * sub) * 1.48f);
+                    break;
+                }
+                case SIL_V_SITAR: {
+                    /* Oriental plucked string with shimmering sympathetic jawari harmonic buzz */
+                    v->ph2 += dp * 2.004f;
+                    if (v->ph2 >= 1.0f) v->ph2 -= 1.0f;
+                    float base = sil_sin1(v->ph1);
+                    float buzz = (2.0f * v->ph2 - 1.0f) * (0.38f + 0.42f * v->fenv);
+                    float ring = sil_sin1(v->ph1 * 4.0f) * 0.20f * v->fenv;
+                    sig = sil_tanh_fast((0.65f * base + buzz + ring) * 1.15f);
+                    break;
+                }
+                case SIL_V_WURLI: {
+                    /* Classic Wurlitzer electric piano with warm 5.4 Hz amplitude tremolo */
+                    v->ph2 += dp * 2.0f;
+                    if (v->ph2 >= 1.0f) v->ph2 -= 1.0f;
+                    v->ph3 += 5.4f * (1.0f / DR_SR);
+                    if (v->ph3 >= 1.0f) v->ph3 -= 1.0f;
+                    float trem = 0.78f + 0.22f * sil_sin1(v->ph3);
+                    float reed = sil_sin1(v->ph1) + 0.34f * sil_sin1(v->ph2) * v->fenv + 0.16f * sil_sin1(v->ph1 * 3.0f) * v->fenv * v->fenv;
+                    sig = sil_tanh_fast(reed * 1.28f) * trem;
+                    break;
+                }
+                case SIL_V_STAB: {
+                    /* Iconic 90s House / UKG minor-chord stab (Root + m3 + 5th) through 24dB Ladder */
+                    v->ph2 += dp * 1.1892f;
+                    if (v->ph2 >= 1.0f) v->ph2 -= 1.0f;
+                    v->ph3 += dp * 1.4983f;
+                    if (v->ph3 >= 1.0f) v->ph3 -= 1.0f;
+                    float c1 = 2.0f * v->ph1 - 1.0f;
+                    float c2 = 2.0f * v->ph2 - 1.0f;
+                    float c3 = 2.0f * v->ph3 - 1.0f;
+                    sig = sil_tanh_fast((c1 + c2 + c3) * 0.46f);
                     break;
                 }
                 case SIL_V_HARP: {
@@ -2872,7 +2919,8 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
                 }
 
                 float filt_out;
-                if (v->voice == SIL_V_ANALOG3 || v->voice == SIL_V_WOBBLE || v->voice == SIL_V_ACID) {
+                if (v->voice == SIL_V_ANALOG3 || v->voice == SIL_V_WOBBLE || v->voice == SIL_V_ACID ||
+                    v->voice == SIL_V_REESE || v->voice == SIL_V_STAB) {
                     /* 24 dB/oct 4-pole Moog Ladder Filter (rock-solid stability, warm fat punch, ZERO screech!) */
                     float g, res;
                     if (v->voice == SIL_V_WOBBLE) {
@@ -2885,6 +2933,12 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
                     } else if (v->voice == SIL_V_ACID) {
                         g = fm_clampf(0.040f + v->fenv * v->fenv * 0.42f * bp->m_tone_f, 0.030f, 0.55f);
                         res = 2.35f;
+                    } else if (v->voice == SIL_V_REESE) {
+                        g = fm_clampf(0.055f + 0.24f * bp->m_tone_f * (0.45f + 0.55f * v->fenv), 0.04f, 0.45f);
+                        res = 1.20f;
+                    } else if (v->voice == SIL_V_STAB) {
+                        g = fm_clampf(0.060f + v->fenv * v->fenv * 0.44f * bp->m_tone_f, 0.04f, 0.56f);
+                        res = 1.15f;
                     } else {
                         g = bp->mv_fcoef[vi];
                         res = bp->mv_q[vi];
@@ -3294,10 +3348,10 @@ void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint3
         bp.k_pdec = fm_exp2f(-1.4427f / (0.022f * DR_SR));
         {
             /* Kit-specific natural decay scales + per-element p_edec[0..3] & p_elvl[0..3] trims */
-            static const float KDEC_K[SIL_NKITS] = {0.92f, 1.85f, 0.45f, 1.00f, 2.05f, 0.78f, 1.20f, 0.75f, 1.15f, 2.35f, 0.72f};
-            static const float SDEC_K[SIL_NKITS] = {0.72f, 1.15f, 0.42f, 0.70f, 0.85f, 0.88f, 0.55f, 0.68f, 0.82f, 0.64f, 1.25f};
-            static const float HDEC_K[SIL_NKITS] = {0.58f, 1.35f, 0.26f, 0.62f, 0.50f, 1.35f, 0.48f, 0.45f, 0.68f, 0.38f, 0.52f};
-            static const float PDEC_K[SIL_NKITS] = {0.55f, 1.55f, 0.35f, 1.15f, 1.10f, 0.62f, 0.95f, 0.75f, 0.95f, 0.78f, 0.70f};
+            static const float KDEC_K[SIL_NKITS] = {0.92f, 1.85f, 0.45f, 1.00f, 2.05f, 0.78f, 1.20f, 0.75f, 1.15f, 2.35f, 0.72f, 0.85f, 0.90f};
+            static const float SDEC_K[SIL_NKITS] = {0.72f, 1.15f, 0.42f, 0.70f, 0.85f, 0.88f, 0.55f, 0.68f, 0.82f, 0.64f, 1.25f, 0.95f, 0.48f};
+            static const float HDEC_K[SIL_NKITS] = {0.58f, 1.35f, 0.26f, 0.62f, 0.50f, 1.35f, 0.48f, 0.45f, 0.68f, 0.38f, 0.52f, 0.78f, 0.70f};
+            static const float PDEC_K[SIL_NKITS] = {0.55f, 1.55f, 0.35f, 1.15f, 1.10f, 0.62f, 0.95f, 0.75f, 0.95f, 0.78f, 0.70f, 0.90f, 0.85f};
             const float base_s[4] = {
                 0.09f + p_dec_s * 0.65f,
                 0.022f + p_dec_s * 0.18f, /* crisp tight studio snare decay (~45-55 ms default!) */
@@ -3314,9 +3368,9 @@ void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint3
                 bp.p_elvl[e] = (float)sil.p_elvl[e] * (1.0f / 80.0f);
             }
             /* Snare & Hat 12dB/oct SVF cutoff frequencies (kit-authentic + live per-element tuning!) */
-            static const float SHZ[SIL_NKITS] = {2400.0f, 1850.0f, 4800.0f, 3400.0f, 3600.0f, 3200.0f, 2600.0f, 3500.0f, 3900.0f, 4400.0f, 2800.0f};
-            static const float HHZ[SIL_NKITS] = {5600.0f, 6800.0f, 8000.0f, 5200.0f, 7400.0f, 6400.0f, 3800.0f, 4600.0f, 7800.0f, 8400.0f, 7200.0f};
-            static const float HQ[SIL_NKITS]  = {  0.95f,   0.82f,   0.62f,   0.92f,   0.80f,   0.85f,   0.88f,   0.82f,   0.78f,   0.72f,   0.80f};
+            static const float SHZ[SIL_NKITS] = {2400.0f, 1850.0f, 4800.0f, 3400.0f, 3600.0f, 3200.0f, 2600.0f, 3500.0f, 3900.0f, 4400.0f, 2800.0f, 3300.0f, 2900.0f};
+            static const float HHZ[SIL_NKITS] = {5600.0f, 6800.0f, 8000.0f, 5200.0f, 7400.0f, 6400.0f, 3800.0f, 4600.0f, 7800.0f, 8400.0f, 7200.0f, 6200.0f, 4800.0f};
+            static const float HQ[SIL_NKITS]  = {  0.95f,   0.82f,   0.62f,   0.92f,   0.80f,   0.85f,   0.88f,   0.82f,   0.78f,   0.72f,   0.80f,   0.84f,   0.94f};
             uint8_t sk = k1 < SIL_NKITS ? k1 : 0;
             uint8_t hk = k2 < SIL_NKITS ? k2 : 0;
             float shz = fm_clampf(SHZ[sk] * (0.72f + 0.55f * bp.p_tone_f) * fm_exp2f((float)sil.p_tune[1] * (1.0f / 24.0f)), 600.0f, 9200.0f);
@@ -3326,7 +3380,7 @@ void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint3
             bp.h_q  = HQ[hk];
             /* 6-oscillator bronze cymbal bank frequencies (TR-808 / acoustic bronze ratios, live-tuned by p_tune[2]!) */
             static const float BRONZE_HZ[6] = {205.3f, 304.4f, 369.6f, 522.7f, 540.0f, 800.0f};
-            static const float KIT_HSCALE[SIL_NKITS] = {0.92f, 1.18f, 1.45f, 0.88f, 1.00f, 1.26f, 0.78f, 1.00f, 1.12f, 1.32f, 1.08f};
+            static const float KIT_HSCALE[SIL_NKITS] = {0.92f, 1.18f, 1.45f, 0.88f, 1.00f, 1.26f, 0.78f, 1.00f, 1.12f, 1.32f, 1.08f, 1.15f, 0.85f};
             float h_tmul = KIT_HSCALE[hk] * fm_exp2f((float)sil.p_tune[2] * (1.0f / 12.0f));
             for (int o = 0; o < 6; o++) {
                 float f = fm_clampf(BRONZE_HZ[o] * h_tmul, 80.0f, 14000.0f);

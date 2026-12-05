@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.9.13",
+      "version": "1.9.14",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.9.13 — 72 distinct Worlds in 8 pure categories (+GROOVE x8: Boom-Bap, Dark Trap, Dubstep, Bass House, Liquid DnB, UK Garage, Techno 909, FrenchFunk), 20 synth voices (24dB Ladder bar-synced Wobble & Acid 303, FM Bass, Choir), 11 drum kits (+909 Club, Trap 808, Dub/DnB) & richer Ambient drums.",
+      "about": "Sillage v1.9.14 — 72 distinct Worlds in 8 pure categories, 24 synth voices (+Wobble, FM Bass, Choir, Acid 303, Reese, Sitar, Wurlitz, HouseStb), 13 drum kits (+909 Club, Trap 808, Dub/DnB, Acoustic, AfroPerc) & 24dB Ladder bar-synced bass.",
       "package": "./sillage-current.fwsc"
     }
   ]
