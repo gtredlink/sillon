@@ -15,11 +15,11 @@ Appuyez sur un bouton pour ouvrir sa section ; appuyez à nouveau pour parcourir
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`HOME`** | **Cockpit Live & Présence** *(1/3 → 3/3)* | **1. `Sillage`** *(Volumes)*<br>**2. `Layers`** *(Présence & Mutes)*<br>**3. `Director`** *(Forme & Biases)* | `DRONE` / `+DCUT`<br>`DRN·P` *(Tone)* / `+DRN` | `MOTIF` / `+VOIC`<br>`MEL·D` *(Hits)* / `+SYN` | `PERC` / `+KIT`<br>`DRM·D` *(Hits)* / `+DRM` | `ENRGY` / `+LOCK`<br>`FX·SP` *(Tail)* / `+FX` |
 | **`ENV`** | **MOTEUR DRONES** *(1/5 → 5/5, tout regroupé)* | **1. `Drones Mix`**<br>**2. `Drones Wave`**<br>**3. `Drones Sub`**<br>**4. `Drones Life`**<br>**5. `Drone Pulse`** *(SEL+ENV)* | Level I / `+Pitch I`<br>Wave I / `+Eng I`<br>Osc/Sub I / `+SubW I`<br>Feedback / `+Noise I`<br>Rate / `+Tuning` | Cutoff I / `+Reso I`<br>PW I / `+Harm I`<br>Drive I<br>Drift / `+Color I`<br>Depth / `+440Hz` | Level II / `+Pitch II`<br>Wave II / `+Eng II`<br>Osc/Sub II / `+SubW II`<br>Character / `+Noise II`<br>Shape / `+Stereo` | Cutoff II / `+Reso II`<br>PW II / `+Harm II`<br>Drive II<br>Age / `+Color II`<br>Swing / `+Press` |
-| **`EDIT`** | **SYNTHÉ & 3 OSCILLATEURS** | **1. `Synth Voices`**<br>**2. `Analog 3`** *(Ladder)*<br>**3. `Analog 3 Osc`** *(Osc 1/2/3)* | `LEVEL` / `+OCT`<br>`OSC 2` (Det/5th/Oct)<br>`WAVE` *(5 ondes)* | `VOICE` (16 voix)<br>`SUB 3` (-1 oct)<br>`OCT` *(-2..+2)* | `TONE` / `+DEC`<br>`LADDR` / `+RESO`<br>`TUNE` *(cents)* / `+CUT` | `FX` / `+LOCK`<br>`DRIVE` / `+GLID`<br>`MIX` *(0–100)* / `+RES` |
+| **`EDIT`** | **SYNTHÉ & 3 OSCILLATEURS** | **1. `Synth Voices`**<br>**2. `Analog 3`** *(Ladder)*<br>**3. `Analog 3 Osc`** *(Osc 1/2/3)* | `LEVEL` / `+OCT`<br>`OSC 2` (Det/5th/Oct)<br>`WAVE` *(5 ondes)* | `VOICE` (24 voix)<br>`SUB 3` (-1 oct)<br>`OCT` *(-2..+2)* | `TONE` / `+DEC`<br>`LADDR` / `+RESO`<br>`TUNE` *(cents)* / `+CUT` | `FX` / `+LOCK`<br>`DRIVE` / `+GLID`<br>`MIX` *(0–100)* / `+RES` |
 | **`ARP`** | **ARP · CHORD** *(100 % Synthé)* | **1. `Arp · Chord`**<br>**2. `Arp Detail`** | `MODE` *(10 modes : Off/Up/Dn/Pend/Chord/Rnd/Conv/Div/CnvDiv/Thumb)*<br>`GATE` | `RATE` *(1/16..1 bar)*<br>`RATCHET` *(1–4×)* | `SPAN` *(1–3 oct)*<br>`ACCENT` | `LATCH` *(Hold)* / `+PULS`<br>`VOICING` *(5)* |
 | **`SEQ`** | **HARMONIE · EUCLID · GROOVE · PERC · EVOLVE** | **1. `Harmony`**<br>**2. `Euclid`**<br>**3. `Groove`**<br>**4. `Perc Kits`**<br>**5. `Evolve`**<br>**6. `User Seq`** | `BPM` / `+BARS`<br>`LEN` *(1–32)*<br>`ACCNT` *(0–100%)*<br>`LEVEL` / `+KIT` *(8)*<br>`TIMER` / `+TGT` *(ALL/piste)* | `SCALE` *(8 gammes)*<br>`HITS` *(0–LEN)*<br>`GHOST` *(0–100%)*<br>`TONE` / **`+TUNE` *(±24st)***<br>`MEL%` / `+MODE` *(Mutate/Reseed/Drift)* | `PROG` *(7)* / `+SHP`<br>`ROT` / `+DIV`<br>`RTCHT` *(0–100%)*<br>`DECAY` / **`+DEC` *(pad)***<br>`RHY%` *(0–100%)* | `ENERGY` *(0–100)*<br>`PROB` / `+EVRY`<br>`SWING` *(0–50%)*<br>`FX` / **`+VOL` *(pad)***<br>`HARM%` / `+TMBR` |
 | **`LFO`** | **MODULATION** | **1. `LFO Matrix`**<br>**2. `FX LFO`**<br>**3. `Cross Mod`** | Osc LFO I<br>Dly Time LFO<br>Speed Mod | Filt LFO I / `+Nz`<br>Dly Rep LFO<br>Source | Osc LFO II<br>Rev Mix LFO<br>*(vide)* | Filt LFO II / `+Nz`<br>Rev Damp LFO<br>Cross-Mod Amt |
-| **`FX`** | **ESPACE & CORDES** | **1. `Space`**<br>**2. `FX Tone`**<br>**3. `Strings`** | Dly Repeats<br>Dly Drive<br>Strings Mix | Dly Mix<br>Dly Time / `+Type`<br>Strings Chord | Rev Length *(→Inf)*<br>Rev Damp<br>Strings Tone / `+Hol` | Rev Mix<br>Rev Type / `+Route`<br>Strings Length |
+| **`FX`** | **ESPACE & MASTER LIVE FX** | **1. `Space`**<br>**2. `FX Tone`**<br>**3. `Live FX`** *(Master Bus)* | Dly Repeats<br>Dly Drive<br>`CRUSH` *(Lo-Fi)* | Dly Mix<br>Dly Time / `+Type`<br>`FILT` *(DJ LP/HP)* / `+RESO` | Rev Length *(→Inf)*<br>Rev Damp<br>`PUMP` *(4/4)* / `+WIDE` | Rev Mix<br>Rev Type / `+Route`<br>`DRIVE` / `+RESET` |
 | **`GLO`** | **MIXER, RÉGLAGES & SYSTÈME** *(1/4 → 4/4)* | **1. `Mixer`** *(mutes + D2 ON/OFF + 7 cat.)*<br>**2. `Sillage Cfg`** *(settings)*<br>**3. `MIDI · Clock`**<br>**4. `Resources`** | `DRONE` / `+MANU`<br>`HINTS` *(ON/OFF)* / `+LANG` *(EN/FR)*<br>MIDI Mode<br>**`DRNS` (`1 ECO` / `2 CPU!`)** | `OSC`<br>`EVOLV` *(30s)* / **`+DRNS` (`1/2 DRN`)**<br>Channel<br>*(CPU0 live)* | `PERC`<br>`SWING` / `+DICE`<br>Split Note<br>*(CPU1 live)* | `BPM` / `+ENRG`<br>`CLOCK` *(INT/SYNC)* / `+SEQ`<br>Clock Sync<br>*(XRUN live)* |
 
 ---
@@ -31,28 +31,28 @@ Appuyez sur un bouton pour ouvrir sa section ; appuyez à nouveau pour parcourir
 | **`PLAY`** | Démarre / arrête **Drones + Séquenceur** ensemble | `SEL + PLAY` : Coupe / remet le Drone II · `HOME + PLAY` : Coupe / remet le Drone I |
 | **`REC`** | **Motion Loop** : 1er appui = enregistre potards/scènes/gestes · 2e = boucle · 3e = stop | — |
 | **`SAVE`** | Sauvegarde **tout** en Flash atomique A/B CRC-32 (Drones + toute la session Sillage : BPM, gamme, progression, Analog 3, Motif, Drum Kit, Euclid, Arp/Chord, Evolve) | `SEL + SAVE` : **UNDO** (revient avant le dernier rappel de scène) |
-| **`OCT+`** | Sur pages **Sillage** (`HOME/EDIT/ARP/SEQ`) : **Mutate** *(ou **Evolve Now** sur `Evolve`)*<br>Sur pages **Drones/LFO/FX** : Forme d'onde LFO II suivante | Sur **Sillage** : **DICE** (génère un nouveau groove complet)<br>Sur **Drones** : Forme d'onde LFO II précédente |
-| **`OCT-`** | Sur pages **Sillage** : **Anchor Restore** *(annule les mutations et revient à l'ancre)*<br>Sur pages **Drones/LFO/FX** : Forme d'onde LFO I suivante | Sur **Sillage** : **Save Anchor** *(sauve le motif actuel comme ancre)*<br>Sur **Drones** : Forme d'onde LFO I précédente |
+| **`OCT+`** | Sur **`EDIT 1/3` (`Synth Voice`)** : **Lead Octave +1** (`-2..+2`)<br>Sur autres pages **Sillage** (`HOME/EDIT/ARP/SEQ`) : **Mutate** *(ou **Evolve Now** sur `Evolve`)*<br>Sur pages **Drones/LFO/FX 1–2** : Forme d'onde LFO II suivante | Sur **Sillage** : **DICE** (génère un nouveau groove complet + nouvelle graine)<br>Sur **Drones** : Forme d'onde LFO II précédente |
+| **`OCT-`** | Sur **`EDIT 1/3` (`Synth Voice`)** : **Lead Octave -1** (`-2..+2`)<br>Sur autres pages **Sillage** : **Anchor Restore** *(annule les mutations et revient à l'ancre)*<br>Sur pages **Drones/LFO/FX 1–2** : Forme d'onde LFO I suivante | Sur **Sillage** : **Save Anchor** *(sauve le motif actuel comme ancre)*<br>Sur **Drones** : Forme d'onde LFO I précédente |
 | **`SELECT`** *(encodeur haut gauche)* | **Contextuel !** *(voir tableau ci-dessous : Piste Euclid, Accord Live, Progression, Timer Evolve, Octave Osc, Mode Arp — ou LFO Rate sur Drones)* | — |
 | **`ALGORITHM`** *(encodeur milieu gauche)* | **Contextuel !** *(Contour mélodique, Gamme, Drum Kit 1–8, Voix Osc 1–13, Energy — ou Movement sur Drones)* | — |
-| **`PRESETS`** *(encodeur bas gauche)* | **Unifié PARTOUT (100 % des pages) !** Parcourt les **64 Mondes** (7 catégories × 8) avec fondu doux ~1,6 s des Drones/FX · **`SEL` + `PRESETS`** : saute directement de catégorie (`LO-FI → CINEMA → GAMES → AMBIENT → ELECTRO → WORLD → FOCUS`) | — |
+| **`PRESETS`** *(encodeur bas gauche)* | **Unifié PARTOUT (100 % des pages) !** Parcourt les **72 Mondes** (8 catégories pures) avec fondu doux ~1,6 s des Drones/FX · **`SEL` + `PRESETS`** : saute directement de catégorie (`LO-FI → CINEMA → GAMES → AMBIENT → ELECTRO → WORLD → FOCUS → GROOVE`) | — |
 
 ### Détail des 3 encodeurs de gauche (`SELECT`, `ALGORITHM`, `PRESETS`) selon la page
 
 | Page active | **`SELECT`** | **`ALGORITHM`** | **`PRESETS`** |
 | :--- | :--- | :--- | :--- |
-| **`HOME` — `Sillage`** | **Accord Live** (`AUTO`, `I`–`VII`) | **Voix Oscillateur** (1–13) | **64 Mondes** (`SEL`: Catégorie) |
-| **`HOME 2/3` — `Layers`** | **—** | **—** | **64 Mondes** (`SEL` : Catégorie) |
-| **`HOME 3/3` — `Director`** | **Forme** (`Off/Arc 2m/Arc 5m/Radio`) | **—** | **64 Mondes** (`SEL` : Catégorie) |
-| **`SEQ 1` — `Harmony`** | **Progression d'accords** (7) | **Gamme** (8) | **64 Mondes** (`SEL`: Catégorie) |
-| **`SEQ 2` — `Euclid`** | **Piste active** (`ALL → Motif → Kick → Snare → Hat → Perc`) | **Contour mélodique** (7, dont `Arp Algo`) | **64 Mondes** (`SEL`: Catégorie) |
-| **`SEQ 3` — `Groove`** | **Piste active** (`Motif → Kick → Snare → Hat → Perc`) | **Energy Macro** (0–100) | **64 Mondes** (`SEL`: Catégorie) |
-| **`SEQ 4` — `Perc Kits`** | **Piste Perc** (`Kick / Snare / Hat / Perc`) | **Drum Kit** (1–8) | **64 Mondes** (`SEL`: Catégorie) |
-| **`SEQ 5` — `Evolve`** | **Timer Evolve** (`Off, 10s..10m`) | **Mode / Gravité** (réglage profond) | **64 Mondes** (`SEL`: Catégorie) |
-| **`EDIT` — `Osc / Analog 3`** | **Octave** (`-2` à `+2`) | **Voix Oscillateur** (1–13) | **64 Mondes** (`SEL`: Catégorie) |
-| **`ARP 1` — `Arp · Chord`** | **Mode Arp/Chord** (`Off..Random`) | **Voix Oscillateur** (1–13) | **64 Mondes** (`SEL`: Catégorie) |
-| **`ARP 2/2` — `Arp Detail`** | **Mode Arp** (`Off..Random`) | **Voicing d'accord** (5) | **64 Mondes** (`SEL` : Catégorie) |
-| **`ENV` (Drones) / `LFO` / `FX` / `GLO 2–4`** | `LFO Rate` | `Movement` | **64 Mondes** (`SEL`: Catégorie) |
+| **`HOME` — `Sillage`** | **Accord Live** (`AUTO`, `I`–`VII`) | **Voix Synthé** (1–24) | **72 Mondes** (`SEL`: Catégorie) |
+| **`HOME 2/3` — `Layers`** | **—** | **—** | **72 Mondes** (`SEL` : Catégorie) |
+| **`HOME 3/3` — `Director`** | **Forme** (`Off/Arc 2m/Arc 5m/Radio`) | **—** | **72 Mondes** (`SEL` : Catégorie) |
+| **`SEQ 1` — `Harmony`** | **Progression d'accords** (7) | **Gamme** (8) | **72 Mondes** (`SEL`: Catégorie) |
+| **`SEQ 2` — `Euclid`** | **Piste active** (`ALL → Motif → Kick → Snare → Hat → Perc`) | **Contour mélodique** (7, dont `Arp Algo`) | **72 Mondes** (`SEL`: Catégorie) |
+| **`SEQ 3` — `Groove`** | **Piste active** (`Motif → Kick → Snare → Hat → Perc`) | **Energy Macro** (0–100) | **72 Mondes** (`SEL`: Catégorie) |
+| **`SEQ 4` — `Perc Kits`** | **Piste Perc** (`Kick / Snare / Hat / Perc`) | **Drum Kit** (1–13) | **72 Mondes** (`SEL`: Catégorie) |
+| **`SEQ 5` — `Evolve`** | **Timer Evolve** (`Off, 10s..10m`) | **Mode / Gravité** (réglage profond) | **72 Mondes** (`SEL`: Catégorie) |
+| **`EDIT` — `Osc / Analog 3`** | **Octave** (`-2` à `+2`) | **Voix Synthé** (1–24) | **72 Mondes** (`SEL`: Catégorie) |
+| **`ARP 1` — `Arp · Chord`** | **Mode Arp/Chord** (`Off..Thumb`) | **Voix Synthé** (1–24) | **72 Mondes** (`SEL`: Catégorie) |
+| **`ARP 2/2` — `Arp Detail`** | **Mode Arp** (`Off..Thumb`) | **Voicing d'accord** (5) | **72 Mondes** (`SEL` : Catégorie) |
+| **`ENV` (Drones) / `LFO` / `FX` / `GLO 2–4`** | `LFO Rate` | `Movement` | **72 Mondes** (`SEL`: Catégorie) |
 
 ---
 
@@ -71,9 +71,10 @@ La **rangée du haut** (les 11 touches noires `1` à `11`, de gauche à droite `
 | **`ARP 2` (`Arp Detail`)** | `Off` | `Up` | `Dn` | `Pend` | `Chord` | `Random` | `LATCH` | `VOICE` | `GATE` | `RATCH` | `ACCENT` |
 | **`SEQ 1–3, 5` / `GLO 2`** | Sel `Motif`* | Sel `Kick`* | Sel `Snare`* | Sel `Hat`* | Sel `Perc`* | Mute `Mot` | Mute `Kck` | Mute `Snr` | Mute `Hat` | Mute `Prc` | `RUN/STP` |
 | **`SEQ 4` (`Perc Kits`)** | `LoFi` | `808` | `Jazz` | `Dub` | `OST` | `Micro` | `Chip` | `Cine` | `MuteDr` | `RUN/STP` | `DICE` |
-| **`GLO 1` (`Mixer`)** | `LO-FI` | `CINEMA` | `GAMES` | `AMBIENT` | `ELECTRO` | `WORLD` | `FOCUS` | `NextWld` | `LATCH` | `RUN/STP` | `AllOn` |
+| **`GLO 1` (`Mixer`)** | `LO-FI` | `CINEMA` | `GAMES` | `AMBIENT` | `ELECTRO` | `WORLD` | `FOCUS` | `GROOVE` | `LATCH` | `RUN/STP` | `AllOn` |
+| **`FX 3/3` (`Live FX` — Master Bus)** | `LP Sub` | `HP Drop` | `Crush` | `Chop 16` | `Chop 8T` | `Pump` | `Drive` | `DubWash` | `LATCH` | `RESET` | `RUN/STP` |
 | **`GLO 4` (`Resources`)** | **`1/2 DRN`** | — | — | — | — | — | — | — | — | — | — |
-| **`ENV 1–5` / `FX 1–3` / `GLO 3`** | `Part I` | `Sub I` | `Filt I` | `PLock` | `LFOLck` | `Part II` | `Sub II` | `Filt II` | `PLink` | `HSync` | `XMod` |
+| **`ENV 1–5` / `FX 1–2` / `GLO 3`** | `Part I` | `Sub I` | `Filt I` | `PLock` | `LFOLck` | `Part II` | `Sub II` | `Filt II` | `PLink` | `HSync` | `XMod` |
 | **`LFO 1–3`** | `OscI LFO` | `OscI Dst` | `FltI LFO` | `FltI Dst` | `LFOLck` | `Osc2 LFO` | `Osc2 Dst` | `Flt2 LFO` | `Flt2 Dst` | `Dly LFO` | `XMod` |
 
 *\* Sur `SEQ` (`Harmony / Euclid / Groove / Evolve`) : un **2e appui** sur la touche déjà sélectionnée (1–5) bascule en mode **`ALL`** (modifie toutes les pistes simultanément) !*
@@ -91,17 +92,18 @@ La **rangée du haut** (les 11 touches noires `1` à `11`, de gauche à droite `
 
 ---
 
-## 4b. Les 64 Mondes / Thèmes (7 catégories × 8)
+## 4b. Les 72 Mondes / Thèmes (8 catégories pures)
 
 Tournez **`PRESETS`** pour parcourir, ou **`SEL` + `PRESETS`** pour sauter directement d'une catégorie à l'autre. Chaque preset est intégralement modifiable en live (`Energy`, `Euclid` `LEN / HITS / ROT / PROB`, et `Groove` `ACCNT / GHOST / RTCHT / SWING`) :
 
-- **1. `LO-FI` (1–8)** : *LoFi Rain, LoFi Study, LoFi Vinyl, LoFi Tokyo, LoFi Coffee, LoFi Tape, LoFi Soul, LoFi 808*
-- **2. `CINEMA` (9–16)** : *Cine Drama, Cine Romance, Cine Horror, Cine Noir, Cine SciFi, Cine Action, Cine Western, Cine Epic*
-- **3. `GAMES` (17–24)** : *Game Quest, Game Boss, Game Town, Game Dungeon, Game Cyber, Ghibli Box, Game Retro, Game Stealth*
-- **4. `AMBIENT` (25–32)** : *Amb Mist, Amb Space, Amb Forest, Temple Zen, Mid Dub, Amb Ocean, Afro Pulse, IDM Glitch*
-- **5. `ELECTRO` (33–40)** : *Synthwave, Berlin School, Trip-Hop, Downtempo, Dream Pop, Vaporwave, Krautrock, Acid Drift*
-- **6. `WORLD` (41–48)** : *Nordic Ice, Celtic 6/8, Desert, Gamelan, Bossa LoFi, Balkan 7/8, Medieval, Tibetan*
-- **7. `FOCUS` (49–56)** : *Deep Sleep, Rain Drops, Night Train, Dawn Light, Submerge, Alpha Flow, Cloud Nine, Zero Gravity*
+- **1. `LO-FI` (8)** : *LoFi Rain, LoFi Study, LoFi Vinyl, LoFi Tokyo, LoFi Coffee, LoFi Tape, LoFi Soul, LoFi 808*
+- **2. `CINEMA` (11)** : *Cine Drama, Cine Romance, Cine Horror, Cine Noir, Cine SciFi, Cine Action, Cine Western, Cine Epic, Cine Inter, Cine Abyss, Space Rock*
+- **3. `GAMES` (8)** : *Game Quest, Game Boss, Game Town, Game Dungeon, Game Cyber, Ghibli Box, Game Retro, Game Stealth*
+- **4. `AMBIENT` (10)** : *Amb Mist, Amb Space, Amb Forest, Temple Zen, Mid Dub, Amb Ocean, IDM Glitch, Dark Drone, Deep Sea, Ether Pad*
+- **5. `ELECTRO` (10)** : *Synthwave, Berlin School, Trip-Hop, Downtempo, Dream Pop, Vaporwave, Krautrock, Acid Drift, Synth Pop, Cyber Club*
+- **6. `WORLD` (9)** : *Nordic Ice, Celtic 6/8, Desert, Gamelan, Bossa LoFi, Balkan 7/8, Medieval, Tibetan, Afro Pulse*
+- **7. `FOCUS` (8)** : *Deep Sleep, Rain Drops, Night Train, Dawn Light, Submerge, Alpha Flow, Cloud Nine, Zero Gravity*
+- **8. `GROOVE` (8)** : *Boom-Bap, Dark Trap, Dubstep, Bass House, Liquid DnB, UK Garage, Techno 909, FrenchFunk*
 
 ---
 
