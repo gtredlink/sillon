@@ -3274,6 +3274,7 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             fx_pipe_k = 0;
             dr_tail = 0.0f;
         }
+        sil_master_live_fx(mixl, mixr, k);       /* FX 3/3 Master Live Punch-In & Color FX (entire mix!) */
         DR_FAR(blk_tail)(out, k, gain, mout);
         pl_end();                                /* the engines' job back if not already waited above */
         out += 2 * k;

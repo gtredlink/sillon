@@ -1,5 +1,12 @@
 # Changelog
 
+## Sillage 1.9.16 (2026-12)
+
+- **Master Bus `FX 3/3 › Live FX` on the Entire Mix (`sillage.c`, `drone.c`):**
+  - Moved `sil_master_live_fx()` onto the **complete master bus** (`mixl`/`mixr` right before `blk_tail`, covering Drones + Reverb + Delay + Synth + Bass + Drums together) with bolder DJ filter sweeps (`LP Sub` ~310 Hz / `HP Drop` ~2.5 kHz), heavier `Crush`, razor-sharp `Chop 16` / `Chop 8T` gates, deeper `Pump`, thicker `Drive`, and resonant `DubWash`. Every momentary key hold on `TOP 1..8` and every `K1..K4` turn now unmistakably transforms the entire track.
+- **Fixed High-Pitched 1 kHz Laser-Beep on `909 Club` / `Dub/DnB` / `Acoustic` Perc Toms (`sillage.c`):**
+  - Root-caused via live FM-1 USB audio capture: `SIL_KIT_909`, `SIL_KIT_DNB`, and `SIL_KIT_ACOUST` fell into the high-octave `PERC` fallback branch (sweeping up to `1070 Hz`), causing sharp metallic beeps on *Bass House*, *UK Garage*, *Techno 909*, and *FrenchFunk*. Clamped all analog/acoustic toms strictly to true drum register (`MIDI 36..53`, `65..175 Hz`), Afro congas to `MIDI 44..60`, and Trap cowbell to `MIDI 56..66`.
+
 ## Sillage 1.9.15 (2026-12)
 
 - **New `FX 3/3 › Live FX` (Momentary Multi-Finger Punch-In FX + Color FX, < 1 % CPU) Replacing `Strings` (`sillage.h`, `sillage.c`, `ui.c`, `look.c`):**

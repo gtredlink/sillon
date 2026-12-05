@@ -3443,7 +3443,12 @@ static void input(void)
                 if (back)
                     ui.btn_used |= 1u << B_SEL;
                 if (is_sil_view(ui.view)) {
-                    if (i == B_OCTUP) {
+                    if (ui.view == V_SIL_MOTIF && !back) {
+                        /* On ENV 1/4 (Synth Voice), OCT- / OCT+ directly transpose the Lead Synth octave (-2..+2)! */
+                        sil.m_oct = (int8_t)sil_clamp_i((int)sil.m_oct + (i == B_OCTUP ? 1 : -1), -2, 2);
+                        static const char *const OCT_S[5] = {"-2 OCT", "-1 OCT", "0 OCT", "+1 OCT", "+2 OCT"};
+                        say_c("LEAD OCT", OCT_S[sil.m_oct + 2], K_GOLD);
+                    } else if (i == B_OCTUP) {
                         if (ui.view == V_SIL_EVOLVE) {
                             sil_evolve_now();
                             say_c("EVOLVE", "NOW!", K_GOLD);

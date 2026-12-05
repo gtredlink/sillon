@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.9.15",
+      "version": "1.9.16",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.9.15 — 72 distinct Worlds, 24 synth voices, 13 drum kits, new FX 3/3 Live Punch-In FX (8 momentary multi-finger FX + Color FX replacing CPU-heavy Strings) & deep sub-heavy Bass House / Dubstep Wobble.",
+      "about": "Sillage v1.9.16 — 72 distinct Worlds, 24 synth voices, 13 drum kits, Master Bus FX 3/3 Live Punch-In FX on the entire mix & true low-register 909/DnB/Acoustic toms (zero high-pitched beeps).",
       "package": "./sillage-current.fwsc"
     }
   ]
