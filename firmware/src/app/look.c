@@ -258,7 +258,8 @@ static void lk_bar(void)
         }
     uint32_t h = hash(2166136261u, 0x534Cu ^ (uint32_t)ui.view ^ ((uint32_t)ui.playing << 8) ^
                                    ((uint32_t)sil.preset_id << 10) ^ ((uint32_t)ui.loop << 18) ^
-                                   ((uint32_t)peek << 21) ^ ((uint32_t)sil.run << 22));
+                                   ((uint32_t)peek << 21) ^ ((uint32_t)sil.run << 22) ^
+                                   ((uint32_t)sil.fx_latch << 23) ^ ((uint32_t)sil.fx_punch << 24));
     h = hash(h, (uint32_t)(gest + 1) ^ ((uint32_t)(gest_pct + 1) << 5) ^ ((uint32_t)(glide + 2) << 13) ^
                 ((uint32_t)(line < 0.0f ? 0xFFu : (uint32_t)(line * 224.0f + 0.5f)) << 20));
     if (h == ui.sig[0])
@@ -314,10 +315,13 @@ static void lk_bar(void)
         rc = LK_GOLD;
     } else {
         rt = ui.loop == L_REC ? "REC" : ui.loop == L_PLAY ? "LOOP"
+           : (sil.fx_latch && sil.fx_punch) ? "FX LATCH"
            : !ui.playing ? "[PLAY]"
+           : !sil.run ? "SEQ STOP"
            : SIL_PRESET_NAME[sil.preset_id < SIL_NPRESETS ? sil.preset_id : 0];
         rc = ui.loop == L_REC ? LK_RED : ui.loop == L_PLAY ? LK_WHITE
-           : !ui.playing ? LK_LABEL : LK_GOLD;
+           : (sil.fx_latch && sil.fx_punch) ? LK_CORAL
+           : (!ui.playing || !sil.run) ? LK_LABEL : LK_GOLD;
     }
     int32_t rw = text_w(&FONT_U2, rt);
     if (232 - rw > x + 6)
@@ -3111,44 +3115,39 @@ static __attribute__((noinline)) void lk_pic_sil_gen(void)
         uint16_t col = (sil.run && i == (int)sil.bar_pos) ? LK_GOLD : ((i & 3) == 0 ? LK_UNLIT : LK_RULE);
         cv_round(x, 6, 10, 5, 2, col);
     }
-    /* Harmonic Brain Card: active chord degree + progression + Harm Lock */
-    cv_round(12, 17, 216, 48, 5, LK_BAND);
+    /* Harmonic Brain Card: active World + Seed, Chord degree, Voice/Oct/Prog (zero text overlap!) */
+    cv_round(12, 16, 216, 48, 5, LK_BAND);
     {
-        char hdr[28];
+        char hdr[32], nb[8];
         char *q = scopy(hdr, SIL_PRESET_NAME[sil.preset_id < SIL_NPRESETS ? sil.preset_id : 0]);
-        q = scopy(q, sil.harm_lock ? " · LOCK" : " · FREE");
-        text_c(120, 20, &FONT_U2, hdr, sil.harm_lock ? LK_GOLD : LK_LABEL);
-    }
-    {
-        char sb[12], nb[8];
-        char *q = scopy(sb, "SEED ");
+        q = scopy(q, " · ");
         sil_fmt_seed(nb, sil.world_seed);
-        scopy(q, nb);
-        text_c(120, 29, &FONT_U2, sb, LK_DRONE[0]);
+        q = scopy(q, nb);
+        q = scopy(q, sil.harm_lock ? " · LCK" : "");
+        text_c(120, 19, &FONT_U2, hdr, sil.harm_lock ? LK_GOLD : LK_LABEL);
     }
     {
         char ch[28];
         char *q = scopy(ch, "CHORD ");
         q = scopy(q, SIL_DEG_NAME[sil.chord_deg < 7 ? sil.chord_deg : 0]);
         q = scopy(q, sil.chord_ovr >= 0 ? " (LIVE)" : " (AUTO)");
-        text_c(120, 38, &FONT_H22, ch, LK_WHITE);
+        text_c(120, 36, &FONT_H22, ch, LK_WHITE);
     }
     {
-        char vb[28];
+        char vb[32];
         static const char *const OCT_S[5] = {"-2", "-1", "0", "+1", "+2"};
         char *q = scopy(vb, SIL_VOICE_NAME[sil.m_voice < SIL_NVOICES ? sil.m_voice : 0]);
         q = scopy(q, " · OCT ");
         q = scopy(q, OCT_S[(sil.m_oct >= -2 && sil.m_oct <= 2) ? sil.m_oct + 2 : 2]);
         q = scopy(q, " · ");
         scopy(q, SIL_PROG_NAME[sil.prog < SIL_NPROGS ? sil.prog : 0]);
-        text_c(120, 57, &FONT_U2, vb, LK_DRONE[0]);
+        text_c(120, 68, &FONT_U2, vb, LK_DRONE[0]);
     }
 
     /* Key map hints */
     if (sil.show_manual) {
-        text_c(120, 72, &FONT_U2, sil.lang ? "TOP 1-7:Accords  8:Auto  9:Lock 10:Mute" : "TOP 1-7:Chords   8:Auto  9:Lock 10:Mute", LK_GOLD);
-        text_c(120, 89, &FONT_U2, sil.lang ? "SEL:+Bars/+Seed/+Prog/+Tone · OCT:Octave" : "SEL:+Bars/+Seed/+Prog/+Tone · OCT:Octave", LK_DRONE[1]);
-        text_c(120, 106, &FONT_U2, sil.lang ? "Enc G:Prog/Voix · SEL+OCT+:DICE" : "Left Enc:Prog/Voice · SEL+OCT+:DICE", LK_VIOLET);
+        text_c(120, 86, &FONT_U2, sil.lang ? "TOP 1-7:Accords 8:Auto 9:Lock 10:Mute" : "TOP 1-7:Chords 8:Auto 9:Lock 10:Mute", LK_GOLD);
+        text_c(120, 103, &FONT_U2, sil.lang ? "SEL:+Bars/+Seed/+Prog/+Tone · OCT:Oct" : "SEL:+Bars/+Seed/+Prog/+Tone · OCT:Oct", LK_DRONE[1]);
     }
 }
 
@@ -3282,10 +3281,26 @@ static __attribute__((noinline)) void lk_pic_sil_layers(void)
         text_c(x + 27, 61, &FONT_U2, mute ? "MUTE" : "LIVE", mute ? LK_UNLIT : LK_WHITE);
         text_c(x + 27, 75, &FONT_U2, i == 0 ? "TONE" : i == 1 ? "HITS" : i == 2 ? "HITS" : "TAIL", LK_LABEL);
     }
+    /* Compact Bass Line 5th stem bar (TOP 5: Mute, Left Enc: Level & Tune!) */
+    {
+        uint8_t bst = sil_bass_status();
+        static const char *const BS_S[5] = {"LIVE", "MUTE", "SYNTH", "AMB", "USER"};
+        char bb[36], nb[8];
+        char *q = scopy(bb, "BASS ");
+        sil_fmt_int(nb, (int)sil.b_level);
+        q = scopy(q, nb);
+        q = scopy(q, " · ");
+        if (sil.b_tune >= 0) *q++ = '+';
+        sil_fmt_int(nb, (int)sil.b_tune);
+        q = scopy(q, nb);
+        q = scopy(q, "st · ");
+        scopy(q, BS_S[bst < 5 ? bst : 0]);
+        cv_round(7, 94, 226, 15, 3, bst == 0 ? LK_BAND : LK_RULE);
+        text_c(120, 95, &FONT_U2, bb, bst == 0 ? LK_GOLD : LK_LABEL);
+    }
     if (sil.show_manual)
-        text_c(120, 96, &FONT_U2, "K1-4:Presence · SEL=Shift:Vol · TOP:Mute", LK_LABEL);
-    text_c(120, 108, &FONT_U2, sil.lang ? "Grain · Melodie · Drums · Espace"
-                                       : "Tone · Melody · Drums · Space", LK_DRONE[1]);
+        text_c(120, 110, &FONT_U2, sil.lang ? "TOP1-5:Mute(+Bass) · Enc:Bass Lvl/Tune"
+                                           : "TOP1-5:Mute(+Bass) · Enc:Bass Lvl/Tune", LK_DRONE[1]);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_arp2(void)
@@ -3362,7 +3377,9 @@ static __attribute__((noinline)) void lk_pic_sil_info(void)
         sil_fmt_int(n, mv / 1000);
         q = scopy(b, n);
         q = scopy(q, ".");
-        sil_fmt_int(n, (mv % 1000) / 10);
+        int frac_v = (mv % 1000) / 10;
+        if (frac_v < 10) *q++ = '0';
+        sil_fmt_int(n, frac_v);
         q = scopy(q, n);
         q = scopy(q, "V ");
         sil_fmt_int(n, bp);
@@ -3488,10 +3505,12 @@ static __attribute__((noinline)) void lk_pic_sil_director(void)
 
 static __attribute__((noinline)) void lk_pic_sil_bass(void)
 {
-    /* EDIT 4/4: Dedicated Chord-Locked Bass Line Tuning & Sculpting */
+    /* EDIT 4/4: Dedicated Chord-Locked Bass Line Tuning & Sculpting (honest context-aware status!) */
+    uint8_t bst = sil_bass_status();
+    static const char *const BS_BADGE[5] = {"ACTIVE", "MUTED", "SYNTH BS", "AMB OFF", "USER SEQ"};
     cv_text(10, 4, &FONT_U2, "EDIT 4/4 · BASS LINE", LK_GOLD);
-    cv_round(170, 2, 62, 14, 3, sil.b_level ? LK_DRONE[1] : LK_BAND);
-    text_c(201, 4, &FONT_U2, sil.b_level ? "ACTIVE" : "MUTED", sil.b_level ? LK_BG : LK_LABEL);
+    cv_round(162, 2, 70, 14, 3, bst == 0 ? LK_DRONE[1] : (bst == 2 ? LK_GOLD : LK_BAND));
+    text_c(197, 4, &FONT_U2, BS_BADGE[bst < 5 ? bst : 0], (bst == 0 || bst == 2) ? LK_BG : LK_LABEL);
 
     cv_round(12, 22, 216, 52, 5, LK_BAND);
     {
@@ -3547,7 +3566,8 @@ static __attribute__((noinline)) void lk_pic_sil_user(void)
     /* SEQ 6/6: the user's played melody as a 32-step grid; it overrides the generated Motif in USER/REC. */
     const uint8_t len = sil.user_len < 1 ? 1 : (sil.user_len > SIL_USER_STEPS ? SIL_USER_STEPS : sil.user_len);
     const uint8_t cur = sil.user_step < SIL_USER_STEPS ? sil.user_step : 0;
-    text_c(120, 4, &FONT_U2, "SEQ 6/6 · USER SEQ", LK_GOLD);
+    const uint8_t ply = sil_user_play_step() < SIL_USER_STEPS ? sil_user_play_step() : 0;
+    text_c(120, 3, &FONT_U2, "SEQ 6/6 · USER SEQ", LK_GOLD);
     {
         char b[24];
         char *q = scopy(b, SIL_USER_MODE_NAME[sil.user_mode < 3 ? sil.user_mode : 0]);
@@ -3555,22 +3575,24 @@ static __attribute__((noinline)) void lk_pic_sil_user(void)
         char n[6];
         sil_fmt_int(n, len);
         scopy(q, n);
-        text_c(120, 21, &FONT_H22, b, sil.user_mode ? LK_WHITE : LK_LABEL);
+        text_c(120, 18, &FONT_H22, b, sil.user_mode ? LK_WHITE : LK_LABEL);
     }
     for (int i = 0; i < SIL_USER_STEPS; i++) {
         int x = 8 + i * 7;
         int note = (i < len) ? sil.user_note[i] : -1;
-        uint16_t col = (i == cur && sil.run) ? LK_GOLD : (i < len ? LK_DRONE[1] : LK_UNLIT);
+        if (i == ply && sil.run)
+            cv_round(x - 1, 44, 8, 48, 2, LK_BAND);
         if (i == cur)
-            cv_round(x - 1, 28, 8, 68, 2, LK_GOLD);
+            cv_round(x - 1, 44, 8, 48, 2, LK_GOLD);
+        uint16_t col = (i == ply && sil.run) ? LK_DRONE[0] : (i == cur ? LK_BG : (i < len ? LK_DRONE[1] : LK_UNLIT));
         if (note >= 0) {
-            int y = 90 - note * 4;
+            int y = 86 - (note > 13 ? 13 : note) * 3;
             cv_rect(x, y, 6, 4, col);
         } else {
-            cv_rect(x, 90, 6, 2, i < len ? LK_RULE : LK_UNLIT);
+            cv_rect(x, 88, 6, 2, i == cur ? LK_BG : (i < len ? LK_RULE : LK_UNLIT));
         }
     }
-    cv_rect(8, 94, 224, 1, LK_RULE);
+    cv_rect(8, 93, 224, 1, LK_RULE);
     {
         char b[28], n[6];
         char *q = scopy(b, "STEP ");
@@ -3586,10 +3608,10 @@ static __attribute__((noinline)) void lk_pic_sil_user(void)
         q = scopy(q, "  VEL ");
         sil_fmt_int(n, sil.user_vel[cur]);
         scopy(q, n);
-        text_c(120, 99, &FONT_U2, b, LK_WHITE);
+        text_c(120, 96, &FONT_U2, b, LK_WHITE);
     }
     if (sil.show_manual)
-        text_c(120, 111, &FONT_U2, "K1:Mode K2:Len K3:Note K4:Vel · BOT:Play/Record", LK_LABEL);
+        text_c(120, 109, &FONT_U2, "Enc:Step/Clr · BOT:Rec · TOP11:Run", LK_LABEL);
 }
 
 static __attribute__((noinline)) void lk_pic_sil_a3(void)
@@ -3690,7 +3712,7 @@ static __attribute__((noinline)) void lk_pic_sil_evolve(void)
     const int ev[4] = {sil.evo_mel, sil.evo_perc, sil.evo_harm, sil.evo_sound};
     const uint16_t ec[4] = {LK_DRONE[0], LK_DRONE[1], LK_GOLD, LK_WHITE};
     for (int i = 0; i < 4; i++) {
-        int y = 63 + i * 12;
+        int y = 58 + i * 13;
         cv_text(14, y, &FONT_U2, EN[i], ec[i]);
         cv_round(50, y + 3, 174, 7, 3, LK_RULE);
         if (ev[i] > 0)
@@ -3698,10 +3720,10 @@ static __attribute__((noinline)) void lk_pic_sil_evolve(void)
     }
     if (sil.show_manual) {
         char st[36], cb[8];
-        char *q = scopy(st, "SEL=Shift:Mode/Harm · OCT+:Now #");
+        char *q = scopy(st, "SEL:Mode/Harm · OCT+:Now #");
         sil_fmt_int(cb, (int)sil.evo_cnt);
         scopy(q, cb);
-        text_c(120, 111, &FONT_U2, st, LK_LABEL);
+        text_c(120, 109, &FONT_U2, st, LK_LABEL);
     }
 }
 
@@ -3709,7 +3731,7 @@ static __attribute__((noinline)) void lk_pic_sil_mixer(void)
 {
     /* GLO > Mixer: 7 live channel strips (D1, D2, OSC, KCK, SNR, HAT, PRC) */
     static const char *const CN[7] = {"D1", "D2", "OSC", "KCK", "SNR", "HAT", "PRC"};
-    text_c(120, 6, &FONT_U2, "LIVE MIXER · K1-7:MUTE  K8:DRM  K9:DRN", LK_LABEL);
+    text_c(120, 6, &FONT_U2, "MIXER · BOT1-7:MUTE 12:ALL 13:BASS", LK_LABEL);
     for (int i = 0; i < 7; i++) {
         int x = 11 + i * 32;
         int on, lvl;
@@ -3859,108 +3881,108 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         if (ui.view == V_SIL_HOME) {
             l1 = "TOP:1-7:Chd 8:Auto 9:Lock 10:Arp 11:Cat";
             l2 = "BOT: Clavier Synthe (gamme active)";
-            l3 = "ENC: Accord / Voix / 64 Mondes";
-            l4 = "HOME x2: Layers (Vol/Presence/Mute)";
+            l3 = "ENC: Accord / Voix / 72 Mondes";
+            l4 = "HOME x2:Layers  x3:Directeur";
         } else if (ui.view == V_SIL_LAYERS) {
-            l1 = "TOP: 1-4 Mute 5:AllOff 6:AllOn 9:Arp";
-            l2 = "BOT: Clavier Synthe jouable en live!";
-            l3 = "K1-4: Presence/Hits (Grain/Mel/Drm/FX)";
+            l1 = "TOP: 1-5 Mute(+Bass) 6:Off 7:On 8-9:Solo";
+            l2 = "TOP 10:Arp 11:Run · Enc G:Bass Lvl/Tune";
+            l3 = "K1-4: Presence/Hits (Drn/Mel/Drm/FX)";
             l4 = "SEL+K1-4: Volumes des 4 couches";
         } else if (ui.view == V_SIL_MOTIF) {
-            l1 = "TOP: 1-11 Choix direct Voix Synthe";
-            l2 = "BOT: Clavier Synthe (+ Arp/Chord)";
-            l3 = "ENC: Octave / 16 Voix / 64 Mondes";
-            l4 = "EDIT x2: Analog 3 (3 Osc Ladder)";
+            l1 = "TOP 1-11: Voix (x2 = Banque 12-24)";
+            l2 = "OCT-/+: Octave Lead · BOT: Clavier";
+            l3 = "ENC: Octave / 24 Voix / 72 Mondes";
+            l4 = "EDIT 2-3:Analog3 · 4:Bass Line";
         } else if (ui.view == V_SIL_A3_OSC) {
-            l1 = "TOP: 1-3 Osc1-3  4-8 Wave  9:Arp 10:Latch";
+            l1 = "TOP: 1-3 Osc 4-8 Wave 9:Arp 10:Latch";
             l2 = "BOT: Clavier Analog 3 (+ Arp/Chord)";
             l3 = "K1:Wave K2:Oct(-2..+2) K3:Tune K4:Mix";
             l4 = "+SEL: Cutoff (K3) & Reso (K4) Ladder";
         } else if (ui.view == V_SIL_A3) {
-            l1 = "TOP: 1-8 Patchs Analog 3  9:Arp 10:Latch";
+            l1 = "TOP: 1-8 Patchs Analog 3 9:Arp 10:Lat";
             l2 = "BOT: Clavier Analog 3 (+ Arp/Chord)";
-            l3 = "ENC: Octave / Voix / 64 Mondes";
+            l3 = "ENC: Octave / Voix / 72 Mondes";
             l4 = "KNOB +SEL: Reso (K3) & Glide (K4)";
         } else if (ui.view == V_SIL_ARP) {
-            l1 = "TOP: 1-6 Mode Arp  7:Latch 8:Lock 9-11:Chd";
+            l1 = "TOP: 1-6 Mode 7:Latch 8:Lock 9-11:Chd";
             l2 = "BOT: Note racine Arp / Accord Hold";
-            l3 = "ENC: Mode Arp / Voix / 64 Mondes";
-            l4 = "ARP x2: Gate · Ratchet · Accent · Voicing";
+            l3 = "ENC: Mode Arp / Voix / 72 Mondes";
+            l4 = "ARP x2: Gate · Ratchet · Accent · Voic";
         } else if (ui.view == V_SIL_ARP2) {
             l1 = "TOP: 1-6 Mode 7:Latch 8:Voice 9:Gate";
             l2 = "TOP: 10:Ratchet 11:Accent · BOT:Clavier";
-            l3 = "K1:Gate K2:Ratchet K3:Accent K4:Voicing";
-            l4 = "ENC: Mode / Voicing / 64 Mondes";
+            l3 = "K1:Gate K2:Ratchet K3:Accent K4:Voic";
+            l4 = "SEL+K4: Mode Arp · ENC: 72 Mondes";
         } else if (ui.view == V_SIL_EVOLVE) {
-            l1 = "TOP: 1-5 Cible (x2=ALL) 6-10:Mute 11:Run";
+            l1 = "TOP: 1-5 Cible(x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Clavier Synthe jouable en live!";
             l3 = "K1:Timer K2:Mel K3:Rythme K4:Gravite";
-            l4 = "SEL: Journey/Mode/Harm/Timbre · OCT+:Now";
+            l4 = "SEL:Jrn/Mode/Harm/Tmbr · OCT+:Now";
         } else if (ui.view == V_SIL_GEN) {
             l1 = "TOP: 1-7 Accords 8:Auto 9:Lock 10:Mute";
             l2 = "OCT-/+:Octave Lead · Enc G:Prog & Voix";
             l3 = "K1:Level K2:Gamme K3:Melodie K4:Densite";
-            l4 = "SEL:+Bars/+Seed/+Prog/+Tone · +OCT+:DICE";
+            l4 = "SEL:+Bars/+Seed/+Prog/+Tone +OCT+:DICE";
         } else if (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) {
-            l1 = "TOP: 1-5 Piste (x2=ALL) 6-10:Mute 11:Run";
+            l1 = "TOP: 1-5 Piste(x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Clavier Synthe jouable en live!";
-            l3 = "ENC: Piste/ALL / Shape/Enrg / Mondes";
+            l3 = "ENC: Piste/ALL / Shape/Enrg / 72 Mondes";
             l4 = "OCT+:Mutate  SEL+OCT+:DICE  OCT-:Anc";
         } else if (ui.view == V_SIL_PERC) {
-            l1 = "TOP: 1-8 Drum Kits  9:Mute 10:Run 11:Dice";
-            l2 = "BOT: 1-4 Pads (Sel) 5-11:Perc 12-16:Mute";
+            l1 = "TOP: 1-8 Kits(8=x6) 9:Mute 10:Run 11:Dc";
+            l2 = "BOT: 1-4 Pads (Sel) 5-11:Perc 12-16:Mut";
             l3 = "K1-4: Vol / Tone / Decay / FX";
-            l4 = "+SEL: Kit / Tune(+-24) / Dec / Vol pad";
+            l4 = "+SEL: 13 Kits / Tune(+-24) / Dec / Vol";
         } else if (ui.view == V_SIL_CFG) {
             l1 = "TOP: 1-5 Piste  6-10:Mute  11:Run";
             l2 = "BOT: Clavier Synthe (toujours jouable)";
             l3 = "K1:Aide  K2:Evo  K3:Swing  K4:Clock";
             l4 = "+SEL: EN/FR / 1-2 Drones / DICE / Run";
         } else if (ui.view == V_SIL_MIXER) {
-            l1 = "TOP: 1-8 Categories Mondes  9:Latch 11:All";
-            l2 = "BOT: 1-7 Mutes 8:Drums 9:Drones 12:AllOn";
-            l3 = "ENC: Accord / Voix / 64 Mondes";
+            l1 = "TOP: 1-8 Cat. Mondes 9:Latch 11:AllOn";
+            l2 = "BOT: 1-7 Mutes 12:AllOn 13:Mute Bass";
+            l3 = "ENC: Accord / Voix / 72 Mondes";
             l4 = "1 clic pour muter ou changer de monde!";
         } else if (ui.view == V_SIL_INFO) {
             l1 = "Ressources temps reel : CPU0 / CPU1";
             l2 = "RAM · Pool · Batterie · Uptime · Xruns";
-            l3 = "K1 ou Top1: 1 Drone ECO / 2 Drones (!CPU)";
-            l4 = "2 Drones peut atteindre 100% en scenes";
+            l3 = "K1/Top1: 1 Drone ECO / 2 Drones · 11:Run";
+            l4 = "GLO 1:Mixer 2:Cfg 3:MIDI 4:Resources";
         } else if (ui.view == V_SIL_DIRECTOR) {
             l1 = "DIRECTEUR : Off / Arc 2m / Arc 5m / Radio";
             l2 = "K1:Forme K2:Energie K3:Drums K4:Melodie";
-            l3 = "SEL+K3:Synth SEL+K4:Variation · TOP: 1-4 Forme";
-            l4 = "TOP 5:Section 6:Reset 7:AutoArp · sur les mesures";
+            l3 = "SEL:+Synth/+Var · TOP 1-4:Forme";
+            l4 = "TOP 5:Skip 6:Reset 7:AutoArp 11:Run";
         } else if (ui.view == V_SIL_BASS) {
             l1 = "TOP 1-5:Tune (-12/-7/0/+7/+12 st)";
-            l2 = "TOP 6-8:Sub/Punch/Growl 9:Mute 10:Reset";
+            l2 = "TOP 6-8:Sub/Punch/Growl 9:Mute 10:Rst";
             l3 = "K1:Level K2:Tune K3:Tone K4:Decay";
-            l4 = "OCT-/+:Saut +/-1 Octave · Enc G:Tune/Tone";
+            l4 = "OCT-/+: +/-1 Oct · Enc G:Tune/Tone";
         } else if (ui.view == V_SIL_FX) {
-            l1 = "TOP 1-8:Maintenir FX (LP/HP/Crush/Chop)";
-            l2 = "TOP 9:Latch  10:Reset  11:Run/Stop";
-            l3 = "K1-4:Crush/Filt/Pump/Drive  SEL=Shift:+";
-            l4 = "Multi-doigts actifs le temps de l'appui!";
+            l1 = "TOP 1-8:Maintenir FX Master Bus";
+            l2 = "TOP 9:Latch 10:Reset 11:Run/Stop";
+            l3 = "K1-4:Crush/Filt/Pump/Drive SEL=Shift:+";
+            l4 = "Multi-doigts sur tout le morceau!";
         } else if (ui.view == V_SIL_USER) {
-            l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clear 5:Rec";
-            l2 = "BOT: Clavier : joue et enregistre la melodie";
+            l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clr 11:Run";
+            l2 = "BOT: Joue/Enregistre · Enc:Step/Clear";
             l3 = "K1:Mode K2:Longueur K3:Note K4:Velocite";
-            l4 = "USER prend le dessus; AUTO rend la generation";
+            l4 = "USER joue votre boucle; AUTO genere";
         } else if (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) {
             l1 = "TOP: Routage LFO I / II / I+II";
             l2 = "BOT: Clavier Synthe jouable en live!";
-            l3 = "ENC: LFO Rate / Move / 64 Mondes";
+            l3 = "ENC: LFO Rate / Move / 72 Mondes";
             l4 = "OCT-/+: Forme d'onde LFO I / II";
         } else if (ui.view == V_FX || ui.view == V_FX2 || ui.view == V_STRINGS) {
             l1 = "TOP: Switches Drones · BOT: Synthe!";
-            l2 = "K1-4: Delay / Reverb / Strings";
-            l3 = "SEL+K2/K4: Type Delay / Route Rev";
-            l4 = "PRESETS: 64 Mondes (fondu doux)";
+            l2 = "FX 1:Space  2:FX Tone  3:Master Live FX";
+            l3 = "FX 2 +SEL: Type Delay / Route Reverb";
+            l4 = "PRESETS: 72 Mondes (fondu doux)";
         } else if (ui.view == V_MIDI) {
             l1 = "MIDI IN: Notes + Clock (0xF8/FA/FC)";
             l2 = "K1:Mode K2:Ch K3:Split K4:ClockSync";
             l3 = "Clock Sync cale tout Sillage au BPM";
-            l4 = "GLO: 1:Mixer 2:Cfg 3:MIDI·Clock";
+            l4 = "GLO: 1:Mixer 2:Cfg 3:MIDI 4:Resources";
         } else if (ui.view == V_PULSE) {
             l1 = "SEL+ENV: Active/Coupe Drone Pulse";
             l2 = "K1-4: Rate / Depth / Shape / Swing";
@@ -3969,115 +3991,115 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else {
             l1 = "ENV 1-5: Mix / Wave / Sub / Life / Pulse";
             l2 = "+SEL: Pitch/Reso (1) · Noise/Col (4)";
-            l3 = "ENC: LFO Rate / Move / 64 Mondes";
+            l3 = "ENC: LFO Rate / Move / 72 Mondes";
             l4 = "TOP: Drone Sw  BOT: Scenes  SAVE: Tout";
         }
     } else {
         if (ui.view == V_SIL_HOME) {
             l1 = "TOP:1-7:Chd 8:Auto 9:Lock 10:Arp 11:Cat";
             l2 = "BOT: Synth Keyboard (active scale)";
-            l3 = "ENC: Chord / Voice / 64 Worlds";
-            l4 = "HOME x2: Layers (Vol/Presence/Mute)";
+            l3 = "ENC: Chord / Voice / 72 Worlds";
+            l4 = "HOME x2:Layers  x3:Director";
         } else if (ui.view == V_SIL_LAYERS) {
-            l1 = "TOP: 1-4 Mute 5:AllOff 6:AllOn 9:Arp";
-            l2 = "BOT: Live Playable Synth Keyboard!";
+            l1 = "TOP: 1-5 Mute(+Bass) 6:Off 7:On 8-9:Solo";
+            l2 = "TOP 10:Arp 11:Run · Enc:Bass Lvl/Tune";
             l3 = "K1-4: Presence/Hits (Tone/Mel/Drm/FX)";
             l4 = "SEL+K1-4: Volumes of the 4 layers";
         } else if (ui.view == V_SIL_MOTIF) {
-            l1 = "TOP: 1-11 Direct Synth Voice select";
-            l2 = "BOT: Synth Keyboard (+ Arp/Chord)";
-            l3 = "ENC: Octave / 16 Voices / 64 Worlds";
-            l4 = "EDIT x2: Analog 3 (3-Osc Ladder)";
+            l1 = "TOP 1-11: Voices (x2 = Bank 12-24)";
+            l2 = "OCT-/+: Lead Octave · BOT: Keyboard";
+            l3 = "ENC: Octave / 24 Voices / 72 Worlds";
+            l4 = "EDIT 2-3:Analog3 · 4:Bass Line";
         } else if (ui.view == V_SIL_A3_OSC) {
-            l1 = "TOP: 1-3 Osc1-3  4-8 Wave  9:Arp 10:Latch";
+            l1 = "TOP: 1-3 Osc 4-8 Wave 9:Arp 10:Latch";
             l2 = "BOT: Analog 3 Keyboard (+ Arp/Chord)";
             l3 = "K1:Wave K2:Oct(-2..+2) K3:Tune K4:Mix";
             l4 = "+SEL: Ladder Cutoff (K3) & Reso (K4)";
         } else if (ui.view == V_SIL_A3) {
-            l1 = "TOP: 1-8 Analog 3 Patches  9:Arp 10:Lat";
+            l1 = "TOP: 1-8 Analog 3 Patches 9:Arp 10:Lat";
             l2 = "BOT: Analog 3 Keyboard (+ Arp/Chord)";
-            l3 = "ENC: Octave / Voice / 64 Worlds";
+            l3 = "ENC: Octave / Voice / 72 Worlds";
             l4 = "KNOB +SEL: Reso (K3) & Glide (K4)";
         } else if (ui.view == V_SIL_ARP) {
-            l1 = "TOP: 1-6 Arp Mode  7:Latch 8:Lock 9-11:Chd";
+            l1 = "TOP: 1-6 Mode 7:Latch 8:Lock 9-11:Chd";
             l2 = "BOT: Arp Root Note / Chord Hold";
-            l3 = "ENC: Arp Mode / Voice / 64 Worlds";
-            l4 = "ARP x2: Gate · Ratchet · Accent · Voicing";
+            l3 = "ENC: Arp Mode / Voice / 72 Worlds";
+            l4 = "ARP x2: Gate · Ratchet · Accent · Voic";
         } else if (ui.view == V_SIL_ARP2) {
             l1 = "TOP: 1-6 Mode 7:Latch 8:Voice 9:Gate";
             l2 = "TOP: 10:Ratchet 11:Accent · BOT:Synth";
-            l3 = "K1:Gate K2:Ratchet K3:Accent K4:Voicing";
-            l4 = "ENC: Mode / Voicing / 64 Worlds";
+            l3 = "K1:Gate K2:Ratchet K3:Accent K4:Voic";
+            l4 = "SEL+K4: Arp Mode · ENC: 72 Worlds";
         } else if (ui.view == V_SIL_EVOLVE) {
-            l1 = "TOP: 1-5 Target (x2=ALL) 6-10:Mute 11:Run";
+            l1 = "TOP: 1-5 Trgt(x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Live Playable Synth Keyboard!";
             l3 = "K1:Timer K2:Melody K3:Rhythm K4:Gravity";
-            l4 = "SEL: Journey/Mode/Harm/Timbre · OCT+:Now";
+            l4 = "SEL:Jrn/Mode/Harm/Tmbr · OCT+:Now";
         } else if (ui.view == V_SIL_GEN) {
             l1 = "TOP: 1-7 Chords 8:Auto 9:Lock 10:Mute";
-            l2 = "OCT-/+:Lead Octave · Left Enc:Prog/Voice";
+            l2 = "OCT-/+:Lead Octave · Left Enc:Prog/Vc";
             l3 = "K1:Level K2:Scale K3:Melody K4:Density";
-            l4 = "SEL:+Bars/+Seed/+Prog/+Tone · +OCT+:DICE";
+            l4 = "SEL:+Bars/+Seed/+Prog/+Tone +OCT+:DICE";
         } else if (ui.view == V_SIL_EUCLID || ui.view == V_SIL_GROOVE) {
-            l1 = "TOP: 1-5 Track (x2=ALL) 6-10:Mute 11:Run";
+            l1 = "TOP: 1-5 Trk(x2=ALL) 6-10:Mute 11:Run";
             l2 = "BOT: Live Playable Synth Keyboard!";
-            l3 = "ENC: Track/ALL / Shape/Enrg / Worlds";
+            l3 = "ENC: Track/ALL / Shape/Enrg / 72 Worlds";
             l4 = "OCT+:Mutate  SEL+OCT+:DICE  OCT-:Anc";
         } else if (ui.view == V_SIL_PERC) {
-            l1 = "TOP: 1-8 Drum Kits  9:Mute 10:Run 11:Dice";
-            l2 = "BOT: 1-4 Pads (Sel) 5-11:Perc 12-16:Mute";
+            l1 = "TOP: 1-8 Kits(8=x6) 9:Mute 10:Run 11:Dc";
+            l2 = "BOT: 1-4 Pads (Sel) 5-11:Perc 12-16:Mut";
             l3 = "K1-4: Level / Tone / Decay / FX";
-            l4 = "+SEL: Kit / Tune(+-24) / Dec / Vol pad";
+            l4 = "+SEL: 13 Kits / Tune(+-24) / Dec / Vol";
         } else if (ui.view == V_SIL_CFG) {
             l1 = "TOP: 1-5 Track  6-10:Mute  11:Run";
             l2 = "BOT: Live Playable Synth Keyboard";
             l3 = "K1:Hints  K2:Evo  K3:Swing  K4:Clock";
             l4 = "+SEL: EN/FR / 1-2 Drones / DICE / Run";
         } else if (ui.view == V_SIL_MIXER) {
-            l1 = "TOP: 1-8 World Categories  9:Latch 11:All";
-            l2 = "BOT: 1-7 Mutes 8:Drums 9:Drones 12:AllOn";
-            l3 = "ENC: Chord / Voice / 64 Worlds";
+            l1 = "TOP: 1-8 World Cats  9:Latch 11:AllOn";
+            l2 = "BOT: 1-7 Mutes 12:AllOn 13:Mute Bass";
+            l3 = "ENC: Chord / Voice / 72 Worlds";
             l4 = "1 click to mute stems or switch World!";
         } else if (ui.view == V_SIL_INFO) {
             l1 = "Live resources: CPU0 / CPU1";
             l2 = "RAM · Pool · Battery · Uptime · Xruns";
-            l3 = "K1 or Top1: 1 Drone ECO / 2 Drones (!CPU)";
-            l4 = "2 Drones may hit 100% on heavy scenes";
+            l3 = "K1/Top1: 1 Drone ECO / 2 Drones · 11:Run";
+            l4 = "GLO 1:Mixer 2:Cfg 3:MIDI 4:Resources";
         } else if (ui.view == V_SIL_DIRECTOR) {
             l1 = "DIRECTOR: Off / Arc 2m / Arc 5m / Radio";
             l2 = "K1:Form K2:Energy K3:Drums K4:Melody";
-            l3 = "SEL+K3:Synth SEL+K4:Variation · TOP: 1-4 Form";
-            l4 = "TOP 5:Section 6:Reset 7:AutoArp · on bars";
+            l3 = "SEL:+Synth/+Var · TOP 1-4:Form";
+            l4 = "TOP 5:Skip 6:Reset 7:AutoArp 11:Run";
         } else if (ui.view == V_SIL_BASS) {
             l1 = "TOP 1-5:Tune (-12/-7/0/+7/+12 st)";
-            l2 = "TOP 6-8:Sub/Punch/Growl 9:Mute 10:Reset";
+            l2 = "TOP 6-8:Sub/Punch/Growl 9:Mute 10:Rst";
             l3 = "K1:Level K2:Tune K3:Tone K4:Decay";
-            l4 = "OCT-/+:Jump +/-1 Octave · Enc:Tune/Tone";
+            l4 = "OCT-/+: +/-1 Oct · Enc:Tune/Tone";
         } else if (ui.view == V_SIL_FX) {
-            l1 = "TOP 1-8:Hold Punch FX (LP/HP/Crush/Chop)";
-            l2 = "TOP 9:Latch  10:Reset  11:Run/Stop";
-            l3 = "K1-4:Crush/Filt/Pump/Drive  SEL=Shift:+";
-            l4 = "Multi-finger active while keys are held!";
+            l1 = "TOP 1-8:Hold Master Bus Punch-In FX";
+            l2 = "TOP 9:Latch 10:Reset 11:Run/Stop";
+            l3 = "K1-4:Crush/Filt/Pump/Drive SEL=Shift:+";
+            l4 = "Multi-finger live FX on full mix!";
         } else if (ui.view == V_SIL_USER) {
-            l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clear 5:Rec";
-            l2 = "BOT: Synth keyboard: plays and records the melody";
+            l1 = "TOP: 1:AUTO 2:USER 3:REC 4:Clr 11:Run";
+            l2 = "BOT: Play/Rec steps · Enc:Step/Clear";
             l3 = "K1:Mode K2:Length K3:Note K4:Velocity";
-            l4 = "USER overrides generation; AUTO hands it back";
+            l4 = "USER plays your loop; AUTO generates";
         } else if (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) {
             l1 = "TOP: LFO Routing I / II / I+II";
             l2 = "BOT: Live Playable Synth Keyboard!";
-            l3 = "ENC: LFO Rate / Move / 64 Worlds";
+            l3 = "ENC: LFO Rate / Move / 72 Worlds";
             l4 = "OCT-/+: LFO I / II Waveform";
         } else if (ui.view == V_FX || ui.view == V_FX2 || ui.view == V_STRINGS) {
             l1 = "TOP: Drone Switches · BOT: Synth!";
-            l2 = "K1-4: Delay / Reverb / Strings";
-            l3 = "SEL+K2/K4: Delay Type / Rev Route";
-            l4 = "PRESETS: 64 Worlds (smooth morph)";
+            l2 = "FX 1:Space  2:FX Tone  3:Master Live FX";
+            l3 = "FX 2 +SEL: Delay Type / Rev Route";
+            l4 = "PRESETS: 72 Worlds (smooth morph)";
         } else if (ui.view == V_MIDI) {
             l1 = "MIDI IN: Notes + Clock (0xF8/FA/FC)";
             l2 = "K1:Mode K2:Ch K3:Split K4:ClockSync";
             l3 = "Clock Sync locks Sillage to ext BPM";
-            l4 = "GLO: 1:Mixer 2:Cfg 3:MIDI·Clock";
+            l4 = "GLO: 1:Mixer 2:Cfg 3:MIDI 4:Resources";
         } else if (ui.view == V_PULSE) {
             l1 = "SEL+ENV: Toggle Drone Pulse On/Off";
             l2 = "K1-4: Rate / Depth / Shape / Swing";
@@ -4086,7 +4108,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else {
             l1 = "ENV 1-5: Mix / Wave / Sub / Life / Pulse";
             l2 = "+SEL: Pitch/Reso (1) · Noise/Col (4)";
-            l3 = "ENC: LFO Rate / Move / 64 Worlds";
+            l3 = "ENC: LFO Rate / Move / 72 Worlds";
             l4 = "TOP: Drone Sw  BOT: Scenes  SAVE: All";
         }
     }
@@ -4132,7 +4154,7 @@ static __attribute__((noinline)) void lk_values_sil(void)
     } else if (ui.view == V_SIL_GEN) {
         if (held) {
             lbl[0] = "+BARS"; sil_fmt_int(val[0], sil.chord_bars); frac[0] = (float)sil.chord_bars / 8.0f;
-            lbl[1] = "+SEED"; sil_fmt_seed(val[1], sil.world_seed); frac[1] = (float)sil.world_seed / 9999.0f;
+            lbl[1] = "+SEED"; sil_fmt_seed(val[1], sil.world_seed); frac[1] = (float)sil.world_seed / (float)SIL_SEED_MAX;
             lbl[2] = "+PROG"; scopy(val[2], SIL_PROG_NAME[sil.prog < SIL_NPROGS ? sil.prog : 0]); frac[2] = (float)sil.prog / (float)(SIL_NPROGS - 1);
             lbl[3] = "+TONE"; sil_fmt_int(val[3], sil.m_tone); frac[3] = (float)sil.m_tone * 0.01f;
         } else {
@@ -4234,8 +4256,13 @@ static __attribute__((noinline)) void lk_values_sil(void)
         lbl[0] = "GATE"; sil_fmt_int(val[0], sil.arp_gate); frac[0] = (float)(sil.arp_gate - 5) / 95.0f;
         lbl[1] = "RATCH"; sil_fmt_int(val[1], sil.arp_ratchet); frac[1] = (float)(sil.arp_ratchet - 1) / 3.0f;
         lbl[2] = "ACCENT"; sil_fmt_int(val[2], sil.arp_accent); frac[2] = (float)sil.arp_accent * 0.01f;
-        lbl[3] = "VOICE"; scopy(val[3], SIL_VOICING_NAME[sil.arp_voicing < SIL_NVOICINGS ? sil.arp_voicing : 1]);
-        frac[3] = (float)sil.arp_voicing / (float)(SIL_NVOICINGS - 1);
+        if (held) {
+            lbl[3] = "+MODE"; scopy(val[3], SIL_ARP_NAME[sil.arp_mode < SIL_NARPMODES ? sil.arp_mode : 0]);
+            frac[3] = (float)sil.arp_mode / (float)(SIL_NARPMODES - 1);
+        } else {
+            lbl[3] = "VOICE"; scopy(val[3], SIL_VOICING_NAME[sil.arp_voicing < SIL_NVOICINGS ? sil.arp_voicing : 1]);
+            frac[3] = (float)sil.arp_voicing / (float)(SIL_NVOICINGS - 1);
+        }
         gcol[0] = 0; gcol[1] = LK_G; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_INFO) {
         lbl[0] = "DRNS"; scopy(val[0], sil.drone_cnt ? "2 FULL" : "1 ECO"); frac[0] = sil.drone_cnt ? 1.0f : 0.0f;
@@ -4314,9 +4341,15 @@ static __attribute__((noinline)) void lk_values_sil(void)
         }
         gcol[0] = LK_G; gcol[1] = sil.drone_cnt ? 0 : 1; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_GROOVE) {
-        lbl[0] = "ACCNT"; sil_fmt_int(val[0], t->accent);  frac[0] = (float)t->accent * 0.01f;
-        lbl[1] = "GHOST"; sil_fmt_int(val[1], t->ghost);   frac[1] = (float)t->ghost * 0.01f;
-        lbl[2] = "RTCHT"; sil_fmt_int(val[2], t->ratchet); frac[2] = (float)t->ratchet * 0.01f;
+        int acc = t->accent, gh = t->ghost, rt = t->ratchet;
+        if (sil.sel_tr == SIL_TR_ALL) {
+            acc = gh = rt = 0;
+            for (int j = 0; j < SIL_NTRACKS; j++) { acc += sil.tr[j].accent; gh += sil.tr[j].ghost; rt += sil.tr[j].ratchet; }
+            acc /= SIL_NTRACKS; gh /= SIL_NTRACKS; rt /= SIL_NTRACKS;
+        }
+        lbl[0] = "ACCNT"; sil_fmt_int(val[0], acc);        frac[0] = (float)acc * 0.01f;
+        lbl[1] = "GHOST"; sil_fmt_int(val[1], gh);         frac[1] = (float)gh * 0.01f;
+        lbl[2] = "RTCHT"; sil_fmt_int(val[2], rt);         frac[2] = (float)rt * 0.01f;
         lbl[3] = "SWING"; sil_fmt_int(val[3], sil.swing);  frac[3] = (float)sil.swing * 0.02f;
         int cg = sil.sel_tr == SIL_TR_ALL ? LK_G : (sil.sel_tr == 0 ? 0 : 1);
         gcol[0] = gcol[1] = gcol[2] = cg; gcol[3] = LK_G;

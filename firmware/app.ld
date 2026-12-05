@@ -37,10 +37,8 @@ SECTIONS
     /* NOINIT's room past the reset-kept records: zeroed by the boot as .bss (plat.h OM_SPARE); the records stay first,
      * where they were; the linker refuses what doesn't fit (fm1-base's PLAT_SPARE) */
     .spare (NOLOAD) : { . = ALIGN(4); _spare_start = .; *(.spare .spare.*) . = ALIGN(4); _spare_end = .; } > NOINIT
-    _guard0 = 0x01C79500; _ustack_lo = 0x01C79600; _ustack_top = 0x01C7AE00;
-    _guard1 = 0x01C7AE00; _sstack_lo = 0x01C7AF00; _sstack_top = 0x01C7C000;   /* interrupts 4.25 KiB since 0.4's FX LFO
-                                                                                 * (its deepest 3,080 B wanted 4,104 with
-                                                                                 * the margin), from the pool */
+    _guard0 = 0x01C79500; _ustack_lo = 0x01C79600; _ustack_top = 0x01C7AA00;
+    _guard1 = 0x01C7AA00; _sstack_lo = 0x01C7AB00; _sstack_top = 0x01C7C000;   /* main 5 KiB, interrupts 5.25 KiB */
     ASSERT(ORIGIN(POOL) + LENGTH(POOL) == _guard0, "POOL must end at the stacks' first band")
     ASSERT(ORIGIN(RAM) + LENGTH(RAM) == ORIGIN(POOL), "RAM must end where POOL starts")
     /DISCARD/ : { *(.comment) *(.note*) }

@@ -1206,6 +1206,34 @@ int main(void)
         }
         check("the sixteen Presets' names, in order", bad == 0);
     }
+    {   /* Sillage v21 -> v23 migration: short v21 blob must NOT collapse fx_width to 0 or silence bass! */
+        static struct { uint32_t magic, ver; sil_state_t st; } old_ss;
+        memset(&old_ss, 0, sizeof old_ss);
+        sil_init();
+        old_ss.magic = 0x314C4953u;
+        old_ss.ver = 21u;
+        old_ss.st = sil;
+        old_ss.st.preset_id = 12;
+        old_ss.st.fx_width = 0;                /* simulates zero-padded tail from pre-v1.9.15 save */
+        old_ss.st.b_level = 0;
+        {
+            size_t v21_len = 8u + (size_t)((const uint8_t *)&old_ss.st.fx_crush - (const uint8_t *)&old_ss.st);
+            memcpy(store[OBJ_SILLAGE], &old_ss, v21_len);
+            store_n[OBJ_SILLAGE] = (int)v21_len;
+        }
+        check("v21 short Sillage state migrates fx_width=50 and b_level=75",
+              project_load() == 0 && sil.preset_id == 12 && sil.fx_width == 50 && sil.fx_reso == 25 &&
+              sil.b_level == 75 && sil.b_tone == 50 && sil.b_decay == 50);
+        check("project_save upgrades Sillage state to ver 23",
+              project_save() == 0 && store_n[OBJ_SILLAGE] == (int)sizeof old_ss &&
+              ((const uint32_t *)store[OBJ_SILLAGE])[1] == 23u);
+        fail_obj = OBJ_SILLAGE;
+        check("unchanged Sillage state skips redundant flash write (sil_h)", project_save() == 0);
+        sil.b_tune = -5;
+        check("changed Sillage state writes to flash", project_save() != 0);
+        fail_obj = -1;
+        check("... and succeeds once flash is writable", project_save() == 0);
+    }
     printf("project: %s\n", fails ? "FAILED" : "all ok");
     return fails != 0;
 }

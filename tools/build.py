@@ -229,6 +229,7 @@ def build_app():
     if hz in ("10000", "5000"):
         flags.append(f"-DFM1_INPUT_HZ={hz}u")
     flags.append(f'-DFELUCCA_ID="{PRODUCT}"')
+    flags.append("-DOM_NO_STRINGS=1")   # Sillage replaced FX 3/3 Strings with Master Live FX (+26.3 KB RAM/RAMTEXT/POOL)
     if VERSION:
         flags.append(f'-DOM_VERSION="{VERSION}"')
     c1 = []                         # the second core's job stack (fm1_cpu1.h, fm1_cpu1.S): the drones' engines go

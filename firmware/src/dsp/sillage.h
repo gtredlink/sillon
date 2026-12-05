@@ -66,7 +66,7 @@ enum {
 };
 
 #define SIL_NSCALES 8
-#define SIL_NPROGS 7
+#define SIL_NPROGS 14
 #define SIL_NCONTOURS 7
 #define SIL_NDIVS 7
 #define SIL_NEVERY 5
@@ -94,7 +94,7 @@ enum {
     SIL_ARP_CNVDIV,
     SIL_ARP_THUMB
 };
-enum { SIL_LAY_DRONE = 0, SIL_LAY_SYNTH, SIL_LAY_DRUMS, SIL_LAY_FX };
+enum { SIL_LAY_DRONE = 0, SIL_LAY_SYNTH, SIL_LAY_DRUMS, SIL_LAY_FX, SIL_LAY_BASS };
 enum { SIL_EVO_MUTATE = 0, SIL_EVO_RESEED, SIL_EVO_DRIFT };
 
 typedef struct {
@@ -289,6 +289,11 @@ void sil_seed_roll(void);                   /* next seed for a World change (000
 void sil_director_reset(void);              /* rewind the current World's form to its intro */
 void sil_director_skip(void);               /* jump to the next section (a performance gesture) */
 uint32_t sil_bar_count(void);               /* bars elapsed since the World loaded (telemetry) */
+uint8_t  sil_user_play_step(void);          /* live playback step for User Seq (decoupled from edit cursor) */
+uint8_t  sil_bass_status(void);             /* 0:ACTIVE, 1:MUTED, 2:SYNTH BASS, 3:AMB OFF, 4:USER SEQ */
+int8_t   sil_world_root_semi(int idx);      /* canonical musical key offset (semitones from D3) per World */
+uint8_t  sil_world_plaits_eng(int idx);     /* optional Plaits engine (0=X-Wave, 1..6=Plaits) per World */
+uint8_t  sil_world_pulse(int idx);          /* optional Drone Pulse (0=Off, 1=Gated rhythmic pad) per World */
 void sil_user_clear(void);                  /* empty the user melody */
 void sil_user_record(int degree, float vel);/* write a played degree at the current step */
 uint8_t sil_dir_type(uint8_t sec);           /* the section type at an index (SIL_SEC_*, for the UI) */

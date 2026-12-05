@@ -1,5 +1,24 @@
 # Changelog
 
+## Sillage 1.9.19 (2026-12)
+
+- **Chantier 1 — Flash Save Reliability, +13.9 KB Free RAM & Dual-Core Cleanliness (`storage.c`, `main.c`, `app.ld`, `build.py`, `drone_strings.c`, `drone_fx.c`, `project.c`):**
+  - **Fixed `SAVE` Flash Persistence on Real Hardware:** Relocated `OBJ_SILLAGE` from `0x95000` (outside `FL_DATA_LO = 0x97000`, which caused `rc=-8` write failures) to **`0xA0000`**, and added `OBJ_SILLAGE` to `APP_BACKUP_OBJS` for full backup/restore coverage.
+  - **Purged Orphaned `Strings` Engine (`-DOM_NO_STRINGS=1`) & Full-Block CPU1 FX:** Recovered **+13,916 B free RAM** (`97.9 → 85.9 KB / 99.8 KB`), **-4,704 B `.ram_text`**, **+3,112 B `.pool`**, and **+1,544 B `.spare`**, eliminated ghost CPU1 FX offload blocking, and upgraded `FX_C1_CH` from `64 → 256` samples (eliminating LFO aliasing & smoothing distortion).
+  - **Doubled IRQ Stack Margin & Hardened State Migration (`v21 → v23`):** Expanded IRQ stack from `4.25 → 5.25 KiB` (`2,188 B` static margin), added FNV-1a `sil_h` hash to skip redundant Flash erases, and guarded `v21/v22 → v23` state loads so `fx_width` never collapses to mono (`0`) and `b_level/b_tone/b_decay` always initialize cleanly.
+- **Chantier 2 — 5 True New Drum Kits, Balanced 24-Voice Engine & Pop-Free Master Live FX (`sillage.h`, `sillage.c`):**
+  - **5 Dedicated Drum Kit DSP Engines:** Implemented authentic Kick/Snare/Hat/Perc synthesis for **`909 Club`**, **`Trap 808`**, **`Dub/DnB`**, **`Acoustic`**, and **`AfroPerc`** (djembe, clave rim, shaker & tuned conga).
+  - **Zero-DC & ±1.5 dB 24-Voice Balance:** Replaced half-wave rectified `Reese` sub with true `-1 oct` zero-DC sine, centered `Chip`/`Acid`/Pulse waves, added `VOICE_GAIN[24]` + Ladder resonance makeup (24-voice RMS ratio reduced to **1.98×**), made `HouseStb` chord-aware (Major vs Minor 3rd), and hardened ISR concurrency (`sil_busy` guard + compiler barriers).
+  - **Pop-Free & Free-Running Master Live FX:** Fixed `Wobble`, `Pump`, `Chop 16`, and `Chop 8T` to run smoothly even when `!sil.run`, and added SVF reset + 3 ms crossfade on LP↔HP mode transitions.
+- **Chantier 3 — Musical Variety Across 72 Worlds & ChoralRoot-Union Lead Lock (`sillage.c`, `ui.c`):**
+  - **Per-World Key, Drone Timbre & 14 Chord Progressions:** Added canonical musical keys `SIL_WORLD_KEY[72]`, per-World Plaits Drone I engines & rhythmic Drone Pulse, expanded progressions from `7 → 14` (`Andalus`, `RoyalRd`, `Dorian`, `Phryg`, `NeoSoul`, `Pop80s`, `Bossa`), and enabled 2-bar harmonic breathing (`cbars = 2`).
+  - **Authentic Genre Drum & Bass Grooves:** Added non-symmetric genre drum masks (*Boom-Bap, Liquid DnB, UK Garage 2-Step, Dark Trap, Dubstep, Mid Dub One-Drop, Bossa Clave, Lo-Fi*) with automatic Bar-4/8 turnaround fills, plus 6 genre-specific Bassline grooves (*Walking Jazz, Electro Octaves, Bossa Root-5th, Dub One-Drop, Club Syncopation, Games Pickup*).
+  - **ChoralRoot-Union Melodic Cohesion:** Upgraded Lead phrasing with 2-bar Antecedent/Consequent arcs and strong-beat Chord-Union Lock (strong beats lock strictly to consonant tones of the active Bass chord, downbeats lock to Kick+Bass, while weak beats carry expressive genre melody & A/A'/B/Cadence variance).
+- **Chantier 4 — Global QoL UI/UX, Independent `BASS` Stem in `Layers` & `Mixer`, and Bilingual Help Polish (`ui.c`, `look.c`):**
+  - **Independent `BASS` Stem (`SIL_LAY_BASS`) Everywhere:** Added **`TOP 5: Mute Bass`** (plus `TOP 8: Solo Syn+Bas`, `TOP 9: Solo Drm+Bas`, `EN_SELECT: Bass Level`, `EN_ALGO: Bass Tune`, and 5th status bar) to **`HOME 2/3 › Layers`**, and **`BOT 13: Mute Bass`** to **`GLO 1/4 › Mixer`**, completely decoupled from `SYNTH` mute.
+  - **Global Ergonomics & Display Polish:** Fixed `ENV 1/5` + `SEL` Drone Pitch/Reso & `ENV 5/5` + `SEL` 440 Hz Tune; `EDIT 1/4` `TOP 1..11` now cycles all **24 voices** with LED feedback; decoupled `User Seq` playhead from edit cursor with step-record auto-advance; added `"FX LATCH"` / `"SEQ STOP"` header pills, truthful `EDIT 4/4` Bass status badge, `ui.sig[2]` dirty-hash check (zero wasted 60 Hz SPI blits), and refreshed all 22 FR/EN help cards without text clipping.
+  - **New Host Test Coverage (`tests/host/sillage_test.c`, `project_test.c`, `storage_test.c`):** Automated verification of all 72 Worlds, 24 voices, 13 drum kits, Master Live FX, `SIL_LAY_BASS` isolation, `0xA0000` Flash window, and `v21 → v23` migration.
+
 ## Sillage 1.9.18 (2026-12)
 
 - **New `EDIT 4/4 › Bass Line` (Dedicated Bass Line Tuning & Sculpting, `sillage.h`, `sillage.c`, `ui.c`, `look.c`):**
