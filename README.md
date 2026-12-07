@@ -1,6 +1,6 @@
 # SILLAGE — Turn Your M-VAVE FM-1 into a Living Ambient, Lo-Fi & Cinematic Sound Machine
 
-> **Try it online:** [website](https://gtredlink.github.io/) · [native browser demo](https://gtredlink.github.io/sillage-demo/) · [downloads](https://gtredlink.github.io/#firmwares) · [native simulator](https://gtredlink.github.io/#natif)
+> **Try it online:** [website](https://gtredlink.github.io/) · [native browser demo](https://gtredlink.github.io/sillage-demo/) · [downloads](https://gtredlink.github.io/#firmwares)
 
 
 <p align="center">
