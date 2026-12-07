@@ -1,13 +1,13 @@
 {
-  "what": "Sillage — a harmonic ambient, lo-fi and film/game-score instrument for the FM-1: dual drones, a 3-oscillator Analog 3, 12 synth voices, 8 drum kits, a 5-track Euclidean/Groove sequencer, 56 generative Worlds, an arpeggiator with chord hold, and a harmonic brain that keeps every layer coherent.",
+  "what": "Sillage v2.0.0 — a harmonic ambient, lo-fi, film/game-score and groove instrument for the FM-1: dual drones, 24 synth/bass voices (incl. 3-osc Analog 3), 13 drum kits, dedicated Bass Line, Master Bus Live FX, 5-track Euclidean/Groove sequencer, 72 generative Worlds (14 chord progressions), ChoralRoot-Union Bass/Lead lock, 5-stem Layers (+BASS) and timed Evolve. Vibecoded with Gemini Neon.",
   "author": "gtredlink",
   "kinds": [
     "synth",
     "sequencer"
   ],
   "play": "https://github.com/gtredlink/sillage",
-  "cheat": "https://github.com/gtredlink/sillage/blob/main/SILLAGE_MANUAL_EN.md",
+  "cheat": "https://github.com/gtredlink/sillage/blob/master/SILLAGE_MANUAL_EN.md",
   "image": "docs/screens/home.png",
   "color": "#5EC8FF",
-  "sounds": "GPL-3.0-only; Mutable Instruments Plaits/Rings and stmlib are MIT"
+  "sounds": "GPL-3.0-only; Mutable Instruments Plaits/Rings/stmlib and fm1-emu are MIT; fm1-base/felucca-bsp/Melodee parts are MPL-2.0"
 }
