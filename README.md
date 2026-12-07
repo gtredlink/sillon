@@ -32,21 +32,25 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 - **True 50/50 Adaptive Dual-Core AC7911 DSP & Master Bus `FX 3/3 › Live FX`:** Both 240 MHz cores work in hardware parallel — **CPU0** renders the dual atmospheric drones, Master Live FX, limiter, and 60 fps Midnight-Ocean UI while **CPU1** renders the entire Sillage synth/bass/sequencer/drum engine **plus** the Stereo Delay, 8-line Hadamard FDN Reverb, and Plaits engines. **`FX 3/3 › Live FX`** provides **8 momentary multi-finger Master Punch-In FX** (*LP Sub, HP Drop, Crush, Chop 16, Chop 8T, Pump, Drive, DubWash* on `TOP 1..8`, plus `Latch`/`Reset`) and 4 Color FX knobs processing the **entire master mix** at < 1 % CPU. Real-time independent `CPU0` / `CPU1` telemetry lives on **`GLO 4/4 › Resources`**.
 - **Live 5-Stem Control & Real Hit-Dispersion (`HOME 2/3 › Layers`):** Mute/unmute `DRONES`, `SYNTH`, `DRUMS`, `FX`, and **`BASS`** (`TOP 1..5`, plus `Solo Syn+Bas` / `Solo Drm+Bas` on `TOP 8..9`, Bass Level/Tune on left encoders) in one press, and sculpt **real presence & density** directly on `K1–K4` — smoothly thinning or thickening Euclidean melody and drum hits from sparse atmospheric air (`0`) to dense lively grooves (`100`), with volumes on `SEL + K1–K4`. The `DRUMS` presence edits the real Euclid `HITS` of KICK/SNARE/HAT/PERC, so the values match `SEQ 2/6 › Euclid` exactly.
 - **Analog 3 (Independent 3-Oscillator Ladder Synth) + 23 Melodic & Bass Voices (24 Total) + `EDIT 4/4 › Bass Line`:** Shape `OSC 1 / OSC 2 / OSC 3` independently (Wave, Octave `-2..+2`, Fine Tune, Mix) through a lush 24 dB Ladder filter with Drive & Glide, dial Bass Line Level/Tune (`±12 st`)/Tone/Decay on `EDIT 4/4`, or pick from all 24 balanced voices (*Wobble, FM Bass, Acid 303, Reese, HouseStb, Choir, Sitar, Wurlitz, Tape Piano, Bowed Strings, Cello, CS Brass, Kalimba, Glass, Harp, Music Box, Organ, Chip OST, Sub Bass, FM Bell...*) via `EDIT 1/4` (`TOP 1..11` cycles both banks) — always playable on the bottom keyboard with **Smart Live Takeover**.
-- **Deep Arpeggiator & Chord Engine (`ARP 1/2 & 2/2`):** **10 algorithms** (*Off, Up, Down, Pendulum, Chord, Random, Convergence, Divergence, Converge→Diverge, Bass-Pedal Thumb*), Latch, Rate, Span, plus **Gate, Ratchet (1–4×), Accent, and 5 Chord Voicings** (*Open, Triad, 7th, Sus2, Octaves*) across `Analog 3` and all 12 voices.
-- **Refined Studio Drum Kits & 5-Track Euclidean / Groove Sequencer (`SEQ`):** 8 genre-authentic drum kits (silky brushed air hats, deep cinematic taiko/toms, warm Lo-Fi wood rims, classic 808/Dub kits, retro chiptune strictly where it belongs), single-track or **`ALL`** Euclidean editing, `ACCENT / GHOST / RATCHET / SWING`, and **timed `Evolve`** (10 s–10 min, `Mutate / Reseed / Drift`, independent `MEL / RHY / HARM / TMBR` amounts, a **`GRAVITY`** that keeps mutations near the core, an eight-take seed memory that never repeats a recent World, and optional `Auto-Journey`).
+- **Deep Arpeggiator & Chord Engine (`ARP 1/2 & 2/2`):** **10 algorithms** (*Off, Up, Down, Pendulum, Chord, Random, Convergence, Divergence, Converge→Diverge, Bass-Pedal Thumb*), Latch, Rate, Span, plus **Gate, Ratchet (1–4×), Accent, and 5 Chord Voicings** (*Open, Triad, 7th, Sus2, Octaves*) across `Analog 3` and all 24 voices.
+- **13 Studio & Club Drum Kits + 5-Track Euclidean / Groove Sequencer (`SEQ`):** 13 genre-authentic drum kits (*LoFi Tape, Analog 808, 909 Club, Trap 808, Dub/DnB, Acoustic, AfroPerc, Jazz Brush, Dark Dub, OST Wood, Micro IDM, Chip 8-Bit, Cine Taiko*), single-track or **`ALL`** Euclidean editing, `ACCENT / GHOST / RATCHET / SWING`, and **timed `Evolve`** (10 s–10 min, `Mutate / Reseed / Drift`, independent `MEL / RHY / HARM / TMBR` amounts, a **`GRAVITY`** that keeps mutations near the core, an eight-take seed memory that never repeats a recent World, and optional `Auto-Journey`).
 - **Cohesive 100% Sillage Interface & Built-in Bilingual Help:** Unified Midnight-Ocean glass-card UI across every screen, sample-accurate external **MIDI Clock Sync (`0xF8 / FA / FB / FC`)**, atomic CRC-32 A/B Flash save (`SAVE`), and full-screen contextual **EN/FR Help** on long-press **`SEL`** (> 0.45 s).
 
 ---
 
-## Real 240×240 FM-1 Captures
+## Real 240×240 FM-1 Captures (`v2.0.0`)
 
-| Live Cockpit (`HOME 1/3`) | Presence & Mutes (`HOME 2/3`) | Analog 3 Osc (`EDIT 3/3`) | Built-in EN/FR Help (`SEL`) |
+| Live Cockpit (`HOME 1/3`) | 5-Stem Layers (`HOME 2/3`) | Director (`HOME 3/3`) | Bass Line (`EDIT 4/4`) |
 | :---: | :---: | :---: | :---: |
-| ![Sillage Cockpit](docs/screens/home.png) | ![Presence & Mutes](docs/screens/home_layers.png) | ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![Contextual Help](docs/screens/help.png) |
+| ![Sillage Cockpit](docs/screens/home.png) | ![5-Stem Layers](docs/screens/home_layers.png) | ![Director](docs/screens/director.png) | ![Bass Line](docs/screens/bass_line.png) |
 
-| Arp Detail (`ARP 2/2`) | Fine Evolve (`SEQ 5/6`) | Euclid (`SEQ 2/6`) | Live Resources (`GLO 4/4`) |
+| Master Live FX (`FX 3/3`) | Harmony (`SEQ 1/6`) | Euclid (`SEQ 2/6`) | Fine Evolve (`SEQ 5/6`) |
 | :---: | :---: | :---: | :---: |
-| ![Arp Detail](docs/screens/arp_detail.png) | ![Fine Evolve](docs/screens/evolve.png) | ![Euclid](docs/screens/euclid.png) | ![Live Resources](docs/screens/resources.png) |
+| ![Master Live FX](docs/screens/live_fx.png) | ![Harmony](docs/screens/harmony.png) | ![Euclid](docs/screens/euclid.png) | ![Fine Evolve](docs/screens/evolve.png) |
+
+| Analog 3 Osc (`EDIT 3/4`) | Arp Detail (`ARP 2/2`) | Live Resources (`GLO 4/4`) | Built-in EN/FR Help (`SEL`) |
+| :---: | :---: | :---: | :---: |
+| ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![Arp Detail](docs/screens/arp_detail.png) | ![Live Resources](docs/screens/resources.png) | ![Contextual Help](docs/screens/help.png) |
 
 ---
 

@@ -1,13 +1,23 @@
-# Sillage v1.6 Documentation Screenshots (240x240 pixel-perfect captures)
+# Sillage v2.0.0 Documentation Screenshots (240x240 pixel-perfect captures)
 plainstart
 notips
 tap PLAY
 wait 600
 shot home.png
-# HOME 2/3: the four live stems
+
+# HOME 2/3 (5-stem Layers + active BASS) & HOME 3/3 (Long-Form Director) on LoFi Rain
+tap GLO
+wait 100
+tapkey b0
+wait 2000
+tap HOME
+wait 200
 tap HOME
 wait 1800
 shot home_layers.png
+tap HOME
+wait 600
+shot director.png
 tap HOME
 wait 300
 
@@ -16,7 +26,7 @@ tap ENV
 wait 200
 shot drones_mix.png
 
-# EDIT 2/3 & 3/3: Analog 3 + Independent 3 Oscillators
+# EDIT 2/4, 3/4, 4/4: Analog 3 + Independent 3 Oscillators + Bass Line (ACTIVE on LoFi Rain!)
 tap EDIT
 wait 150
 tap EDIT
@@ -25,8 +35,11 @@ shot analog3.png
 tap EDIT
 wait 200
 shot analog3_osc.png
+tap EDIT
+wait 200
+shot bass_line.png
 
-# ARP 1/1: Arp & Permanent Chord Hold
+# ARP 1/2 & 2/2: Arp & Permanent Chord Hold + Arp Detail
 tap ARP
 wait 150
 tapkey b1
@@ -37,11 +50,13 @@ shot arp.png
 tap ARP
 wait 1800
 shot arp_detail.png
-wait 1200
+tapkey b6
+wait 2200
 
-# SEQ 2/5, 3/5, 5/5: Euclid, Groove, Evolve
+# SEQ 1/6..6/6: Harmony, Euclid, Groove, Perc Kits, Evolve, User Seq
 tap SEQ
-wait 150
+wait 250
+shot harmony.png
 tap SEQ
 wait 250
 shot euclid.png
@@ -49,17 +64,26 @@ tap SEQ
 wait 250
 shot groove.png
 tap SEQ
-wait 150
+wait 250
+shot perc.png
 tap SEQ
 wait 250
 shot evolve.png
+tap SEQ
+wait 250
+shot user_seq.png
 
-# FX 1/3: Space (unified Sillage Glass-Card look!)
+# FX 1/3 (Space) & FX 3/3 (Master Bus Live FX)
 tap FX
 wait 200
 shot fx_space.png
+tap FX
+wait 150
+tap FX
+wait 200
+shot live_fx.png
 
-# GLO 1/3 & 2/3: Live Mixer & Sillage Cfg
+# GLO 1/4, 2/4, 4/4: Live Mixer, Sillage Cfg & Live Resources
 tap GLO
 wait 250
 shot mixer.png

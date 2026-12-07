@@ -109,19 +109,23 @@ Tournez **`PRESETS`** pour parcourir, ou **`SEL` + `PRESETS`** pour sauter direc
 
 ---
 
-## Aperçu des écrans (Look & Feel unifié Sillage v1.6)
+## Aperçu des écrans (Look & Feel unifié Sillage v2.0.0)
 
-| Cockpit (`HOME`) | Drones Mix (`ENV 1/5`) | Analog 3 Osc (`EDIT 3/3`) | Aide (`SEL` maintenu) |
+| Cockpit (`HOME 1/3`) | 5-Stem Layers (`HOME 2/3`) | Director (`HOME 3/3`) | Bass Line (`EDIT 4/4`) |
 | :---: | :---: | :---: | :---: |
-| ![Cockpit](docs/screens/home.png) | ![Drones Mix](docs/screens/drones_mix.png) | ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![Aide SEL](docs/screens/help.png) |
+| ![Cockpit](docs/screens/home.png) | ![Layers](docs/screens/home_layers.png) | ![Director](docs/screens/director.png) | ![Bass Line](docs/screens/bass_line.png) |
 
-| Euclid (`SEQ 2/5`) | Groove (`SEQ 3/5`) | Evolve (`SEQ 5/5`) | Mixer (`GLO 1/4`) |
+| Live FX (`FX 3/3`) | Harmony (`SEQ 1/6`) | Euclid (`SEQ 2/6`) | Evolve (`SEQ 5/6`) |
 | :---: | :---: | :---: | :---: |
-| ![Euclid](docs/screens/euclid.png) | ![Groove](docs/screens/groove.png) | ![Evolve](docs/screens/evolve.png) | ![Mixer](docs/screens/mixer.png) |
+| ![Live FX](docs/screens/live_fx.png) | ![Harmony](docs/screens/harmony.png) | ![Euclid](docs/screens/euclid.png) | ![Evolve](docs/screens/evolve.png) |
 
-| Layers (`HOME 2/3`) | Arp Detail (`ARP 2/2`) | Ressources (`GLO 4/4`) | Evolve fin (`SEQ 5/5`) |
+| Analog 3 Osc (`EDIT 3/4`) | User Seq (`SEQ 6/6`) | Mixer (`GLO 1/4`) | Ressources (`GLO 4/4`) |
 | :---: | :---: | :---: | :---: |
-| ![Layers](docs/screens/home_layers.png) | ![Arp Detail](docs/screens/arp_detail.png) | ![Ressources](docs/screens/resources.png) | ![Evolve](docs/screens/evolve.png) |
+| ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![User Seq](docs/screens/user_seq.png) | ![Mixer](docs/screens/mixer.png) | ![Ressources](docs/screens/resources.png) |
+
+| Drones Mix (`ENV 1/5`) | Arp Detail (`ARP 2/2`) | Groove (`SEQ 3/6`) | Aide (`SEL` maintenu) |
+| :---: | :---: | :---: | :---: |
+| ![Drones Mix](docs/screens/drones_mix.png) | ![Arp Detail](docs/screens/arp_detail.png) | ![Groove](docs/screens/groove.png) | ![Aide SEL](docs/screens/help.png) |
 
 ---
 

@@ -189,19 +189,23 @@ Every World has its own canonical musical key, Plaits Drone timbre, 14 chord pro
 
 ---
 
-## Screenshots (Unified Sillage v1.6 UI)
+## Screenshots (Unified Sillage v2.0.0 UI)
 
-| Live Cockpit (`HOME`) | Drones Mix (`ENV 1/5`) | Analog 3 Osc (`EDIT 3/3`) | Built-in Help (`SEL` hold) |
+| Live Cockpit (`HOME 1/3`) | 5-Stem Layers (`HOME 2/3`) | Director (`HOME 3/3`) | Bass Line (`EDIT 4/4`) |
 | :---: | :---: | :---: | :---: |
-| ![Live Cockpit](docs/screens/home.png) | ![Drones Mix](docs/screens/drones_mix.png) | ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![Built-in Help](docs/screens/help.png) |
+| ![Live Cockpit](docs/screens/home.png) | ![5-Stem Layers](docs/screens/home_layers.png) | ![Director](docs/screens/director.png) | ![Bass Line](docs/screens/bass_line.png) |
 
-| Euclid (`SEQ 2/6`) | Groove (`SEQ 3/6`) | Evolve (`SEQ 5/6`) | Live Mixer (`GLO 1/4`) |
+| Live FX (`FX 3/3`) | Harmony (`SEQ 1/6`) | Euclid (`SEQ 2/6`) | Fine Evolve (`SEQ 5/6`) |
 | :---: | :---: | :---: | :---: |
-| ![Euclid](docs/screens/euclid.png) | ![Groove](docs/screens/groove.png) | ![Evolve](docs/screens/evolve.png) | ![Live Mixer](docs/screens/mixer.png) |
+| ![Live FX](docs/screens/live_fx.png) | ![Harmony](docs/screens/harmony.png) | ![Euclid](docs/screens/euclid.png) | ![Fine Evolve](docs/screens/evolve.png) |
 
-| Layer Mix (`HOME 2/3`) | Arp Detail (`ARP 2/2`) | Live Resources (`GLO 4/4`) | Fine Evolve (`SEQ 5/6`) |
+| Analog 3 Osc (`EDIT 3/4`) | User Seq (`SEQ 6/6`) | Live Mixer (`GLO 1/4`) | Live Resources (`GLO 4/4`) |
 | :---: | :---: | :---: | :---: |
-| ![Layer Mix](docs/screens/home_layers.png) | ![Arp Detail](docs/screens/arp_detail.png) | ![Live Resources](docs/screens/resources.png) | ![Fine Evolve](docs/screens/evolve.png) |
+| ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![User Seq](docs/screens/user_seq.png) | ![Live Mixer](docs/screens/mixer.png) | ![Live Resources](docs/screens/resources.png) |
+
+| Drones Mix (`ENV 1/5`) | Arp Detail (`ARP 2/2`) | Groove (`SEQ 3/6`) | Built-in Help (`SEL` hold) |
+| :---: | :---: | :---: | :---: |
+| ![Drones Mix](docs/screens/drones_mix.png) | ![Arp Detail](docs/screens/arp_detail.png) | ![Groove](docs/screens/groove.png) | ![Built-in Help](docs/screens/help.png) |
 
 ---
 
