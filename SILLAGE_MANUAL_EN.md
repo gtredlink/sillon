@@ -1,4 +1,4 @@
-# SILLAGE v1.9.19 — Complete User Manual (M-VAVE FM-1)
+# SILLAGE v2.0.0 — Complete User Manual (M-VAVE FM-1)
 
 > **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
 

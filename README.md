@@ -21,7 +21,7 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 ## Why Sillage?
 
 - **Instant Inspiration, Zero Friction:** 72 generative Worlds across 8 pure categories (*Lo-Fi, Cinema, Games, Ambient, Electro, World, Focus, Groove*) — each with its own canonical musical key, Plaits Drone timbre, 14 chord progressions, and genre-authentic drum & bass grooves — with click-free ~1.6 s smooth Drone & FX crossfades from **any screen**.
-- **ChoralRoot-Union Chord-Locked Bass & Melodic Engine (`v1.9.19`):** On all rhythmic/melodic Worlds, an independent warm sub/analog **Bass Voice** (`EDIT 4/4 › Bass Line` + dedicated **`BASS`** stem mute in `HOME 2/3 › Layers` and `GLO 1/4 › Mixer`) plays 6 genre-specific grooves (*Walking Jazz, Electro Octaves, Bossa Root-5th, Dub One-Drop, Club Syncopation, Games Pickup*) while Lead melodies follow 2-bar Antecedent/Consequent arcs with strong-beat **Chord-Union Lock** onto the active Bass chord — zero harmonic drift, full musical variance. Pure **Ambient & Focus** keep their serene contemplative contour engine.
+- **ChoralRoot-Union Chord-Locked Bass & Melodic Engine (`v2.0.0`):** On all rhythmic/melodic Worlds, an independent warm sub/analog **Bass Voice** (`EDIT 4/4 › Bass Line` + dedicated **`BASS`** stem mute in `HOME 2/3 › Layers` and `GLO 1/4 › Mixer`) plays 6 genre-specific grooves (*Walking Jazz, Electro Octaves, Bossa Root-5th, Dub One-Drop, Club Syncopation, Games Pickup*) while Lead melodies follow 2-bar Antecedent/Consequent arcs with strong-beat **Chord-Union Lock** onto the active Bass chord — zero harmonic drift, full musical variance. Pure **Ambient & Focus** keep their serene contemplative contour engine.
 - **Ergonomic Long-Form Director (`HOME 3/3`):** Redesigned Midnight-Ocean layout with a top **Hero Section Card** (Form badge, active Section, `> NEXT`, `BAR X/Y` & progress bar), live **`AUTO ARP`** and **`VARIATION %`** status pills, and **2×2 bipolar center-zero bias meters** (`-50..+50`) for `ENRGY / DRUMS / SYNTH / MELOD`, plus one-bar phrase breaths and section skip.
 - **Independent per-part streams:** harmony, motif, kick, snare, hat, perc, arp and sound each derive from the World seed (`000000–999999`, `SEQ 1/6 › Harmony`) and a role-specific hash, so mutating one part cannot move another.
 - **One harmonic frame for Bass, Motif and Arp (`SEQ 1/6`, `ARP`):** chords are measured in semitones (root, third, fifth, seventh) and found back in the chosen scale, so pentatonic, Hirajoshi and whole-tone Worlds stay consonant; progression degrees are mapped by pitch class, the bass/drone root and the melody move together, and the arpeggiator uses the same chord tones as the generated line.
@@ -64,7 +64,7 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 Use **`m-flasher`** *(recommended on Linux instead of WebMIDI)*:
 
 ```bash
-m-flasher flash build/sillage-1.9.19.fwsc
+m-flasher flash build/sillage-2.0.0.fwsc
 ```
 
 ### 3. Build from Source
@@ -72,10 +72,10 @@ m-flasher flash build/sillage-1.9.19.fwsc
 Requires the JieLi `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_SDK`:
 
 ```bash
-./build.sh --release 1.9.19
+./build.sh --release 2.0.0
 ```
 
-The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-1.9.19.fwsc`.
+The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillage-2.0.0.fwsc`.
 
 ### 4. Branches, tags & releases
 

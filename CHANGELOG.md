@@ -1,5 +1,14 @@
 # Changelog
 
+## Sillage 2.0.0 (2026-12)
+
+First **v2.0.0** major public-ready release — consolidating the complete architecture, DSP, musicality, ergonomics, and licensing overhaul:
+
+- **Memory, Flash & Dual-Core Architecture:** Relocated `OBJ_SILLAGE` to `0xA0000` (fixing real-hardware `SAVE` persistence + backup/restore), purged orphaned `Strings` (`-DOM_NO_STRINGS=1`) for **+13.9 KB free RAM** (`85.9 / 99.8 KB`), **-4.8 KB `.ram_text`**, **+3.1 KB `.pool`**, **+1.5 KB `.spare`**, doubled IRQ stack margin (`5.25 KiB`), upgraded CPU1 FX chunking to full 256-sample blocks, and hardened `v21/v22 → v23` state migration + `sil_h` FNV-1a write skipping.
+- **Audio Engine & Musical Cohesion:** **72 distinct Worlds** across 8 pure categories with per-World canonical keys, Plaits Drone I engines, **14 chord progressions**, **ChoralRoot-Union** strong-beat Lead-to-Bass lock with 2-bar Antecedent/Consequent phrasing, **24 balanced zero-DC synth/bass voices** (1.98× RMS spread), **13 true studio/club drum kits** (*incl. dedicated 909 Club, Trap 808, Dub/DnB, Acoustic & AfroPerc*), genre-authentic drum & bassline grooves, and pop-free **Master Bus `FX 3/3 › Live FX`**.
+- **Global QoL & 5-Stem Control:** Dedicated **`EDIT 4/4 › Bass Line`** (*Level, Tune ±12 st, Tone, Decay*), independent **`BASS` stem (`SIL_LAY_BASS`)** in `HOME 2/3 › Layers` and `GLO 1/4 › Mixer`, full hands-on `SEQ 1/6 › Harmony`, 24-voice cycling TOP bank on `EDIT 1/4`, decoupled `User Seq` playhead/cursor, `ui.sig[2]` dirty-hash LCD optimization, and refreshed EN/FR contextual help cards.
+- **Licensing & Attribution (`LICENSING.md`, `LICENSES/`):** Full file-by-file provenance, verbatim MIT license for `web-sim/` (`fm1-emu` by Joakim Eriksson), complete upstream & conceptual inspiration credits, and automated host/DSP/migration test suite (`tests/host/sillage_test.c`).
+
 ## Sillage 1.9.19 (2026-12)
 
 - **Chantier 1 — Flash Save Reliability, +13.9 KB Free RAM & Dual-Core Cleanliness (`storage.c`, `main.c`, `app.ld`, `build.py`, `drone_strings.c`, `drone_fx.c`, `project.c`):**
