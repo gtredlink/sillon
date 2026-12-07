@@ -106,16 +106,18 @@ Sillage stands on the shoulders of an open-source FM-1 lineage: **Felucca** (FM-
 | **Plaits Synth/Noise Engines, Rings Sympathetic Strings & `stmlib`** | [Mutable Instruments Eurorack](https://github.com/pichenettes/eurorack) & [stmlib](https://github.com/pichenettes/stmlib) by Émilie Gillet | MIT |
 | **Plaits DSP Performance Optimizations** | [JamesOS](https://github.com/aarongrando/JamesOS) by aarongrando | GPL-3.0-only |
 | **Stereo Delay & 8-Line Hadamard FDN Reverb Design** | [ChoralRootFM1](https://github.com/Quixotic7/ChoralRootFM1) by Quixotic7 | GPL-3.0-only |
-| **WebAssembly Hardware Simulator (`web-sim/`) & `fm1-live` Emulator** | [fm1-emu](https://github.com/joakimeriksson/fm1-emu) by Joakim Eriksson | Open Source |
+| **WebAssembly Hardware Simulator (`web-sim/`) & `fm1-live` Emulator** | [fm1-emu](https://github.com/joakimeriksson/fm1-emu) by Joakim Eriksson (`LICENSES/MIT-fm1-emu.txt`, `web-sim/LICENSE`) | MIT |
 | **Build-Time AC79 Boot/Config Blobs** *(not committed in repo)* | [JieLi AC79 AIoT SDK](https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK) | Apache-2.0 |
 | **UI Fonts & Icons** | Barlow Semi Condensed (SIL OFL 1.1) · [Phosphor Icons](https://github.com/phosphor-icons/core) (MIT) | SIL OFL 1.1 / MIT |
 | **Sillage Engine, Dual-Core Sillage+FX Offload, Analog 3, 72 Worlds, 24 Voices, 13 Kits, Master Live FX, Groove/Evolve, 5-Stem Presence/Mutes, Resources Monitor & Bilingual Help** | Sillage by `gtredlink` *(vibecoded with Gemini Neon)* | GPL-3.0-only |
 
 ### Community & Conceptual Inspirations *(ideas only — no code copied)*
 
-- **Aisling** — Inspiration for timed autonomous musical evolution (`Evolve` 10 s–10 min).
-- **JIANT FM** — Inspiration for 1-press live layer mutes and expressive per-track groove controls (`Accent`, `Ghost`, `Ratchet`, `Swing`).
-- **Clipper / SLOOP** by isod89 — Inspiration for detailed arpeggiator controls (`Gate`, `Ratchet`, `Accent`, `Voicing`).
-- **Groove OS** by Peter Gombos — Inspiration for running FM-1 firmwares directly in a web browser emulator.
+- **[Aisling](https://github.com/stephencummins/fm1-aisling)** by Stephen Cummins — Inspiration for timed autonomous musical evolution (`Evolve` 10 s–10 min).
+- **[JIANT FM](https://github.com/juanjiant-bit/JIANT)** by juanjiant-bit — Inspiration for 1-press live layer mutes, expressive per-track groove controls (`Accent`, `Ghost`, `Ratchet`, `Swing`), and momentary performance punch-in FX (`FX 3/3 › Live FX`).
+- **[ChoralRootFM1](https://github.com/Quixotic7/ChoralRootFM1)** by Quixotic7 — Conceptual inspiration for Bass-Union / chord-locked bass & melodic harmony cohesion (in addition to the stereo delay & 8-line FDN reverb design credited above).
+- **[Clipper](https://github.com/isod89/clipper-fm1) / SLOOP** by isod89 — Inspiration for detailed arpeggiator controls (`Gate`, `Ratchet`, `Accent`, `Voicing`).
+- **[Groove OS](https://www.groove-os.com/)** by Peter Gombos — Inspiration for running FM-1 firmwares directly in a web browser emulator.
+- **Stylophone CPM DS-2** — Conceptual dual-drone control-map inspiration inherited from Niagara Drift.
 
-*M-VAVE and FM-1 are trademarks of their respective owners. Sillage is an independent community firmware and is not affiliated with or endorsed by M-VAVE.*
+*M-VAVE, FM-1, SMK-37, Moog, Minimoog, Matriarch, Roland, TR-808, TR-909, TB-303, SP-404, Yamaha, DX7, CS-80, Wurlitzer, Omnichord, Stylophone, Mutable Instruments, and all referenced artists/composers/works are trademarks or intellectual property of their respective owners, mentioned purely to describe synthesis styles and musical genres. Sillage contains **zero** third-party audio samples, ROMs, or copyrighted melodies (100% real-time procedural DSP) and is an independent community firmware not affiliated with or endorsed by any of them.*

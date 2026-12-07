@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Serve the local FM-1 simulator with the newest Sillage package built in build/.
+# SPDX-License-Identifier: GPL-3.0-only
+# Serve the local FM-1 simulator (web-sim/, based on fm1-emu by Joakim Eriksson, MIT) with the newest Sillage package built in build/.
 set -e
 cd "$(dirname "$0")"
 FW=$(ls -t build/sillage-*.fwsc 2>/dev/null | head -n 1 || true)

@@ -16,8 +16,7 @@ Sillage is a firmware for the M-VAVE FM-1 built on a long chain of community wor
    from FoMni's code.
 3. **[Niagara Drift](https://github.com/evanyerburgh/niagara-drift)** by Evan Yerburgh: the direct base of Sillage
    (dual drones, effects, scenes, UI, build system). Sillage keeps its GPL-3.0-only licence and its provenance.
-4. **Sillage** by `gtredlink`: the Harmonic Brain, 56 Worlds, Motif/Analog 3 voices, Euclidean and Groove
-   sequencer, Evolve, layer mixer, resource page, bilingual help and the Sillage look.
+4. **Sillage** by `gtredlink` *(vibecoded with Gemini Neon)*: the Harmonic Brain, 72 Worlds, 24 Motif/Bass/Analog 3 voices, 13 drum kits, dedicated Bass Line & ChoralRoot-Union lock, Master Bus Live FX, Euclidean and Groove sequencer, Evolve, 5-stem layer mixer (`+BASS`), resource page, bilingual help and the Sillage look.
 
 Other work used along the chain (MONK-1/Velo pressure, ChoralRoot delay/reverb, Mutable Instruments Plaits/Rings,
 fm1-base restore/reader, Melodee's CPU1 bring-up, JamesOS optimisations) is credited file by file below and in the
@@ -42,11 +41,16 @@ README. The rows below keep the upstream wording where the file is unchanged; Si
 | The screen reader's firmware side: `firmware/src/announce.c`, `tools/gen_words.py`, unchanged; what the screen says (`ui.c`, the words in `firmware/words.tsv`) is Niagara Drift's, its hookup after FoMni's | [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (`device/announce.c`, `tools/gen_words.py`, commit b0976f2), copied by [fm1-reader](https://github.com/charlesvestal/fm1-reader)'s `tools/sync_announce.sh` | MPL-2.0 (`LICENSES/MPL-2.0.txt`; MPL-2.0 joins a GPL work, §3.3, the files not marked otherwise) |
 | The stacks' static worst: `tools/stack_depth.py` and `tools/stack_ir.py`, unchanged; how the build runs them and sizes the stacks (`stack_check` and `memory_regions` in `tools/build.py`, the bands in `firmware/app.ld`) after fm1-base's `tools/build.py` | [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (the tools by Henri David, commit ee3595d) | MPL-2.0 (`LICENSES/MPL-2.0.txt`; the files keep their headers; MPL-2.0 joins a GPL work, §3.3) |
 | The idea of a browser emulator for FM-1 firmware (`web/emu/`) | [Groove OS](https://www.groove-os.com/) by Peter Gombos, whose site runs its firmware in the browser; no code from it | credit only |
+| The local WebAssembly FM-1 hardware simulator (`web-sim/`: `fm1_web.wasm`, `smk37/fm1_web.wasm`, `index.html`, `main.js`, `fwsc.js`, `jit.js`, `persistence.js`, `worklet.js`, `style.css`, `og.png`, `fm1-emu-report.pdf`) | [fm1-emu](https://github.com/joakimeriksson/fm1-emu) by Joakim Eriksson, Copyright (c) 2026 Joakim Eriksson | MIT (`LICENSES/MIT-fm1-emu.txt` and `web-sim/LICENSE`; MIT joins a GPL work) |
 | The Arp Detail workflow (gate, ratchet, accent, chord voicing) and the idea of an arpeggiator that behaves like a small sequencer | [Clipper](https://github.com/isod89/clipper-fm1) / SLOOP by isod89; ideas only, no code | credit only |
+| Timed autonomous musical evolution (`Evolve` 10 s–10 min) | [Aisling](https://github.com/stephencummins/fm1-aisling) by Stephen Cummins; ideas only, no code | credit only |
+| 1-press live layer mutes, expressive per-track groove controls, and momentary punch-in performance FX (`FX 3/3 › Live FX`) | [JIANT FM](https://github.com/juanjiant-bit/JIANT) by juanjiant-bit (and Roland SP-404 performance workflow); ideas only, no code | credit only |
+| Conceptual inspiration for Bass-Union / chord-locked bass & melodic harmony cohesion (`ChoralRoot-Union`) | [ChoralRoot](https://github.com/Quixotic7/ChoralRootFM1) by Quixotic7; ideas only for the bass/lead lock (delay & reverb design credited above) | credit only |
+| Conceptual control-map layout of the inherited dual-drone pages | Stylophone CPM DS-2 (inherited from Niagara Drift); concept only, no code | credit only |
 | NOINIT's spare room: the `.spare` section in `firmware/app.ld`, its zeroing in `main_fm1.c`, `OM_SPARE` in `firmware/src/app/plat.h` (the saved banks' copies moved into it) | [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (`PLAT_SPARE`, commit 3039770) | MPL-2.0 for the lines taken (`LICENSES/MPL-2.0.txt`; MPL-2.0 joins a GPL work, §3.3) |
 | Everything else in `firmware/src/{app,dsp}`, `tests/`, unless its header says otherwise | [FoMni](https://github.com/charlesvestal/fm1-fomni) by Charles Vestal, through Niagara Drift | GPL-3.0-only |
 | New files added by Niagara Drift (marked in their headers) | Niagara Drift by Evan Yerburgh | GPL-3.0-only |
-| Sillage's own engine/UI pages (`sillage.{c,h}`, the Layers, Evolve, Arp Detail and Resources pages, the Sillage manuals and tests) | Sillage by `gtredlink` | GPL-3.0-only |
+| Sillage's own engine/UI pages (`sillage.{c,h}`, `tests/host/sillage_test.c`, `run-sim.sh`, the Layers+Bass, Bass Line, Live FX, Evolve, Arp Detail and Resources pages, the Sillage manuals and tests) | Sillage by `gtredlink` *(vibecoded with Gemini Neon)* | GPL-3.0-only |
 
 ## Third-party material
 
@@ -57,12 +61,16 @@ README. The rows below keep the upstream wording where the file is unchanged; Si
 | [Phosphor Icons](https://github.com/phosphor-icons/core) 2.1.1, light weight (Phosphor Icons), 18 icons on the site's pages, unmodified | MIT | `web/manual/icons/*.svg`, with `LICENSE` beside them |
 | JieLi AC79 SDK: `uboot.boot`, `cfg_tool.bin`, `eq_cfg_hw.bin` are read from your SDK checkout at build time and placed in the package; no SDK files are in this tree | Apache-2.0 | <https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK> |
 
-## Trademarks
+## Trademarks & Musical References
 
 Omnichord is a trademark of Suzuki Musical Instrument Corporation, named here only because FoMni,
 whose code is still in this tree, was inspired by it. "Felucca" and "Hügelton Instruments" are names of Hügelton Instruments.
-"M-VAVE" and "FM-1" are trademarks of their respective owners. Sillage is independent firmware; it is
-not affiliated with, endorsed by or supported by any of them.
+"M-VAVE", "FM-1", "SMK-37", "Moog", "Minimoog", "Matriarch", "Roland", "TR-808", "TR-909", "TB-303", "SP-404",
+"Yamaha", "DX7", "CS-80", "Wurlitzer", "Stylophone", "Mutable Instruments", and any artists, composers, studios, or
+works mentioned in documentation or preset descriptions are trademarks or intellectual property of their respective
+owners and are referenced solely to describe musical genres and synthesis timbres. Sillage contains **zero** third-party
+audio samples, ROMs, or copyrighted melodies — all sound is generated via 100% real-time procedural synthesis.
+Sillage is independent community firmware; it is not affiliated with, endorsed by, or supported by any of them.
 
 ## Radio
 
