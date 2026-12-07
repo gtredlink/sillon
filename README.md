@@ -1,6 +1,6 @@
 # SILLAGE — Turn Your M-VAVE FM-1 into a Living Ambient, Lo-Fi & Cinematic Sound Machine
 
-> **Try it online:** [website](https://gtredlink.github.io/) · [native browser demo](https://gtredlink.github.io/sillage-demo/) · [real .fwsc simulator](https://gtredlink.github.io/sim/?fw=sillage) · [downloads](https://gtredlink.github.io/#firmwares) · [native simulator](https://gtredlink.github.io/#natif)
+> **Try it online:** [website](https://gtredlink.github.io/) · [native browser demo](https://gtredlink.github.io/sillage-demo/) · [downloads](https://gtredlink.github.io/#firmwares) · [native simulator](https://gtredlink.github.io/#natif)
 
 <p align="center">
   <img src="docs/screens/splash.png" alt="Sillage Firmware Splash Logo" width="240" height="240" />
