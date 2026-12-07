@@ -13,6 +13,8 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 > **User Manuals:** [English Manual (SILLAGE_MANUAL_EN.md)](SILLAGE_MANUAL_EN.md) · [Manuel Français (SILLAGE_MANUAL.md)](SILLAGE_MANUAL.md)
 >
 > **Musical brief & sources:** [Style & Form Guide](docs/SILLAGE_STYLE_GUIDE.md) — the rules behind each World family and the long-form director.
+>
+> **Development note:** Sillage is proudly **vibecoded with Gemini Neon** (AI-assisted bare-metal C/DSP & UI development), steered by ear on real M-VAVE FM-1 hardware and backed by automated host & audio tests.
 
 ---
 
@@ -93,7 +95,7 @@ See [`docs/RELEASING.md`](docs/RELEASING.md) for the exact commands and the pre-
 
 ### Lineage & Direct Code Origins
 
-Sillage stands on the shoulders of an open-source FM-1 lineage: **Felucca** (FM-1 hardware HAL, USB, bootloader, atomic storage, installer) → **X0X / FoMni** (single-instrument app framework, host simulator, browser emulator) → **Niagara Drift** (Sillage's direct codebase base: dual drones, effects, scenes, UI & build system) → **Sillage** (Harmonic Brain, 56 Worlds, Analog 3 & 12 synth voices, refined 8 drum kits, Euclidean/Groove/Evolve engines, dual-core Sillage+FX offload, live presence/mutes, resources monitor, bilingual help & Midnight-Ocean UI). See [LICENSING.md](LICENSING.md) for the complete file-by-file audit.
+Sillage stands on the shoulders of an open-source FM-1 lineage: **Felucca** (FM-1 hardware HAL, USB, bootloader, atomic storage, installer) → **X0X / FoMni** (single-instrument app framework, host simulator, browser emulator) → **Niagara Drift** (Sillage's direct codebase base: dual drones, effects, scenes, UI & build system) → **Sillage** (Harmonic Brain, 72 Worlds, Analog 3 & 23 synth/bass voices, 13 studio/club drum kits, dedicated Bass Line & ChoralRoot-Union lock, Master Live FX, Euclidean/Groove/Evolve engines, dual-core Sillage+FX offload, 5-stem live presence/mutes, resources monitor, bilingual help & Midnight-Ocean UI — vibecoded with Gemini Neon). See [LICENSING.md](LICENSING.md) for the complete file-by-file audit.
 
 | Component | Project & Author | License |
 | :--- | :--- | :--- |
@@ -107,7 +109,7 @@ Sillage stands on the shoulders of an open-source FM-1 lineage: **Felucca** (FM-
 | **WebAssembly Hardware Simulator (`web-sim/`) & `fm1-live` Emulator** | [fm1-emu](https://github.com/joakimeriksson/fm1-emu) by Joakim Eriksson | Open Source |
 | **Build-Time AC79 Boot/Config Blobs** *(not committed in repo)* | [JieLi AC79 AIoT SDK](https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK) | Apache-2.0 |
 | **UI Fonts & Icons** | Barlow Semi Condensed (SIL OFL 1.1) · [Phosphor Icons](https://github.com/phosphor-icons/core) (MIT) | SIL OFL 1.1 / MIT |
-| **Sillage Engine, Dual-Core Sillage+FX Offload, Analog 3, 56 Worlds, Groove/Evolve, Live Presence/Mutes, Resources Monitor & Bilingual Help** | Sillage by `gtredlink` | GPL-3.0-only |
+| **Sillage Engine, Dual-Core Sillage+FX Offload, Analog 3, 72 Worlds, 24 Voices, 13 Kits, Master Live FX, Groove/Evolve, 5-Stem Presence/Mutes, Resources Monitor & Bilingual Help** | Sillage by `gtredlink` *(vibecoded with Gemini Neon)* | GPL-3.0-only |
 
 ### Community & Conceptual Inspirations *(ideas only — no code copied)*
 
