@@ -20,6 +20,10 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 
 ---
 
+## Support
+
+If Sillage made your FM-1 sing, you can leave a tip at [ko-fi.com/damienc91](https://ko-fi.com/damienc91). Every tip is a tiny loan from your coffee budget to my compiler budget; the compiler is grateful, the coffee is not.
+
 ## Why Sillage?
 
 - **Instant Inspiration, Zero Friction:** 72 generative Worlds across 8 pure categories (*Lo-Fi, Cinema, Games, Ambient, Electro, World, Focus, Groove*) — each with its own canonical musical key, Plaits Drone timbre, 14 chord progressions, and genre-authentic drum & bass grooves — with click-free ~1.6 s smooth Drone & FX crossfades from **any screen**.
