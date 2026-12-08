@@ -22,6 +22,8 @@ No menu diving to start making music: a single turn of **`PRESETS`** morphs smoo
 
 ## Support
 
+<a href="https://ko-fi.com/damienc91"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="30"></a>
+
 If Sillage made your FM-1 sing, you can leave a tip at [ko-fi.com/damienc91](https://ko-fi.com/damienc91). Every tip is a tiny loan from your coffee budget to my compiler budget; the compiler is grateful, the coffee is not.
 
 ## Why Sillage?
