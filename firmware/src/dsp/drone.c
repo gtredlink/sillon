@@ -1008,7 +1008,7 @@ volatile uint8_t dr_single_drone;                /* 1 = Single-Drone ECO mode (D
 static uint8_t single_was;                       /* last block's dr_single_drone (to clear Drone II scope once) */
 static void macro_reset(void);                   /* the macros' moves at rest (below) */
 static void st_init(void);                       /* the strings (drone_strings.c, included below) */
-void sil_init(void);                             /* Sillage: Motif + Perc + Euclidean sequencer */
+void sil_init(void);                             /* Sillon: Motif + Perc + Euclidean sequencer */
 
 void dr_init(void)
 {
@@ -1978,7 +1978,7 @@ static void root_run(uint32_t n)
     const float to = grp[0].gf >= 0.5f ? 0.0f : grp[1].gf >= 0.5f ? 1.0f : root_h, s = (float)n * (1.0f / DR_SR);
     root_h = to > root_h ? fm_minf(root_h + s, to) : fm_maxf(root_h - s, to);
 }
-static float harm_semi_cur;                      /* Sillage Harmonic Lock offset (sillage.c) */
+static float harm_semi_cur;                      /* Sillon Harmonic Lock offset (sillon.c) */
 float dr_tune_semi(void)
 {
     return 12.0f * fm_log2f(1.0f + (float)par[P_TUNE] * (1.0f / 4400.0f));
@@ -1988,9 +1988,9 @@ float dr_root_note(void) { return grp[0].ps2 + (grp[1].ps2 - grp[0].ps2) * root_
 static float mw_now(int g);                      /* an engine's second knob as heard (after route_n, below) */
 #include "drone_plaits.c"                /* the drones' engines (Plaits'): on the second core beside the strings */
 #include "drone_strings.c"               /* the strings: the second core's job */
-#include "sillage.c"                     /* Sillage: Motif synth, 4-voice Perc, Euclidean/Generative seq */
+#include "sillon.c"                     /* Sillon: Motif synth, 4-voice Perc, Euclidean/Generative seq */
 
-void dr_sil_job(uint32_t arg)            /* Sillage pre-FX job: runs on CPU1 in parallel with Drones on CPU0 */
+void dr_sil_job(uint32_t arg)            /* Sillon pre-FX job: runs on CPU1 in parallel with Drones on CPU0 */
 {
     uint32_t j, k = sil_job_k;
     (void)arg;
@@ -3105,7 +3105,7 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         int sil_on = sil_is_active();
         int st_want = dr_st_wait ? dr_st_job_on() : 0;
         /* Hysteresis-protected dual-core FX placement:
-         * Whenever Strings OR any Plaits engine runs on CPU1 alongside Sillage, keep FX on CPU0
+         * Whenever Strings OR any Plaits engine runs on CPU1 alongside Sillon, keep FX on CPU0
          * (prevents CPU1 single-block XRUN skips & eliminates 0<->1 pipeline chatter on Drone Scenes!). */
         static uint8_t c1_heavy_lat = 0, c1_cool = 0;
         int c1_busy = st_want || pl_active() || pl_ran || (pl_load() > 0u);
@@ -3133,7 +3133,7 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         fx_stopped_snap = (uint8_t)(fade <= 0.0f && fade_target <= 0.0f);
         if (fx_on)
             fx_job_k = fx_pipe_k;
-        pl_start(st_want, sil_on, fx_on);        /* Adaptive dual-core: Sillage+FX when light; Sillage+Strings+Plaits when heavy! */
+        pl_start(st_want, sil_on, fx_on);        /* Adaptive dual-core: Sillon+FX when light; Sillon+Strings+Plaits when heavy! */
         st_block_start();
         if (dr_st_wait) {
             sil_two = dr_sil_two;

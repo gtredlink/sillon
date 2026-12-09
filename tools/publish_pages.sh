@@ -6,7 +6,7 @@
 set -e
 cd "$(dirname "$0")/.."
 V="${1:?usage: tools/publish_pages.sh VERSION}"
-PKG="build/sillage-$V.fwsc"
+PKG="build/sillon-$V.fwsc"
 [ -f "$PKG" ] || { echo "no $PKG: run ./build.sh --release $V first"; exit 1; }
 # only the released version's files (development is private until a release: a site built from a later main would
 # show its unreleased features): the checkout must match the public tag vVERSION
@@ -20,7 +20,7 @@ cd build/pages
 rm -rf .git
 git init -q -b gh-pages
 git add -A
-git commit -q -m "Site for Sillage $V (v$V)"
+git commit -q -m "Site for Sillon $V (v$V)"
 git push -q -f "$REMOTE" gh-pages
 rm -rf .git
 # ask GitHub Pages to build it now: a push alone has left the first deploy stuck on "building"

@@ -1,4 +1,4 @@
-# Sillage v1.6: the new performance pages (HOME 2/3, GLO 4/4, ARP 2/2, Evolve).
+# Sillon v1.6: the new performance pages (HOME 2/3, GLO 4/4, ARP 2/2, Evolve).
 plainstart
 notips
 tap PLAY
@@ -8,20 +8,20 @@ wait 300
 tap SEQ
 wait 100
 expect view 20
-expect sillage_seed 7
+expect sillon_seed 7
 press SEL
 spin K2 1
 wait 50
 release SEL
 wait 80
-expect sillage_seed 8
+expect sillon_seed 8
 press SEL
 spin K2 -1
 wait 50
 release SEL
 wait 80
-expect sillage_seed 7
-expect sillage_seed_hist >1
+expect sillon_seed 7
+expect sillon_seed_hist >1
 tap HOME
 wait 100
 expect view 23
@@ -36,7 +36,7 @@ spin ALGO 1
 spin ALGO 1
 spin ALGO 1
 wait 80
-expect sillage_contour 6
+expect sillon_contour 6
 tap HOME
 wait 100
 expect view 23
@@ -52,17 +52,17 @@ shot home_layers.png
 # fast presence turns must travel: down to near zero, back to the World's default
 spin K2 -12
 wait 50
-expect sillage_density <10
+expect sillon_density <10
 spin K2 12
 wait 50
-expect sillage_density >45
+expect sillon_density >45
 # mute SYNTH, then bring every layer back
 tapkey b1
 wait 80
-expect sillage_layer_mute 2
+expect sillon_layer_mute 2
 tapkey b1
 wait 80
-expect sillage_layer_mute 0
+expect sillon_layer_mute 0
 # direct Presence / Hit-Dispersion of SYNTH (K2) and DRUMS (K3), plus SEL+K3 volume
 spin K2 4
 spin K3 2
@@ -72,10 +72,10 @@ spin K3 -4
 wait 50
 release SEL
 wait 80
-expect sillage_density >0
-expect sillage_hits1 3
-expect sillage_hits2 3
-expect sillage_drum_density >0
+expect sillon_density >0
+expect sillon_hits1 3
+expect sillon_hits2 3
+expect sillon_drum_density >0
 tap HOME
 wait 80
 tap HOME
@@ -96,9 +96,9 @@ spin K2 2
 spin K3 2
 spin K4 2
 wait 80
-expect sillage_arp_gate <70
-expect sillage_arp_ratchet 2
-expect sillage_arp_voice 2
+expect sillon_arp_gate <70
+expect sillon_arp_ratchet 2
+expect sillon_arp_voice 2
 
 # SEQ 5/5: Evolve now has melody / rhythm / harmony / timbre.
 tap SEQ
@@ -117,25 +117,25 @@ shot evolve_fine.png
 spin K2 4
 spin K3 -2
 wait 50
-expect sillage_evo_mel >45
+expect sillon_evo_mel >45
 spin K4 4
 wait 50
-expect sillage_evo_grav >60
+expect sillon_evo_grav >60
 press SEL
 spin K3 4
 wait 50
 release SEL
 wait 80
-expect sillage_evo_harm >25
+expect sillon_evo_harm >25
 press SEL
 spin K4 -4
 wait 50
 release SEL
 wait 80
-expect sillage_evo_sound <20
+expect sillon_evo_sound <20
 tapkey b0
 wait 80
-expect sillage_evo_target 0
+expect sillon_evo_target 0
 
 # HOME 3/3: long-form director (intro -> A -> B ...), section skip and reset.
 tap HOME
@@ -147,39 +147,39 @@ wait 100
 expect view 34
 spin K1 1
 wait 80
-expect sillage_form 1
-expect sillage_dir_sec 0
+expect sillon_form 1
+expect sillon_dir_sec 0
 tapkey b6
 wait 80
-expect sillage_auto_arp 0
+expect sillon_auto_arp 0
 tapkey b6
 wait 80
-expect sillage_auto_arp 1
+expect sillon_auto_arp 1
 press SEL
 spin K3 2
 wait 50
 release SEL
 wait 80
-expect sillage_dir_synth >0
+expect sillon_dir_synth >0
 press SEL
 spin K4 2
 wait 50
 release SEL
 wait 80
-expect sillage_motif_var >50
-expect sillage_dir_type 0
+expect sillon_motif_var >50
+expect sillon_dir_type 0
 wait 4500
-expect sillage_dir_bar >0
+expect sillon_dir_bar >0
 tapkey b4
 wait 80
-expect sillage_dir_sec 1
-expect sillage_dir_type 1
+expect sillon_dir_sec 1
+expect sillon_dir_type 1
 tapkey b5
 wait 80
-expect sillage_dir_sec 0
+expect sillon_dir_sec 0
 tapkey b0
 wait 80
-expect sillage_form 0
+expect sillon_form 0
 
 # HOME 3/3: User Seq — record a played melody, loop it, then hand back to AUTO.
 tap SEQ
@@ -197,7 +197,7 @@ wait 100
 expect view 35
 tapkey b2
 wait 80
-expect sillage_user_mode 2
+expect sillon_user_mode 2
 tapkey w0
 wait 120
 tapkey w2
@@ -206,16 +206,16 @@ tapkey w4
 wait 120
 tapkey w7
 wait 150
-expect sillage_user_notes >0
+expect sillon_user_notes >0
 tapkey b1
 wait 80
-expect sillage_user_mode 1
+expect sillon_user_mode 1
 tapkey b3
 wait 80
-expect sillage_user_notes 0
+expect sillon_user_notes 0
 tapkey b0
 wait 80
-expect sillage_user_mode 0
+expect sillon_user_mode 0
 
 # GLO 4/4: the live resource page (CPU0, CPU1, RAM, pool, battery, uptime).
 tap GLO

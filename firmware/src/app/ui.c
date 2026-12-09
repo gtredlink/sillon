@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Sillage UI: the control map (from Niagara Drift's map, after the CPM DS-2), plus Sillage's HOME layers,
+/* Sillon UI: the control map (from Niagara Drift's map, after the CPM DS-2), plus Sillon's HOME layers,
  * arp detail, Evolve and resource pages. Adapted from FoMni's ui.c through Niagara Drift: its drawing helpers,
  * knob acceleration and three-band screen. Part of the unity build (after gfx.c and project.c); the host
  * simulator includes it too.
@@ -62,8 +62,8 @@ static uint8_t sil_help_on;
 static const char *const VIEW_NAME[NVIEWS] = {"Drones Mix", "Drones Pitch", "Drones Life", "Drones Noise", "Drones Wave", "Drones Sub", "LFO Matrix",
                                               "Cross Mod", "Partner", "Glide", "System", "Drones Tune", "Drone Pulse", "Space", "FX Tone",
                                               "Strings", "Noise FX", "MIDI · Clock", "FX LFO",
-                                              "Euclid", "Harmony", "Synth Voices", "Perc Kits", "Sillage", "Layers", "Analog 3", "Arp · Chord", "Evolve",
-                                              "Mixer", "Groove", "Sillage Cfg", "Analog 3 Osc", "Arp Detail", "Resources", "Director", "User Seq", "Live FX", "Bass Line"};
+                                              "Euclid", "Harmony", "Synth Voices", "Perc Kits", "Sillon", "Layers", "Analog 3", "Arp · Chord", "Evolve",
+                                              "Mixer", "Groove", "Sillon Cfg", "Analog 3 Osc", "Arp Detail", "Resources", "Director", "User Seq", "Live FX", "Bass Line"};
 /* what each knob moves on each page: a drone's parameter (g 0 or 1, GP_*), a global one (g G, P_*), or
  * nothing (g NONE) */
 #define G 2
@@ -110,7 +110,7 @@ static const knob_t VIEW_KNOB[NVIEWS][4] = {
      * match the parameters on the FX page"): the delay's half, its time (Mods' KNOB 3 before) and repeats, then the
      * reverb's, its mix and damp, named and placed as on Space and Details */
     {{G, P_DLY_LFO_DEPTH}, {G, P_FXL_REPEATS}, {G, P_FXL_REVMIX}, {G, P_FXL_REVTONE}},
-    /* Sillage pages: handled directly by sil_knob_turn() */
+    /* Sillon pages: handled directly by sil_knob_turn() */
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
@@ -1753,7 +1753,7 @@ static void sil_left_enc(int enc, int32_t e)
 {
     const int d = e > 0 ? 1 : -1;
     if (enc == EN_PRESET) {
-        /* PRESETS encoder on all Sillage pages: 72 Worlds in 8 pure Categories!
+        /* PRESETS encoder on all Sillon pages: 72 Worlds in 8 pure Categories!
          * Turn = next/prev preset; SEL + Turn = jump straight to next/prev Category! */
         static const char *const CAT[SIL_NCATS] = {"LO-FI", "CINEMA", "GAMES", "AMBIENT", "ELECTRO", "WORLD", "FOCUS", "GROOVE"};
         int pr;
@@ -3514,7 +3514,7 @@ static void input(void)
             const int sel = i == B_PLAY && (btn >> B_SEL & 1u), home = i == B_PLAY && !sel && (btn >> B_HOME & 1u);
             static uint8_t seeded;
             ui.btn_used &= ~m;
-            if (i == B_OCTDN || i == B_OCTUP) {        /* the LFO waves, or on Sillage pages: Mutate / Anchor */
+            if (i == B_OCTDN || i == B_OCTUP) {        /* the LFO waves, or on Sillon pages: Mutate / Anchor */
                 int back = (int)(btn >> B_SEL & 1u);
                 ui.btn_used |= m;
                 if (back)
@@ -3625,7 +3625,7 @@ static void input(void)
         sil.fx_punch = 0;
     }
     if (is_sil_view(ui.view)) {
-        /* Top row (11 black keys): 1-press quick selectors tailored to each Sillage page! */
+        /* Top row (11 black keys): 1-press quick selectors tailored to each Sillon page! */
         static const char *const CAT7[SIL_NCATS] = {"LO-FI", "CINEMA", "GAMES", "AMBIENT", "ELECTRO", "WORLD", "FOCUS", "GROOVE"};
         for (i = 0; i < 11u; i++) {
             if (!((ch & keys) >> BLACK_K[i] & 1u))
@@ -4215,7 +4215,7 @@ static void input(void)
             global_turn(EN_ALGO, P_MOVE, "MOVEMENT", e);
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {
-        /* Unified everywhere: PRESETS always browses Sillage's 56 Worlds (SEL + PRESETS = Category)! */
+        /* Unified everywhere: PRESETS always browses Sillon's 56 Worlds (SEL + PRESETS = Category)! */
         sil_left_enc(EN_PRESET, e);
     }
     for (i = 0; i < 4; i++)
@@ -4542,7 +4542,7 @@ static void leds(void)
         b[B_OCTDN] = still ? LED_DIM : wave_lvl(dr_lfo[0]);
     if (proj.par[P_LFO_W2])
         b[B_OCTUP] = still ? LED_DIM : wave_lvl(dr_lfo[1]);
-    if (sil.arp_mode != SIL_ARP_OFF || sil.arp_latch)  /* ARP LED reflects Sillage Arp/Latch (not Drone Pulse!) */
+    if (sil.arp_mode != SIL_ARP_OFF || sil.arp_latch)  /* ARP LED reflects Sillon Arp/Latch (not Drone Pulse!) */
         if (b[B_ARP] < 110) b[B_ARP] = 110;
     if (ui.loop == L_PLAY)                             /* REC: steady looping; recording, once a second, fast in the
                                                         * last 20 s before it's full (fast all along was an alarm) */
@@ -4793,8 +4793,8 @@ void ui_init(void)
 }
 
 /* ------------------------------------------------------------- the start --- */
-/* Sillage bespoke splash screen: Midnight-Ocean canvas, glowing celestial-wave emblem (a luminous
- * ship-wake / soundwave monogram inside a teal & gold ring), crisp SILLAGE wordmark, flowing wake
+/* Sillon bespoke splash screen: Midnight-Ocean canvas, glowing celestial-wave emblem (a luminous
+ * ship-wake / soundwave monogram inside a teal & gold ring), crisp SILLON wordmark, flowing wake
  * ribbons, and "vX.Y.Z · by gtredlink" footer. About 3.5 s; any button or key ends it immediately. */
 #if defined(OM_HOST) && !defined(OM_WEB) && !defined(OM_SPLASH)
 #define SPLASH_MS 0u
@@ -4858,7 +4858,7 @@ static void draw_splash(uint32_t t0)
             cv_rect(0, y, 240, 1, blend(C_SKY0, C_SKY1, g, 16));
         }
 
-        /* 2. Iconic Sillage Emblem (centered at 120, 48 + rise, radius 34):
+        /* 2. Iconic Sillon Emblem (centered at 120, 48 + rise, radius 34):
          *    Celestial sonar ring + 3 flowing golden/cyan harmonic wake crests + polar star */
         if (half == 0) {
             const int32_t cx = 120, cy = 48 + rise;
@@ -4881,7 +4881,7 @@ static void draw_splash(uint32_t t0)
             sp_dot(cx - 34, cy, y0, 1, C_TEAL, 12);
             sp_dot(cx + 34, cy, y0, 1, C_TEAL, 12);
 
-            /* Flowing Sillage wake-crest monogram inside the medallion (3 layered harmonic waves) */
+            /* Flowing Sillon wake-crest monogram inside the medallion (3 layered harmonic waves) */
             for (int w = 0; w < 3; w++) {
                 float wamp = (w == 0 ? 12.5f : w == 1 ? 9.0f : 5.0f) * fade;
                 float wy0  = (float)cy + (float)(w - 1) * 6.5f;
@@ -4904,9 +4904,9 @@ static void draw_splash(uint32_t t0)
             sp_dot(cx, cy - 21, y0, 0, C_GOLD, 12);
             sp_dot(cx, cy - 13, y0, 0, C_GOLD, 12);
 
-            /* Crisp SILLAGE wordmark (subtle teal shadow + ice-white main) */
-            text_c(120, 88 + rise, &FONT_L, "SILLAGE", C_RING);
-            text_c(120, 87 + rise, &FONT_L, "SILLAGE", C_ICE);
+            /* Crisp SILLON wordmark (subtle teal shadow + ice-white main) */
+            text_c(120, 88 + rise, &FONT_L, "SILLON", C_RING);
+            text_c(120, 87 + rise, &FONT_L, "SILLON", C_ICE);
         }
 
         /* 3. Bottom half: glowing horizon bar, subtitle, flowing ocean wake ribbons, signature */

@@ -1,12 +1,12 @@
-# Sillage licensing
+# Sillon licensing
 
-**Sillage** is free software under the GNU General Public License, version 3 only (`GPL-3.0-only`, full text in
-`LICENSE`); the files taken from fm1-base keep their Mozilla Public License 2.0 (below). If you distribute Sillage, or
+**Sillon** is free software under the GNU General Public License, version 3 only (`GPL-3.0-only`, full text in
+`LICENSE`); the files taken from fm1-base keep their Mozilla Public License 2.0 (below). If you distribute Sillon, or
 firmware derived from it, you must give your recipients its complete corresponding source under the same licence.
 
 ## Lineage (please keep this credit when you fork)
 
-Sillage is a firmware for the M-VAVE FM-1 built on a long chain of community work:
+Sillon is a firmware for the M-VAVE FM-1 built on a long chain of community work:
 
 1. **[Felucca](https://github.com/hugelton/Felucca) / [felucca-bsp](https://github.com/hugelton/felucca-bsp)** by Leo
    Kuroshita (Hügelton Instruments) and Charles Vestal: the hardware layer, USB, update loader, storage, installer and
@@ -14,13 +14,13 @@ Sillage is a firmware for the M-VAVE FM-1 built on a long chain of community wor
 2. **[X0X](https://github.com/charlesvestal/fm1-x0x) / [FoMni](https://github.com/charlesvestal/fm1-fomni)** by Charles
    Vestal: the platform reshaped for one instrument, the host simulator and the browser emulator. Niagara Drift started
    from FoMni's code.
-3. **[Niagara Drift](https://github.com/evanyerburgh/niagara-drift)** by Evan Yerburgh: the direct base of Sillage
-   (dual drones, effects, scenes, UI, build system). Sillage keeps its GPL-3.0-only licence and its provenance.
-4. **Sillage** by `gtredlink` *(vibecoded with Gemini Neon)*: the Harmonic Brain, 72 Worlds, 24 Motif/Bass/Analog 3 voices, 13 drum kits, dedicated Bass Line & ChoralRoot-Union lock, Master Bus Live FX, Euclidean and Groove sequencer, Evolve, 5-stem layer mixer (`+BASS`), resource page, bilingual help and the Sillage look.
+3. **[Niagara Drift](https://github.com/evanyerburgh/niagara-drift)** by Evan Yerburgh: the direct base of Sillon
+   (dual drones, effects, scenes, UI, build system). Sillon keeps its GPL-3.0-only licence and its provenance.
+4. **Sillon** by `gtredlink` *(vibecoded with Gemini Neon)*: the Harmonic Brain, 72 Worlds, 24 Motif/Bass/Analog 3 voices, 13 drum kits, dedicated Bass Line & ChoralRoot-Union lock, Master Bus Live FX, Euclidean and Groove sequencer, Evolve, 5-stem layer mixer (`+BASS`), resource page, bilingual help and the Sillon look.
 
 Other work used along the chain (MONK-1/Velo pressure, ChoralRoot delay/reverb, Mutable Instruments Plaits/Rings,
 fm1-base restore/reader, Melodee's CPU1 bring-up, JamesOS optimisations) is credited file by file below and in the
-README. The rows below keep the upstream wording where the file is unchanged; Sillage's own files are marked
+README. The rows below keep the upstream wording where the file is unchanged; Sillon's own files are marked
 `SPDX-License-Identifier: GPL-3.0-only` in their header.
 
 ## Where the code comes from
@@ -50,7 +50,7 @@ README. The rows below keep the upstream wording where the file is unchanged; Si
 | NOINIT's spare room: the `.spare` section in `firmware/app.ld`, its zeroing in `main_fm1.c`, `OM_SPARE` in `firmware/src/app/plat.h` (the saved banks' copies moved into it) | [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (`PLAT_SPARE`, commit 3039770) | MPL-2.0 for the lines taken (`LICENSES/MPL-2.0.txt`; MPL-2.0 joins a GPL work, §3.3) |
 | Everything else in `firmware/src/{app,dsp}`, `tests/`, unless its header says otherwise | [FoMni](https://github.com/charlesvestal/fm1-fomni) by Charles Vestal, through Niagara Drift | GPL-3.0-only |
 | New files added by Niagara Drift (marked in their headers) | Niagara Drift by Evan Yerburgh | GPL-3.0-only |
-| Sillage's own engine/UI pages (`sillage.{c,h}`, `tests/host/sillage_test.c`, `run-sim.sh`, the Layers+Bass, Bass Line, Live FX, Evolve, Arp Detail and Resources pages, the Sillage manuals and tests) | Sillage by `gtredlink` *(vibecoded with Gemini Neon)* | GPL-3.0-only |
+| Sillon's own engine/UI pages (`sillon.{c,h}`, `tests/host/sillon_test.c`, `run-sim.sh`, the Layers+Bass, Bass Line, Live FX, Evolve, Arp Detail and Resources pages, the Sillon manuals and tests) | Sillon by `gtredlink` *(vibecoded with Gemini Neon)* | GPL-3.0-only |
 
 ## Third-party material
 
@@ -68,10 +68,10 @@ whose code is still in this tree, was inspired by it. "Felucca" and "Hügelton I
 "M-VAVE", "FM-1", "SMK-37", "Moog", "Minimoog", "Matriarch", "Roland", "TR-808", "TR-909", "TB-303", "SP-404",
 "Yamaha", "DX7", "CS-80", "Wurlitzer", "Stylophone", "Mutable Instruments", and any artists, composers, studios, or
 works mentioned in documentation or preset descriptions are trademarks or intellectual property of their respective
-owners and are referenced solely to describe musical genres and synthesis timbres. Sillage contains **zero** third-party
+owners and are referenced solely to describe musical genres and synthesis timbres. Sillon contains **zero** third-party
 audio samples, ROMs, or copyrighted melodies — all sound is generated via 100% real-time procedural synthesis.
-Sillage is independent community firmware; it is not affiliated with, endorsed by, or supported by any of them.
+Sillon is independent community firmware; it is not affiliated with, endorsed by, or supported by any of them.
 
 ## Radio
 
-Sillage never enables the Bluetooth / Wi-Fi radio of the hardware.
+Sillon never enables the Bluetooth / Wi-Fi radio of the hardware.

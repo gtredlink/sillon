@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Sillage DSP host unit tests: all 72 Worlds, all 24 motif voices (headroom, balance & zero-DC),
+/* Sillon DSP host unit tests: all 72 Worlds, all 24 motif voices (headroom, balance & zero-DC),
  * all 13 drum kits (including the 5 new kits), Master Live FX transitions, and Bass layer mute. */
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
 #include <stdint.h>
 #include "drone.h"
-#include "sillage.h"
+#include "sillon.h"
 
 #define FS 8388608.0f
 static int bad;
@@ -237,6 +237,6 @@ int main(void)
         check("SIL_LAY_BASS isolates & mutes bassline cleanly", fin && rms_on > 0.01f && rms_off < 0.005f);
     }
 
-    printf("sillage: %s\n", bad ? "FAILED" : "all ok");
+    printf("sillon: %s\n", bad ? "FAILED" : "all ok");
     return bad != 0;
 }

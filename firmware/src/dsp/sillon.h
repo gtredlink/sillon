@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Sillage v0.2: Ambient / Lo-Fi / Film & Game OST Live Improv Engine for M-VAVE FM-1.
+/* Sillon v0.2: Ambient / Lo-Fi / Film & Game OST Live Improv Engine for M-VAVE FM-1.
  * Features:
  * - Mathematical Harmonic Brain: 8 scales, 7 musical chord progressions, chord-tone gravity,
  *   live chord steering (I..VII), and optional Drone Harmonic Lock.
@@ -318,5 +318,5 @@ void sil_trig_motif(int degree, float vel); /* degree relative to scale root */
 void sil_trig_perc(int tr_idx, int degree, float vel);
 
 /* Audio rendering hooks (called from drone.c dr_render) */
-int  sil_is_active(void);                   /* non-zero if Sillage is producing or sending sound */
+int  sil_is_active(void);                   /* non-zero if Sillon is producing or sending sound */
 void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint32_t k, float drone1_midi);

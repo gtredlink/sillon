@@ -22,7 +22,7 @@
  * samples, wherever in the block it runs (drone_test tries it at the wait too). Included in drone.c. */
 
 #ifdef OM_NO_STRINGS
-/* Sillage replaced FX 3/3 Strings with Master Live FX: zero-RAM stub recovers ~26.3 KB (RAM + RAMTEXT + POOL)! */
+/* Sillon replaced FX 3/3 Strings with Master Live FX: zero-RAM stub recovers ~26.3 KB (RAM + RAMTEXT + POOL)! */
 volatile uint8_t dr_st_avail = 1;
 int (*dr_st_wait)(void);
 volatile int dr_st_two;

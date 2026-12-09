@@ -1,4 +1,4 @@
-# Sillage · Style & Form Guide
+# Sillon · Style & Form Guide
 
 This is the musical brief behind the Worlds, the seed/stream system and the long-form director. It is
 deliberately constrained: **the style decides the rules, the seed chooses a take, the director shapes time**.
@@ -91,7 +91,7 @@ The director owns **time and macro-dynamics**, never the stored player values:
 
 ### Melodic development
 
-A loop repeats; a player develops. Sillage now does both, with rules:
+A loop repeats; a player develops. Sillon now does both, with rules:
 
 - **One harmonic frame.** A chord is root, third, fifth and seventh in semitones, found back in the scale.
   `degree + 2 / + 4` is not a triad on a five-note scale, and pretending it is was the source of many
@@ -129,22 +129,22 @@ hand the arrangement back to the director when they want the machine to breathe 
 
 - **AISLING (Irish ambient):** an explicit arc (EMERGE → FLOW → SOLO → BRIDGE), Energy that follows the arc,
   a lead that *takes the player's phrase as its theme* and develops it, and Memory that decides how long an idea
-  stays. Sillage now echoes that with **HOME 3/3 Director** (arc/sections, energy) and **SEQ 6/6 User Seq** (your
+  stays. Sillon now echoes that with **HOME 3/3 Director** (arc/sections, energy) and **SEQ 6/6 User Seq** (your
   phrase becomes the Motif).
 - **AMB-1 / DUB-1:** the Form page's **Energy, Vary, Motion, Drift** — variation as slow rides and moves, not
-  random note churn; an eight-bar arrangement with a break and intro/main/outro. Sillage's director uses the same
+  random note churn; an eight-bar arrangement with a break and intro/main/outro. Sillon's director uses the same
   principle: section-level moves, smooth targets, and a break that removes weight instead of adding noise.
 - **Tessera:** **PIECE** (a 1-minute to 4-hour shape), **CHAIN** (shared sections), **ENERGY** as a 3–6-minute
-  tide with rests, **EVOLVE/GRAVITY** (mutate but stay near home). Sillage adopts the shared form and energy
-  offsets; Sillage now has that **GRAVITY** (`SEQ 5/5`, `K4`) and the phrase-end breath.
-- **ZEN-1:** “nothing is a loop”; rests, echoes, nature and a breathing drone do the work. Sillage's Ambient/Focus
+  tide with rests, **EVOLVE/GRAVITY** (mutate but stay near home). Sillon adopts the shared form and energy
+  offsets; Sillon now has that **GRAVITY** (`SEQ 5/5`, `K4`) and the phrase-end breath.
+- **ZEN-1:** “nothing is a loop”; rests, echoes, nature and a breathing drone do the work. Sillon's Ambient/Focus
   plans keep drums out of the intro/outro and use long, quiet sections rather than constant events.
-- **AmbWave:** roles (TIDE, TEXTURE, CLOUD, PULSE, DRONE) and an autonomous drone foundation. Sillage already has
+- **AmbWave:** roles (TIDE, TEXTURE, CLOUD, PULSE, DRONE) and an autonomous drone foundation. Sillon already has
   Drones + Motif + Drums + FX; the role idea is useful for future per-World arrangement.
 - **OFFWORLD / GRAV-1 / Penumbra:** space/film atmosphere comes from a pedal, slow swells and a few high-detail
   events, not from density.
 
-What **not** to copy: a full song arranger, constant “shake all”, or dozens of simultaneous generators. Sillage is
+What **not** to copy: a full song arranger, constant “shake all”, or dozens of simultaneous generators. Sillon is
 a live instrument; it should keep one clear identity and let the director create contrast around it.
 
 ## 6. Composer rules to keep in the DNA

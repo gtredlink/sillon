@@ -383,7 +383,7 @@ void dr_pl_fade(int g, int ms);                /* the next change of drone g's e
 void dr_nz_fade(int g, int ms);                /* the next change of drone g's noise source crossfades over ms */
 float dr_root_note(void);                      /* the note the strings follow (MIDI): drone I's, drone II's main
                                                * pitch (no Wander) while drone I is out */
-float dr_tune_semi(void);                      /* A=440 calibration as semitones (Sillage synth) */
+float dr_tune_semi(void);                      /* A=440 calibration as semitones (Sillon synth) */
 extern int (*dr_pl_hand)(void);                /* the platform: hand the Plaits job to the second core (1 handed) */
 void dr_pl_job(uint32_t arg);                  /* the job */
 #ifndef OM_PL_EARLY
@@ -393,11 +393,11 @@ void dr_pl_job(uint32_t arg);                  /* the job */
                                                * waited ~1.3 ms a block); 0: mid-block, after the strings' wait */
 #endif
 extern int (*dr_c2_hand)(int st, int pl, int sil, int fx); /* OM_PL_EARLY: hand over strings (st), plaits (pl),
-                                                            * Sillage (sil) and FX (fx) as one dual-core job */
-extern volatile int dr_sil_two;                /* the platform: 1 = it handed this block's Sillage job to CPU1 */
+                                                            * Sillon (sil) and FX (fx) as one dual-core job */
+extern volatile int dr_sil_two;                /* the platform: 1 = it handed this block's Sillon job to CPU1 */
 extern volatile int dr_fx_two;                 /* the platform: 1 = it handed this block's FX job to CPU1 */
 extern volatile uint8_t dr_single_drone;       /* 1 = Single-Drone ECO mode (Drone I only, optimal CPU headroom); 0 = 2 Drones */
-void dr_sil_job(uint32_t arg);                 /* Sillage pre-FX DSP job (CPU1, parallel with Drones on CPU0) */
+void dr_sil_job(uint32_t arg);                 /* Sillon pre-FX DSP job (CPU1, parallel with Drones on CPU0) */
 void dr_fx_job(uint32_t arg);                  /* Stereo Delay + FDN Reverb job (CPU1, 1-block pipelined) */
 extern int (*dr_pl_wait)(void);                /* OM_PL_EARLY, the platform: the whole job back (0 done, -1 dropped) */
 float dr_st_heard(void);                       /* the picture's: the strings' level as heard */
