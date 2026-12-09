@@ -53,7 +53,7 @@ static uint32_t st_crc32(const void *p, uint32_t n) { return st_crc32c(0u, p, n)
 static uint32_t st_sector(uint32_t obj, uint32_t copy)  /* flash offset of copy A (0) / B (1) */
 {
     static const uint32_t BASE[OBJ_NOBJ] = {0xFC000u, 0xDC000u, 0x97000u, 0x99000u, 0x9B000u, 0x9D000u, 0xDE000u,
-                                            0x9F000u, 0x95000u};
+                                            0x9F000u, 0xA0000u};
     if (obj == OBJ_BANKF && copy)             /* F's second copy: the last free sector, after the project's (Felucca
                                                * keeps its FM6 bank's two copies so, 0x9F000 / 0xFE000) */
         return 0xFE000u;

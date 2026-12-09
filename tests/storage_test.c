@@ -120,8 +120,8 @@ int main(void)
         for (o = 0; o < OBJ_NOBJ; o++)
             for (c = 0; c < 2; c++) {
                 uint32_t a0 = st_sector(o, c), a1 = a0 + 4096;
-                int in_data = (a0 >= 0x95000 && a1 <= 0xA0000) || (a0 >= 0xDC000 && a1 <= 0xE0000) ||
-                              (a0 >= 0xFC000 && a1 <= 0xFF000);   /* 0x95000: Sillage's own object */
+                int in_data = (a0 >= 0x97000 && a1 <= 0xE0000) ||
+                              (a0 >= 0xFC000 && a1 <= 0xFF000);   /* matches hal/fm1_flash.h FL_STORE_OK! */
                 if (!in_data || (a0 & 0xFFFu))
                     ok = 0;
                 for (p = 0; p <= o; p++)

@@ -4,6 +4,13 @@ Harmonic ambient / lo-fi / OST firmware for the M-VAVE FM-1 (GPL-3.0-only), buil
 says how to build. This file is for anyone working on the code with Claude, and for the PR review in
 GitHub Actions. Personal notes go in `CLAUDE.local.md` (ignored).
 
+## Branches and releases
+
+Work on `develop`; `master` is the release branch; a release is the `develop` → `master` merge followed by an
+annotated `vX.Y.Z` tag on `master` (the tag builds and signs the package). `main` is the legacy 1.8.10 history.
+`docs/RELEASING.md` has the checklist; bump docs, manual, changelog and `web-sim/firmwares.json` in the same
+release commit.
+
 ## Commands
 
 ```
@@ -64,7 +71,7 @@ Every firmware PR body carries `tools/budget.py`'s line, so a change's cost is s
   parameters or pages renumber `tests/golden` too (a script that differs from main's isn't compared, only listed).
 - Audio code: `.claude/rules/dsp.md`.
 
-Sillage's own scenarios live in `tests/sillage/` (the resource page, HOME 2/2, ARP 2/2, Evolve, the page cycle). The
+Sillage's own scenarios live in `tests/sillage/` (the resource page, HOME 2/3, ARP 2/2, Evolve, the page cycle). The
 inherited `tests/scenarios/` and `docs/manual/renders/` are Niagara Drift's and only run with
 `OM_LEGACY_SCENARIOS=1`.
 

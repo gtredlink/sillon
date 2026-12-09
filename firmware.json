@@ -4,9 +4,9 @@
   "name": "Sillage",
   "author": "gtredlink",
   "license": "GPL-3.0-only",
-  "tagline": "Harmonic ambient, lo-fi & OST synthesizer for the FM-1",
-  "description": "Sillage turns the FM-1 into a live ambient, lo-fi and film/game-score instrument: dual drones, a 3-oscillator Analog 3, 12 synth voices, 8 drum kits, a 5-track Euclidean/Groove sequencer, 56 generative Worlds, an arpeggiator with chord hold, and a harmonic brain that keeps every layer in key. Built on Felucca, X0X/FoMni and Niagara Drift; Sillage adds the Worlds, layers, Evolve and the Sillage look.",
-  "tags": ["synth", "ambient", "lo-fi", "generative", "sequencer"],
+  "tagline": "Harmonic ambient, lo-fi, OST & groove synthesizer for the FM-1 (v2.0.0)",
+  "description": "Sillage turns the FM-1 into a live ambient, lo-fi, cinema/game-score and groove instrument: dual drones, 24 balanced voices (incl. 3-osc Analog 3 & Bass/Lead synths), 13 drum kits, dedicated Bass Line (EDIT 4/4), Master Bus Live FX (FX 3/3), a 5-track Euclidean/Groove sequencer, 72 generative Worlds with per-World keys/Plaits & 14 chord progressions, ChoralRoot-Union Bass/Lead lock, 5-stem Layers (+BASS) and timed Evolve. Built on Felucca, X0X/FoMni and Niagara Drift; vibecoded with Gemini Neon.",
+  "tags": ["synth", "ambient", "lo-fi", "generative", "sequencer", "groovebox"],
   "install": "https://github.com/gtredlink/sillage",
   "site": "https://github.com/gtredlink/sillage",
   "source": "https://github.com/gtredlink/sillage",
@@ -16,5 +16,5 @@
     "flash": ["856014", "B36014"],
     "features": ["usb-audio-in", "pressure", "screen-reader", "backup", "midi-clock"]
   },
-  "credits": "Built from Niagara Drift by Evan Yerburgh, itself from X0X/FoMni by Charles Vestal and Felucca's platform by Leo Kuroshita (Hügelton Instruments), with fm1-base's reader/flash checks, Mutable Instruments Plaits/Rings and ChoralRoot's FX design. See LICENSING.md."
+  "credits": "Built from Niagara Drift by Evan Yerburgh, itself from X0X/FoMni by Charles Vestal and Felucca's platform by Leo Kuroshita (Hügelton Instruments), with fm1-base's reader/flash checks, Melodee's CPU1 worker, Mutable Instruments Plaits/Rings, ChoralRoot's FX design and fm1-emu (MIT). Vibecoded with Gemini Neon. See LICENSING.md."
 }

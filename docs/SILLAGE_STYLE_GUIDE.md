@@ -40,6 +40,11 @@ The rules below come from the genre's own practice, not from a generic "random n
 
 ### Games
 - clean loops, short stingers, vertical layers; changes on bar/beat boundaries.
+- straight timing by default: a swing percentage fights the Euclidean grid and makes the kit
+  and the lead disagree.
+- electronic kits are deterministic: kick, snare and hat do not drop steps, ghost or ratchet at
+  random; only the perc gets a little air. A groove must be the same every bar to lock with the bass.
+
 - clear 2-chord or 4-chord foundation, memorable 8th-note hook.
 - intro → A → B → break → A' → outro; layers add/remove rather than hard cuts.
 - must survive the hundredth repetition: small variations, not constant novelty.
@@ -77,14 +82,45 @@ The director owns **time and macro-dynamics**, never the stored player values:
 - offsets: energy, melody density, drum density, mute mask, FX
 - transitions on the bar line; targets smoothed over a few blocks
 - repeated sections get a small variation (`dir_var`), but Ambient/Focus/Lo-Fi stay almost imperceptible
-- user knobs are biases, not overwritten values.
+- user knobs are biases, not overwritten values;
+- a **one-bar breath** at phrase ends removes an element (drums in the rhythmic styles, melody in Ambient/Focus)
+  and lets the last tail ring: the form phrases instead of merely continuing;
+- Evolve's **GRAVITY** is the distance limit: high gravity turns a reseed into a core-preserving mutation and
+  stops harmonic jumps; low gravity lets the take travel;
+- the last eight automatic cores are remembered, so the machine cannot hand back a World you just heard.
+
+### Melodic development
+
+A loop repeats; a player develops. Sillage now does both, with rules:
+
+- **One harmonic frame.** A chord is root, third, fifth and seventh in semitones, found back in the scale.
+  `degree + 2 / + 4` is not a triad on a five-note scale, and pretending it is was the source of many
+  incoherences.
+- **Progression in real pitch, and consonant.** A seven-note progression degree is mapped to the nearest
+  degree of the chosen scale by pitch class; `VI` does not collapse to `I` on a pentatonic World. Diminished
+  and augmented roots are skipped when a consonant degree is near, because the drone's fixed fifth cannot
+  support them. Games use all four chords, not a two-chord shortcut: the bass must move with the melody.
+- **Note ordinal, not metrical step.** A sparse Euclidean grid must still hear the whole contour, so the
+  motif advances by notes played. The contour rotates a little each bar.
+- **Phrase starts on the chord frame.** Root, then third, then fifth, then root at the cadence: the melody
+  states the same foundation as the bass/drone without repeating one note forever.
+- **Variation periods.** Two bars on the fast styles, eight in Cinema. Most passing notes move by one scale
+  degree; every fourth phrase opens the tail by two.
+- **Per-World dosage.** Each style has its own amount (Lo-Fi 45, Cinema 35, Games 55, Ambient 20, Electro 75,
+  World 50, Focus 20, ±10 by seed); `SEL + K4` on the Director trims it. Ambient/Focus keep one contour and
+  only a sparse passing-note change every eight bars.
+- **AUTO ARP is an accompaniment, not a second lead.** On non-Ambient Worlds a quiet chord-tone
+  arpeggio fills the Motif's rests (Up/Converge/Pendulum/Thumb by style, octave down on Lo-Fi/Cinema,
+  occasional octave answer on Electro). It is short and low-velocity; the Motif keeps the melody.
+- **The arp is the reference.** The live arpeggiator already sounded coherent; the melody now uses the same
+  chord-tone offsets, and Electro's ostinato is an actual chord-tone arp.
 
 This is the anti-AI-slop rule: **one clear idea, stated, developed, contrasted, restated and left to breathe**.
 Randomness is only allowed inside the constraints.
 
 ## 4. User Seq (the exception that proves the rule)
 
-The generator is a fallback, not a prison. `SEQ 7/7 — User Seq` records a played melody into a 32-step grid and
+The generator is a fallback, not a prison. `SEQ 6/6 — User Seq` records a played melody into a 32-step grid and
 loops it over the Motif. `AUTO` returns the same generated pattern that Evolve/Mutate/Dice have been shaping while
 the user loop was in front. This is a deliberate escape hatch: the player can state an idea, keep it stable, and
 hand the arrangement back to the director when they want the machine to breathe again.
@@ -93,14 +129,14 @@ hand the arrangement back to the director when they want the machine to breathe 
 
 - **AISLING (Irish ambient):** an explicit arc (EMERGE → FLOW → SOLO → BRIDGE), Energy that follows the arc,
   a lead that *takes the player's phrase as its theme* and develops it, and Memory that decides how long an idea
-  stays. Sillage now echoes that with **SEQ 6/6 Director** (arc/sections, energy) and **SEQ 7/7 User Seq** (your
+  stays. Sillage now echoes that with **HOME 3/3 Director** (arc/sections, energy) and **SEQ 6/6 User Seq** (your
   phrase becomes the Motif).
 - **AMB-1 / DUB-1:** the Form page's **Energy, Vary, Motion, Drift** — variation as slow rides and moves, not
   random note churn; an eight-bar arrangement with a break and intro/main/outro. Sillage's director uses the same
   principle: section-level moves, smooth targets, and a break that removes weight instead of adding noise.
 - **Tessera:** **PIECE** (a 1-minute to 4-hour shape), **CHAIN** (shared sections), **ENERGY** as a 3–6-minute
   tide with rests, **EVOLVE/GRAVITY** (mutate but stay near home). Sillage adopts the shared form and energy
-  offsets; the next natural step is a Gravity amount for Evolve.
+  offsets; Sillage now has that **GRAVITY** (`SEQ 5/5`, `K4`) and the phrase-end breath.
 - **ZEN-1:** “nothing is a loop”; rests, echoes, nature and a breathing drone do the work. Sillage's Ambient/Focus
   plans keep drums out of the intro/outro and use long, quiet sections rather than constant events.
 - **AmbWave:** roles (TIDE, TEXTURE, CLOUD, PULSE, DRONE) and an autonomous drone foundation. Sillage already has
@@ -127,7 +163,24 @@ a live instrument; it should keep one clear identity and let the director create
 
 These are constraints for the generator: **state the idea, develop it, contrast it, let it breathe**.
 
-## 7. Sources consulted
+## 7. Adding a theme or a style
+
+A new World or section plan is allowed only if it passes all of these:
+
+1. **Harmonic safety.** Every generated note is in the scale and the active chord; strong beats stay within one
+   degree of a chord tone. No "wrong note" is possible, even after a seed change or a progression change.
+2. **An identity you can hum.** The motif has a short contour and a rhythm that survives mutation and orchestration;
+   the core bits are protected, the ornaments move.
+3. **A real form.** Intro, statement, contrast, return and a breath. A new style must say what its intro, A, B,
+   break and outro actually remove or add, not just rename a loop.
+4. **Restraint.** Ambient/Focus must be listenable for hours: no constant lead, no drop, no density that keeps
+   rising. Cinema may build, but it must also release.
+5. **A reason to exist.** The style must differ in tempo, scale, progression, articulation or orchestration — not
+   only in name. If it cannot be told apart blind, it is a variation, not a new World.
+6. **It passes the ear test.** Render a two-minute take, then a ten-minute one. If the second half has nothing to
+   say, the theme is not ready.
+
+## 8. Sources consulted
 
 - Brian Eno on ambient/generative music and incommensurate loops: The Wire 1995; Pitchfork 2017;
   "Music for Airports" analyses.
@@ -143,3 +196,10 @@ These are constraints for the generator: **state the idea, develop it, contrast 
   GlobalMusix, ethnomusicology resources).
 - Focus: repetition with variation, predictable pulse, low dynamic swing, no constant novelty
   (background-music/attention research summaries).
+- FM-1 ambient/OST ROM manuals read for ideas only (no code copied): **AISLING** (arc, Energy, theme-taking,
+  Memory), **AMB-1 / DUB-1** (Form: Energy/Vary/Motion/Drift, eight-bar arrangement, break/outro),
+  **Tessera** (PIECE, CHAIN, ENERGY tide with rests, EVOLVE/GRAVITY), **ZEN-1** (rests, breathing drone,
+  “nothing is a loop”), **AmbWave** (TIDE/TEXTURE/CLOUD/PULSE/DRONE roles), **OFFWORLD / Penumbra**
+  (pedal, swells, few high-detail events), **Satie-1** (mood + evolve), **Sloop/Videodrome** (song sections,
+  fills, voice leading), **Echofield** (performance effects, not arrangement), **ChoralRoot** (dedicated
+  chord-locked bass voice + consonant chord-tone arpeggiator melodies gated by active-note percentage).

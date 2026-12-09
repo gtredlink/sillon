@@ -5,10 +5,10 @@
     {
       "id": "sillage",
       "name": "Sillage",
-      "version": "1.8.10",
+      "version": "2.0.0",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v1.8.10 — one-million reproducible World seeds, independent per-part streams, long-form Director (SEQ 6/6), User Seq recorder (SEQ 7/7), Arp Algo contour, and real Euclid HITS on HOME 2/2 DRUMS.",
+      "about": "Sillage v2.0.0 — 72 Worlds (per-World keys/Plaits, 14 progs), 24 balanced voices, 13 true drum kits, ChoralRoot-Union Lead lock, independent BASS stem & EDIT 4/4 Bass Line, Master Bus Live FX & +13.9 KB free RAM.",
       "package": "./sillage-current.fwsc"
     }
   ]

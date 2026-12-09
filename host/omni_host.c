@@ -480,13 +480,13 @@ static int expect(const char *what, const char *val)
         got = 0;
         for (int i = 0; i < SIL_USER_STEPS; i++) got += sil.user_note[i] >= 0;
     }
-    else if (!strcmp(what, "sillage_density"))    /* HOME 2/2: the melody density macro */
+    else if (!strcmp(what, "sillage_density"))    /* HOME 2/3: the melody density macro */
         got = sil.mel_density;
     else if (!strcmp(what, "sillage_drum_density"))
         got = sil.drum_density;
     else if (!strncmp(what, "sillage_hits", 12) && what[12] >= '0' && what[12] <= '4')
         got = sil.tr[what[12] - '0'].hits;
-    else if (!strcmp(what, "sillage_layer_mute")) /* HOME 2/2: bit 1 synth, 2 drums, 3 FX (drones use P_II_OUT) */
+    else if (!strcmp(what, "sillage_layer_mute")) /* HOME 2/3: bit 1 synth, 2 drums, 3 FX (drones use P_II_OUT) */
         got = sil.lay_mute;
     else if (!strcmp(what, "sillage_arp_gate"))
         got = sil.arp_gate;
@@ -498,10 +498,44 @@ static int expect(const char *what, const char *val)
         got = sil.evo_mode;
     else if (!strcmp(what, "sillage_evo_target"))
         got = sil.evo_target;
+    else if (!strcmp(what, "sillage_evo_mel"))
+        got = sil.evo_mel;
     else if (!strcmp(what, "sillage_evo_harm"))
         got = sil.evo_harm;
     else if (!strcmp(what, "sillage_evo_sound"))
         got = sil.evo_sound;
+    else if (!strcmp(what, "sillage_evo_grav"))
+        got = sil.evo_grav;
+    else if (!strcmp(what, "sillage_seed_hist"))
+        got = sil.seed_hist_n;
+    else if (!strcmp(what, "sillage_last_note"))
+        got = sil.last_note;
+    else if (!strcmp(what, "sillage_chord_deg"))
+        got = sil.chord_deg;
+    else if (!strcmp(what, "sillage_motif_var"))
+        got = sil.motif_var;
+    else if (!strcmp(what, "sillage_dir_synth"))
+        got = sil.dir_synth;
+    else if (!strcmp(what, "sillage_auto_arp"))
+        got = sil.auto_arp;
+    else if (!strcmp(what, "sillage_scale"))
+        got = sil.scale;
+    else if (!strcmp(what, "sillage_prog"))
+        got = sil.prog;
+    else if (!strcmp(what, "sillage_chord_idx"))
+        got = sil.chord_idx;
+    else if (!strcmp(what, "sillage_chord_ovr"))
+        got = sil.chord_ovr;
+    else if (!strcmp(what, "sillage_run"))
+        got = sil.run;
+    else if (!strcmp(what, "sillage_bar_count"))
+        got = (int)sil_bar_count();
+    else if (!strcmp(what, "sillage_root_note"))
+        got = (int)(dr_pitch[0] + 0.5f);
+    else if (!strcmp(what, "sillage_harm"))
+        got = (int)(sil_drone_harm_semi() * 10.0f + (sil_drone_harm_semi() >= 0.0f ? 0.5f : -0.5f));
+    else if (!strcmp(what, "sillage_voice"))
+        got = sil.m_voice;
     else if (!strcmp(what, "dirty"))
         got = ui.dirty;
     else if (!strcmp(what, "loop"))                /* the motion loop: 0 idle, 1 recording, 2 playing */

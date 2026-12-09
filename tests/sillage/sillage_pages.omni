@@ -1,4 +1,4 @@
-# Sillage v1.6: the new performance pages (HOME 2/2, GLO 4/4, ARP 2/2, Evolve).
+# Sillage v1.6: the new performance pages (HOME 2/3, GLO 4/4, ARP 2/2, Evolve).
 plainstart
 notips
 tap PLAY
@@ -21,6 +21,7 @@ wait 50
 release SEL
 wait 80
 expect sillage_seed 7
+expect sillage_seed_hist >1
 tap HOME
 wait 100
 expect view 23
@@ -40,7 +41,7 @@ tap HOME
 wait 100
 expect view 23
 
-# HOME 1/2 is the cockpit; HOME 2/2 is the four-stem layer mixer.
+# HOME 1/3 is the cockpit; HOME 2/3 is the four-stem layer mixer.
 wait 100
 expect view 23
 tap HOME
@@ -72,9 +73,11 @@ wait 50
 release SEL
 wait 80
 expect sillage_density >0
-expect sillage_hits1 2
+expect sillage_hits1 3
 expect sillage_hits2 3
 expect sillage_drum_density >0
+tap HOME
+wait 80
 tap HOME
 wait 100
 expect view 23
@@ -114,28 +117,56 @@ shot evolve_fine.png
 spin K2 4
 spin K3 -2
 wait 50
-expect sillage_evo_harm 25
-press SEL
+expect sillage_evo_mel >45
 spin K4 4
+wait 50
+expect sillage_evo_grav >60
+press SEL
+spin K3 4
 wait 50
 release SEL
 wait 80
-expect sillage_evo_sound >20
+expect sillage_evo_harm >25
 press SEL
-spin K1 1
+spin K4 -4
 wait 50
 release SEL
+wait 80
+expect sillage_evo_sound <20
+tapkey b0
 wait 80
 expect sillage_evo_target 0
 
-# SEQ 6/6: long-form director (intro -> A -> B ...), section skip and reset.
-tap SEQ
+# HOME 3/3: long-form director (intro -> A -> B ...), section skip and reset.
+tap HOME
+wait 80
+tap HOME
+wait 80
+tap HOME
 wait 100
 expect view 34
 spin K1 1
 wait 80
 expect sillage_form 1
 expect sillage_dir_sec 0
+tapkey b6
+wait 80
+expect sillage_auto_arp 0
+tapkey b6
+wait 80
+expect sillage_auto_arp 1
+press SEL
+spin K3 2
+wait 50
+release SEL
+wait 80
+expect sillage_dir_synth >0
+press SEL
+spin K4 2
+wait 50
+release SEL
+wait 80
+expect sillage_motif_var >50
 expect sillage_dir_type 0
 wait 4500
 expect sillage_dir_bar >0
@@ -150,7 +181,17 @@ tapkey b0
 wait 80
 expect sillage_form 0
 
-# SEQ 7/7: User Seq — record a played melody, loop it, then hand back to AUTO.
+# HOME 3/3: User Seq — record a played melody, loop it, then hand back to AUTO.
+tap SEQ
+wait 80
+tap SEQ
+wait 80
+tap SEQ
+wait 80
+tap SEQ
+wait 80
+tap SEQ
+wait 80
 tap SEQ
 wait 100
 expect view 35

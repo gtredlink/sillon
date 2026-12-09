@@ -1,20 +1,242 @@
 # Changelog
 
+## Sillage 2.0.0 (2026-12)
+
+First **v2.0.0** major public-ready release — consolidating the complete architecture, DSP, musicality, ergonomics, and licensing overhaul:
+
+- **Memory, Flash & Dual-Core Architecture:** Relocated `OBJ_SILLAGE` to `0xA0000` (fixing real-hardware `SAVE` persistence + backup/restore), purged orphaned `Strings` (`-DOM_NO_STRINGS=1`) for **+13.9 KB free RAM** (`85.9 / 99.8 KB`), **-4.8 KB `.ram_text`**, **+3.1 KB `.pool`**, **+1.5 KB `.spare`**, doubled IRQ stack margin (`5.25 KiB`), upgraded CPU1 FX chunking to full 256-sample blocks, and hardened `v21/v22 → v23` state migration + `sil_h` FNV-1a write skipping.
+- **Audio Engine & Musical Cohesion:** **72 distinct Worlds** across 8 pure categories with per-World canonical keys, Plaits Drone I engines, **14 chord progressions**, **ChoralRoot-Union** strong-beat Lead-to-Bass lock with 2-bar Antecedent/Consequent phrasing, **24 balanced zero-DC synth/bass voices** (1.98× RMS spread), **13 true studio/club drum kits** (*incl. dedicated 909 Club, Trap 808, Dub/DnB, Acoustic & AfroPerc*), genre-authentic drum & bassline grooves, and pop-free **Master Bus `FX 3/3 › Live FX`**.
+- **Global QoL & 5-Stem Control:** Dedicated **`EDIT 4/4 › Bass Line`** (*Level, Tune ±12 st, Tone, Decay*), independent **`BASS` stem (`SIL_LAY_BASS`)** in `HOME 2/3 › Layers` and `GLO 1/4 › Mixer`, full hands-on `SEQ 1/6 › Harmony`, 24-voice cycling TOP bank on `EDIT 1/4`, decoupled `User Seq` playhead/cursor, `ui.sig[2]` dirty-hash LCD optimization, and refreshed EN/FR contextual help cards.
+- **Licensing & Attribution (`LICENSING.md`, `LICENSES/`):** Full file-by-file provenance, verbatim MIT license for `web-sim/` (`fm1-emu` by Joakim Eriksson), complete upstream & conceptual inspiration credits, and automated host/DSP/migration test suite (`tests/host/sillage_test.c`).
+
+## Sillage 1.9.19 (2026-12)
+
+- **Chantier 1 — Flash Save Reliability, +13.9 KB Free RAM & Dual-Core Cleanliness (`storage.c`, `main.c`, `app.ld`, `build.py`, `drone_strings.c`, `drone_fx.c`, `project.c`):**
+  - **Fixed `SAVE` Flash Persistence on Real Hardware:** Relocated `OBJ_SILLAGE` from `0x95000` (outside `FL_DATA_LO = 0x97000`, which caused `rc=-8` write failures) to **`0xA0000`**, and added `OBJ_SILLAGE` to `APP_BACKUP_OBJS` for full backup/restore coverage.
+  - **Purged Orphaned `Strings` Engine (`-DOM_NO_STRINGS=1`) & Full-Block CPU1 FX:** Recovered **+13,916 B free RAM** (`97.9 → 85.9 KB / 99.8 KB`), **-4,704 B `.ram_text`**, **+3,112 B `.pool`**, and **+1,544 B `.spare`**, eliminated ghost CPU1 FX offload blocking, and upgraded `FX_C1_CH` from `64 → 256` samples (eliminating LFO aliasing & smoothing distortion).
+  - **Doubled IRQ Stack Margin & Hardened State Migration (`v21 → v23`):** Expanded IRQ stack from `4.25 → 5.25 KiB` (`2,188 B` static margin), added FNV-1a `sil_h` hash to skip redundant Flash erases, and guarded `v21/v22 → v23` state loads so `fx_width` never collapses to mono (`0`) and `b_level/b_tone/b_decay` always initialize cleanly.
+- **Chantier 2 — 5 True New Drum Kits, Balanced 24-Voice Engine & Pop-Free Master Live FX (`sillage.h`, `sillage.c`):**
+  - **5 Dedicated Drum Kit DSP Engines:** Implemented authentic Kick/Snare/Hat/Perc synthesis for **`909 Club`**, **`Trap 808`**, **`Dub/DnB`**, **`Acoustic`**, and **`AfroPerc`** (djembe, clave rim, shaker & tuned conga).
+  - **Zero-DC & ±1.5 dB 24-Voice Balance:** Replaced half-wave rectified `Reese` sub with true `-1 oct` zero-DC sine, centered `Chip`/`Acid`/Pulse waves, added `VOICE_GAIN[24]` + Ladder resonance makeup (24-voice RMS ratio reduced to **1.98×**), made `HouseStb` chord-aware (Major vs Minor 3rd), and hardened ISR concurrency (`sil_busy` guard + compiler barriers).
+  - **Pop-Free & Free-Running Master Live FX:** Fixed `Wobble`, `Pump`, `Chop 16`, and `Chop 8T` to run smoothly even when `!sil.run`, and added SVF reset + 3 ms crossfade on LP↔HP mode transitions.
+- **Chantier 3 — Musical Variety Across 72 Worlds & ChoralRoot-Union Lead Lock (`sillage.c`, `ui.c`):**
+  - **Per-World Key, Drone Timbre & 14 Chord Progressions:** Added canonical musical keys `SIL_WORLD_KEY[72]`, per-World Plaits Drone I engines & rhythmic Drone Pulse, expanded progressions from `7 → 14` (`Andalus`, `RoyalRd`, `Dorian`, `Phryg`, `NeoSoul`, `Pop80s`, `Bossa`), and enabled 2-bar harmonic breathing (`cbars = 2`).
+  - **Authentic Genre Drum & Bass Grooves:** Added non-symmetric genre drum masks (*Boom-Bap, Liquid DnB, UK Garage 2-Step, Dark Trap, Dubstep, Mid Dub One-Drop, Bossa Clave, Lo-Fi*) with automatic Bar-4/8 turnaround fills, plus 6 genre-specific Bassline grooves (*Walking Jazz, Electro Octaves, Bossa Root-5th, Dub One-Drop, Club Syncopation, Games Pickup*).
+  - **ChoralRoot-Union Melodic Cohesion:** Upgraded Lead phrasing with 2-bar Antecedent/Consequent arcs and strong-beat Chord-Union Lock (strong beats lock strictly to consonant tones of the active Bass chord, downbeats lock to Kick+Bass, while weak beats carry expressive genre melody & A/A'/B/Cadence variance).
+- **Chantier 4 — Global QoL UI/UX, Independent `BASS` Stem in `Layers` & `Mixer`, and Bilingual Help Polish (`ui.c`, `look.c`):**
+  - **Independent `BASS` Stem (`SIL_LAY_BASS`) Everywhere:** Added **`TOP 5: Mute Bass`** (plus `TOP 8: Solo Syn+Bas`, `TOP 9: Solo Drm+Bas`, `EN_SELECT: Bass Level`, `EN_ALGO: Bass Tune`, and 5th status bar) to **`HOME 2/3 › Layers`**, and **`BOT 13: Mute Bass`** to **`GLO 1/4 › Mixer`**, completely decoupled from `SYNTH` mute.
+  - **Global Ergonomics & Display Polish:** Fixed `ENV 1/5` + `SEL` Drone Pitch/Reso & `ENV 5/5` + `SEL` 440 Hz Tune; `EDIT 1/4` `TOP 1..11` now cycles all **24 voices** with LED feedback; decoupled `User Seq` playhead from edit cursor with step-record auto-advance; added `"FX LATCH"` / `"SEQ STOP"` header pills, truthful `EDIT 4/4` Bass status badge, `ui.sig[2]` dirty-hash check (zero wasted 60 Hz SPI blits), and refreshed all 22 FR/EN help cards without text clipping.
+  - **New Host Test Coverage (`tests/host/sillage_test.c`, `project_test.c`, `storage_test.c`):** Automated verification of all 72 Worlds, 24 voices, 13 drum kits, Master Live FX, `SIL_LAY_BASS` isolation, `0xA0000` Flash window, and `v21 → v23` migration.
+
+## Sillage 1.9.18 (2026-12)
+
+- **New `EDIT 4/4 › Bass Line` (Dedicated Bass Line Tuning & Sculpting, `sillage.h`, `sillage.c`, `ui.c`, `look.c`):**
+  - Added full control over the chord-locked Bass voice (`bvoice`): **`K1: LEVEL`** (`0–100`, `0` = muted), **`K2: TUNE`** (`-12..+12` semitones), **`K3: TONE`** (`0` deep sub sine ↔ `100` growling analog saw + LP cutoff), and **`K4: DECAY`** (`0–100`, `0.33×..3.0×` envelope length).
+  - **`TOP 1..5`** jump directly to `-12 / -7 / 0 / +7 / +12 st`, **`TOP 6..8`** select `Deep Sub / Punchy / Growl Saw`, **`TOP 9`** mutes/unmutes Bass, **`TOP 10`** resets Bass, and **`OCT-` / `OCT+`** jump ±1 octave.
+
+## Sillage 1.9.17 (2026-12)
+
+- **Full Hands-On Melody & Harmony Control on `SEQ 1/6 › Harmony` (`ui.c`, `look.c`):**
+  - Replaced duplicate `BPM`/`ENERGY` knobs on `SEQ 1/6 › Harmony` with direct 1-hand Melody & Harmony controls: **`K1: LEVEL`** (`SEL: +BARS`), **`K2: SCALE`** (`SEL: +SEED`), **`K3: MELODY`** contour (`SEL: +PROG`), and **`K4: DENS`** melody density (`SEL: +TONE`).
+  - Left encoders now control **`CHORD PROG`** (top-left) and **`SYNTH VOICE` (1–24)** (mid-left), **`OCT-`/`OCT+`** directly transpose the Lead octave (`-2..+2`), and **`TOP 1..11`** provide live chords `I–VII`, `AUTO`, `LOCK`, `MUTE MELODY`, and `RUN/STP`.
+
+## Sillage 1.9.16 (2026-12)
+
+- **Master Bus `FX 3/3 › Live FX` on the Entire Mix (`sillage.c`, `drone.c`):**
+  - Moved `sil_master_live_fx()` onto the **complete master bus** (`mixl`/`mixr` right before `blk_tail`, covering Drones + Reverb + Delay + Synth + Bass + Drums together) with bolder DJ filter sweeps (`LP Sub` ~310 Hz / `HP Drop` ~2.5 kHz), heavier `Crush`, razor-sharp `Chop 16` / `Chop 8T` gates, deeper `Pump`, thicker `Drive`, and resonant `DubWash`. Every momentary key hold on `TOP 1..8` and every `K1..K4` turn now unmistakably transforms the entire track.
+- **Fixed High-Pitched 1 kHz Laser-Beep on `909 Club` / `Dub/DnB` / `Acoustic` Perc Toms (`sillage.c`):**
+  - Root-caused via live FM-1 USB audio capture: `SIL_KIT_909`, `SIL_KIT_DNB`, and `SIL_KIT_ACOUST` fell into the high-octave `PERC` fallback branch (sweeping up to `1070 Hz`), causing sharp metallic beeps on *Bass House*, *UK Garage*, *Techno 909*, and *FrenchFunk*. Clamped all analog/acoustic toms strictly to true drum register (`MIDI 36..53`, `65..175 Hz`), Afro congas to `MIDI 44..60`, and Trap cowbell to `MIDI 56..66`.
+
+## Sillage 1.9.15 (2026-12)
+
+- **New `FX 3/3 › Live FX` (Momentary Multi-Finger Punch-In FX + Color FX, < 1 % CPU) Replacing `Strings` (`sillage.h`, `sillage.c`, `ui.c`, `look.c`):**
+  - Removed CPU-heavy `Strings` from the `FX` button (no more CPU overload when turning `MIX`) and replaced `FX 3/3` with an ultra-light live performance FX rack inspired by JIANT FM / SP-404:
+  - **8 Momentary Multi-Finger Punch-In FX (`TOP 1..8`, active while held — or hands-free via `TOP 9: Latch`):** `1: LP Sub`, `2: HP Drop`, `3: Crush` (8-bit decimator), `4: Chop 16` (1/16 trance gate synced to bar), `5: Chop 8T` (1/8T triplet stutter), `6: Pump` (4/4 French Touch sidechain), `7: Drive` (warm tape saturation), and `8: DubWash` (instant dub reverb wash). `TOP 10` resets all FX; `K1..K4` dial permanent `CRUSH`, bipolar DJ `FILT` (`+RESO`), `PUMP` (`+WIDTH`), and `DRIVE` (`+RESET`).
+- **Deeper Sub-Heavy `Wobble` on `Bass House` & `Dubstep` + Tighter `Analog 808` Kick (`sillage.c`):** Clamped `Wobble` strictly to deep bass register (`A1..C3`), lowered its Ladder cutoff sweep into the warm low-mid (`<= 0.26`) with heavier sub blend (`0.72`), and tightened `Analog 808` kick decay/drive.
+
+## Sillage 1.9.14 (2026-12)
+
+- **+4 Expressive Synth Voices (`20 → 24`) & +2 Drum Kits (`11 → 13`) — 0 B Extra RAM (`sillage.h`, `sillage.c`):**
+  - **New Synth Voices:** **`Reese`** (massive detuned DnB/Cyber 24 dB Ladder Reese bass), **`Sitar`** (oriental plucked string with sympathetic jawari harmonic buzz — now default on `Desert`), **`Wurlitz`** (warm Wurlitzer electric piano with 5.4 Hz tremolo — now default on `LoFi Soul`), and **`HouseStb`** (iconic 90s House/UKG 3-osc minor chord stab through 24 dB Ladder — now default on `UK Garage`).
+  - **New Drum Kits:** **`Acoustic`** (natural punchy Rock/Funk/Pop kit) and **`AfroPerc`** (organic djembe, clave rim, shaker & tuned conga — now default on `Afro Pulse`).
+
+## Sillage 1.9.13 (2026-12)
+
+- **Clean 24 dB/oct Ladder DSP for `Wobble` & `Acid 303` + Curated 8-World `GROOVE` Family (`sillage.h`, `sillage.c`):**
+  - **Zero Filter Screech & Exact Bar-Synced Wobble:** Moved `Wobble` and `Acid 303` from the unstable high-Q Chamberlin SVF to the warm, rock-solid **4-pole 24 dB/oct Moog Ladder filter**, locked the Wobble LFO directly to `bar_phase` (sample-accurate 8th-note sync to the Kick & Snare!), made all bass voices (`Wobble`, `FM Bass`, `Acid 303`, `Sub Bass`) strictly monophonic, and disabled redundant `bvoice` doubling when a Bass voice is already playing the Motif.
+  - **Quality Over Quantity (`72` Distinct Worlds):** Trimmed repetitive club presets down to **8 genuinely unique `GROOVE` Worlds** (`Boom-Bap`, `Dark Trap`, `Dubstep`, `Bass House` *Phlegmatic Dogs / Night Bass*, `Liquid DnB`, `UK Garage`, `Techno 909`, `FrenchFunk`) — zero duplicates, every World musically distinct.
+
+## Sillage 1.9.12 (2026-12)
+
+- **80 Worlds (New Pure 8th Category `GROOVE` × 16), 20 Synth Voices (+4), 11 Drum Kits (+3) — 0 B Extra RAM (`sillage.h`, `sillage.c`, `ui.c`, `look.c`):**
+  - **+4 Expressive Synth Voices (`16 → 20`):** **`Wobble`** (tempo-synced 8th-note Dubstep/Bass-House LFO SVF bass), **`FM Bass`** (punchy DX7/Funk/Hip-Hop 2-op FM bass), **`Choir`** (ethereal formant vocal pad with 4.8 Hz vibrato), and **`Acid 303`** (squelchy resonant TB-303 saw/pulse).
+  - **+3 Punchy Drum Kits (`8 → 11`):** **`909 Club`** (punchy TR-909 kick/clap/hat/tom), **`Trap 808`** (deep booming 808 sub-kick + snappy trap clap + iconic Memphis/Phonk 808 cowbell), and **`Dub/DnB`** (tight dry kick + heavy 200 Hz Dubstep/DnB resonant snare).
+  - **New Pure 8th Category `GROOVE` (16 Worlds, `64..79`):** **`Boom-Bap`**, **`Dark Trap`**, **`Dubstep`**, **`Liquid DnB`**, **`UK Garage`**, **`Deep House`**, **`Techno 909`**, **`FrenchFunk`**, **`Bass House`** (*Phlegmatic Dogs / Night Bass* 126 BPM wobble), **`Phonk`** (*Memphis 808 cowbell + trap hats*), **`Neurofunk`** (160 BPM), **`Breakbeat`**, **`ElectroFnk`**, **`Psytrance`**, **`Afrobeats`**, and **`Reggaeton`**. Direct 1-press access to all 8 categories on `GLO 1/4 › Mixer` top keys `1..8`.
+  - **Richer Ambient Drum Presence:** Raised default drum levels (`36..42`), unmuted soft organic kicks, trimmed excessive FX send (`64..74`), and lowered the energy gate (`22 → 12`) across all 7 `AMBIENT` Worlds.
+
+## Sillage 1.9.11 (2026-12)
+
+- **Cleaner Default Drone Mix Across Rhythmic Genres (`ui.c`):** Lowered default Drone levels on **`LO-FI`** (`22/16`), **`GAMES`** (`16/12`), **`ELECTRO`** (`16/12`), **`WORLD`** (`24/18`), and standard **`CINEMA`** (`40/34`) so Lead, Bass, and Drums breathe with maximum clarity, while preserving full lush Drone beds on **`AMBIENT`** (`64/58`), **`FOCUS`** (`54/48`), **`Cine SciFi` / `Cine Inter` / `Cine Abyss` / `Cine Horr`** (`54..58`), and **`Nordic Ice` / `Tibetan`**.
+
+## Sillage 1.9.10 (2026-12)
+
+- **Explicit `OCT+` / `OCT-` Hints on `HOME 1/3` (`look.c`):** Added a clear two-line footer on `HOME 1/3` displaying `OCT+:Mut · OCT-:Anc · SEL+OCT+:DICE` right above `SEL=Shift:Cut/Voic/Kit/Lck · Hold:Help` so Mutate, Anchor, DICE, and Shift shortcuts are immediately discoverable without opening the manual.
+
+## Sillage 1.9.9 (2026-12)
+
+- **Full Drum Punch & Headroom on Ambient Worlds (`sillage.c`):** Preserved dry drum transients at high Ambient FX send (`p_dry = 1 - 0.25 * p_send` instead of `0.55`) and added progressive upper-range drum gain (`+3 dB` headroom when pushing Drums level toward `100` in manual play or live layering, while keeping default Ambient levels gentle).
+
+## Sillage 1.9.8 (2026-12)
+
+- **Bar-Locked Motif Phase Resync on `SYNTH PRESENCE` (0.5× / 1× / 2×) & Manual Arp → Auto Return (`sillage.c`):**
+  - Returning from Manual Arp (`arp_mode != OFF` held/latched) back to Auto mode now immediately clears the 2.5 s takeover delay, restores `SYNTH PRESENCE` (`mel_density`) cleanly to its default **`50`**, and snaps the Motif phase & step straight back onto `bar_phase`.
+  - Crossing the `2×` (`≥ 76%`) or `0.5×` (`≤ 20%`) speed thresholds on `HOME 2/3 › Layers` now resynchronizes `tr_phase[MOTIF]` and `step` directly from `bar_phase` to the millisecond — doubling note frequency stays 100 % locked onto the Drums without ever needing to dial down to `0` first!
+
+## Sillage 1.9.7 (2026-12)
+
+- **64-World Drum & Downbeat Coherence Audit (`sillage.c`):** Fixed Snare-on-Beat-1 / overcrowded drum pockets on **`Game Boss`** (`#22`: Kick `4/16`, Snare backbeat `2/16 rot=4`, Hat `8/16`, Perc `3/16`), **`Cine Actn`** (`#16`: Kick `4/16`, Snare `2/16 rot=4`), **`Krautrock`** (`#42`: motorik Snare `2/16 rot=4`), and **`Gamelan`** (`#50`: aligned Kick/Snare `div=0` with clean backbeat), plus anchored **`LoFi Tokyo`** (`#3`) & **`Trip-Hop`** (`#38`) Motifs on Beat 1 (`rot = 0`).
+
+## Sillage 1.9.6 (2026-12)
+
+- **Tight 1/8 Arcade Arpeggios on `Game Boss` & `Game Retro` (`sillage.c`):** Fixed `Game Boss` (`#22`) and `Game Retro` (`#27`) from `8/16` on 8th-notes (effectively slow 1/4 quarter-note arps) to crisp **`8/16` on 16th-notes = true driving 1/8 eighth-note arpeggios**, tuned `Game Quest` to `10/16`, and removed the hidden `+1` hit offset on `GAMES` so every curated rhythm plays exactly as written.
+
+## Sillage 1.9.5 (2026-12)
+
+- **Elastic Anchor-Bounded `MUTATE` (`sillage.c`):** Repeated `MUTATE ALL` presses now breathe elastically around each track's Anchor (`Kick` ±1 max 5, `Snare` +0..+1 max 3, `Motif` ±2, `Hat/Perc` ±2 hits & ±2 rotation) instead of random-walking away — keeping the groove 100% musically coherent even after 20+ mutations!
+
+## Sillage 1.9.4 (2026-12)
+
+- **7 Pure, Coherent World Categories (64 Worlds, Zero Genre Mixing) (`sillage.h`, `sillage.c`, `ui.c`, `look.c`):**
+  - Replaced the mixed `NOCTURNE` bucket with variable-size pure categories via `SIL_CAT_START`: **`LO-FI` (11)** (`+ LoFi Jazz, LoFiSunset, Neo Soul`), **`CINEMA` (10)** (`+ Cine Inter, Cine Abyss`), **`GAMES` (8)**, **`AMBIENT` (7)** (`+ Amb Aurora, Amb Temple`, pure ambient only), **`ELECTRO` (11)** (`+ Space Rock, Mid Dub, IDM Glitch`), **`WORLD` (9)** (`+ Afro Pulse`), and **`FOCUS` (8)**.
+  - Direct 1-press category access on `GLO 1/4 › Mixer` top keys `1..7` (key `8` restores `Harm Lock`), `SEL + PRESETS` jumps cleanly between categories, and toast shows real `CAT n/total` counters (e.g. `LO-FI 9/11`, `CINEMA 10/10`).
+- **Tight Drum ↔ Lead Pocket Lock (`sillage.c`):**
+  - **Unified Swing Grid:** Binary 16th-note swing now applies strictly to 16th-note tracks (`div == 0`) so 8th-note Motifs (`div == 1`) never lag 30–50 ms behind straight-8th Drums (12-step 6/8 grooves keep their ternary lilt).
+  - **Bar-2 Downbeat Lock:** On 2-bar 8th-note rhythmic Motifs (`len = 16, div = 1`), odd hit counts ≥ 5 snap to even so Bar 2 Beat 1 (`step 8`) always locks onto the Kick downbeat instead of flipping off-beat (plus `Game Cyber` re-tuned to `10/16` locked to Kick & Snare).
+  - **Kick/Snare Accent Coupling:** Lead dynamics align directly to the Kick (Beats 1/3) and Snare backbeat (Beats 2/4) so the synth lead grooves tightly *with* the drums across all rhythmic styles.
+
+## Sillage 1.9.3 (2026-12)
+
+- **Seed-Linked `DICE` (`sillage.c`, `ui.c`):** Pressing `DICE` now rolls a fresh `World Seed` (`000000..999999`, avoiding the last 8 takes) and derives the new theme-faithful groove, motif density (`±1` around the World's curated pocket), and contour deterministically from it — displaying `"DICE / SEED XXXXXX"` in the live toast so any great take can be noted and recalled!
+
+## Sillage 1.9.2 (2026-12)
+
+- **Natural, Fluid Singing Leads & True Diatonic Chords (`sillage.c`):**
+  - **Chord-Locked Singing Melody Engine:** Rhythmic/melodic Worlds using lyrical contours (`Ostinato`, `Pendulum`, `Drift`, `Call-Response`, `Fifths`) now unfold smooth, vocal chord-locked melodies with stepwise passing tones (2nds, 4ths, 6ths) instead of robotic bare-chord arpeggios; `Arpeggio` & `Arp Algo` keep the ChoralRoot arpeggiator (with smooth `span = 1` on mono leads like `Analog 3` / `Sub Bass`).
+  - **True Diatonic Chord Quality (`sil_chord_offsets`):** Fixed 7-note scales (`Minor`, `Dorian`, `Lydian`, `Harmonic Minor`) to use exact diatonic 3rds & 7ths (`{0, 2, 4, 6}`) so major chords `VI`, `III`, `VII` in `i - VI - III - VII` play real major triads instead of `sus2`.
+  - **Seamless Bar-to-Bar Flow & 6/8 Ternary Lilt:** Reset phrase index cleanly on Beat 1 (removing the jarring `+3` bar jump), removed mid-loop Euclidean `LOOP_BREATH` reshuffling, anchored chord-tone snapping strictly to Beat 1 & Bar-4 cadence so passing notes breathe fluidly, and added native ternary 6/8 lilt & phrasing on 12-step Worlds (`Celtic`, `Cine Walt`, `Cine Inter`, `LoFi Jazz`).
+  - **`Synthwave` Lead Overhaul:** Re-voiced `Synthwave` (`#32`) with a lyrical 8th-note `Analog 3` singing lead (`Drift`, `6/16` tresillo phrasing, `glide = 18`, smoother `Electro` articulation) floating effortlessly over the driving 8th-note pulsing bassline.
+
+## Sillage 1.9.1 (2026-12)
+
+- **Clear `SEL=Shift` On-Screen Hints Across All Pages (`look.c`):** Updated every screen footer hint so pages with secondary `SEL + K1..4` functions explicitly display `SEL=Shift:...` (while holding `SEL` > 0.45 s opens the full EN/FR Help card).
+
+## Sillage 1.9.0 (2026-12)
+
+- **64 Generative Worlds (8 Categories × 8) — New `NOCTURNE` Family (`sillage.h`, `sillage.c`, `ui.c`):**
+  - Added 8 new curated Worlds enriching **Cinema**, **Lo-Fi**, **Ambient**, **Neo-Soul**, and **Space-Rock**: **`Cine Inter`** (*Interstellar* 6/8 Cathedral organ), **`Cine Abyss`** (*Silvestri/Horner* solo cello), **`LoFi Jazz`** (*Bill Evans/Nujabes*), **`LoFiSunset`** (*J Dilla* warm kalimba), **`Amb Aurora`** (*Ólafur Arnalds* shimmering Lydian aurora), **`Amb Temple`** (*Brian Eno/Sakamoto* sacred kalimba), **`Neo Soul`** (*Glasper/D'Angelo*), and **`Space Rock`** (*Pink Floyd/M83* CS-80 brass).
+  - Direct 1-press access to all 8 categories on top keys `1..8` of `GLO 1/4 › Mixer` (with LED sync), and cleaned up World names (`Celtic`, `Balkan`, `Berlin`, `Dungeon`, `Stealth`, `NightTrain`).
+- **16 Melodic Voices (+3 New Expressive Instruments, 0 B Extra RAM) & Per-World Analog 3 Patches (`sillage.h`, `sillage.c`):**
+  - Added **`Kalimba`** (warm wooden body + fast-decaying 2.92× metallic tine overtone), **`Cello`** (expressive solo cello with true ~±12-cent 5.2 Hz pitch vibrato), and **`CS Brass`** (lush Vangelis / CS-80 dual-saw swell).
+  - Automatic per-World `Analog 3` synth patches (303 Acid Drift, Synthwave/Berlin saw+pulse, Game Boss/Cyber arcade pulse, LoFi 808 warm dusty tri+sine) and bespoke Drone/FX profiles for `NOCTURNE`.
+- **Zero Accidental Double-Notes + Senior Audit Hardening (`sillage.c`, `ui.c`, `look.c`):**
+  - Disabled default automatic ratchets on Motif (`ratchet = 0` except `IDM Glitch`; still dialable live on `SEQ 3/6 › Groove`), eliminating 40 ms double-note stutters on loops like `Balkan`.
+  - Fixed `sil_mutate()` `uint8_t` underflow (`nh < 0 -> 0`) when mutating a 0-hit track, enabled `auto_arp_fill()` on `NOCTURNE`, added `dr_tune_semi()` A=440 calibration to `bvoice`, fixed `Pent Min` minor-scale detection in `sil_chord_offsets` / `sil_map_prog_deg` / `sil_map_shape_deg`, prevented 4/4 chord resets from truncating 12-step 6/8 waltz loops, and synced all `look.c` help overlays to `64 Worlds` / `16 Voices` / `TOP 1–8`.
+
+## Sillage 1.8.21 (2026-12)
+
+- **Mathematical Musicality Guarantees Across All 56 Worlds (`sillage.c`):**
+  - **Pure Consonant Chord-Tone Arpeggios:** Removed the `<= 2`-degree stepwise clamp from ChoralRoot rhythmic/melodic Worlds (`cat != 3 && cat != 6`), which previously pulled pure chord fifths/octaves onto non-chord tones; stepwise continuity now applies strictly to Ambient/Focus contours.
+  - **Meter-Safe `DICE` (`sil_dice`):** Preserves the World's exact meter (`16` for 4/4, `12` for 6/8, `14` for 7/8) across all 5 tracks, anchors Motif & Kick on Beat 1 (`rot = 0`), locks Snare to the backbeat (`rot = len/4`), bounds hit counts to musical ranges, and re-aligns all 5 track phases together (zero phase drift on DICE!).
+  - **Musical `Evolve` & `Mutate` Guardrails (`sil_evolve_now`, `sil_mutate`):** `RESEED` keeps Motif hits within `±2` of the anchor (no sudden drops to 1 or jumps to 16), `DRIFT` breathes hits `±1` without shifting Beat 1 off the downbeat, and `MUTATE` protects Snare backbeat rotation.
+  - **Full 56-World Metric Audit (`0 issues`):** Aligned `Gamelan` (`#43`) and `Alpha Flow` (`#53`) to `16` steps across all tracks.
+
+## Sillage 1.8.20 (2026-12)
+
+- **Studio Arrangement Cohesion (Lead / Bass / Drums / Drones) (`sillage.c`, `ui.c`):**
+  - **Kick ↔ Bass Pocket Lock + 6 ms Micro-Sidechain:** On all rhythmic/melodic Worlds, the dedicated Chord-Root Bass now locks directly onto the Kick hits with a soft 6 ms attack (letting the Kick transient punch through cleanly), driving 8th-note Synthwave/Electro pulsing bass between kicks, and Beat-1 fallback when drums are muted.
+  - **3-Tier Orchestral Register Separation:** Strictly separates Bass (`C2..C3`), velvety Drones (`D3..A3`, warmer cutoff on Games/Electro), and singing Lead (`A3..A5`, MIDI 57+ unless `Sub Bass` is chosen) so instruments never fight in the same octave.
+  - **4/4 Metric Alignment:** Aligned `Perc` track lengths to `16` on all 4/4 grooves (eliminating accidental 12/13/14-step polyrhythmic drift on Lo-Fi, Cinema, Games, Electro, and World, while preserving 6/8 waltzes, Balkan 7/8, and IDM Glitch).
+- **`HOME 3/3 › Director` Font Fix (`look.c`):** Replaced `FONT_U3` (uppercase-only) with `FONT_U2` (full ASCII) across the Director screen so `Arc 2m`, `Arc 5m`, `BAR X/Y`, `VAR %`, and signed bias numbers render crystal-clear with zero garbled glyphs.
+
+## Sillage 1.8.19 (2026-12)
+
+- **ChoralRoot-Inspired Chord-Locked Bass & Arpeggiator Melodic Engine (`sillage.c`):**
+  - **Dedicated Chord-Locked Bass Voice:** Added a tight, warm analog/sub bass voice (`bvoice`, ~36 B RAM) locked sample-accurately to the active chord root (`C2..E3`, `P_TUNE`-calibrated) with genre-authentic rhythmic patterns (Electro/Games driving root + octave pickups, Lo-Fi/World warm pocket syncopation, Cinema sustained contrabass pedal; silent on Ambient/Focus so Drones own the low end).
+  - **Arpeggiator-Driven Consonant Melodies + Active-Note Gate:** On all rhythmic/melodic Worlds (Lo-Fi, Cinema, Games, Electro, World), the Motif now traverses the active chord's exact consonant voicing using genre-tailored arpeggiator algorithms (`Up, Down, Pendulum, Converge, Diverge, Conv→Div, Thumb`), gated by the deterministic Euclidean/active-% mask (`HITS`/`MEL·D`/`PROB`) and anchored to the Bass on Beat 1 — eliminating harmonic clashes and voice-stealing. Ambient & Focus keep their serene contemplative contour engine.
+- **Ergonomic `HOME 3/3 › Director` Screen (`look.c`):** Redesigned the Director layout with a clean top Hero card (Form badge, active Section, `> NEXT`, `BAR X/Y` & progress bar), live `AUTO ARP ON/OFF` and `VARIATION %` status pills, and 2×2 bipolar center-zero bias meters (`-50..+50`) with zero text overlap.
+
+## Sillage 1.8.18 (2026-12)
+
+- **Game Cyber / Electronic Drums Tightened (`sillage.c`):** Games and Electro no longer apply random ghost notes, ratchets or dropped steps to kick/snare/hat; the groove is deterministic, and Game Cyber uses a clean 808 pattern.
+
+## Sillage 1.8.17 (2026-12)
+
+- **AUTO ARP accompaniment:** on every non-Ambient World, the Motif's rests are filled by a quiet chord-tone arpeggio — **Up** on Games, **Up/Converge** on Electro, **Pendulum** on Cinema, **Thumb** on Lo-Fi/World, one octave down on Lo-Fi/Cinema. The Motif remains the lead; the arp is short, low-velocity and only on rests, so the theme stays in front.
+- **Electro octave answer:** every fourth fill adds a soft note an octave above, for movement without a second lead.
+- **Toggle:** top key **7** on `HOME 3/3 Director` turns AUTO ARP on/off (LED lit when on); state version 21 remembers it.
+- **Documentation and tests:** the Director help, manuals, style guide and host scenario cover the new accompaniment.
+
+## Sillage 1.8.16 (2026-12)
+
+- **Director moved to `HOME 3/3`:** the long-form conductor is a global performance page, so it now sits with the Cockpit (`HOME 1/3`) and the Layers (`HOME 2/3`). `SEQ` is six pages again: Harmony, Euclid, Groove, Perc Kits, Evolve, User Seq (`SEQ 6/6`).
+- **Director Synth bias:** `SEL + K3` on `HOME 3/3` pushes or pulls the **Synth** layer level (-50..+50) without overwriting the stored level. The page shows ENERGY / DRUMS / SYNTH / MELODY, so every performance stem has its macro. State version 20 migrates old saves.
+- **Navigation/tests/docs:** page routing, help text, manuals, screenshots labels and the host scenario follow the new `HOME 3/3` / `SEQ 6/6` layout.
+
+## Sillage 1.8.15 (2026-12)
+
+- **Theme development replaces random note churn:** one motif identity per World. The first phrase states it exactly; later phrases sequence it up a degree, invert it around the chord root, or answer it with a cadence on that root. The theme returns after 4 bars on fast styles, 8 in Cinema, 16 in Ambient/Focus, so it can be remembered.
+- **One tuning reference:** the Motif, arpeggiator and pitched percussion now follow the drone's A=440 calibration (`P_TUNE`), so a unit tuned to 432/442 Hz no longer has a fixed detune between bass and lead.
+- **Bass arrives with the lead:** the drone's Harmonic Lock glide is now style-aware — 160 ms on fast styles, 320 ms in Cinema, 550 ms in Ambient/Focus — so the bass is already on the new chord when the melody changes, instead of passing through a clash for half a second.
+- **Games timing straightened:** Games no longer inherit a 10 % swing that fought the Euclidean grid; they play straight by default, so the kick, snare, hats and lead share one pocket. Other styles keep their own swing.
+- **Every beat is chord-safe:** on non-Ambient/Focus styles, each beat (not only the half-bar) resolves to root, third or fifth; the seventh and passing tones stay on off-beats.
+- **Consonant progressions, bass movement, safer synth tuning and Game Retro** are from 1.8.14 and remain in this build.
+
+## Sillage 1.8.14 (2026-12)
+
+- **Game Retro fixed:** it was the only Games World on a major pentatonic scale, where the new semitone chord frame produced quartal colours that read as out of tune. It now uses Dorian with the Cinema progression, the Chip voice at octave 0, and a warmer tone/decay: still retro, no false notes.
+- **Consonant progressions everywhere:** progression degrees are mapped to the nearest degree whose triad is major, minor or quartal, never a diminished/augmented root that the drone's fixed fifth cannot support. Games use the full four-chord phrase again instead of the old two-chord shortcut, so the bass moves under the melody.
+- **Safer strong beats:** the melody's structural beats resolve to root, third or fifth only; the seventh is kept as a colour tone for the arp and passing notes, not forced on a downbeat.
+- **Less beating against the drone:** the Bowed and Lead unison detunes are narrowed and Analog 3's default oscillator spread is reduced, so sustained synth notes lock to the drone instead of chorusing out of tune.
+- **CI release fix:** the Tests workflow uses the current actions (`checkout`, `setup-python`, `setup-node`, `setup-emsdk`) so it no longer depends on retired Node runtimes. The release workflow now builds private repositories with the same JieLi toolchain and AC79 SDK but without a build attestation; GitHub only offers attestations to private repositories on Enterprise Cloud. Public repositories keep the shared FM-1 builder and its signed package.
+
+## Sillage 1.8.13 (2026-12)
+
+- **Per-World variation dosage:** each style now has its own amount of melodic movement (Lo-Fi 45, Cinema 35, Games 55, Ambient 20, Electro 75, World 50, Focus 20, with a ±10 seed offset). `SEL + K4` on `HOME 3/3 Director` trims it from `0` to `100`, so a World can be held still or pushed to develop. Ambient/Focus keep one contour and only receive a sparse passing-note change every eight bars.
+- **Kit label fixed:** the orchestral `SIL_KIT_OST` is now shown as **Studio OST** instead of the inherited "Tribal", which did not match its acoustic sidestick/cabasa sound.
+- **Games/Electro forward motion:** two extra Motif notes per grid on every Games/Electro World, and **Game Quest** is rebuilt as a warm Harp quest theme at 104 BPM with a Call-Response contour and the OST kit, instead of a cold Chip arpeggio at 112 BPM. No more one-note-per-second linearity on that World.
+- **Variation is now probability-based**, not a fixed 5-in-8 rule: high-dosage Worlds change most passing notes, low-dosage Worlds only a few, always within the scale and the current chord frame.
+
+## Sillage 1.8.12 (2026-12)
+
+- **One harmonic frame for Motif and Arpeggiator:** chords are now measured in semitones (root, third, fifth, seventh) and found back in the chosen scale, instead of assuming `degree + 2 / + 4` is a triad. Pentatonic, Hirajoshi and whole-tone Worlds stay consonant, and the live arp uses the same frame as the melody.
+- **Bass lock corrected:** the Motif, arpeggiator and drum tuning now use the drone's home pitch directly. The old code subtracted the harmonic offset, so the melody moved in the opposite direction to the bass on every chord change; now they share the same tonic and state the same chord root.
+- **Progression degrees mapped, not wrapped:** a `VI` in a five-note scale is mapped by pitch class instead of becoming `I`; the bass/drone root and the melody therefore change together.
+- **Melody by note ordinal, not absolute step:** a sparse Euclidean grid now hears the whole contour, the contour rotates each bar, the curated motif bank cycles with the form, and the phrase starts on the chord root/third/fifth (a union with the bass).
+- **Automatic phrase variation:** every 2 bars on the fast styles or 8 bars in Cinema most passing notes move by one scale degree; every fourth phrase opens the tail by two. Electro's ostinato follows the chord-tone arp directly. Ambient/Focus keep their slower, calmer variation.
+- **Scale changes remap the current chord** (`SEQ 1/5` scale/progression), so changing mode never leaves the drone and melody on different roots.
+
+## Sillage 1.8.11 (2026-12)
+
+- **Evolve `GRAVITY` (`SEQ 5/5`, `K4`):** a musical memory for timed evolution. At `100` a `Reseed` becomes a core-preserving mutation, harmonic jumps stop and `Drift` only breathes the pulse; at `0` Evolve travels freely. `60` is the default. `SEL + K1` now holds the auto-journey, `SEL + K2` the mode, `SEL + K3` the harmony amount and `SEL + K4` the timbre amount.
+- **Seed memory:** each World remembers its last eight automatic takes. A new World or an automatic roll can no longer repeat a core you just heard; a seed typed by hand is always honoured.
+- **Director breath:** at the end of a phrase the Director removes one element for a bar — drums in the rhythmic styles, melody in Ambient/Focus — with the last tail ringing through it. The long form now phrases instead of merely continuing.
+- **Documentation:** manuals (EN/FR), style guide and release notes updated with the new controls and the musical rules behind them.
+
 ## Sillage 1.8.10 (2026-12)
 
 - **One million reproducible World seeds:** `SEQ 1/5 › Harmony`, `SEL + K2`, now dials `000000–999999`. Same World + same seed rebuilds the same melody, chords, drum pockets and sound variations; changing World rolls the next take; the seed is saved with the session.
 - **Independent per-part streams:** harmony, motif, kick, snare, hat, perc, arp and sound each draw from their own deterministic stream. Mutating or evolving one part no longer shifts another, and the sequencer's human choices are per-track/per-bar deterministic.
-- **Long-form Director (`SEQ 6/6`):** style-aware forms (intro / A / B / break / build / drop / outro), section lengths in bars, energy/drum/melody biases, mutes and smooth targets. Ambient/Focus/Lo-Fi use very small return variations; Cinema/Electro can build and drop. `K1` form, `K2` energy, `K3` drums, `K4` melody; top keys set the form, skip a section or reset.
-- **`SEQ 7/7 — User Seq`:** record a melody on the bottom keyboard into a 32-step grid, loop it over the Motif, edit notes/velocity/length, and switch back to `AUTO` at any time so Evolve/Mutate/Dice take over again.
+- **Long-form Director (`HOME 3/3`):** style-aware forms (intro / A / B / break / build / drop / outro), section lengths in bars, energy/drum/melody biases, mutes and smooth targets. Ambient/Focus/Lo-Fi use very small return variations; Cinema/Electro can build and drop. `K1` form, `K2` energy, `K3` drums, `K4` melody; top keys set the form, skip a section or reset.
+- **`SEQ 6/6 — User Seq`:** record a melody on the bottom keyboard into a 32-step grid, loop it over the Motif, edit notes/velocity/length, and switch back to `AUTO` at any time so Evolve/Mutate/Dice take over again.
 - **`Arp Algo` contour:** a seventh melodic contour that turns the ARP page's algorithm (Up, Down, Pendulum, Random, Converge, Diverge, CnvDiv, Thumb) into melodic direction over the current chord and scale, while keeping A/A'/B/A_cadence and common-tone gravity.
-- **`HOME 2/2` DRUMS presence** edits the real Euclid `HITS` of KICK/SNARE/HAT/PERC, so HOME and `SEQ 2/5` always agree; fast encoder turns now travel proportionally for every presence macro.
+- **`HOME 2/3` DRUMS presence** edits the real Euclid `HITS` of KICK/SNARE/HAT/PERC, so HOME and `SEQ 2/5` always agree; fast encoder turns now travel proportionally for every presence macro.
 - **Style guide:** `docs/SILLAGE_STYLE_GUIDE.md` records the musical rules and the sources behind each World family.
 
 ## Sillage 1.8.9 (2026-12)
 
 - **`Arp Algo` melody contour:** a seventh contour on `SEQ 2/5 › Euclid` (and the `ALGORITHM` encoder) that turns the ARP page's algorithm (Up, Down, Pendulum, Random, Converge, Diverge, CnvDiv, Thumb) into the melody's direction over the current chord and scale, while keeping the A/A'/B/A_cadence phrasing and common-tone gravity.
 - **Reproducible World Seed (`0000–9999`) on `SEQ 1/5 › Harmony`:** Every World now generates from an explicit, saved seed. `SEL + K2` dials it and rebuilds the same melody, chords, drum pockets and sound variations; changing World rolls the next take. The generator uses a local deterministic stream, so `DICE`/`Evolve` no longer change what a saved seed means.
-- **`HOME 2/2 › DRUMS` presence now edits the real Euclid `HITS`:** Turning `K3` on `HOME 2/2` changes KICK/SNARE/HAT/PERC `hits` directly (one hit per detent, like `SEQ 2/5 › Euclid` in `ALL`), so the values shown in Euclid and the groove you hear always agree. `drum_density` is kept only as a telemetry average; the DSP no longer applies a second hidden scaling.
+- **`HOME 2/3 › DRUMS` presence now edits the real Euclid `HITS`:** Turning `K3` on `HOME 2/3` changes KICK/SNARE/HAT/PERC `hits` directly (one hit per detent, like `SEQ 2/5 › Euclid` in `ALL`), so the values shown in Euclid and the groove you hear always agree. `drum_density` is kept only as a telemetry average; the DSP no longer applies a second hidden scaling.
 
 ## Sillage 1.8.8 (2026-12)
 
@@ -40,7 +262,7 @@
 ## Sillage 1.8.6 (2026-12)
 
 - **10 Arpeggiator Algorithms (`sillage.h`, `sillage.c`, `ui.c`):** Expanded the Arpeggiator from 6 to **10 modes** by adding **Convergence (`Convrg`)**, **Divergence (`Divrg`)**, **Converge → Diverge (`CnvDiv`)**, and **Bass-Pedal Thumb (`Thumb`)** alongside *Off, Up, Down, Pendulum, Chord, Random*. Selectable directly via `K1` / `SELECT` on `ARP 1/2`, `SEL+K4` on `ARP 2/2`, or repeated presses of top key `6`.
-- **Dramatic Live `SYNTH` Presence (`MEL·D`) on `HOME 2/2 › Layers` (`sillage.c`):** Turning `K2` (`MEL·D`) now aggressively scales **both** Euclidean hit count (0 notes at `0`, full `len` hits by `78`) **and** melodic subdivision speed (half-time breathing at `1..20`, double-time cascading flow at `76..100`) so the note-density change is unmistakably audible even on slow Ambient Worlds.
+- **Dramatic Live `SYNTH` Presence (`MEL·D`) on `HOME 2/3 › Layers` (`sillage.c`):** Turning `K2` (`MEL·D`) now aggressively scales **both** Euclidean hit count (0 notes at `0`, full `len` hits by `78`) **and** melodic subdivision speed (half-time breathing at `1..20`, double-time cascading flow at `76..100`) so the note-density change is unmistakably audible even on slow Ambient Worlds.
 
 ## Sillage 1.8.5 (2026-12)
 
@@ -109,10 +331,10 @@
 
 ## Sillage 1.6.1 (2026-12)
 
-True 50/50 dual-core balancing, direct hit-dispersion presence on `HOME 2/2`, genre-authentic drum kits & Worlds, and CI cleanup:
+True 50/50 dual-core balancing, direct hit-dispersion presence on `HOME 2/3`, genre-authentic drum kits & Worlds, and CI cleanup:
 
 - **50/50 Dual-Core Balance (`CPU0` / `CPU1`) + Accurate `CPU1 %` Meter:** Stereo Delay and 8-line Hadamard FDN Reverb (`fx_run`) are now pipelined (1 block) onto **CPU1** right after Sillage + Strings, dropping CPU0 from ~75–80% down to ~40–45% while CPU1 runs ~45–55% (`123 M insns/s` on CPU1, half the icache decodes). Fixed `audio_cpu1_pct` smoothing so it reflects full block load and decays cleanly to `0%` when idle.
-- **`HOME 2/2` Direct Presence & Real Hit-Dispersion:** Normal `K1–K4` now directly control **Presence / Hit-Dispersion** (`DRN·P`, `MEL·D`, `DRM·D`, `FX·SP`) with `SEL+K1–K4` for Volumes, and `mel_density` / `drum_density` now genuinely scale Euclidean hits, probability, and ghosts from sparse (`0`) through faithful (`50`) to dense (`100`).
+- **`HOME 2/3` Direct Presence & Real Hit-Dispersion:** Normal `K1–K4` now directly control **Presence / Hit-Dispersion** (`DRN·P`, `MEL·D`, `DRM·D`, `FX·SP`) with `SEL+K1–K4` for Volumes, and `mel_density` / `drum_density` now genuinely scale Euclidean hits, probability, and ghosts from sparse (`0`) through faithful (`50`) to dense (`100`).
 - **Studio-Refined Drum Kits, Canonical Tempos & Genre Drone Balances:** Replaced harsh 2.2 kHz ring-mod hats with silky 2-stage brushed air hats; replaced piercing high FM-bell perc on Cinema/Lo-Fi/Jazz/808/Micro with deep cinematic Taiko/Toms, warm wooden rims, and tactile micro-perc (Chiptune pulse stays exclusively in `SIL_KIT_CHIP`); calibrated all 56 Worlds' tempos and Drone-vs-Synth/Drums balances against iconic genre references.
 - **Fixes & GitHub CI:** Fixed `char b[16]` stack buffer overflow on `ARP 2/2` (`Pendul · Octaves`), fixed text overlaps in `home_layers.png` and `evolve.png`, removed broken upstream `claude*.yml` / `same-samples.yml` workflows so GitHub CI runs Sillage's green test suite cleanly.
 
@@ -121,7 +343,7 @@ True 50/50 dual-core balancing, direct hit-dispersion presence on `HOME 2/2`, ge
 The live-performance pass: the four stems are playable from HOME, the arpeggiator gains a detail page, Evolve gets
 separate melody/rhythm/harmony/timbre amounts, and GLO shows the FM-1's real resources.
 
-- **HOME 2/2 — Layers:** `DRONES / SYNTH / DRUMS / FX` with one-press mutes, four volumes, and a `SEL`-held presence
+- **HOME 2/3 — Layers:** `DRONES / SYNTH / DRUMS / FX` with one-press mutes, four volumes, and a `SEL`-held presence
   macro per stem (cutoff/tone, melody density, drum dynamics, space). The bottom row stays a synth keyboard.
 - **Melody density:** a real macro on HOME's Synth stem and on `SEQ 1 — Harmony` (`SEL + K4`) that adds passing notes
   on empty Euclidean steps, alongside the drums' ghost/accent life.

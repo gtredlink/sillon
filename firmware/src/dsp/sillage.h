@@ -20,7 +20,7 @@ enum {
     SIL_TR_PERC  = 4
 };
 
-#define SIL_NVOICES 13
+#define SIL_NVOICES 24
 enum {
     SIL_V_ANALOG3 = 0,  /* 3-Oscillator Analog + 24dB Ladder Filter (Minimoog style) */
     SIL_V_PLUCK,
@@ -34,10 +34,21 @@ enum {
     SIL_V_MBOX,
     SIL_V_ORGAN,
     SIL_V_HARP,
-    SIL_V_SUBBASS
+    SIL_V_SUBBASS,
+    SIL_V_KALIMBA,      /* Warm wooden thumb-piano / kalimba with soft metallic overtone */
+    SIL_V_CELLO,        /* Expressive solo cinematic cello with warm vibrato */
+    SIL_V_BRASS,        /* Lush Vangelis / CS-80 analog brass swell */
+    SIL_V_WOBBLE,       /* Bar-synced Dubstep / Bass House 24dB Ladder wobble bass */
+    SIL_V_FMBASS,       /* Punchy DX7 / Funk / Hip-Hop percussive FM bass */
+    SIL_V_CHOIR,        /* Ethereal formant choir / vocal pad (Trap, Cinema, Ambient) */
+    SIL_V_ACID,         /* Squelchy TB-303 24dB Ladder acid lead/bass */
+    SIL_V_REESE,        /* Massive detuned DnB / Neuro / Cyber 24dB Ladder Reese bass */
+    SIL_V_SITAR,        /* Resonant oriental plucked string with sympathetic buzz */
+    SIL_V_WURLI,        /* Warm Wurlitzer electric piano with 5.4 Hz amplitude tremolo */
+    SIL_V_STAB          /* Iconic 90s House / UKG minor-chord stab through 24dB Ladder */
 };
 
-#define SIL_NKITS 8
+#define SIL_NKITS 13
 enum {
     SIL_KIT_LOFI = 0,
     SIL_KIT_CINE,
@@ -46,16 +57,21 @@ enum {
     SIL_KIT_808,
     SIL_KIT_JAZZ,
     SIL_KIT_DUB,
-    SIL_KIT_CHIP
+    SIL_KIT_CHIP,
+    SIL_KIT_909,        /* TR-909 punchy club kick, crisp clap/snare, metallic hat & tom */
+    SIL_KIT_TRAP,       /* Deep 808 sub-kick, snappy trap clap/snare, crisp hat & cowbell */
+    SIL_KIT_DNB,        /* Tight Dubstep/DnB dry kick, heavy 200Hz resonant snare & break hat */
+    SIL_KIT_ACOUST,     /* Natural punchy acoustic Rock/Funk/Pop kit */
+    SIL_KIT_AFRO        /* Organic Afro/Latin djembe, clave rim, shaker & tuned conga */
 };
 
 #define SIL_NSCALES 8
-#define SIL_NPROGS 7
+#define SIL_NPROGS 14
 #define SIL_NCONTOURS 7
 #define SIL_NDIVS 7
 #define SIL_NEVERY 5
-#define SIL_NPRESETS 56
-#define SIL_NCATS 7
+#define SIL_NPRESETS 72
+#define SIL_NCATS 8
 
 #define SIL_NARPMODES 10
 #define SIL_NEVOTIMERS 7
@@ -65,6 +81,7 @@ enum {
 #define SIL_NFORMS 4            /* Off / Arc 2 min / Arc 5 min / Radio */
 #define SIL_NSECT  7            /* Intro / A / B / Break / Build / Drop / Outro */
 #define SIL_USER_STEPS 32       /* the user melody's step grid */
+#define SIL_NHIST  8            /* last World takes remembered, so an automatic roll never repeats one */
 enum {
     SIL_ARP_OFF = 0,
     SIL_ARP_UP,
@@ -77,7 +94,7 @@ enum {
     SIL_ARP_CNVDIV,
     SIL_ARP_THUMB
 };
-enum { SIL_LAY_DRONE = 0, SIL_LAY_SYNTH, SIL_LAY_DRUMS, SIL_LAY_FX };
+enum { SIL_LAY_DRONE = 0, SIL_LAY_SYNTH, SIL_LAY_DRUMS, SIL_LAY_FX, SIL_LAY_BASS };
 enum { SIL_EVO_MUTATE = 0, SIL_EVO_RESEED, SIL_EVO_DRIFT };
 
 typedef struct {
@@ -176,7 +193,7 @@ typedef struct {
     /* HOME > Layers: the four live stems, their mutes and the two density macros */
     uint8_t lay_mute;    /* bit n: SIL_LAY_* muted */
     uint8_t mel_density; /* 0..100: extra Motif notes on empty Euclidean steps */
-    uint8_t drum_density;/* HOME 2/2 telemetry: the drum tracks' average Euclid hits (%); the DSP uses t->hits */
+    uint8_t drum_density;/* HOME 2/3 telemetry: the drum tracks' average Euclid hits (%); the DSP uses t->hits */
 
     sil_track_t tr[SIL_NTRACKS];
 
@@ -199,12 +216,43 @@ typedef struct {
     uint8_t dir_var;                 /* how many times the plan has looped (variation) */
     uint16_t dir_bar;                /* bars elapsed in the current section */
 
-    /* SEQ 7/7 — User Seq: a played melody that overrides the generated Motif until switched back to AUTO. */
+    /* SEQ 6/6 — User Seq: a played melody that overrides the generated Motif until switched back to AUTO. */
     uint8_t user_mode;                /* 0 AUTO, 1 USER loop, 2 RECORD */
     uint8_t user_len;                 /* 1..SIL_USER_STEPS */
     uint8_t user_step;                /* current step / edit cursor */
     int8_t  user_note[SIL_USER_STEPS];/* -1 rest, else scale degree */
     uint8_t user_vel[SIL_USER_STEPS]; /* 1..127 */
+
+    /* Appended in state version 18: safe for older saves, whose prefix is unchanged. */
+    uint8_t  evo_grav;                /* 0..100: how strongly Evolve holds the current core (0 free, 100 home) */
+    uint32_t seed_hist[SIL_NHIST];    /* the last World takes, so an automatic roll never repeats one */
+    uint8_t  seed_hist_n;             /* valid entries (0..SIL_NHIST) */
+    uint8_t  seed_hist_i;             /* next slot to overwrite once full */
+
+    /* Appended in state version 19: the player's trim on the World's own variation dosage. */
+    uint8_t  motif_var;               /* 0..100, 50 neutral */
+
+    /* Appended in state version 20: the Director's synth-level bias. */
+    int8_t   dir_synth;               /* -50..+50 on the Synth layer level */
+
+    /* Appended in state version 21: the automatic arpeggio accompaniment. */
+    uint8_t  auto_arp;                /* 1: fill the Motif's rests with chord-tone arp notes */
+
+    /* Appended in state version 22: FX 3/3 Live Punch-In & Color FX (JIANT FM / SP-404 style, <1% CPU). */
+    uint8_t  fx_crush;                /* 0..100: Lo-Fi bitcrusher & sample-rate decimator */
+    int8_t   fx_filt;                 /* -50..+50: DJ bipolar LP/HP filter (0 = transparent bypass) */
+    uint8_t  fx_reso;                 /* 0..100: DJ filter resonance */
+    uint8_t  fx_pump;                 /* 0..100: bar-synced 4/4 sidechain pump */
+    uint8_t  fx_width;                /* 0..100: Mid/Side stereo width (50 = neutral) */
+    uint8_t  fx_drive;                /* 0..100: warm tape/tube saturation */
+    uint8_t  fx_punch;                /* bitmask 0..7: active momentary/latched Punch-In FX! */
+    uint8_t  fx_latch;                /* 0: momentary while key held, 1: latch toggle */
+
+    /* Appended in state version 23: EDIT 4/4 Dedicated Bass Line Tuning & Sculpting. */
+    uint8_t  b_level;                 /* 0..100: dedicated bass line volume (75 = neutral, 0 = muted) */
+    int8_t   b_tune;                  /* -12..+12: semitone bass line tuning / transpose */
+    uint8_t  b_tone;                  /* 0..100: bass cutoff & sub<->analog saw character (50 = neutral) */
+    uint8_t  b_decay;                 /* 0..100: bass envelope length (50 = neutral) */
 } sil_state_t;
 
 extern sil_state_t sil;
@@ -219,6 +267,8 @@ extern const char *const SIL_CONTOUR_NAME[SIL_NCONTOURS];
 extern const char *const SIL_DIV_NAME[SIL_NDIVS];
 extern const char *const SIL_EVERY_NAME[SIL_NEVERY];
 extern const char *const SIL_PRESET_NAME[SIL_NPRESETS];
+extern const uint8_t SIL_CAT_START[SIL_NCATS + 1];
+int sil_preset_cat(int idx);
 extern const char *const SIL_ARP_NAME[SIL_NARPMODES];
 extern const char *const SIL_VOICING_NAME[SIL_NVOICINGS];
 extern const char *const SIL_EVO_NAME[SIL_NEVOTIMERS];
@@ -229,6 +279,7 @@ extern const char *const SIL_LAY_NAME[SIL_NLAYERS];
 extern const char *const SIL_FORM_NAME[SIL_NFORMS];
 extern const char *const SIL_SEC_NAME[SIL_NSECT];
 extern const char *const SIL_USER_MODE_NAME[3];
+extern const char *const SIL_PFX_NAME[8];
 extern volatile uint8_t sil_journey_req;
 
 void sil_init(void);
@@ -237,6 +288,12 @@ void sil_seed_set(uint32_t seed);           /* 000000..999999: regenerate the cu
 void sil_seed_roll(void);                   /* next seed for a World change (000000..999999, deterministic) */
 void sil_director_reset(void);              /* rewind the current World's form to its intro */
 void sil_director_skip(void);               /* jump to the next section (a performance gesture) */
+uint32_t sil_bar_count(void);               /* bars elapsed since the World loaded (telemetry) */
+uint8_t  sil_user_play_step(void);          /* live playback step for User Seq (decoupled from edit cursor) */
+uint8_t  sil_bass_status(void);             /* 0:ACTIVE, 1:MUTED, 2:SYNTH BASS, 3:AMB OFF, 4:USER SEQ */
+int8_t   sil_world_root_semi(int idx);      /* canonical musical key offset (semitones from D3) per World */
+uint8_t  sil_world_plaits_eng(int idx);     /* optional Plaits engine (0=X-Wave, 1..6=Plaits) per World */
+uint8_t  sil_world_pulse(int idx);          /* optional Drone Pulse (0=Off, 1=Gated rhythmic pad) per World */
 void sil_user_clear(void);                  /* empty the user melody */
 void sil_user_record(int degree, float vel);/* write a played degree at the current step */
 uint8_t sil_dir_type(uint8_t sec);           /* the section type at an index (SIL_SEC_*, for the UI) */
@@ -251,6 +308,7 @@ void sil_mutate(int tr_idx);                /* mutate one track (-1 = all tracks
 void sil_anchor_restore(int tr_idx);        /* restore anchor on one track (-1 = all tracks) */
 void sil_anchor_save(int tr_idx);           /* save current pattern as anchor (-1 = all) */
 void sil_chord_set(int deg);                /* live chord override: 0..6 (I..VII), -1 = auto progression */
+void sil_chord_refresh(void);               /* remap the current chord after a scale change */
 int  sil_euclid_hit(int step, int len, int hits, int rot);
 int  sil_scale_note(int root_midi, int scale, int degree);
 float sil_drone_harm_semi(void);            /* smooth semitone offset for Drone Harmonic Lock */

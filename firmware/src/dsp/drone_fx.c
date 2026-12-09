@@ -828,9 +828,16 @@ static uint8_t fx_stopped_snap;              /* snapshot of (fade <= 0 && fade_t
 #else
 #define DR_SPARE __attribute__((section(".spare")))
 #endif
+#ifdef OM_NO_STRINGS
+/* With orphaned Strings removed (+17.2 KB .bss freed), run CPU1 FX in a single full 256-sample block (fixes 64-sample LFO aliasing & 4x smoothing!) and free 1 KB of .spare! */
+#define FX_C1_CH BLK
+static float fx_sl[FX_C1_CH], fx_sr[FX_C1_CH];
+static float fx_inm[FX_C1_CH], fx_wetm[FX_C1_CH];
+#else
 #define FX_C1_CH 64u
 static float fx_sl[FX_C1_CH] DR_SPARE, fx_sr[FX_C1_CH] DR_SPARE;
 static float fx_inm[FX_C1_CH] DR_SPARE, fx_wetm[FX_C1_CH] DR_SPARE; /* dedicated 1 KB FX scratch in .spare (CPU1-safe) */
+#endif
 DR_FAR_FN(void, rv_block, (uint32_t, float))
 static DR_RAM_CODE void fx_run(float *l, float *r, uint32_t n)
 {

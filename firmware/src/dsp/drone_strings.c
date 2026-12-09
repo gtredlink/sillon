@@ -21,6 +21,29 @@
  * The host and the emulator (no second core) run the job at the block's start on the same st_job_in: the same
  * samples, wherever in the block it runs (drone_test tries it at the wait too). Included in drone.c. */
 
+#ifdef OM_NO_STRINGS
+/* Sillage replaced FX 3/3 Strings with Master Live FX: zero-RAM stub recovers ~26.3 KB (RAM + RAMTEXT + POOL)! */
+volatile uint8_t dr_st_avail = 1;
+int (*dr_st_wait)(void);
+volatile int dr_st_two;
+volatile uint8_t dr_st_failed;
+volatile uint8_t dr_st_poison;
+int dr_st_late;
+static int st_two;
+static int st_wait_res = 1;
+static void st_init(void) { dr_st_failed = dr_st_poison = 0; dr_st_two = st_two = 0; st_wait_res = 1; }
+int dr_st_job_on(void) { return 0; }
+void dr_st_job(uint32_t arg) { (void)arg; }
+static void st_block_start(void) { dr_st_two = st_two = 0; st_wait_res = 1; }
+static void st_mix(float *l, float *r, uint32_t k) { (void)l; (void)r; (void)k; }
+float dr_st_heard(void) { return 0.0f; }
+void dr_st_semis(float *dst) { for (int i = 0; i < 8; i++) dst[i] = 0.0f; }
+const int16_t *dr_st_line(int i, uint32_t *w, float *len)
+{
+    static const int16_t z[1] = {0};
+    (void)i; *w = 0; *len = 1.0f; return z;
+}
+#else
 #define ST_N 8u
 #define ST_LINE 1024u                      /* a power of two: a mask */
 #define ST_CH 24u                          /* Rings' block (its parameters glide over it) */
@@ -610,3 +633,4 @@ const int16_t *dr_st_line(int i, uint32_t *w, float *len)   /* string i's line, 
     *len = s->delay;
     return st_line[(uint32_t)i & (ST_N - 1u)];
 }
+#endif /* OM_NO_STRINGS */

@@ -13,8 +13,7 @@ static const uint8_t BANKX_OBJ[3] = {OBJ_BANKD, OBJ_BANKE, OBJ_BANKF};
 #define BANK_X(b) ((b) >= BANK_D && (b) < BANK_D + 3)
 static uint16_t p_moved;                   /* the old Presets object's scenes moved to the banks, to be cleared there */
 static const uint8_t BANK_OBJ[3] = {OBJ_BANKB, OBJ_BANKC, OBJ_BANKP};
-static uint32_t proj_h;                    /* a hash of the project as on the flash, 0 = unknown: a save that
-                                            * would write the same bytes skips it (each write is a late block) */
+static uint32_t proj_h, sil_h;             /* hashes of proj & sil as on flash, 0 = unknown: skips redundant erases */
 static uint32_t proj_hash(void)
 {
     const uint8_t *p = (const uint8_t *)&proj;
@@ -22,6 +21,14 @@ static uint32_t proj_hash(void)
     for (i = 0; i < sizeof proj; i++)
         h = (h ^ p[i]) * 16777619u;
     return h | 1u;                             /* never 0 */
+}
+static uint32_t sil_hash(void)
+{
+    const uint8_t *p = (const uint8_t *)&sil;
+    uint32_t h = 2166136261u, i;
+    for (i = 0; i < sizeof sil; i++)
+        h = (h ^ p[i]) * 16777619u;
+    return h | 1u;
 }
 
 /* the Presets (0.3, Evan, 2026-11-09, after eight audition rounds): two banks of eight, P1 the starting sound, P16 the
@@ -35,7 +42,7 @@ static uint32_t proj_hash(void)
 static const int16_t PRESET_CHANGES[][PRESET_N + 1] = {
     /* P1 NIAGARA: the starting sound, two low saws breathing with the Swell (0.2's P1); 0.4: the Strings' low ringing
      * hum and Filtered noise as a thin whistle three octaves up (Evan, 2026-12-01), the drones down to keep its loudness */
-    {P_ST_MIX, 75, P_ST_CHORD, 45, P_ST_TONE, 55, P_ST_LENGTH, 90, I_(GP_LEVEL), 74, II_(GP_LEVEL), 60,
+    {I_(GP_LEVEL), 74, II_(GP_LEVEL), 60,
      I_(GP_NOISE), 60, II_(GP_NOISE), 60, P_NZ_SRC_0, 1, P_NZ_SRC_1, 1, P_NZ_RESO_0, 80, P_NZ_RESO_1, 80,
      P_NZ_OCT_0, 3, P_NZ_OCT_1, 3, -1},
     /* P2 EMBERS: triangles blooming toward saws and back, the two drones in turn, a pure-third partner each, a chorus
@@ -56,7 +63,7 @@ static const int16_t PRESET_CHANGES[][PRESET_N + 1] = {
      II_(GP_MIX), 0, II_(GP_CUTOFF), 595, II_(GP_RESO), 450, II_(GP_MODE), 1, II_(GP_LEVEL), 77,
      II_(GP_OLFO_DEPTH), 55, II_(GP_OLFO_DEST), 1, II_(GP_FLFO_DEPTH), -18, P_LFO_RATE, 45, P_PULSE_RATE, 20,
      P_PULSE_DEPTH, 30, P_DLY_MIX, 15, P_REV_MIX, 55, P_MOVE, 60, P_REV_LEN, 85, P_REV_DAMP, 20, P_WSCALE, 5,
-     P_PL_ENG_0, 6, P_PL_ENG_1, 6, P_ST_MIX, 70, P_ST_CHORD, 45, -1},
+     P_PL_ENG_0, 6, P_PL_ENG_1, 6, -1},
     /* P4 DREAMHOUSE: on Harmonics: A1 and its 7th harmonic, partners pure fifths, the resonance swelling, a little
      * Feedback; 0.4: drone I on Additive (exact harmonics), the LFO sweeping its loudest partial (Evan, 2026-11-30) */
     {I_(GP_PITCH), 3300, I_(GP_WAVE), 35, I_(GP_INTERVAL), 13, I_(GP_DETUNE), 0, I_(GP_MIX), 0, I_(GP_CUTOFF), 700,
@@ -91,7 +98,7 @@ static const int16_t PRESET_CHANGES[][PRESET_N + 1] = {
     {I_(GP_PITCH), -1900, I_(GP_MIX), 0, I_(GP_CUTOFF), 900, I_(GP_LEVEL), 64, I_(GP_PARTNER), 0,
      II_(GP_PITCH), 4500, II_(GP_WAVE), 67, II_(GP_CUTOFF), 620, II_(GP_RESO), 850, II_(GP_LEVEL), 88,
      P_LFO_RATE, 94, P_PULSE, 0, P_DLY_TIME, 45, P_DLY_MIX, 40, P_REV_TYPE, 1, P_DLY_TYPE, 0, P_REV_LEN, 55,
-     P_DLY_DRIVE, 25, P_ST_MIX, 60, -1},
+     P_DLY_DRIVE, 25, -1},
     /* P8 SIBYL: a voice: D4 and F#5, sines, the LFO morphing each wave (the "ah"), a gentle Swell, a bright Cathedral
      * (0.2's Heaven, moving more); 0.4: both on Wavetable, the LFO sweeping the tables (Evan, 2026-11-30) */
     {I_(GP_PITCH), 6200, I_(GP_WAVE), 0, I_(GP_INTERVAL), 9, I_(GP_DETUNE), 15, I_(GP_MIX), 0, I_(GP_CUTOFF), 950,
@@ -134,7 +141,7 @@ static const int16_t PRESET_CHANGES[][PRESET_N + 1] = {
      P_DRIFT, 35, P_PULSE_RATE, 25, P_PULSE_DEPTH, 25, P_PULSE_SHAPE, 0, P_DLY_TIME, 120, P_DLY_REPEATS, 35,
      P_DLY_MIX, 10, P_REV_TYPE, 3, P_DLY_LFO_DEPTH, 0, P_CHAR, 20, P_WANDER, 35, P_AGE, 20, P_WSCALE, 4,
      P_REV_LEN, 75, P_REV_DAMP, 50, P_SUBW_0, 1, P_SUBW_1, 1, P_TUNING, 9,
-     P_ST_MIX, 70, P_ST_LENGTH, 80, P_ST_TONE, 45, P_FXL_REVMIX, 60, P_FXL_REVTONE, 50, -1},
+     P_FXL_REVMIX, 60, P_FXL_REVTONE, 50, -1},
     /* P13 ENIGMA (0.3's Telegraph): a stepped figure (OR 3) on drone II's pitch and filter over a low D; Wander moves the whole
      * figure every ~20 s */
     {I_(GP_PITCH), 3800, I_(GP_CUTOFF), 600, I_(GP_LEVEL), 88, I_(GP_FLFO_DEPTH), 0, II_(GP_WAVE), 100,
@@ -1614,12 +1621,12 @@ int project_load(void)
             proj.scene_used &= (uint16_t)~(1u << i);
     proj_h = from == PROJ_FORMAT && !moved_a ? proj_hash() : 0u;   /* converted: not yet on the flash in this format */
     {
-        struct { uint32_t magic, ver; sil_state_t st; } ss;
+        static struct { uint32_t magic, ver; sil_state_t st; } ss;
         int n;
         _Static_assert(sizeof ss <= PLAT_STORE_MAX, "the Sillage state must fit one flash object");
         memset(&ss, 0, sizeof ss);
         n = plat_store_load(OBJ_SILLAGE, &ss, sizeof ss);
-        if (n >= 8 && ss.magic == 0x314C4953u && (ss.ver == 13u || ss.ver == 14u || ss.ver == 15u || ss.ver == 16u || ss.ver == 17u)) {
+        if (n >= 8 && ss.magic == 0x314C4953u && ss.ver >= 13u && ss.ver <= 23u) {
             sil = ss.st;
             if (ss.ver < 17u) {                /* User Seq arrived in 17: old states start with no user melody */
                 sil.user_mode = 0;
@@ -1630,7 +1637,32 @@ int project_load(void)
                     sil.user_vel[u] = 100;
                 }
             }
-            sil_sanitize();                    /* v13 keeps its prefix; world_seed defaults to 0000 */
+            if (ss.ver < 18u) {                /* Gravity and the seed memory arrived in 18 */
+                sil.evo_grav = 60;
+                sil.seed_hist_n = 0;
+                sil.seed_hist_i = 0;
+                for (int h = 0; h < SIL_NHIST; h++) sil.seed_hist[h] = 0xFFFFFFFFu;
+            }
+            if (ss.ver < 19u)                  /* the World variation trim arrived in 19 */
+                sil.motif_var = 50;
+            if (ss.ver < 20u)                  /* the Director Synth bias arrived in 20 */
+                sil.dir_synth = 0;
+            if (ss.ver < 21u)                  /* AUTO ARP arrived in 21 */
+                sil.auto_arp = 1;
+            if (ss.ver < 22u || n < 8 + (int)((const uint8_t *)&ss.st.fx_latch - (const uint8_t *)&ss.st) + 1) {
+                /* FX 3/3 Master Live FX arrived in 22 (v1.9.15): prevent fx_width=0 stereo collapse! */
+                sil.fx_crush = 0; sil.fx_filt = 0; sil.fx_reso = 25;
+                sil.fx_pump = 0; sil.fx_width = 50; sil.fx_drive = 0;
+                sil.fx_punch = 0; sil.fx_latch = 0;
+            }
+            if (ss.ver < 23u || n < 8 + (int)((const uint8_t *)&ss.st.b_decay - (const uint8_t *)&ss.st) + 1) {
+                /* EDIT 4/4 Bass Line arrived in 23 (v1.9.18) */
+                sil.b_level = 75; sil.b_tune = 0; sil.b_tone = 50; sil.b_decay = 50;
+            }
+            sil_sanitize();
+            sil_h = (ss.ver == 23u && n == (int)sizeof ss) ? sil_hash() : 0u;
+        } else {
+            sil_h = 0u;
         }
     }
     return 0;
@@ -1679,13 +1711,17 @@ int project_save(void)                         /* the banks first, then the proj
     if (rc)
         return rc;
     {
-        struct { uint32_t magic, ver; sil_state_t st; } ss;
-        ss.magic = 0x314C4953u;
-        ss.ver = 17u;
-        ss.st = sil;
-        rc = plat_store_save(OBJ_SILLAGE, &ss, sizeof ss);
-        if (rc)
-            return rc;
+        uint32_t sh = sil_hash();
+        if (sh != sil_h) {
+            static struct { uint32_t magic, ver; sil_state_t st; } ss;
+            ss.magic = 0x314C4953u;
+            ss.ver = 23u;
+            ss.st = sil;
+            rc = plat_store_save(OBJ_SILLAGE, &ss, sizeof ss);
+            sil_h = rc ? 0u : sh;
+            if (rc)
+                return rc;
+        }
     }
     return rc;
 }
