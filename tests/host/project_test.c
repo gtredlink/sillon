@@ -1194,8 +1194,8 @@ int main(void)
         project_save();
         check("a bank past the eight: A", project_load() == 0 && proj.bank == 0);
     }
-    {   /* Sillage's sixteen Preset names, in the order the firmware exposes them */
-        static const char *const want[] = {"SILLAGE", "BRUME", "HORIZON", "NOCTURNE", "ABYSSAL", "VELOURS", "SOLSTICE",
+    {   /* Sillon's sixteen Preset names, in the order the firmware exposes them */
+        static const char *const want[] = {"SILLON", "BRUME", "HORIZON", "NOCTURNE", "ABYSSAL", "VELOURS", "SOLSTICE",
                                            "MIRAGE", "ECUME", "CENDRE", "VOYAGE", "TEMPLE", "ECLIPSE", "RESAC", "AUBE",
                                            "PURE"};
         int bad = preset_name(16) != 0;
@@ -1206,7 +1206,7 @@ int main(void)
         }
         check("the sixteen Presets' names, in order", bad == 0);
     }
-    {   /* Sillage v21 -> v23 migration: short v21 blob must NOT collapse fx_width to 0 or silence bass! */
+    {   /* Sillon v21 -> v23 migration: short v21 blob must NOT collapse fx_width to 0 or silence bass! */
         static struct { uint32_t magic, ver; sil_state_t st; } old_ss;
         memset(&old_ss, 0, sizeof old_ss);
         sil_init();
@@ -1218,19 +1218,19 @@ int main(void)
         old_ss.st.b_level = 0;
         {
             size_t v21_len = 8u + (size_t)((const uint8_t *)&old_ss.st.fx_crush - (const uint8_t *)&old_ss.st);
-            memcpy(store[OBJ_SILLAGE], &old_ss, v21_len);
-            store_n[OBJ_SILLAGE] = (int)v21_len;
+            memcpy(store[OBJ_SILLON], &old_ss, v21_len);
+            store_n[OBJ_SILLON] = (int)v21_len;
         }
-        check("v21 short Sillage state migrates fx_width=50 and b_level=75",
+        check("v21 short Sillon state migrates fx_width=50 and b_level=75",
               project_load() == 0 && sil.preset_id == 12 && sil.fx_width == 50 && sil.fx_reso == 25 &&
               sil.b_level == 75 && sil.b_tone == 50 && sil.b_decay == 50);
-        check("project_save upgrades Sillage state to ver 23",
-              project_save() == 0 && store_n[OBJ_SILLAGE] == (int)sizeof old_ss &&
-              ((const uint32_t *)store[OBJ_SILLAGE])[1] == 23u);
-        fail_obj = OBJ_SILLAGE;
-        check("unchanged Sillage state skips redundant flash write (sil_h)", project_save() == 0);
+        check("project_save upgrades Sillon state to ver 23",
+              project_save() == 0 && store_n[OBJ_SILLON] == (int)sizeof old_ss &&
+              ((const uint32_t *)store[OBJ_SILLON])[1] == 23u);
+        fail_obj = OBJ_SILLON;
+        check("unchanged Sillon state skips redundant flash write (sil_h)", project_save() == 0);
         sil.b_tune = -5;
-        check("changed Sillage state writes to flash", project_save() != 0);
+        check("changed Sillon state writes to flash", project_save() != 0);
         fail_obj = -1;
         check("... and succeeds once flash is writable", project_save() == 0);
     }

@@ -1,4 +1,4 @@
-# Sillage v2.0.0 Documentation Screenshots (240x240 pixel-perfect captures)
+# Sillon v2.0.1 Documentation Screenshots (240x240 pixel-perfect captures)
 plainstart
 notips
 tap PLAY
@@ -21,7 +21,7 @@ shot director.png
 tap HOME
 wait 300
 
-# ENV 1/5: Drones Mix (unified Sillage Glass-Card look!)
+# ENV 1/5: Drones Mix (unified Sillon Glass-Card look!)
 tap ENV
 wait 200
 shot drones_mix.png
@@ -83,7 +83,7 @@ tap FX
 wait 200
 shot live_fx.png
 
-# GLO 1/4, 2/4, 4/4: Live Mixer, Sillage Cfg & Live Resources
+# GLO 1/4, 2/4, 4/4: Live Mixer, Sillon Cfg & Live Resources
 tap GLO
 wait 250
 shot mixer.png

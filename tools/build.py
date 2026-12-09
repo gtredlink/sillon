@@ -229,7 +229,7 @@ def build_app():
     if hz in ("10000", "5000"):
         flags.append(f"-DFM1_INPUT_HZ={hz}u")
     flags.append(f'-DFELUCCA_ID="{PRODUCT}"')
-    flags.append("-DOM_NO_STRINGS=1")   # Sillage replaced FX 3/3 Strings with Master Live FX (+26.3 KB RAM/RAMTEXT/POOL)
+    flags.append("-DOM_NO_STRINGS=1")   # Sillon replaced FX 3/3 Strings with Master Live FX (+26.3 KB RAM/RAMTEXT/POOL)
     if VERSION:
         flags.append(f'-DOM_VERSION="{VERSION}"')
     c1 = []                         # the second core's job stack (fm1_cpu1.h, fm1_cpu1.S): the drones' engines go
@@ -492,7 +492,7 @@ def main():
             raise SystemExit(f"--release {a.release}: use X.Y[.Z][-suffix], up to two digits each")
         PRODUCT = "FM-1_8%02d%02d%02d" % (int(m[1]), int(m[2]), int(m[3] or 0))
         VERSION = a.release.upper().replace("-", " ")   # "0.1-beta": the startup screen's "niagara-drift 0.1 beta"
-        name = f"sillage-{a.release}.fwsc"
+        name = f"sillon-{a.release}.fwsc"
     fm1pkg_make.SDK = a.sdk
     for rel, sha in SDK_SHA256.items():          # fail early without the SDK
         if hashlib.sha256(fm1pkg_make.sdk_file(rel)).hexdigest() != sha:

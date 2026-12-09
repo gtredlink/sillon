@@ -3,10 +3,10 @@
   "schema": 1,
   "card": {
     "tag": "Ambient / Lo-Fi / OST",
-    "what": "Sillage — harmonic ambient, lo-fi and film/game-score instrument for the FM-1: dual drones, Analog 3, 12 synth voices, 8 drum kits, a 5-track Euclidean/Groove sequencer, 56 Worlds, arpeggiator/chord hold, Evolve and a four-stem layer mixer.",
+    "what": "Sillon — harmonic ambient, lo-fi and film/game-score instrument for the FM-1: dual drones, Analog 3, 12 synth voices, 8 drum kits, a 5-track Euclidean/Groove sequencer, 56 Worlds, arpeggiator/chord hold, Evolve and a four-stem layer mixer.",
     "category": "Synth",
-    "site": "https://github.com/gtredlink/sillage",
-    "port": "Sillage",
+    "site": "https://github.com/gtredlink/sillon",
+    "port": "Sillon",
     "image": "docs/screens/home.png"
   }
 }

@@ -23,5 +23,5 @@ if ! sh web/emu/build.sh; then
 fi
 (sleep 1; open "http://localhost:8765/") &
 echo
-echo "Sillage emulator: http://localhost:8765  (close this window to stop it)"
+echo "Sillon emulator: http://localhost:8765  (close this window to stop it)"
 exec python3 -m http.server 8765 -d build/emu

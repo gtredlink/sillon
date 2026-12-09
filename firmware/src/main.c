@@ -150,7 +150,7 @@ static int ota_prog(uint32_t off, const void *p, uint32_t n)
 static int ota_fread(uint32_t off, void *p, uint32_t n) { return st_read(off, p, n); }
 /* THE SAFE RESTORE's flash core (fm1-base's, MPL-2.0: restore_core.c): the objects a backup holds, in the order of
  * its journal record (the panel's calibration never: it belongs to the unit); the record's sector, the update's */
-#define APP_BACKUP_OBJS {OBJ_PROJ, OBJ_BANKB, OBJ_BANKC, OBJ_BANKP, OBJ_BANKD, OBJ_BANKE, OBJ_BANKF, OBJ_SILLAGE}
+#define APP_BACKUP_OBJS {OBJ_PROJ, OBJ_BANKB, OBJ_BANKC, OBJ_BANKP, OBJ_BANKD, OBJ_BANKE, OBJ_BANKF, OBJ_SILLON}
 #include "restore_core.c"
 static int rs_rec_erase(void) { return ota_erase(RS_REC); }
 static int rs_rec_prog(uint32_t off, const void *src, uint32_t n) { return ota_prog(RS_REC + off, src, n); }
@@ -177,7 +177,7 @@ static void ota_commit(const uint8_t *parm)
 }
 
 #include "app/app.h"
-#define ANN_NAME "Sillage " OM_VERSION
+#define ANN_NAME "Sillon " OM_VERSION
 #include "ann_words.h"            /* the link to Niagara Drift's words file (tools/gen_words.py, from firmware/words.tsv) */
 #include "announce.c"             /* the screen as text for a screen reader (Charles Vestal's fm1-reader; fm1-base, MPL-2.0) */
 static int ann_wire_send(const uint8_t *p, uint32_t n)   /* never waits: no room (nobody reading), not sent */

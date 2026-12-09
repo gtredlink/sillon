@@ -1,6 +1,6 @@
-# Sillage
+# Sillon
 
-Harmonic ambient / lo-fi / OST firmware for the M-VAVE FM-1 (GPL-3.0-only), built from Niagara Drift, itself from X0X/FoMni and Felucca. Sillage adds the Harmonic Brain, 56 Worlds, Analog 3, the Motif/drums sequencer, Evolve, the layer mixer and the resource page. The README is the player's manual; BUILDING.md
+Harmonic ambient / lo-fi / OST firmware for the M-VAVE FM-1 (GPL-3.0-only), built from Niagara Drift, itself from X0X/FoMni and Felucca. Sillon adds the Harmonic Brain, 56 Worlds, Analog 3, the Motif/drums sequencer, Evolve, the layer mixer and the resource page. The README is the player's manual; BUILDING.md
 says how to build. This file is for anyone working on the code with Claude, and for the PR review in
 GitHub Actions. Personal notes go in `CLAUDE.local.md` (ignored).
 
@@ -14,7 +14,7 @@ release commit.
 ## Commands
 
 ```
-sh tests/run_tests.sh        # Sillage's host tests, its scenarios, and the emulator if emcc is there
+sh tests/run_tests.sh        # Sillon's host tests, its scenarios, and the emulator if emcc is there
 OM_LEGACY_SCENARIOS=1 sh tests/run_tests.sh   # also the inherited Niagara recipes/scenarios (reference only)
 sh host/build_host.sh        # the host simulator: build/host/omni_host SCRIPT.omni OUTDIR (WAVs, PNGs)
 ./build.sh                   # the firmware (Docker, the JieLi toolchain and SDK): build/omni.fwsc
@@ -71,7 +71,7 @@ Every firmware PR body carries `tools/budget.py`'s line, so a change's cost is s
   parameters or pages renumber `tests/golden` too (a script that differs from main's isn't compared, only listed).
 - Audio code: `.claude/rules/dsp.md`.
 
-Sillage's own scenarios live in `tests/sillage/` (the resource page, HOME 2/3, ARP 2/2, Evolve, the page cycle). The
+Sillon's own scenarios live in `tests/sillon/` (the resource page, HOME 2/3, ARP 2/2, Evolve, the page cycle). The
 inherited `tests/scenarios/` and `docs/manual/renders/` are Niagara Drift's and only run with
 `OM_LEGACY_SCENARIOS=1`.
 

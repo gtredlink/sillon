@@ -57,7 +57,7 @@ static volatile uint32_t audio_cpu1_pct;            /* the second core's job tim
 static struct {                                     /* the job's (CPU1 writes, CPU0 reads after the wait) */
     volatile uint32_t passes, bad, last_us, max_us, blk_us;
     volatile uint32_t echo[C2_ECHO];
-    volatile uint32_t st_done, st_t;                /* OM_PL_EARLY: Phase A (Sillage+Strings) done mark & timestamp */
+    volatile uint32_t st_done, st_t;                /* OM_PL_EARLY: Phase A (Sillon+Strings) done mark & timestamp */
 } c2_job __attribute__((aligned(32)));
 static struct {                                     /* CPU0's */
     uint32_t two, off_ms, wait_max_us, rails_boot, bad_echo, seed;
@@ -117,7 +117,7 @@ static void c2_plaits(uint32_t arg)                 /* on CPU1, from the flash: 
         c2_job.max_us = us;
 }
 #if OM_PL_EARLY
-static void c2_both(uint32_t arg)                   /* on CPU1: Phase A = Sillage (bit 2) + Strings (bit 0) -> st_done;
+static void c2_both(uint32_t arg)                   /* on CPU1: Phase A = Sillon (bit 2) + Strings (bit 0) -> st_done;
                                                      * Phase B = FX Delay/Reverb (bit 3) + Plaits (bit 1) */
 {
     uint32_t t0 = fm1_ticks(), us;
@@ -126,7 +126,7 @@ static void c2_both(uint32_t arg)                   /* on CPU1: Phase A = Sillag
     if (arg & 1u)
         dr_st_job(0);
     c2_job.st_t = fm1_ticks();
-    fm1_cpu1_sync();                                /* (what Sillage & strings wrote, before the mark) */
+    fm1_cpu1_sync();                                /* (what Sillon & strings wrote, before the mark) */
     c2_job.st_done = arg >> 4;
     fm1_cpu1_sync();
     if (arg & 8u)

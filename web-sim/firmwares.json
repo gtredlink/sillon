@@ -1,15 +1,15 @@
 {
-  "note": "Sillage local FM-1 hardware simulator (run-sim.sh copies the newest build/sillage-*.fwsc here as sillage-current.fwsc)",
-  "default": "sillage",
+  "note": "Sillon local FM-1 hardware simulator (run-sim.sh copies the newest build/sillon-*.fwsc here as sillon-current.fwsc)",
+  "default": "sillon",
   "firmwares": [
     {
-      "id": "sillage",
-      "name": "Sillage",
-      "version": "2.0.0",
+      "id": "sillon",
+      "name": "Sillon",
+      "version": "2.0.1",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "Sillage v2.0.0 — 72 Worlds (per-World keys/Plaits, 14 progs), 24 balanced voices, 13 true drum kits, ChoralRoot-Union Lead lock, independent BASS stem & EDIT 4/4 Bass Line, Master Bus Live FX & +13.9 KB free RAM.",
-      "package": "./sillage-current.fwsc"
+      "about": "Sillon v2.0.1 — 72 Worlds (per-World keys/Plaits, 14 progs), 24 balanced voices, 13 true drum kits, ChoralRoot-Union Lead lock, independent BASS stem & EDIT 4/4 Bass Line, Master Bus Live FX & +13.9 KB free RAM.",
+      "package": "./sillon-current.fwsc"
     }
   ]
 }

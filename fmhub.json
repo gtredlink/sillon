@@ -1,9 +1,9 @@
 {
-  "what": "Sillage turns the FM-1 into a generative ambient, lo-fi and cinematic instrument: 72 Worlds, 24 voices, 13 drum kits, dual drones, a 5-stem mixer, Euclidean grooves, a long-form Director, Evolve and dual-core FX.",
+  "what": "Sillon turns the FM-1 into a generative ambient, lo-fi and cinematic instrument: 72 Worlds, 24 voices, 13 drum kits, dual drones, a 5-stem mixer, Euclidean grooves, a long-form Director, Evolve and dual-core FX.",
   "author": "GT RedLink",
   "kinds": ["synth"],
-  "play": "https://gtredlink.github.io/sillage-demo/",
-  "cheat": "https://github.com/gtredlink/sillage/blob/main/SILLAGE_MANUAL_EN.md",
+  "play": "https://gtredlink.github.io/sillon-demo/",
+  "cheat": "https://github.com/gtredlink/sillon/blob/main/SILLON_MANUAL_EN.md",
   "image": "docs/screens/home.png",
   "color": "#5EC8FF",
   "sounds": "none"

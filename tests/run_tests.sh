@@ -34,9 +34,9 @@ run project sh -c "$CC -O2 -std=c99 -Wall -Wextra -Werror -DOM_HOST -o $OUT/proj
 run sense sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wno-unused-function -Wdouble-promotion -Werror \
     -o $OUT/sense_test tests/host/sense_test.c -lm && $OUT/sense_test"
 run drone sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DOM_HOST -Ifirmware/src/dsp \
-    -o $OUT/drone_test tests/host/drone_test.c firmware/src/dsp/drone.c && $OUT/drone_test"
-run sillage sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DOM_HOST -Ifirmware/src/dsp \
-    -o $OUT/sillage_test tests/host/sillage_test.c firmware/src/dsp/drone.c -lm && $OUT/sillage_test"
+    -o $OUT/drone_test tests/host/drone_test.c firmware/src/dsp/drone.c -lm && $OUT/drone_test"
+run sillon sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DOM_HOST -Ifirmware/src/dsp \
+    -o $OUT/sillon_test tests/host/sillon_test.c firmware/src/dsp/drone.c -lm && $OUT/sillon_test"
 # cross-FM keeps both drones' pitch (built with the engine: it counts the oscillators' phases)
 run xfm sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -Wno-unused-function -DOM_HOST -Ifirmware/src/dsp \
     -o $OUT/xfm_test tests/host/xfm_test.c -lm && $OUT/xfm_test"
@@ -44,12 +44,12 @@ run xfm sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -Wno-unu
 run tun-name sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -Wno-unused-function -DOM_HOST -Ifirmware/src/dsp \
     -o $OUT/tun_name_test tests/host/tun_name_test.c -lm && $OUT/tun_name_test"
 # what the drone engine costs (host instructions a sample, macOS; a device estimate): fails over its budget
-run drone-cost sh -c "$CC -O2 -ffp-contract=off -std=c99 -D_DARWIN_C_SOURCE -Wall -Wextra -Werror -DOM_HOST -Ifirmware/src/dsp \
-    -o $OUT/drone_cost tests/host/drone_cost.c firmware/src/dsp/drone.c && $OUT/drone_cost"
+run drone-cost sh -c "$CC -O2 -ffp-contract=off -std=c99 -D_DARWIN_C_SOURCE -D_POSIX_C_SOURCE=199309L -Wall -Wextra -Werror -DOM_HOST -Ifirmware/src/dsp \
+    -o $OUT/drone_cost tests/host/drone_cost.c firmware/src/dsp/drone.c -lm && $OUT/drone_cost"
 # the drone engine's scenes, to listen to: build/drone/*.wav
 mkdir -p build/drone
 run drone-render sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wno-missing-field-initializers -Werror -DOM_HOST \
-    -Ifirmware/src/dsp -o $OUT/drone_render host/drone_render.c firmware/src/dsp/drone.c && $OUT/drone_render build/drone"
+    -Ifirmware/src/dsp -o $OUT/drone_render host/drone_render.c firmware/src/dsp/drone.c -lm && $OUT/drone_render build/drone"
 run storage sh -c "$CC -O2 -o $OUT/storage_test tests/storage_test.c && $OUT/storage_test"
 run publish-release sh tests/publish_release_test.sh
 # the safe restore's flash core (fm1-base's) on that storage, the power cut after every erase and write
@@ -76,7 +76,7 @@ fi
 run host-build sh host/build_host.sh
 # ... and with the drones' engines (0.4): the heaviest case, each drone on an engine and its noise on one, counted
 if [ "${OM_PLAITS:-1}" = 1 ] && [ -f build/host/pl/drone.o ]; then
-    run drone-cost-engines sh -c "$CC -O2 -ffp-contract=off -std=c99 -D_DARWIN_C_SOURCE -Wall -Wextra -Werror -DOM_HOST \
+    run drone-cost-engines sh -c "$CC -O2 -ffp-contract=off -std=c99 -D_DARWIN_C_SOURCE -D_POSIX_C_SOURCE=199309L -Wall -Wextra -Werror -DOM_HOST \
         -DOM_PLAITS=1 -Ifirmware/src/dsp -c tests/host/drone_cost.c -o build/host/pl/drone_cost.o && \
         ${CXX:-c++} -o $OUT/drone_cost_pl build/host/pl/drone_cost.o \$(ls build/host/pl/*.o | grep -v 'omni_host.o\|drone_cost.o') -lm && \
         $OUT/drone_cost_pl"
@@ -86,10 +86,10 @@ if command -v emcc >/dev/null 2>&1; then
 fi
 run manual python3 tools/make_manual.py --check
 run lcd-seq python3 tests/lcd_seq_test.py
-# Sillage's own scenarios: the pages, the layer mixer, the arp detail, Evolve and the resource page.
-# The legacy Niagara Drift recipes/scenarios stay in the tree for reference but are not part of the Sillage
+# Sillon's own scenarios: the pages, the layer mixer, the arp detail, Evolve and the resource page.
+# The legacy Niagara Drift recipes/scenarios stay in the tree for reference but are not part of the Sillon
 # suite (OM_LEGACY_SCENARIOS=1 runs them, to compare an inherited behaviour).
-for s in tests/sillage/*.omni tests/scenarios/sillage_screens.omni; do
+for s in tests/sillon/*.omni tests/scenarios/sillon_screens.omni; do
     n=$(basename "$s" .omni)
     mkdir -p "build/scenarios/$n"
     run "scenario-$n" build/host/omni_host "$s" "build/scenarios/$n"

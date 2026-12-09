@@ -177,7 +177,7 @@ static const int16_t PRESET_CHANGES[][PRESET_N + 1] = {
      P_DLY_MIX, 0, P_REV_MIX, 0, P_DLY_LFO_DEPTH, 0, P_II_OUT, 1, P_MOVE, 0, P_NZ_LFO_0, 0, P_NZ_LFO_1, 0, -1},
 };
 #define NPRESETS ((int)(sizeof PRESET_CHANGES / sizeof PRESET_CHANGES[0]))
-static const char *const PRESET_NAME[] = {"SILLAGE", "BRUME", "HORIZON", "NOCTURNE", "ABYSSAL", "VELOURS", "SOLSTICE", "MIRAGE",
+static const char *const PRESET_NAME[] = {"SILLON", "BRUME", "HORIZON", "NOCTURNE", "ABYSSAL", "VELOURS", "SOLSTICE", "MIRAGE",
                                           "ECUME", "CENDRE", "VOYAGE", "TEMPLE", "ECLIPSE", "RESAC", "AUBE", "PURE"};
 _Static_assert(sizeof PRESET_NAME / sizeof PRESET_NAME[0] == NPRESETS, "a name for each Preset");
 const char *preset_name(int n)             /* a Preset's name */
@@ -1623,9 +1623,9 @@ int project_load(void)
     {
         static struct { uint32_t magic, ver; sil_state_t st; } ss;
         int n;
-        _Static_assert(sizeof ss <= PLAT_STORE_MAX, "the Sillage state must fit one flash object");
+        _Static_assert(sizeof ss <= PLAT_STORE_MAX, "the Sillon state must fit one flash object");
         memset(&ss, 0, sizeof ss);
-        n = plat_store_load(OBJ_SILLAGE, &ss, sizeof ss);
+        n = plat_store_load(OBJ_SILLON, &ss, sizeof ss);
         if (n >= 8 && ss.magic == 0x314C4953u && ss.ver >= 13u && ss.ver <= 23u) {
             sil = ss.st;
             if (ss.ver < 17u) {                /* User Seq arrived in 17: old states start with no user melody */
@@ -1717,7 +1717,7 @@ int project_save(void)                         /* the banks first, then the proj
             ss.magic = 0x314C4953u;
             ss.ver = 23u;
             ss.st = sil;
-            rc = plat_store_save(OBJ_SILLAGE, &ss, sizeof ss);
+            rc = plat_store_save(OBJ_SILLON, &ss, sizeof ss);
             sil_h = rc ? 0u : sh;
             if (rc)
                 return rc;

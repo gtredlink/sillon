@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Sillage v0.2 DSP, Mathematical Harmonic Brain & Euclidean/Generative Sequencer.
+/* Sillon v0.2 DSP, Mathematical Harmonic Brain & Euclidean/Generative Sequencer.
  * Included directly by drone.c (unity compilation unit at -O2 -ffp-contract=off).
  * Single-precision float only (no libm, no double). */
-#include "sillage.h"
+#include "sillon.h"
 
 sil_state_t sil;
 
@@ -3554,7 +3554,7 @@ static void sil_dsp_blk(float *mixl, float *mixr, float *dryl, float *dryr, uint
         float dl = sil_tanh_fast((ml * bp->m_dry + pl * bp->p_dry + bl * 0.88f) * 1.1f) * 0.85f;
         float dr = sil_tanh_fast((mr * bp->m_dry + pr * bp->p_dry + bl * 0.88f) * 1.1f) * 0.85f;
 
-        /* DubWash Punch-In (TOP 8): flood Sillage send into master Reverb/Delay & duck dry */
+        /* DubWash Punch-In (TOP 8): flood Sillon send into master Reverb/Delay & duck dry */
         if (bp->lfx_dub) {
             sl = sil_tanh_fast((sl + dl * 1.45f) * 1.35f) * 0.92f;
             sr = sil_tanh_fast((sr + dr * 1.45f) * 1.35f) * 0.92f;
@@ -3739,7 +3739,7 @@ void sil_render_pre_fx(float *mixl, float *mixr, float *dryl, float *dryr, uint3
         int n3 = sil_scale_note(48, sc, (int)sil.chord_deg + 2);
         bp.stab_3rd = (n3 - n0 >= 4) ? 1.25992f : 1.18921f;
     }
-    /* DubWash Punch-In (TOP 8) floods Sillage send into master Reverb/Delay before fx_run */
+    /* DubWash Punch-In (TOP 8) floods Sillon send into master Reverb/Delay before fx_run */
     bp.lfx_dub = (sil.fx_punch & (1u << 7)) ? 1u : 0u;
 
     /* Fast parameter fingerprint: skip 21 Flash fm_exp2f/fm_sinf calls on 99.9% of audio blocks! */

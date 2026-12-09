@@ -84,7 +84,7 @@ extern uint32_t fm1_cpu1_ustack[], fm1_cpu1_sstack_top[];
 #ifndef FM1_CPU1_USTACK_BYTES
 #define FM1_CPU1_USTACK_BYTES 1792                      /* the jobs' stack, bytes (fm1_cpu1.S reads the same macro): a build may
                                                          * set more for deeper jobs, a multiple of 8, the lowest 256 B a guard.
-                                                         * (Sillage dual-core: 1792 B for Sillage + Strings + Plaits headroom) */
+                                                         * (Sillon dual-core: 1792 B for Sillon + Strings + Plaits headroom) */
 #endif
 #define FM1_CPU1_USTACK_WORDS (FM1_CPU1_USTACK_BYTES / 4u)   /* (fm1_cpu1.S) */
 _Static_assert(FM1_CPU1_USTACK_BYTES % 8 == 0 && FM1_CPU1_USTACK_BYTES > 256,

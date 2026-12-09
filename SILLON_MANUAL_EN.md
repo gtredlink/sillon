@@ -1,8 +1,8 @@
-# SILLAGE v2.0.0 — Complete User Manual (M-VAVE FM-1)
+# SILLON v2.0.1 — Complete User Manual (M-VAVE FM-1)
 
-> **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillage Cfg`** (`SEL + KNOB 1`).
+> **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillon Cfg`** (`SEL + KNOB 1`).
 
-**Sillage** is a live improvisation and global sound-design synthesizer for the **M-VAVE FM-1**, crafted for **Ambient**, **Lo-Fi**, **Film OST**, **Video Game Music**, **Electro**, **World**, and **Groove/Club**.
+**Sillon** is a live improvisation and global sound-design synthesizer for the **M-VAVE FM-1**, crafted for **Ambient**, **Lo-Fi**, **Film OST**, **Video Game Music**, **Electro**, **World**, and **Groove/Club**.
 Its **Harmonic Brain** (**14 progressions**, **ChoralRoot-Union** Lead-to-Bass lock) keeps every layer musically coherent in real time, combining dual atmospheric drones, a **3-oscillator virtual-analog Ladder synth (`Analog 3`)**, **23 additional melodic & bass voices (24 total)**, a dedicated **`EDIT 4/4 › Bass Line`** voice with independent **`BASS`** stem control, an **Arpeggiator & Permanent Chord Hold (10 modes)**, **13 distinct Drum Kits**, a **5-track Euclidean & Groove sequencer**, **72 generative Worlds** with per-World keys/Plaits/grooves, Master Bus **`FX 3/3 › Live FX`**, and smooth **`Evolve`** (active by default every `30s`).
 
 ---
@@ -13,14 +13,14 @@ Tap a button to open its section; tap again to cycle through its sub-pages. Hold
 
 | Button | Section | Sub-pages | KNOB 1 (+ `SEL`) | KNOB 2 (+ `SEL`) | KNOB 3 (+ `SEL`) | KNOB 4 (+ `SEL`) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`HOME`** | **Live Cockpit & Presence** *(1/3 → 3/3)* | **1. `Sillage`** *(Volumes)*<br>**2. `Layers`** *(Presence & Mutes)*<br>**3. `Director`** *(Form & Biases)* | `DRONE` / `+DCUT`<br>`DRN·P` *(Tone)* / `+DRN` | `MOTIF` / `+VOIC`<br>`MEL·D` *(Hits)* / `+SYN` | `PERC` / `+KIT`<br>`DRM·D` *(Hits)* / `+DRM` | `ENRGY` / `+LOCK`<br>`FX·SP` *(Tail)* / `+FX` |
+| **`HOME`** | **Live Cockpit & Presence** *(1/3 → 3/3)* | **1. `Sillon`** *(Volumes)*<br>**2. `Layers`** *(Presence & Mutes)*<br>**3. `Director`** *(Form & Biases)* | `DRONE` / `+DCUT`<br>`DRN·P` *(Tone)* / `+DRN` | `MOTIF` / `+VOIC`<br>`MEL·D` *(Hits)* / `+SYN` | `PERC` / `+KIT`<br>`DRM·D` *(Hits)* / `+DRM` | `ENRGY` / `+LOCK`<br>`FX·SP` *(Tail)* / `+FX` |
 | **`ENV`** | **DRONES ENGINE** *(1/5 → 5/5, all in one button)* | **1. `Drones Mix`**<br>**2. `Drones Wave`**<br>**3. `Drones Sub`**<br>**4. `Drones Life`**<br>**5. `Drone Pulse`** *(SEL+ENV)* | Level I / `+Pitch I`<br>Wave I / `+Eng I`<br>Osc/Sub I / `+SubW I`<br>Feedback / `+Noise I`<br>Rate / `+Tuning` | Cutoff I / `+Reso I`<br>PW I / `+Harm I`<br>Drive I<br>Drift / `+Color I`<br>Depth / `+440Hz` | Level II / `+Pitch II`<br>Wave II / `+Eng II`<br>Osc/Sub II / `+SubW II`<br>Character / `+Noise II`<br>Shape / `+Stereo` | Cutoff II / `+Reso II`<br>PW II / `+Harm II`<br>Drive II<br>Age / `+Color II`<br>Swing / `+Press` |
 | **`EDIT`** | **SYNTH, 3 OSC & BASS LINE** | **1. `Synth Voices`**<br>**2. `Analog 3`** *(Ladder)*<br>**3. `Analog 3 Osc`** *(Osc 1/2/3)*<br>**4. `Bass Line`** *(Dedicated Bass)* | `LEVEL` / `+OCT`<br>`OSC 2` (Det/5th/Oct)<br>`WAVE` *(5 waves)*<br>`LEVEL` *(0–100)* | `VOICE` (24 voices)<br>`SUB 3` (-1 oct)<br>`OCT` *(-2..+2)*<br>`TUNE` *(±12 st)* | `TONE` / `+DEC`<br>`LADDR` / `+RESO`<br>`TUNE` *(cents)* / `+CUT`<br>`TONE` *(Sub↔Saw)* | `FX` / `+LOCK`<br>`DRIVE` / `+GLID`<br>`MIX` *(0–100)* / `+RES`<br>`DECAY` *(0–100)* |
 | **`ARP`** | **ARP · CHORD** *(100% Synth)* | **1. `Arp · Chord`**<br>**2. `Arp Detail`** | `MODE` *(10 modes: Off/Up/Dn/Pend/Chord/Rnd/Conv/Div/CnvDiv/Thumb)*<br>`GATE` | `RATE` *(1/16..1 bar)*<br>`RATCHET` *(1–4×)* | `SPAN` *(1–3 oct)*<br>`ACCENT` | `LATCH` *(Hold)* / `+PULS`<br>`VOICING` *(5)* |
 | **`SEQ`** | **HARMONY · EUCLID · GROOVE · PERC · EVOLVE** | **1. `Harmony`**<br>**2. `Euclid`**<br>**3. `Groove`**<br>**4. `Perc Kits`**<br>**5. `Evolve`**<br>**6. `User Seq`** | `LEVEL` / `+BARS`<br>`LEN` *(1–32)*<br>`ACCNT` *(0–100%)*<br>`LEVEL` / `+KIT` *(13)*<br>`TIMER` / `+TGT` *(ALL/track)* | `SCALE` / `+SEED`<br>`HITS` *(0–LEN)*<br>`GHOST` *(0–100%)*<br>`TONE` / **`+TUNE` *(±24st)***<br>`MEL%` / `+MODE` *(Mutate/Reseed/Drift)* | `MELODY` *(7)* / `+PROG`<br>`ROT` / `+DIV`<br>`RTCHT` *(0–100%)*<br>`DECAY` / **`+DEC` *(pad)***<br>`RHY%` *(0–100%)* | `DENS` / `+TONE`<br>`PROB` / `+EVRY`<br>`SWING` *(0–50%)*<br>`FX` / **`+VOL` *(pad)***<br>`HARM%` / `+TMBR` |
 | **`LFO`** | **MODULATION** | **1. `LFO Matrix`**<br>**2. `FX LFO`**<br>**3. `Cross Mod`** | Osc LFO I<br>Dly Time LFO<br>Speed Mod | Filt LFO I / `+Nz`<br>Dly Rep LFO<br>Source | Osc LFO II<br>Rev Mix LFO<br>*(empty)* | Filt LFO II / `+Nz`<br>Rev Damp LFO<br>Cross-Mod Amt |
 | **`FX`** | **SPACE & MASTER LIVE FX** | **1. `Space`**<br>**2. `FX Tone`**<br>**3. `Live FX`** *(Master Bus)* | Dly Repeats<br>Dly Drive<br>`CRUSH` *(Lo-Fi)* | Dly Mix<br>Dly Time / `+Type`<br>`FILT` *(DJ LP/HP)* / `+RESO` | Rev Length *(→Inf)*<br>Rev Damp<br>`PUMP` *(4/4)* / `+WIDE` | Rev Mix<br>Rev Type / `+Route`<br>`DRIVE` / `+RESET` |
-| **`GLO`** | **MIXER, SETTINGS & SYSTEM** *(1/4 → 4/4)* | **1. `Mixer`** *(mutes + Bass + D2 + 8 cat.)*<br>**2. `Sillage Cfg`** *(settings)*<br>**3. `MIDI · Clock`**<br>**4. `Resources`** | `DRONE` / `+MANU`<br>`HINTS` *(ON/OFF)* / `+LANG` *(EN/FR)*<br>MIDI Mode<br>**`DRNS` (`1 ECO` / `2 FULL`)** | `OSC`<br>`EVOLV` *(30s)* / **`+DRNS` (`1/2 DRN`)**<br>Channel<br>*(live CPU0)* | `PERC`<br>`SWING` / `+DICE`<br>Split Note<br>*(live CPU1)* | `BPM` / `+ENRG`<br>`CLOCK` *(INT/SYNC)* / `+SEQ`<br>Clock Sync<br>*(live XRUN)* |
+| **`GLO`** | **MIXER, SETTINGS & SYSTEM** *(1/4 → 4/4)* | **1. `Mixer`** *(mutes + Bass + D2 + 8 cat.)*<br>**2. `Sillon Cfg`** *(settings)*<br>**3. `MIDI · Clock`**<br>**4. `Resources`** | `DRONE` / `+MANU`<br>`HINTS` *(ON/OFF)* / `+LANG` *(EN/FR)*<br>MIDI Mode<br>**`DRNS` (`1 ECO` / `2 FULL`)** | `OSC`<br>`EVOLV` *(30s)* / **`+DRNS` (`1/2 DRN`)**<br>Channel<br>*(live CPU0)* | `PERC`<br>`SWING` / `+DICE`<br>Split Note<br>*(live CPU1)* | `BPM` / `+ENRG`<br>`CLOCK` *(INT/SYNC)* / `+SEQ`<br>Clock Sync<br>*(live XRUN)* |
 
 ---
 
@@ -31,9 +31,9 @@ Tap a button to open its section; tap again to cycle through its sub-pages. Hold
 | **`SEL`** *(hold > 0.45 s)* | **Opens Built-in Contextual HELP** for the active page + shows `+SEL` knob labels in gold | — |
 | **`PLAY`** | Starts / stops **Drones + Sequencer** together | `SEL + PLAY`: Toggle Drone II · `HOME + PLAY`: Toggle Drone I |
 | **`REC`** | **Motion Loop**: 1st press = record knobs/scenes/gestures · 2nd = loop · 3rd = stop | — |
-| **`SAVE`** | Atomic CRC-32 A/B Flash save of **everything** (Drones + full Sillage session: exact seed, BPM, scale, Analog 3, Motif, Drum Kit, Euclid, Groove, Arp/Chord, Evolve) | `SEL + SAVE`: **UNDO** (reverts last scene recall) |
-| **`OCT+`** | On **`EDIT 1/4` (`Synth Voice`) & `SEQ 1/6` (`Harmony`)**: **Lead Octave +1** (`-2..+2`) · On **`EDIT 4/4` (`Bass Line`)**: **Bass +12 st**<br>On other **Sillage** pages (`HOME/EDIT/ARP/SEQ`): **Mutate** *(or **Evolve Now** on `Evolve`)*<br>On **Drones/LFO/FX 1–2**: Next LFO II wave | On **Sillage**: **DICE** (rolls a fresh groove + seed)<br>On **Drones**: Previous LFO II wave |
-| **`OCT-`** | On **`EDIT 1/4` (`Synth Voice`) & `SEQ 1/6` (`Harmony`)**: **Lead Octave -1** (`-2..+2`) · On **`EDIT 4/4` (`Bass Line`)**: **Bass -12 st**<br>On other **Sillage** pages: **Anchor Restore** *(reverts mutations back to saved anchor)*<br>On **Drones/LFO/FX 1–2**: Next LFO I wave | On **Sillage**: **Save Anchor** *(stores current pattern as anchor)*<br>On **Drones**: Previous LFO I wave |
+| **`SAVE`** | Atomic CRC-32 A/B Flash save of **everything** (Drones + full Sillon session: exact seed, BPM, scale, Analog 3, Motif, Drum Kit, Euclid, Groove, Arp/Chord, Evolve) | `SEL + SAVE`: **UNDO** (reverts last scene recall) |
+| **`OCT+`** | On **`EDIT 1/4` (`Synth Voice`) & `SEQ 1/6` (`Harmony`)**: **Lead Octave +1** (`-2..+2`) · On **`EDIT 4/4` (`Bass Line`)**: **Bass +12 st**<br>On other **Sillon** pages (`HOME/EDIT/ARP/SEQ`): **Mutate** *(or **Evolve Now** on `Evolve`)*<br>On **Drones/LFO/FX 1–2**: Next LFO II wave | On **Sillon**: **DICE** (rolls a fresh groove + seed)<br>On **Drones**: Previous LFO II wave |
+| **`OCT-`** | On **`EDIT 1/4` (`Synth Voice`) & `SEQ 1/6` (`Harmony`)**: **Lead Octave -1** (`-2..+2`) · On **`EDIT 4/4` (`Bass Line`)**: **Bass -12 st**<br>On other **Sillon** pages: **Anchor Restore** *(reverts mutations back to saved anchor)*<br>On **Drones/LFO/FX 1–2**: Next LFO I wave | On **Sillon**: **Save Anchor** *(stores current pattern as anchor)*<br>On **Drones**: Previous LFO I wave |
 | **`SELECT`** *(top-left encoder)* | **Context-aware!** *(Track select, Live Chord, Progression 1–14, Bass Level on Layers, Evolve Timer, Osc Octave, Arp Mode — or LFO Rate on Drones)* | — |
 | **`ALGORITHM`** *(mid-left encoder)* | **Context-aware!** *(Melody Shape, Bass Tune on Layers, Drum Kit 1–13, Synth Voice 1–24, Energy — or Movement on Drones)* | — |
 | **`PRESETS`** *(bottom-left encoder)* | **Unified EVERYWHERE (100% of screens)!** Browses all **72 Worlds** (8 pure categories) with smooth ~1.6 s Drone/FX morphs · **`SEL + PRESETS`**: instant Category jump (`LO-FI → CINEMA → GAMES → AMBIENT → ELECTRO → WORLD → FOCUS → GROOVE`) | — |
@@ -42,7 +42,7 @@ Tap a button to open its section; tap again to cycle through its sub-pages. Hold
 
 | Active Page | **`SELECT`** | **`ALGORITHM`** | **`PRESETS`** |
 | :--- | :--- | :--- | :--- |
-| **`HOME` — `Sillage`** | **Live Chord** (`AUTO`, `I`–`VII`) | **Synth Voice** (1–24) | **72 Worlds** (`SEL`: Category) |
+| **`HOME` — `Sillon`** | **Live Chord** (`AUTO`, `I`–`VII`) | **Synth Voice** (1–24) | **72 Worlds** (`SEL`: Category) |
 | **`HOME 2/3` — `Layers`** | **Bass Level** (0–100) | **Bass Tune** (±12 st) | **72 Worlds** (`SEL`: Category) |
 | **`HOME 3/3` — `Director`** | **Form** (`Off/Arc 2m/Arc 5m/Radio`) | **—** | **72 Worlds** (`SEL`: Category) |
 | **`SEQ 1` — `Harmony`** | **Chord Progression** (14) | **Synth Voice** (1–24) | **72 Worlds** (`SEL`: Category) |
@@ -63,7 +63,7 @@ The **top row** (11 black keys `1` to `11`, left-to-right `F#3 → F#5`) provide
 
 | Active Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`HOME 1` (`Sillage`)** | Chd `I` | Chd `II` | Chd `III` | Chd `IV` | Chd `V` | Chd `VI` | Chd `VII` | `AUTO` | `LOCK` | `ARP` | `CAT+` |
+| **`HOME 1` (`Sillon`)** | Chd `I` | Chd `II` | Chd `III` | Chd `IV` | Chd `V` | Chd `VI` | Chd `VII` | `AUTO` | `LOCK` | `ARP` | `CAT+` |
 | **`HOME 2` (`Layers`)** | Mute `DRN` | Mute `SYN` | Mute `DRM` | Mute `FX` | **Mute `BASS`** | Mute All | All On | `Solo Syn+Bas` | `Solo Drm+Bas` | `LATCH` | `RUN/STP` |
 | **`EDIT 1` (`Synth Voices`)** | `Analog3` *(+11)* | `Pluck` *(+11)* | `Bell FM` *(+11)* | `LoFiKey` *(+11)* | `WarmLd` *(+11)* | `ChipOST` *(+11)* | `Glass` *(+11)* | `TapePno` *(+11)* | `Bowed` *(+11)* | `MusBox` *(+11)* | `Organ` *(+11)* |
 | **`EDIT 2` (`Analog 3`)** | `MoogBs` | `WarmLd` | `BrassPd` | `AcidSq` | `SubDrn` | `PluckLd` | `5thLd` | `SpcGld` | `ARP` | `LATCH` | `LOCK` |
@@ -170,7 +170,7 @@ Tap `GLO` four times to monitor independent real-time **CPU0 / CPU1** compute lo
 - **`2 DRONES (FULL)` default mode**: Both stereo drones run out of the box with the optimized Dual-Core scheduler (FX kept on CPU1 + smart Plaits crossfade budget capping at `680` to prevent 100% spikes on heavy `ENV` Drone Scene transitions).
 - **Toggle `2 Drones` ↔ `1 Drone (ECO)`** (3 synchronized places, persisted via `SAVE`):
   1. **`GLO 1/4 › Mixer`**: White key **2 (`D2`)**.
-  2. **`GLO 2/4 › Sillage Cfg`**: **`SEL + K2`** (`+DRNS`).
+  2. **`GLO 2/4 › Sillon Cfg`**: **`SEL + K2`** (`+DRNS`).
   3. **`GLO 4/4 › Resources`**: **`K1`** or **Top Key 1** (right next to the live CPU0/CPU1 meters).
 
 ## 5. The 72 Generative Worlds (8 Pure Categories)
@@ -189,7 +189,7 @@ Every World has its own canonical musical key, Plaits Drone timbre, 14 chord pro
 
 ---
 
-## Screenshots (Unified Sillage v2.0.0 UI)
+## Screenshots (Unified Sillon v2.0.1 UI)
 
 | Live Cockpit (`HOME 1/3`) | 5-Stem Layers (`HOME 2/3`) | Director (`HOME 3/3`) | Bass Line (`EDIT 4/4`) |
 | :---: | :---: | :---: | :---: |
@@ -213,7 +213,7 @@ Every World has its own canonical musical key, Plaits Drone timbre, 14 chord pro
 
 1. **Self-Evolving Ambient / OST Jam (Zero Hands Needed)**:
    - Press **`PLAY`**, go to **`GLO › Mixer`**, tap any **black key 1–7** to pick a World Category (or turn `PRESETS`).
-   - Because **`Evolve`** is active by default at `30s`, Sillage smoothly morphs **one instrument at a time** (`Hat → Motif → Perc → Snare → Kick`) while keeping your key, scale, and atmosphere intact. Adjust the pace anytime on **`SEQ 5 › Evolve`** (`Off, 10s, 30s, 1m, 2m, 5m, 10m`).
+   - Because **`Evolve`** is active by default at `30s`, Sillon smoothly morphs **one instrument at a time** (`Hat → Motif → Perc → Snare → Kick`) while keeping your key, scale, and atmosphere intact. Adjust the pace anytime on **`SEQ 5 › Evolve`** (`Off, 10s, 30s, 1m, 2m, 5m, 10m`).
 2. **Analog 3 (Independent 3-Oscillator Ladder) Live Solo + Smart Live Takeover**:
    - Simply touch any **white key** at any time while a World is playing: the automatic melody **instantly yields to your hands** while the Drones, Chord Progression, and Drums keep grooving behind you (and resumes ~4 s after you lift your hands)!
    - Press **`EDIT`** twice (`Analog 3`) for the 8 instant patches & Ladder Filter, or 3 times (`Analog 3 Osc`) to dial in `OSC 1 / OSC 2 / OSC 3` independently (`Wave`, `Octave`, `Tune`, `Mix`)!

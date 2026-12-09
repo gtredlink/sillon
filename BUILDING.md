@@ -1,11 +1,11 @@
-# Building Sillage
+# Building Sillon
 
 The file names below are still FoMni's (`omni.*`, `omni_host`); the engine inside is the drone's.
 Renaming them is a separate change.
 
 ## Notes for macOS 26/27 on Apple silicon
 
-Found while setting up Sillage (Apple M3, macOS 27, Xcode 26.5):
+Found while setting up Sillon (Apple M3, macOS 27, Xcode 26.5):
 
 - **Fonts need Pillow with libraqm.** Apple's Python 3.9 Pillow can't shape text, so
   `tools/gen_font.py` fails with "setting text direction ... not supported without libraqm". Use a
@@ -71,7 +71,7 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations
 (`~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`).
 
-`./build.sh --release 0.1` makes a release build; the package is `build/sillage-0.1.fwsc`.
+`./build.sh --release 0.1` makes a release build; the package is `build/sillon-0.1.fwsc`.
 
 On macOS with podman instead of Docker, put a `docker` script that runs `exec podman "$@"` first
 on your PATH. `OM_JOBS` (default 4) limits parallel compiles: a podman machine drops
@@ -115,10 +115,10 @@ is; so does [M-Flasher](https://github.com/jvitkauskas/m-flasher) (Windows too).
 
 ## Publishing a release
 
-1. `./build.sh --release X.Y` (for example 0.2, or 0.1-beta): `build/sillage-X.Y.fwsc`, identity
+1. `./build.sh --release X.Y` (for example 0.2, or 0.1-beta): `build/sillon-X.Y.fwsc`, identity
    FM-1_8XXYYZZ (what the installer checks, and what the FM-1 reports after an install).
 2. `tools/publish_pages.sh X.Y`: builds the emulator with that version, then the site with
    `tools/make_pages.py` (the emulator page as the front page, with Install / Download / Full manual / Source;
    the web installer at `install/`; the firmware at `firmware/`) and pushes it to the `gh-pages` branch,
-   which GitHub Pages serves at <https://gtredlink.github.io/sillage/>.
-3. `gh release create vX.Y build/sillage-X.Y.fwsc` for the download on GitHub (`--prerelease` for a beta).
+   which GitHub Pages serves at <https://gtredlink.github.io/sillon/>.
+3. `gh release create vX.Y build/sillon-X.Y.fwsc` for the download on GitHub (`--prerelease` for a beta).

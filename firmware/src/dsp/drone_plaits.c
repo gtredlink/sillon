@@ -278,7 +278,7 @@ static const uint16_t PL_ECOST[PL_NALL] = {0, 273, 377, 156, 218, 338, 173, 178,
                                              * unheard aux outputs skipped, JamesOS's exact speed-ups; the budget's
                                              * line unchanged, so more crossfades play both engines) */
 #define PL_BUDGET 1420u
-#define PL_BUDGET_SIL 680u                  /* Sillage shares CPU1: cap simultaneous Plaits crossfades to prevent 100% spikes */
+#define PL_BUDGET_SIL 680u                  /* Sillon shares CPU1: cap simultaneous Plaits crossfades to prevent 100% spikes */
 int sil_is_active(void);
 static uint32_t pl_budget(void)
 {
@@ -576,10 +576,10 @@ int (*dr_pl_hand)(void);                    /* the platform's: hand the job to C
 static int pl_out, pl_ran;                  /* CPU0's: a job is out; the last job ran */
 void dr_pl_job(uint32_t arg) { (void)arg; pl_job(); }   /* the job (on the second core) */
 static void pl_off(void);
-int (*dr_c2_hand)(int st, int pl, int sil, int fx); /* (OM_PL_EARLY) strings + plaits + sillage + FX as one job */
+int (*dr_c2_hand)(int st, int pl, int sil, int fx); /* (OM_PL_EARLY) strings + plaits + sillon + FX as one job */
 int (*dr_pl_wait)(void);                    /* (OM_PL_EARLY) the platform's: that job back */
-/* OM_PL_EARLY: the job asked for and handed over at the block's start (Phase A: Sillage + Strings, then st_done;
- * Phase B: FX Delay/Reverb + Plaits), so CPU0 (Drones + Limiter) and CPU1 (Sillage + FX) run ~50/50 in parallel. */
+/* OM_PL_EARLY: the job asked for and handed over at the block's start (Phase A: Sillon + Strings, then st_done;
+ * Phase B: FX Delay/Reverb + Plaits), so CPU0 (Drones + Limiter) and CPU1 (Sillon + FX) run ~50/50 in parallel. */
 static int pl_start(int st, int sil, int fx) /* (CPU0, block start, no job out) 1: handed over to CPU1 */
 {
     int want;

@@ -14,7 +14,7 @@
 _Static_assert(240u * LK_PIC_H <= CV_MAX && 240u * LK_VAL_H <= CV_MAX && 240u * LK_BAR_H <= CV_MAX,
                "every band fits the canvas (gfx.c's CV_MAX)");
 
-/* Sillage palette: Midnight Ocean / Seafoam Cyan / Sunset Amber / Starlight Gold */
+/* Sillon palette: Midnight Ocean / Seafoam Cyan / Sunset Amber / Starlight Gold */
 #define LK_BG RGB(5, 10, 18)                 /* deep ocean night */
 #define LK_LABEL RGB(132, 162, 184)          /* sea-mist labels */
 #define LK_WHITE RGB(242, 249, 255)          /* crisp ice white */
@@ -233,7 +233,7 @@ static int lk_glide(uint32_t now, float *line, int *bank)
  * the page's name never */
 static void lk_bar(void)
 {
-    /* Unified 100% Sillage Header across ALL pages:
+    /* Unified 100% Sillon Header across ALL pages:
      * Page Name + X/N in Cyan + Live Niagara Gesture % / Scene Glide (gold bar!) or Active World */
     const uint32_t now = plat_ms();
     const int peek = ui.hold_btn >= 0 && !ui.hold_cycle && (ui.hold_turned || now - ui.hold_t >= HOLD_MS);
@@ -287,7 +287,7 @@ static void lk_bar(void)
         x += text_w(&FONT_U2, half) + 4;
     }
 
-    /* Right: Live Gesture + %, Scene Morph target, REC/LOOP, [PLAY], or Active Sillage World name */
+    /* Right: Live Gesture + %, Scene Morph target, REC/LOOP, [PLAY], or Active Sillon World name */
     char rbuf[28];
     const char *rt;
     uint16_t rc;
@@ -3221,7 +3221,7 @@ static __attribute__((noinline)) void lk_pic_sil_perc(void)
 
 static __attribute__((noinline)) void lk_pic_sil_home(void)
 {
-    /* Sillage Live Performance Cockpit */
+    /* Sillon Live Performance Cockpit */
     /* Top bar: 16-step bar progress */
     for (int i = 0; i < 16; i++) {
         int x = 12 + i * 14;
@@ -3800,8 +3800,8 @@ static __attribute__((noinline)) void lk_pic_sil_groove(void)
 
 static __attribute__((noinline)) void lk_pic_sil_cfg(void)
 {
-    /* GLO 2 > Sillage Cfg: Firmware Settings, Drone Engine Mode & Live MIDI Clock */
-    text_c(120, 4, &FONT_U2, "SILLAGE SETTINGS & ENGINE", LK_GOLD);
+    /* GLO 2 > Sillon Cfg: Firmware Settings, Drone Engine Mode & Live MIDI Clock */
+    text_c(120, 4, &FONT_U2, "SILLON SETTINGS & ENGINE", LK_GOLD);
     cv_round(10, 19, 220, 28, 5, LK_BAND);
     {
         char cbuf[32], nb[8];
@@ -3981,7 +3981,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_MIDI) {
             l1 = "MIDI IN: Notes + Clock (0xF8/FA/FC)";
             l2 = "K1:Mode K2:Ch K3:Split K4:ClockSync";
-            l3 = "Clock Sync cale tout Sillage au BPM";
+            l3 = "Clock Sync cale tout Sillon au BPM";
             l4 = "GLO: 1:Mixer 2:Cfg 3:MIDI 4:Resources";
         } else if (ui.view == V_PULSE) {
             l1 = "SEL+ENV: Active/Coupe Drone Pulse";
@@ -4098,7 +4098,7 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
         } else if (ui.view == V_MIDI) {
             l1 = "MIDI IN: Notes + Clock (0xF8/FA/FC)";
             l2 = "K1:Mode K2:Ch K3:Split K4:ClockSync";
-            l3 = "Clock Sync locks Sillage to ext BPM";
+            l3 = "Clock Sync locks Sillon to ext BPM";
             l4 = "GLO: 1:Mixer 2:Cfg 3:MIDI 4:Resources";
         } else if (ui.view == V_PULSE) {
             l1 = "SEL+ENV: Toggle Drone Pulse On/Off";
@@ -4395,7 +4395,7 @@ static __attribute__((noinline)) void lk_values_sil(void)
 
 static __attribute__((noinline)) void lk_pic_sil_engine(void)
 {
-    /* Unified Sillage Glass-Card Dashboard for Drones (ENV), LFO, FX, and MIDI pages */
+    /* Unified Sillon Glass-Card Dashboard for Drones (ENV), LFO, FX, and MIDI pages */
     const int held = (int)(ui.btn >> B_SEL & 1u);
     cv_round(8, 6, 224, 92, 6, LK_BAND);
     for (int i = 0; i < 4; i++) {
@@ -4424,7 +4424,7 @@ static __attribute__((noinline)) void lk_pic_sil_engine(void)
     }
     if (sil.show_manual) {
         const char *hint = (ui.view == V_PULSE) ? "SEL=Shift:Tune/Stereo · +ENV:Pulse"
-                         : (ui.view == V_MIDI)  ? "MIDI CLOCK AUTO-SYNCS SILLAGE"
+                         : (ui.view == V_MIDI)  ? "MIDI CLOCK AUTO-SYNCS SILLON"
                          : (ui.view == V_FX || ui.view == V_FX2 || ui.view == V_STRINGS) ? (sil.lang ? "BOT:Synthe · SEL=Shift:Type/Route" : "BOT:Synth · SEL=Shift:Type/Route")
                          : (ui.view == V_LFO || ui.view == V_LFO2 || ui.view == V_FXLFO) ? (sil.lang ? "BOT:Synthe · SEL=Shift:Noise" : "BOT:Synth · SEL=Shift:Noise")
                          : (ui.view == V_PLAY)  ? (sil.lang ? "SEL=Shift:Pitch/Reso · PRESETS:Mondes" : "SEL=Shift:Pitch/Reso · PRESETS:Worlds")
@@ -4599,7 +4599,7 @@ static void lk_cdots_c(int32_t cx, int32_t y, float frac, uint32_t c0, uint32_t 
         }
     }
 }
-static void lk_dots(int32_t cx, int32_t y, float frac, int g, int caution)   /* Sillage luminous horizontal slider bar */
+static void lk_dots(int32_t cx, int32_t y, float frac, int g, int caution)   /* Sillon luminous horizontal slider bar */
 {
     const float f = fm_clampf(frac, 0.0f, 1.0f);
     const int32_t x0 = cx - 23, w = 46, fw = (int32_t)(f * (float)w + 0.5f);
@@ -5122,7 +5122,7 @@ static void lk_values(void)
         lk_values_sil();
         return;
     }
-    /* Unified Sillage 4-Card Glass Values Row for Drones (ENV), LFO, FX, and MIDI pages! */
+    /* Unified Sillon 4-Card Glass Values Row for Drones (ENV), LFO, FX, and MIDI pages! */
     const int held = (int)(ui.btn >> B_SEL & 1u);
     uint32_t h = hash(2166136261u, 0x5356u ^ ((uint32_t)ui.view << 8) ^ ((uint32_t)held << 16));
     for (int i = 0; i < 4; i++) {

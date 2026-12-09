@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Sillage app (from Niagara Drift): the project (everything that is saved) and the app's entry points. Included by the unity
+/* Sillon app (from Niagara Drift): the project (everything that is saved) and the app's entry points. Included by the unity
  * build after gfx.c (drawing helpers in scope) and by the host simulator. */
 #pragma once
 #include <stdint.h>
 #include "plat.h"
 #include "../dsp/drone.h"
-#include "../dsp/sillage.h"
+#include "../dsp/sillon.h"
 #include "../dsp/fastmath.h"            /* the UI's few float sums (the pitch in Hz) */
 
 #ifndef OM_VERSION                       /* a release build passes its own (tools/build.py --release) */

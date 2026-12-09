@@ -1,6 +1,6 @@
-# Releasing Sillage
+# Releasing Sillon
 
-Sillage uses two long-lived branches and annotated version tags. The rule is simple: **work on `develop`,
+Sillon uses two long-lived branches and annotated version tags. The rule is simple: **work on `develop`,
 release from `master`, tag on `master`**.
 
 ## Branches
@@ -30,13 +30,13 @@ git push origin develop
    normal feature; a patch is a coherent musical improvement, a minor is a new family of features.
 3. **Update the documents in the same commit:**
    - `CHANGELOG.md` — a new section at the top, dated `(YYYY-MM)`;
-   - `README.md` — highlights and the `build/sillage-X.Y.Z.fwsc` paths;
-   - `SILLAGE_MANUAL_EN.md` and `SILLAGE_MANUAL.md` — the controls and pages that changed;
-   - `docs/SILLAGE_STYLE_GUIDE.md` — any new musical rule;
+   - `README.md` — highlights and the `build/sillon-X.Y.Z.fwsc` paths;
+   - `SILLON_MANUAL_EN.md` and `SILLON_MANUAL.md` — the controls and pages that changed;
+   - `docs/SILLON_STYLE_GUIDE.md` — any new musical rule;
    - `web-sim/firmwares.json` — version and one-line `about`.
 4. **Run the host suite:** `sh tests/run_tests.sh` (Linux: `CC="cc -D_DEFAULT_SOURCE -Wl,--no-as-needed -lm" sh tests/run_tests.sh`).
 5. **Build the device package:** `./build.sh --release 1.8.11`. Check the RAM, pool, stack and package lines.
-6. **Copy the package** to `web-sim/sillage-current.fwsc` and to the ROM library.
+6. **Copy the package** to `web-sim/sillon-current.fwsc` and to the ROM library.
 7. **Commit and push `develop`.**
 8. **Merge into `master`** with a merge commit:
 
@@ -50,7 +50,7 @@ git push origin develop
 9. **Tag the release on `master`** with an annotated tag:
 
    ```sh
-   git tag -a v1.8.11 -m "Sillage 1.8.11"
+   git tag -a v1.8.11 -m "Sillon 1.8.11"
    git push origin v1.8.11
    ```
 

@@ -24,7 +24,7 @@ jobs:
       attestations: write
     with:
       build: ./build.sh --release "${GITHUB_REF_NAME#v}"
-      packages: build/sillage-*.fwsc
+      packages: build/sillon-*.fwsc
 
   unsigned:
     # Private: the same build, published with a checksum, without an attestation.
@@ -70,7 +70,7 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          files=(build/sillage-*.fwsc)
+          files=(build/sillon-*.fwsc)
           [ ${#files[@]} -gt 0 ] || { echo "no package built"; exit 1; }
           sha256sum "${files[@]}" | tee SHA256SUMS
 
@@ -78,7 +78,7 @@ jobs:
         with:
           name: packages
           path: |
-            build/sillage-*.fwsc
+            build/sillon-*.fwsc
             SHA256SUMS
           if-no-files-found: error
 
@@ -86,6 +86,6 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            build/sillage-*.fwsc
+            build/sillon-*.fwsc
             SHA256SUMS
           generate_release_notes: true

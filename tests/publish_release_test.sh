@@ -16,7 +16,7 @@ refuses() {   # refuses WHY VERSION: the script must stop, saying WHY (a phrase 
     [ "$(git ls-remote pub | sort)" = "$before" ] || fail "the public repo changed although $WHAT"
 }
 built() {     # a stand-in for ./build.sh --release V: the package and the tree it came from
-    mkdir -p build; : > "build/sillage-$1.fwsc"; git rev-parse 'HEAD^{tree}' > "build/sillage-$1.fwsc.tree"
+    mkdir -p build; : > "build/sillon-$1.fwsc"; git rev-parse 'HEAD^{tree}' > "build/sillon-$1.fwsc.tree"
 }
 
 git init -q --bare -b main "$T/dev.git"; git init -q --bare -b main "$T/pub.git"
@@ -66,7 +66,7 @@ C="$(git rev-parse pub/main)"
 [ "$(git rev-list --parents -n1 "$C" | wc -w)" -eq 2 ] || fail "the public commit has more than one parent"
 [ "$(git rev-parse "$C^")" = "$(git rev-parse 'v0.1^{commit}')" ] || fail "the public commit isn't on the old public main"
 git log -1 --format=%B "$C" > "$T/msg"
-head -1 "$T/msg" | grep -qx "Sillage 0.2" || fail "the message's title"
+head -1 "$T/msg" | grep -qx "Sillon 0.2" || fail "the message's title"
 grep -qx -- "- The second." "$T/msg" || fail "the message lacks the CHANGELOG entry"
 grep -q -- "- The first." "$T/msg" && fail "the message has the older entry"
 grep -qx "Co-authored-by: Pat Doe <pat@example.com>" "$T/msg" || fail "the other author isn't credited"
