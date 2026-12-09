@@ -3,7 +3,7 @@
   "schema": 1,
   "card": {
     "tag": "Ambient / Lo-Fi / OST",
-    "what": "Sillon — harmonic ambient, lo-fi and film/game-score instrument for the FM-1: dual drones, Analog 3, 12 synth voices, 8 drum kits, a 5-track Euclidean/Groove sequencer, 56 Worlds, arpeggiator/chord hold, Evolve and a four-stem layer mixer.",
+    "what": "Sillon — harmonic ambient, lo-fi and film/game-score instrument for the FM-1: dual drones, Analog 3, 24 voices, 13 drum kits, a 5-track Euclidean/Groove sequencer, 72 Worlds, arpeggiator/chord hold, Evolve and a five-stem layer mixer.",
     "category": "Synth",
     "site": "https://github.com/gtredlink/sillon",
     "port": "Sillon",
