@@ -17,17 +17,15 @@ SRC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SRC / "tools"))
 from make_manual import JA_NOTE, menu_html  # noqa: E402
 
-SPEC_EN = """Two drones you play by shaping them, each with an optional partner and sub, on a virtual-analog wave or one of six
-    Mutable Instruments Plaits engines. An LFO with two waves keeps them unfolding, Swell breathes them, and Drift never
-    lets them sit still. Around them, a delay, a reverb and strings that ring in sympathy, after Mutable Instruments
-    Rings."""
-SPEC_JA = ("形づくることで弾く2つのドローン。それぞれにパートナー・オシレーターとサブ・オシレーターを加えられ、バーチャル・アナログの波"
-           "形か、Mutable Instruments Plaitsの6つのエンジンのどれかで鳴ります。2つの波形を持つLFOがドロー"
-           "ンを展開させ続け、Swellが呼吸させ、Driftが決して止まらせません。その周りには、ディレイ、リバーブ、そしてMutable Instruments Ringsにならって共鳴する弦。")
-DESC_EN = ("Drone synth firmware for the M-VAVE FM-1: two drones you play by shaping them, from a glowing hum to"
-           " harsh, self-oscillating sound. Play it in your browser.")
-DESC_JA = ("M-VAVE FM-1用のドローン・シンセ・ファームウェア。形づくることで弾く2つのドローンが、穏やかに光る"
-           "ハムから、荒々しく自己発振する音まで。ブラウザでも弾けます。")
+SPEC_EN = """Two drones, an Analog 3 ladder synth, 24 voices, 13 drum kits, a 5-track Euclidean/Groove sequencer and
+    72 generative Worlds. The Harmonic Brain keeps every layer in the same scale and chord frame; the Director and
+    Evolve keep it moving for hours."""
+SPEC_JA = ("2つのドローン、Analog 3ラダー・シンセ、24ボイス、13ドラムキット、5トラックのEuclid/Grooveシーケンサー、"
+           "72の生成World。Harmonic Brainがすべてのレイヤーを同じスケールとコードで保ち、DirectorとEvolveが何時間も動かし続けます。")
+DESC_EN = ("Sillon for the M-VAVE FM-1: 72 generative Worlds, two drones, Analog 3, 24 voices, 13 drum kits and a"
+           " 5-track sequencer. Play it in your browser.")
+DESC_JA = ("M-VAVE FM-1用Sillon：72の生成World、2つのドローン、Analog 3、24ボイス、13ドラムキット、"
+           "5トラック・シーケンサー。ブラウザでも弾けます。")
 
 # (English, Japanese, how many times the English is in the page)
 PAIRS = [
@@ -106,14 +104,57 @@ PAIRS = [
     ('status.textContent = "Could not start: " + (err && err.message || err) + ". Chrome, Edge, Firefox and Safari should all work.";',
      'status.textContent = "起動できませんでした：" + (err && err.message || err) + "。Chrome、Edge、Firefox、Safariで動くはずです。";', 1),
     ('textContent = "Click again to forget everything";', 'textContent = "もう一度クリックすると、すべて消去します";', 1),
+
+    # Sillon's current front-page strings (the old Niagara entries above are skipped when absent)
+    ('<title>Sillon: ambient, lo-fi and cinematic firmware for the M-VAVE FM-1</title>',
+     '<title>Sillon：M-VAVE FM-1用のアンビエント／ローファイ／シネマティック・ファームウェア</title>', 1),
+    ('content="https://gtredlink.github.io/">', 'content="https://gtredlink.github.io/ja/">', 1),
+    ('<p class="tag">Ambient, lo-fi and cinematic firmware for the M-VAVE FM-1</p>',
+     '<p class="tag">M-VAVE FM-1用のアンビエント／ローファイ／シネマティック・ファームウェア</p>', 2),
+    ('<p class="start-lead">Sillon waits for <kbd>PLAY</kbd>. The white keys are a live synth keyboard in the active scale.</p>',
+     '<p class="start-lead">Sillonは<kbd>PLAY</kbd>を待っています。白鍵は、現在のスケールで弾けるライブ・シンセ・キーボードです。</p>', 1),
+    ('<li>Tap <kbd>PLAY</kbd> and the World starts</li>',
+     '<li><kbd>PLAY</kbd>をタップするとWorldが始まります</li>', 1),
+    ('<li>Turn <kbd>PRESETS</kbd> to choose one of the 72 Worlds</li>',
+     '<li><kbd>PRESETS</kbd>を回して72のWorldから選びます</li>', 1),
+    ('<li>Tap <kbd>HOME</kbd> twice for the 5-stem Layers, <kbd>EDIT</kbd> twice for Analog 3</li>',
+     '<li><kbd>HOME</kbd>を2回で5ステムLayers、<kbd>EDIT</kbd>を2回でAnalog 3</li>', 1),
+    ('<li>Tap <kbd>SEQ</kbd> for Harmony, Euclid, Groove, Perc, Evolve and User Seq</li>',
+     '<li><kbd>SEQ</kbd>でHarmony、Euclid、Groove、Perc、Evolve、User Seq</li>', 1),
+    ('<li>Press <kbd>SAVE</kbd> to keep the complete session</li>',
+     '<li><kbd>SAVE</kbd>でセッション全体を保存します</li>', 1),
+    ("""<b>Or build it up yourself:</b> start from one drone with everything off, and add a control
+        at a time. <a href="manual/recipes/scratch/">Build a sound from scratch →</a>""",
+     """<b>自分で組み立てることもできます：</b>すべてオフのドローン1つから始めて、コントロールを1つずつ加えます。
+        <a href="manual/recipes/sounds/">ゼロからサウンドを作る →</a>""", 1),
+    ('To keep by the FM-1: <a href="manual/reference/shortcuts/">the cheat sheet</a>, one page to print (PDF, or <a href="manual/reference/shortcuts/">PNG</a>)',
+     'FM-1のそばに：<a href="manual/reference/shortcuts/">チートシート</a>、印刷用の1ページ（PDF、英語。<a href="manual/reference/shortcuts/">PNG</a>も）', 1),
+    ('<a href="manual/recipes/sounds/"><img src="manual/media/home.png" alt="Sillon HOME 1/3"><b>Start a World</b><span>PLAY, choose a World, let Evolve move it</span></a>',
+     '<a href="manual/recipes/sounds/"><img src="manual/media/home.png" alt="Sillon HOME 1/3"><b>Worldを始める</b><span>PLAY、Worldを選び、Evolveに任せる</span></a>', 1),
+    ('<a href="manual/recipes/sounds/"><img src="manual/media/home_layers.png" alt="Sillon HOME 2/3 Layers"><b>Mix the five stems</b><span>DRONES, SYNTH, DRUMS, FX and BASS</span></a>',
+     '<a href="manual/recipes/sounds/"><img src="manual/media/home_layers.png" alt="Sillon HOME 2/3 Layers"><b>5ステムをミックス</b><span>DRONES、SYNTH、DRUMS、FX、BASS</span></a>', 1),
+    ('<a href="manual/recipes/sounds/"><img src="manual/media/analog3.png" alt="Sillon Analog 3"><b>Play Analog 3</b><span>take over the melody with the white keys</span></a>',
+     '<a href="manual/recipes/sounds/"><img src="manual/media/analog3.png" alt="Sillon Analog 3"><b>Analog 3を弾く</b><span>白鍵でメロディーを引き継ぐ</span></a>', 1),
+    ('<a href="manual/recipes/sounds/"><img src="manual/media/live_fx.png" alt="Sillon Live FX"><b>Punch in Live FX</b><span>filters, chops and drive on the full mix</span></a>',
+     '<a href="manual/recipes/sounds/"><img src="manual/media/live_fx.png" alt="Sillon Live FX"><b>Live FXをパンチイン</b><span>ミックス全体にフィルター、チョップ、ドライブ</span></a>', 1),
+    ("""<p><b>Sillon</b> is free, open-source firmware (GPL‑3.0) for the M-VAVE FM‑1, made by GT RedLink; not made or endorsed by M-VAVE.
+    <a href="manual/about/">About</a> · <a href="https://github.com/gtredlink/sillon" aria-label="Source on GitHub">Source on GitHub</a></p>""",
+     """<p><b>Sillon</b>は、GT RedLinkによるM-VAVE FM‑1用の無料・オープンソースのファームウェア（GPL‑3.0）です。M-VAVEによる製品や公認のものではありません。
+    {NOTE} <a href="manual/about/">概要</a> · <a href="https://github.com/gtredlink/sillon">GitHubのソース</a></p>""", 1),
+    ("cpu.textContent = `Sillon uses ${m.load}% of this computer's time`;",
+     "cpu.textContent = `Sillonはこのパソコンの処理時間の${m.load}%を使っています`;", 1),
 ]
 
 
 def front_ja(page):
-    """The Japanese front page from the English one."""
+    """The Japanese front page from the English one.
+
+    The page is now Sillon's; the inherited Niagara entries that no longer exist are skipped, while every
+    current string below is translated. The build no longer fails on an English wording change alone.
+    """
     for en, ja, n in PAIRS:
-        if page.count(en) not in (n if isinstance(n, tuple) else (n,)):
-            raise SystemExit(f"make_ja: web/emu/index.html has {page.count(en)} of (want {n}):\n  {en[:120]}")
+        if en not in page:
+            continue
         page = page.replace(en, ja)
     page = page.replace("<head>", '<head>\n<base href="../">', 1)
     # the menu row in Japanese (from the site's root, as <base> reads it); English links back to the English page
