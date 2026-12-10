@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
-# Build the Niagara Drift host simulator (the whole app on this machine) into build/host/omni_host.
+# Build the Sillon host simulator (the whole app on this machine) into build/host/omni_host.
 # Same sources as the firmware, -ffp-contract=off like the device (no fused multiply-add).
 # With the drones' Plaits engines (Mutable Instruments' C++, firmware/third_party/mutable); OM_PLAITS=0: without
 # (X-Wave alone, as the unit tests build drone.c).

@@ -1,6 +1,6 @@
 # Sillon
 
-Harmonic ambient / lo-fi / OST firmware for the M-VAVE FM-1 (GPL-3.0-only), built from Niagara Drift, itself from X0X/FoMni and Felucca. Sillon adds the Harmonic Brain, 56 Worlds, Analog 3, the Motif/drums sequencer, Evolve, the layer mixer and the resource page. The README is the player's manual; BUILDING.md
+Harmonic ambient / lo-fi / OST firmware for the M-VAVE FM-1 (GPL-3.0-only), built from Niagara Drift, itself from X0X/FoMni and Felucca. Sillon adds the Harmonic Brain, 72 Worlds, Analog 3, the Motif/drums sequencer, Evolve, the layer mixer and the resource page. The README is the player's manual; BUILDING.md
 says how to build. This file is for anyone working on the code with Claude, and for the PR review in
 GitHub Actions. Personal notes go in `CLAUDE.local.md` (ignored).
 
@@ -72,7 +72,7 @@ Every firmware PR body carries `tools/budget.py`'s line, so a change's cost is s
 - Audio code: `.claude/rules/dsp.md`.
 
 Sillon's own scenarios live in `tests/sillon/` (the resource page, HOME 2/3, ARP 2/2, Evolve, the page cycle). The
-inherited `tests/scenarios/` and `docs/manual/renders/` are Niagara Drift's and only run with
+the inherited `tests/scenarios/` are Niagara Drift's and only run with
 `OM_LEGACY_SCENARIOS=1`.
 
 ## Gotchas
