@@ -60,5 +60,5 @@ A 32-step sequencer for your own melody.
 - **K1** `AUTO` / `USER` / `REC`; **K2** length; **K3** note at the cursor; **K4** velocity.
 - In `REC`, play the white-key keyboard: each key writes its scale degree at the current step.
 - **SELECT** moves the cursor; **ALGORITHM** clears the current step.
-- Black keys `1–4` set AUTO / USER / REC / Clear; `5` toggles Record.
+- Black keys `1` AUTO, `2` USER, `3` REC, `4` Clear; `11` runs or stops.
 - `USER` takes over the motif; `AUTO` hands it back to the generator, Evolve, Mutate and Dice.

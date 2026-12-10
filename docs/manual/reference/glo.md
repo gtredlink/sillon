@@ -39,7 +39,8 @@ Tap **GLO** repeatedly for the four system pages. The first page is the live mix
 ![Live Resources](../../img/resources.png)
 
 - Live CPU0 / CPU1 load, RAM and pool use, battery voltage and charge, uptime and xruns.
-- **K1** switches `2 Drones` / `1 Drone (ECO)`; black key `1` does the same.
+- **K1** `DRNS` switches `2 Drones` / `1 Drone (ECO)`; black key `1` does the same.
+- **K2 / K3 / K4** are live readouts: CPU0, CPU1 and xruns. The card above them also shows RAM, pool, battery and uptime.
 - Use it to check headroom before a long session.
 
 ## Good to know
