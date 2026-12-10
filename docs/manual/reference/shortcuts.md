@@ -1,83 +1,73 @@
 ---
 title: Shortcuts
-intro: Every key combination, hold and tap
+intro: Every hold, tap and combination
 ---
 
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
-## Shortcuts
+## Global
 
-Every combination of keys, and every hold and tap, in one place.
-
-## With SEL
-
-### Sounds and scenes
-
-| Do | What it does |
+| Keys | Action |
 |---|---|
-| [[SEL]] + [[PLAY]] | Drone II alone fades out, or back in; stopped, starts drone II alone. Drone I: [[HOME]] + [[PLAY]] |
-| [[SEL]] + [[SAVE]] | Back to the sound before your last scene tap or blend; again, forward. Keep SEL down until you've let go of SAVE |
-| [[SEL]] + a gesture key | Picks the bank the scene keys play ([Scene banks](scenes.md#pick-a-bank)) |
-| [[SEL]] + P16's key (white key 8, bank P9–P16) | P16 Bare in half a second, whatever was playing ([Presets](presets.md#p9-p16)) |
-| Tap [[SEL]] while holding a scene key | The blend stays where it is ("1.5 40% KEPT") |
-| Tap [[SEL]] while holding a gesture | It latches at the level it has reached |
+| **PLAY** | Start / stop the drones and the sequencer |
+| **SEL + PLAY** | Toggle drone II alone |
+| **HOME + PLAY** | Toggle drone I alone |
+| **REC** | Record → loop → stop the motion loop |
+| **SAVE** | Save the complete session |
+| **SEL + SAVE** | Undo the last scene recall |
+| **SEL (hold > 0.45 s)** | Contextual bilingual help for the current page |
+| **OCT+ / OCT−** | Mutate / restore the anchor on the Sillon pages |
+| **SEL + OCT+ / OCT−** | Save the anchor / roll DICE |
+| **A page button (hold > 0.4 s)** | Peek at the page, return on release |
 
-### Knobs
+## Left encoders
 
-| Do | What it does |
+| Encoder | Action |
 |---|---|
-| [[SEL]] held, a knob | Fine steps: a pitch knob a cent at a time (more when turned quickly, to glide), cutoff and resonance in tenths, Shift's move a cent |
-| [[SEL]] + KNOB 1 or 3 on Osc | Each drone's engine ([Osc](osc.md#engines)) |
-| [[SEL]] + KNOB 2 or 4 on Osc | The engine's Harmonics |
-| [[SEL]] + KNOB 1 or 3 on Sub · Drive | Each drone's sub wave |
-| [[SEL]] + KNOB 1 or 3 on Noise | Each drone's noise source |
-| [[SEL]] + KNOB 1 or 3 on Noise setup | The noise's octave |
-| [[SEL]] + KNOB 2 or 4 on LFO sends | Each drone's noise send ([LFO pages](lfo-pages.md)) |
-| [[SEL]] + KNOB 2 on Details | The delay's type |
-| [[SEL]] + KNOB 4 on Details | What goes into the reverb |
-| [[SEL]] + KNOB 3 on Strings | Hollow |
+| **SELECT** | Context: track, chord, bass level, progression, evolve timer, arp mode, LFO rate |
+| **ALGORITHM** | Context: melody shape, bass tune, drum kit, synth voice, energy, movement |
+| **PRESETS** | Browse the 72 Worlds; **SEL + PRESETS** jumps category |
 
-### LFO
+## HOME
 
-| Do | What it does |
+| Keys | Action |
 |---|---|
-| [[SEL]] + [[OCT−]] or [[OCT+]] | That LFO's shape before |
+| **HOME 1/3** | Black `1–7` chord, `8` AUTO, `9` LOCK, `10` ARP, `11` category |
+| **HOME 2/3** | Black `1–5` mute stems, `6` mute all, `7` restore, `8–9` solo, `10` latch, `11` run/stop |
+| **HOME 3/3** | Black `1–4` form, `5` next section, `6` restart, `7` AUTO ARP |
 
-## Holds and taps
+## SEQ
 
-### Scene keys
-
-| Do | What it does |
+| Keys | Action |
 |---|---|
-| Hold [[SAVE]], tap a white key | Save the sound on that key (not into the presets) |
-| Press a white key harder | A crossfade into its scene, as far as you press |
-| Press a white key all the way, a moment | The scene is taken: letting go keeps it |
+| **Black 1–5** | Select a track; press again for `ALL` |
+| **Black 6–10** | Mute tracks |
+| **Black 11** | Run / stop |
+| **OCT+** | Mutate or trigger Evolve now |
+| **OCT−** | Restore the anchor |
 
-### Gesture keys
+## EDIT
 
-| Do | What it does |
+| Keys | Action |
 |---|---|
-| Tap a gesture key | The gesture all the way in, latched; tap again and it goes |
-| Turn SELECT while holding a gesture key | Latches it at that amount, as a tap does at full; it comes in at the Gesture time |
+| **Black 1–11** | Voice / Analog 3 patch / oscillator / bass interval, according to the page |
+| **White 1–16** | Play the active synth voice |
 
-### Buttons and pages
+## ENV
 
-| Do | What it does |
+| Keys | Action |
 |---|---|
-| Hold a page button | Peek at its page: turn a knob, let go, and you're back |
-| Tap a page button again | Its next page ("1/2") |
-| Tap [[ARP]] on the Swell page | The Swell on or off |
-| Tap [[REC]] three times | Record your moves, loop them, stop |
-| [[HOME]] + [[PLAY]] | Drone I alone fades out, or back in; stopped, starts drone I alone |
+| **White 1–8** | Recall scenes |
+| **White 9–12** | Pressure gestures |
+| **White 13–16** | Timed gestures |
+| **SEL + a white key** | Change gesture bank |
 
-### Black keys
+## GLO / FX / ARP
 
-| Do | What it does |
+| Keys | Action |
 |---|---|
-| Hold [[D#4]] half a second | The LFO locked to the Swell (again to free it) |
-
-### A stuck install
-
-| Do | What it does |
-|---|---|
-| Hold [[OCT−]] and [[OCT+]] for 5 seconds | The chip's update mode, for a stuck install (see [Help](../help.md)) |
+| **GLO 1/4 white 1–16** | Drone / drum mutes, arp latch, run/stop, quick presets |
+| **GLO 1/4 black 1–8** | World categories |
+| **FX 3/3 black 1–8** | Live FX punch-ins |
+| **ARP black 1–8** | Arp mode; `9–11` chord degrees |
+| **ARP 2/2 black 1–8** | Mode, latch, voice, gate, ratchet, accent |

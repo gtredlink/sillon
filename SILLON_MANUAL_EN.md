@@ -207,6 +207,19 @@ Every World has its own canonical musical key, Plaits Drone timbre, 14 chord pro
 | :---: | :---: | :---: | :---: |
 | ![Drones Mix](docs/screens/drones_mix.png) | ![Arp Detail](docs/screens/arp_detail.png) | ![Groove](docs/screens/groove.png) | ![Built-in Help](docs/screens/help.png) |
 
+
+| Synth Voices (`EDIT 1/4`) | Drones Wave (`ENV 2/5`) | Drones Sub (`ENV 3/5`) | Drones Life (`ENV 4/5`) |
+| :---: | :---: | :---: | :---: |
+| ![Synth Voices](docs/screens/edit-voices.png) | ![Drones Wave](docs/screens/env-wave.png) | ![Drones Sub](docs/screens/env-sub.png) | ![Drones Life](docs/screens/env-life.png) |
+
+| Drone Pulse (`ENV 5/5`) | FX Tone (`FX 2/3`) | MIDI · Clock (`GLO 3/4`) | LFO Matrix (`LFO 1/3`) |
+| :---: | :---: | :---: | :---: |
+| ![Drone Pulse](docs/screens/env-pulse.png) | ![FX Tone](docs/screens/fx-tone.png) | ![MIDI](docs/screens/midi.png) | ![LFO Matrix](docs/screens/lfo.png) |
+
+| FX LFO (`LFO 2/3`) | Cross Mod (`LFO 3/3`) | | |
+| :---: | :---: | :---: | :---: |
+| ![FX LFO](docs/screens/lfo-fx.png) | ![Cross Mod](docs/screens/lfo-cross.png) | | |
+
 ---
 
 ## 6. Live Improvisation Recipes

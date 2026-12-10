@@ -1,79 +1,68 @@
 ---
 title: Controls
-intro: Knobs, buttons and the screen header
+intro: The 8 buttons, the left encoders, the 11 black keys and the 16 white keys
 ---
 
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
-## Controls
+## 8 buttons, 8 sections
 
-The FM-1's knobs and buttons, and the screen header at the top of the screen.
+Tap a button to open its section; tap again to cycle through its pages. Hold a page button (> 0.4 s) to **peek**
+at it and return to the previous page when you release.
 
-## Knobs
+| Button | Section | Pages |
+|---|---|---|
+| **HOME** | Live cockpit, layers, Director | `1/3` Sillon · `2/3` Layers · `3/3` Director |
+| **SEQ** | Harmony and rhythm | `1/6` Harmony · `2/6` Euclid · `3/6` Groove · `4/6` Perc Kits · `5/6` Evolve · `6/6` User Seq |
+| **EDIT** | Synth and bass | `1/4` Synth Voices · `2/4` Analog 3 · `3/4` Analog 3 Osc · `4/4` Bass Line |
+| **ENV** | Drone engine | `1/5` Drones Mix · `2/5` Drones Wave · `3/5` Drones Sub · `4/5` Drones Life · `5/5` Drone Pulse |
+| **ARP** | Arp and chord | `1/2` Arp · Chord · `2/2` Arp Detail |
+| **FX** | Space and master FX | `1/3` Space · `2/3` FX Tone · `3/3` Live FX |
+| **GLO** | Mixer and system | `1/4` Mixer · `2/4` Sillon Cfg · `3/4` MIDI · Clock · `4/4` Resources |
+| **LFO** | Modulation | `1/3` LFO Matrix · `2/3` FX LFO · `3/3` Cross Mod |
 
-<img class="shot" src="../../img/panel-left.png" width="200" alt="The FM-1's left knobs: MASTER is Volume, SELECT the LFO rate, PRESETS Gesture time, ALGORITHM Movement; OCT− and OCT+ pick LFO I's and II's waves">
+![Sillon HOME 1/3](../../img/home.png)
 
-<img src="../../img/panel-knobs.png" width="360" alt="The FM-1's knobs 1 to 4: KNOB 1 and 2 for drone I, KNOB 3 and 4 for drone II">
+## Global transport
 
-| Knob | What it does |
+| Control | What it does |
 |---|---|
-| **MASTER** | The volume. Past about four-fifths it overdrives: thicker, at about the same loudness |
-| **SELECT** | The LFO's rate. With a gesture key held, the gesture's amount |
-| **ALGORITHM** | Movement: how much the LFO moves the sound |
-| **PRESETS** | Gesture time: how fast the gestures move |
-| **KNOB 1–4** | What the page shows. On the drone pages, KNOB 1–2 are drone I, KNOB 3–4 drone II |
+| **PLAY** | Starts or stops the drones and the sequencer together |
+| **SEL + PLAY** | Fades drone II alone; **HOME + PLAY** fades drone I alone |
+| **REC** | Motion loop: record knob moves, scenes and gestures, then loop or stop |
+| **SAVE** | Saves the complete session atomically in Flash |
+| **SEL + SAVE** | Undo the last scene recall |
+| **OCT+ / OCT−** | On the Sillon pages: mutate / restore the anchor; **SEL + OCT** saves the anchor or rolls DICE |
+| **SEL (hold > 0.45 s)** | Opens the bilingual help card for the current page |
+| **SEL (with a knob)** | Fine steps and the gold `+SEL` second function |
 
-## Buttons
+## Left encoders
 
-<img src="../../img/panel-buttons.png" width="400" alt="The FM-1's twelve buttons, each with the page it opens: FX Space, SEL Fine, ENV Noise, LFO Sends, EDIT Osc, GLO Setup, HOME Drones, SAVE Store, ARP Swell, SEQ Partner, PLAY On/off, REC Loop">
+| Encoder | Where | What it does |
+|---|---|---|
+| **SELECT** | everywhere | Context: live chord, track, bass level, progression, evolve timer, arp mode, LFO rate on the drone pages |
+| **ALGORITHM** | everywhere | Context: melody shape, bass tune, drum kit, synth voice, energy, movement |
+| **PRESETS** | everywhere | Browses the 72 Worlds; **SEL + PRESETS** jumps between the 8 categories |
 
-| Button | What it does |
-|---|---|
-| [[HOME]] [[FX]] [[ENV]] [[LFO]] [[EDIT]] [[SEQ]] [[GLO]] [[ARP]] | Open their pages, always on the first: Drones, Space, Noise, LFO sends, Osc, Partner, Setup 1, Swell. Tap again for the next |
-| [[PLAY]] | Fades the drones in or out |
-| [[SAVE]] | Saves the sound |
-| [[SEL]] | Hold for fine steps, and with other controls for their second job |
-| [[REC]] | Records your moves, then loops them |
-| [[OCT−]] [[OCT+]] | LFO I's and LFO II's shape |
+## Black keys 1–8
+
+The first eight black keys are the quick actions of the current page. On **HOME** they pick chords; on **HOME 2/3**
+they mute the five stems; on **SEQ** they pick tracks and mute parts; on **EDIT** they pick voices, waves and bass
+intervals; on **GLO 1/4** they jump to the eight World categories. The exact labels are printed on the screen.
+
+Black keys **9–11** are global: **9** switches the top-key bank or scene, **10** is `TEST` (solo preview), **11**
+toggles `SONG` on the sequencer pages.
+
+## White keys 1–16
+
+On most pages the 16 white keys are a **playable synth keyboard** in the active scale. On **HOME 2/3** they are
+the five stems and their mutes; on **GLO 1/4** they control drones, drums, arp latch and quick presets; on **ENV**
+they recall scenes and gestures. Touch a white key while a World is playing and Sillon hands the melody to you,
+then resumes after you let go.
 
 ## Screen header
 
-<img class="shot" src="../media/r-header-0.png" width="240" alt="The screen's header: DRONES 1/2 and WASH 61% at the left, P6 at the right">
+![Sillon header and mixer](../../img/mixer.png)
 
-| Side | What it shows |
-|---|---|
-| **Left** | The page's name, then what's running: REC or LOOP, a gesture while it's held or moving, I OUT or II OUT |
-| **Right** | The sound: its bank and key ("3.5", "P6 SEANCE"), "changed" once you've moved it ("P6 changed": where it began, kept when the FM-1 is switched off) |
-
-## Good to know
-
-### Pages and the screen
-
-- **Hold a page button to peek:** turn a knob, let go, and you're back ("let go: DRONES").
-- **The drone pages:** Drones, Pitch, Noise, Noise setup, Osc, Sub · Drive, Partner, LFO sends: each shows drone I and drone II in
-  their own colors.
-- **On the way to a scene** the header says where, in gold ("→ P3 ETHERSHIP"), a gold line filling under it.
-- **A full header** makes room in steps: a gesture's name goes a size smaller before its % goes ("STUTTER 40%" beside
-  PITCH MOVES).
-- **On Swell** the header says whether the Swell is on beside its name ("SWELL on"); the right side is the sound's, as
-  on every page.
-
-### Buttons
-
-- **SEL + PLAY** fades drone II alone, and **HOME + PLAY** drone I: out while playing, again back in; stopped, they start that drone alone. These are for now: the next time you start with PLAY, the drones come back as the last scene or preset has them (Bare: drone II out), after the FM-1 is switched on too. Stopped, PLAY breathes slowly, and nothing else on the panel moves.
-- **SAVE** saves at once (the sound dips for about 50 ms while playing), and glows dimly while something isn't saved.
-- **SEL** gives a pitch knob single cents, cutoff and resonance tenths. It glows when it can keep what you're holding.
-- **REC:** tap to record, tap to loop, tap to stop; up to 5 minutes, the time in the header. See
-  [the recipe](../recipes/performing.md#loop).
-- **OCT− / OCT+:** tap for the next shape; [[SEL]] + OCT for the one before. The shapes show as a list, and the LFO
-  takes the one you stop on. Each light pulses with its wave.
-
-### Knobs
-
-- **Every knob glides:** a slow turn is a smooth sweep, a fast turn goes further.
-- **A knob of choices** (a type, a wave, a Tuning, an engine, a partner's interval; on a MIDI clock a division or note
-  value) shows its list over the knobs as it turns: the choice in white, the ones before and after in gray. The sound
-  takes it once your hand rests, so turning past the others plays none of them. The lists go round both ways, in an
-  order where neighbors are alike; those ordered by size (an interval, a division) stop at their ends. The black keys
-  show theirs the same way ([Black keys](black-keys.md)).
-- **Overdriving MASTER** flattens the drones' swells and dips.
+The header shows the current page, the running state and the sound. The right side shows the World, key and
+whether the sound has changed since it was saved. The footer under the screen is the live help for the four knobs.

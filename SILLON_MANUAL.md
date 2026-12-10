@@ -127,6 +127,19 @@ Tournez **`PRESETS`** pour parcourir, ou **`SEL` + `PRESETS`** pour sauter direc
 | :---: | :---: | :---: | :---: |
 | ![Drones Mix](docs/screens/drones_mix.png) | ![Arp Detail](docs/screens/arp_detail.png) | ![Groove](docs/screens/groove.png) | ![Aide SEL](docs/screens/help.png) |
 
+
+| Voix Synth (`EDIT 1/4`) | Ondes Drones (`ENV 2/5`) | Sub Drones (`ENV 3/5`) | Vie Drones (`ENV 4/5`) |
+| :---: | :---: | :---: | :---: |
+| ![Voix Synth](docs/screens/edit-voices.png) | ![Ondes Drones](docs/screens/env-wave.png) | ![Sub Drones](docs/screens/env-sub.png) | ![Vie Drones](docs/screens/env-life.png) |
+
+| Pulse Drone (`ENV 5/5`) | FX Tone (`FX 2/3`) | MIDI · Clock (`GLO 3/4`) | Matrice LFO (`LFO 1/3`) |
+| :---: | :---: | :---: | :---: |
+| ![Pulse Drone](docs/screens/env-pulse.png) | ![FX Tone](docs/screens/fx-tone.png) | ![MIDI](docs/screens/midi.png) | ![Matrice LFO](docs/screens/lfo.png) |
+
+| FX LFO (`LFO 2/3`) | Cross Mod (`LFO 3/3`) | | |
+| :---: | :---: | :---: | :---: |
+| ![FX LFO](docs/screens/lfo-fx.png) | ![Cross Mod](docs/screens/lfo-cross.png) | | |
+
 ---
 
 ## 4c. Les nouvelles pages de performance

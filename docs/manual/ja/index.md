@@ -1,20 +1,21 @@
 ---
-title: マニュアル
-intro: やりたいことから選ぶ、4つの入り口
-description: "Niagara Driftのマニュアル：レシピ、リファレンス、ショートカット、ヘルプ。"
+title: Sillon マニュアル
+intro: Sillon 2.0.1 のマニュアル
+description: "Sillon 2.0.1 のマニュアル（M-VAVE FM-1）"
 ---
 
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
-<!-- github -->
-AIで翻訳したページです。英語版：[Manual](../index.md)
-<!-- /github -->
+## Sillon 2.0.1
 
-<ul class="doors">
-<li><a href="recipes/sounds.md"><img class="ic" src="../../../web/manual/icons/cooking-pot.svg" alt="" width="24" height="24"><small>音を作りたい</small><br><b>レシピ</b><br><span>クリック、金属的なベル、揺れるエコー、ジェスチャー、シーンと保存、トランジション、ライブ演奏</span></a></li>
-<li><a href="reference/index.md"><img class="ic" src="../../../web/manual/icons/book-open.svg" alt="" width="24" height="24"><small>これは何をする？</small><br><b>リファレンス</b><br><span>すべてのページ、ノブ、キーを、ボタンの順に</span></a></li>
-<li><a href="reference/shortcuts.md"><img class="ic" src="../../../web/manual/icons/keyboard.svg" alt="" width="24" height="24"><small>すぐに調べる</small><br><b>ショートカット</b><br><span>キーの組み合わせ、長押しとタップ</span></a></li>
-<li><a href="help.md"><img class="ic" src="../../../web/manual/icons/lifebuoy.svg" alt="" width="24" height="24"><small>困ったとき</small><br><b>ヘルプ</b><br><span>インストール、元に戻す、トラブル、フィードバック</span></a></li>
-</ul>
+Sillon は **M-VAVE FM-1** 用のライブ・インプロヴィゼーション／サウンドデザイン・シンセサイザーです。2 つのドローン、
+**Analog 3** ラダー・シンセ、**24 ボイス**、**13 ドラムキット**、**5 トラックの Euclid/Groove シーケンサー**、
+**72 の生成 World**、**Director**、**Evolve**、Arpeggiator、5 ステム・ミキサー、マスター **Live FX** を搭載しています。
 
-FM-1のそばに置く、印刷用1ページの[チートシート](https://evanyerburgh.github.io/niagara-drift/cheatsheet/niagara-drift-cheatsheet.pdf)：レイアウト、最初の5分、シーン、ジェスチャー、保存（PDF、英語。[PNG](https://evanyerburgh.github.io/niagara-drift/cheatsheet/niagara-drift-cheatsheet.png)も）。
+現在のマニュアルは英語とフランス語で管理しています：
+
+- [英語マニュアル](../../../SILLON_MANUAL_EN.md)
+- [フランス語マニュアル](../../../SILLON_MANUAL.md)
+- [Sillon リポジトリ](https://github.com/gtredlink/sillon)
+
+この日本語ページは入口のみです。ページごとの詳細は英語マニュアルを参照してください。
