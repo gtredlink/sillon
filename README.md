@@ -12,7 +12,7 @@
 
 No menu diving to start making music: a single turn of **`PRESETS`** morphs smoothly into any of **72 handcrafted generative Worlds** — complete with canonical genre tempos, per-World musical keys & Plaits textures, 14 chord progressions, 13 studio/club drum kits, and a **Harmonic Brain** that keeps every note, bassline, chord, arpeggio, and percussion hit musically locked together. Then dive as deep as you want: independent 3-oscillator virtual-analog synthesis, dedicated Bass Line sculpting (`EDIT 4/4`), Euclidean & groove sculpting, live 5-stem mutes (`DRONES / SYNTH / DRUMS / FX / BASS`) & hit-dispersion macros, autonomous musical evolution, Master Bus `FX 3/3 › Live FX`, and real-time dual-core telemetry.
 
-> **User Manuals:** [English Manual (SILLON_MANUAL_EN.md)](SILLON_MANUAL_EN.md) · [Manuel Français (SILLON_MANUAL.md)](SILLON_MANUAL.md)
+> **User Manuals:** [English Manual (SILLON_MANUAL_EN.md)](SILLON_MANUAL_EN.md) · [Manuel Français (SILLON_MANUAL.md)](SILLON_MANUAL.md) · [Site manual — current pages](docs/manual/index.md)
 >
 > **Musical brief & sources:** [Style & Form Guide](docs/SILLON_STYLE_GUIDE.md) — the rules behind each World family and the long-form director.
 >

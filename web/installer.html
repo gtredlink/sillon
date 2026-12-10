@@ -1,16 +1,16 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-only
      Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
-     Niagara Drift's web installer: Felucca's installer page (web/index_pkg.html, by way of X0X and FoMni), in
-     Niagara Drift's look, in English and Japanese (ja/install/). tools/make_pages.py inlines fm1pkg.js and fm1ota.js and the package's
+     Sillon's web installer: Felucca's installer page (web/index_pkg.html, by way of X0X and FoMni), in
+     Sillon's look, in English and Japanese (ja/install/). tools/make_pages.py inlines fm1pkg.js and fm1ota.js and the package's
      metadata, and puts in the site's banner and menu (make_manual.py's, styled by ../manual/manual.css); it is served at
      install/, beside the emulator page. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Install Niagara Drift</title>
-<meta name="description" content="Install Niagara Drift on an M-VAVE FM-1 from Chrome or Edge, over USB; or put M-VAVE's firmware back.">
+<title>Install Sillon</title>
+<meta name="description" content="Install Sillon on an M-VAVE FM-1 from Chrome or Edge, over USB; or put M-VAVE's firmware back.">
 <link rel="stylesheet" href="../manual/manual.css">
 <style>
 /* the install page in the site's look: the manual's banner, menu and colors (manual.css, the banner put in by
@@ -133,10 +133,10 @@ input[type=file]::file-selector-button:hover { background: var(--black); }
       <a href="https://quixotic7.github.io/MvaveFM1Unbricker/" target="_blank" rel="noopener" data-t="trubdarklink"></a></p>
   </div>
 </main>
-<p class="foot">Niagara Drift is free, open-source firmware (GPL-3.0, no warranty), not made or endorsed by M-VAVE. This installer
+<p class="foot">Sillon is free, open-source firmware (GPL-3.0, no warranty), not made or endorsed by M-VAVE. This installer
   is Felucca's, by Leo Kuroshita (<a href="https://hugelton.com" target="_blank" rel="noopener">Hügelton Instruments</a>), by way of
   X0X and FoMni by Charles Vestal. M-VAVE and FM-1 are trademarks of their owners.
-  <a href="https://github.com/evanyerburgh/niagara-drift">Source</a></p>
+  <a href="https://github.com/gtredlink/sillon">Source</a></p>
 <script src="../manual/manual.js"></script>
 <script type="module">
 /*LIB*/
@@ -144,7 +144,7 @@ const $ = (id) => document.getElementById(id);
 const TEXT = {
   en: {
     installh: "In three steps",
-    savefirst: "Already on Niagara Drift? Your sounds and scenes are saved to your downloads first.",
+    savefirst: "Already on Sillon? Your sounds and scenes are saved to your downloads first.",
     step1: "Open this page in Chrome or Edge (they can talk to the FM-1 over USB; Safari and Firefox can't).",
     step2: "Connect the FM-1 straight to the computer with a USB data cable (no hub) and switch it on. Close any other app that uses MIDI.",
     step3: "Press Install and allow MIDI when the browser asks. It takes about two minutes: don't unplug or touch the FM-1 until it says Done.",
@@ -161,7 +161,7 @@ const TEXT = {
     brick: "If an FM-1 won't start at all, it can almost always be brought back:",
     bricklink: "an FM-1 that won't start",
     stockh: "Back to M-VAVE's firmware",
-    stockwhy: "This writes M-VAVE's own FM-1 firmware (V16 or V15) back, over the same cable, from Niagara Drift or its safe mode. Your Niagara Drift sounds and scenes are saved to a file first, then replaced.",
+    stockwhy: "This writes M-VAVE's own FM-1 firmware (V16 or V15) back, over the same cable, from Sillon or its safe mode. Your Sillon sounds and scenes are saved to a file first, then replaced.",
     stock1: "Download M-VAVE's FM-1 firmware:",
     stockalt: "also on",
     stock1b: "If the FM-1 doesn't take it, from the Internet Archive:",
@@ -172,9 +172,9 @@ const TEXT = {
     stockbad: "That isn't M-VAVE's FM-1 V16 or V15 file. Choose a file from the links above.",
     stockhead: "Nothing was written. The FM-1 takes back only the version whose bootloader it already has: choose the other file (V16 or V15) and press the button again.",
     stockdone: "Done. The FM-1 has restarted with M-VAVE's firmware.",
-    stockfirst: "First, Niagara Drift is updated to {ND}, which takes back either M-VAVE version. Then M-VAVE's firmware: ",
+    stockfirst: "First, Sillon is updated to {ND}, which takes back either M-VAVE version. Then M-VAVE's firmware: ",
     trubh: "Trouble installing?",
-    trubwhy: "If nothing here reaches the FM-1 (a newer FM-1 running Niagara Drift 0.2 ignores every install), M-Flasher, a free app by Julius Vitkauskas, puts M-VAVE's firmware back from outside. It takes about ten minutes, once; then this page works again.",
+    trubwhy: "If nothing here reaches the FM-1 (a newer FM-1 running Sillon 2.0 ignores every install), M-Flasher, a free app by Julius Vitkauskas, puts M-VAVE's firmware back from outside. It takes about ten minutes, once; then this page works again.",
     trub1: "Download",
     trub1b: "for your computer: on a Mac the .dmg, on Windows the .zip.",
     trub2: "Open it. It isn't signed, so the first time your computer warns you. On Windows: \"More info\", then \"Run anyway\". On a Mac: System Settings → Privacy & Security → \"Open Anyway\". It asks for your password: it needs it to reach the FM-1.",
@@ -189,7 +189,7 @@ const TEXT = {
     trubdarklink: "Unbrick my FM-1",
     nomidi: "This browser can't do it. Open the page in Chrome or Edge.", loadfail: "Couldn't load the firmware: ",
     start: "Starting", verify: "Checking", loader: "Switching to update mode", write: "Writing",
-    reboot: "Restarting", done: "Done: the FM-1 runs Niagara Drift. Press PLAY.", stopped: "Stopped. Replug the USB cable and press Install again. If it stops again, see \"Trouble installing?\" below.",
+    reboot: "Restarting", done: "Done: the FM-1 runs Sillon. Press PLAY.", stopped: "Stopped. Replug the USB cable and press Install again. If it stops again, see \"Trouble installing?\" below.",
     error: "Error: ",
     denied: "MIDI access wasn't allowed. Allow MIDI in the site settings (the address bar) and press Install again.",
     notfound: "No FM-1 found. Check the cable is a data cable, straight into the computer, close other apps that use MIDI, and press Install again.",
@@ -209,20 +209,20 @@ const TEXT = {
     putback: "Put the backup back",
     soundsh: "Back up your sounds",
     soundswhy: "Before you try another firmware, save your sounds, scenes and settings to a file here. Other firmwares' tools can't save them.",
-    back1: "Connect the FM-1 while it runs Niagara Drift, as for an install.",
+    back1: "Connect the FM-1 while it runs Sillon, as for an install.",
     back2: "Press Save to a file. A file named backup-(date).json goes into your downloads: keep it.",
-    back3: "Coming back: install Niagara Drift above, then choose that file below and press Put this backup back. On the FM-1, press SEL.",
+    back3: "Coming back: install Sillon above, then choose that file below and press Put this backup back. On the FM-1, press SEL.",
     backupnow: "Save to a file",
     restore1: "Coming back? Choose your backup file:",
-    soundsmore: "Every install over Niagara Drift saves one first too. A backup leaves out the knobs' calibration, which belongs to each FM-1, so it can go onto another FM-1. The terminal installer makes and reads the same files.",
+    soundsmore: "Every install over Sillon saves one first too. A backup leaves out the knobs' calibration, which belongs to each FM-1, so it can go onto another FM-1. The terminal installer makes and reads the same files.",
     restorenow: "Put this backup back",
     restoring: "Putting the backup back",
     restored: "Done: the FM-1 restarts with the backup's sound and scenes.",
     restoreask: "On the FM-1, press SEL to put the backup back (HOME keeps what it has).",
     restorecancel: "Not put back: the FM-1 kept its sound and scenes.",
-    nobackup: "This FM-1 isn't running Niagara Drift (0.2 or later), so there's nothing to save or put back.",
+    nobackup: "This FM-1 isn't running Sillon (2.0 or later), so there's nothing to save or put back.",
     backupdone: "Saved to ",
-    badbackup: "That isn't a Niagara Drift backup file.",
+    badbackup: "That isn't a Sillon backup file.",
     damaged: "That backup file is damaged (its checksums don't match), so nothing was written. Choose another.",
     changed: "The FM-1 changed while it was being saved. Stop it (PLAY) and try again.",
     reporth: "Send this to the developer",
@@ -235,11 +235,11 @@ const TEXT = {
     reportsending: "Sending",
     reportsent: "Sent. Thank you: it will be looked at.",
     reportfail: "Not sent: ",
-    ready: "Niagara Drift {ND}: ready",
+    ready: "Sillon {ND}: ready",
   },
   ja: {
     installh: "3つの手順で",
-    savefirst: "すでにNiagara Driftをお使いですか？　サウンドとシーンは、まずダウンロード・フォルダーに保存されます。",
+    savefirst: "すでにSillonをお使いですか？　サウンドとシーンは、まずダウンロード・フォルダーに保存されます。",
     step1: "このページをChromeまたはEdgeで開きます（USBでFM-1と通信できます。SafariとFirefoxではできません）。",
     step2: "USBデータ・ケーブルでFM-1をパソコンに直接つなぎ（ハブは使わない）、電源を入れます。MIDIを使う他のアプリは閉じてください。",
     step3: "インストールを押し、ブラウザーにたずねられたらMIDIを許可します。約2分かかります。「完了」と表示されるまで、ケーブルを抜いたりFM-1に触れたりしないでください。",
@@ -256,7 +256,7 @@ const TEXT = {
     brick: "FM-1がまったく起動しなくても、ほとんどの場合は元に戻せます：",
     bricklink: "FM-1が起動しない",
     stockh: "M-VAVEのファームウェアに戻す",
-    stockwhy: "M-VAVE純正のFM-1ファームウェア（V16またはV15）を、同じケーブルで、Niagara Driftまたはそのセーフ・モードから書き戻します。サウンドとシーンは先にファイルに保存され、その後置き換えられます。",
+    stockwhy: "M-VAVE純正のFM-1ファームウェア（V16またはV15）を、同じケーブルで、Sillonまたはそのセーフ・モードから書き戻します。サウンドとシーンは先にファイルに保存され、その後置き換えられます。",
     stock1: "M-VAVEのFM-1ファームウェアをダウンロード：",
     stockalt: "こちらにもあります：",
     stock1b: "FM-1が受け付けない場合は、Internet Archiveから：",
@@ -267,9 +267,9 @@ const TEXT = {
     stockbad: "M-VAVEのFM-1 V16またはV15のファイルではありません。上のリンクからファイルを選んでください。",
     stockhead: "何も書き込まれませんでした。FM-1が受け付けるのは、すでに入っているブートローダーに合うバージョンだけです。もう一方のファイル（V16またはV15）を選び、もう一度ボタンを押してください。",
     stockdone: "完了しました。FM-1はM-VAVEのファームウェアで再起動しました。",
-    stockfirst: "まず、Niagara Driftを{ND}にアップデートします（どちらのM-VAVEバージョンも受け付けます）。次にM-VAVEのファームウェア：",
+    stockfirst: "まず、Sillonを{ND}にアップデートします（どちらのM-VAVEバージョンも受け付けます）。次にM-VAVEのファームウェア：",
     trubh: "インストールがうまくいかない？",
-    trubwhy: "ここから何もFM-1に届かない場合（Niagara Drift 0.2を使っている新しいFM-1は、すべてのインストールを受け付けません）、Julius Vitkauskasによる無料アプリM-Flasherが、外側からM-VAVEのファームウェアに戻します。一度だけ、約10分かかります。その後はこのページがまた使えます。",
+    trubwhy: "ここから何もFM-1に届かない場合（Sillon 2.0を使っている新しいFM-1は、すべてのインストールを受け付けません）、Julius Vitkauskasによる無料アプリM-Flasherが、外側からM-VAVEのファームウェアに戻します。一度だけ、約10分かかります。その後はこのページがまた使えます。",
     trub1: "ダウンロード：",
     trub1b: "（Macは.dmg、Windowsは.zip）。",
     trub2: "開きます。署名されていないため、初回はパソコンが警告します。Windowsでは「詳細情報」→「実行」。Macでは「システム設定」→「プライバシーとセキュリティ」→「このまま開く」。パスワードをたずねられます：FM-1にアクセスするために必要です。",
@@ -284,7 +284,7 @@ const TEXT = {
     trubdarklink: "Unbrick my FM-1（英語）",
     nomidi: "このブラウザーではできません。ChromeまたはEdgeで開いてください。", loadfail: "ファームウェアを読み込めませんでした：",
     start: "開始中", verify: "確認中", loader: "アップデート・モードに切り替え中", write: "書き込み中",
-    reboot: "再起動中", done: "完了：FM-1はNiagara Driftで動いています。PLAYを押してください。", stopped: "止まりました。USBケーブルを差し直し、もう一度インストールを押してください。また止まる場合は、下の「インストールがうまくいかない？」を見てください。",
+    reboot: "再起動中", done: "完了：FM-1はSillonで動いています。PLAYを押してください。", stopped: "止まりました。USBケーブルを差し直し、もう一度インストールを押してください。また止まる場合は、下の「インストールがうまくいかない？」を見てください。",
     error: "エラー：",
     denied: "MIDIへのアクセスが許可されませんでした。サイトの設定（アドレス・バー）でMIDIを許可し、もう一度インストールを押してください。",
     notfound: "FM-1が見つかりません。データ・ケーブルでパソコンに直接つながっているか確かめ、MIDIを使う他のアプリを閉じて、もう一度インストールを押してください。",
@@ -304,20 +304,20 @@ const TEXT = {
     putback: "バックアップを元に戻す",
     soundsh: "サウンドをバックアップする",
     soundswhy: "他のファームウェアを試す前に、ここでサウンド、シーン、設定をファイルに保存します。他のファームウェアのツールでは保存できません。",
-    back1: "Niagara Driftが動いている状態で、インストールと同じようにFM-1をつなぎます。",
+    back1: "Sillonが動いている状態で、インストールと同じようにFM-1をつなぎます。",
     back2: "「ファイルに保存」を押します。backup-（日付）.jsonというファイルがダウンロード・フォルダーに入ります。大切に保管してください。",
-    back3: "戻ってきたら：上でNiagara Driftをインストールし、下でそのファイルを選んで「このバックアップを戻す」を押します。FM-1でSELを押します。",
+    back3: "戻ってきたら：上でSillonをインストールし、下でそのファイルを選んで「このバックアップを戻す」を押します。FM-1でSELを押します。",
     backupnow: "ファイルに保存",
     restore1: "戻ってきたら、バックアップ・ファイルを選びます：",
-    soundsmore: "Niagara Driftの上にインストールするときも、毎回先に保存されます。バックアップにはノブのキャリブレーション（FM-1ごとのもの）は含まれないので、別のFM-1にも戻せます。ターミナル版インストーラーも同じファイルを作り、読めます。",
+    soundsmore: "Sillonの上にインストールするときも、毎回先に保存されます。バックアップにはノブのキャリブレーション（FM-1ごとのもの）は含まれないので、別のFM-1にも戻せます。ターミナル版インストーラーも同じファイルを作り、読めます。",
     restorenow: "このバックアップを戻す",
     restoring: "バックアップを戻しています",
     restored: "完了：FM-1はバックアップのサウンドとシーンで再起動します。",
     restoreask: "FM-1でSELを押すとバックアップを戻します（HOMEで今のまま）。",
     restorecancel: "戻しませんでした：FM-1は今のサウンドとシーンのままです。",
-    nobackup: "このFM-1ではNiagara Drift（0.2以降）が動いていないので、保存したり戻したりするものはありません。",
+    nobackup: "このFM-1ではSillon（2.0以降）が動いていないので、保存したり戻したりするものはありません。",
     backupdone: "保存しました：",
-    badbackup: "Niagara Driftのバックアップ・ファイルではありません。",
+    badbackup: "Sillonのバックアップ・ファイルではありません。",
     damaged: "このバックアップ・ファイルは壊れています（チェックサムが合いません）。何も書き込んでいません。別のファイルを選んでください。",
     changed: "保存中にFM-1の状態が変わりました。止めて（PLAY）からもう一度試してください。",
     reporth: "開発者に送る",
@@ -330,11 +330,11 @@ const TEXT = {
     reportsending: "送信中",
     reportsent: "送信しました。ありがとうございます。確認します。",
     reportfail: "送信できませんでした：",
-    ready: "Niagara Drift {ND}：準備ができました",
+    ready: "Sillon {ND}：準備ができました",
   },
 };
 const lang = "en";                                 /* tools/make_pages.py makes ja/install/ with "ja" */
-let stockV = "", ndV = "";                         /* the stock version chosen, this page's Niagara Drift: {V}, {ND} */
+let stockV = "", ndV = "";                         /* the stock version chosen, this page's Sillon: {V}, {ND} */
 const t = (k) => (TEXT[lang][k] || "").replace("{V}", stockV).replace("{ND}", ndV);
 let lastKey = null, lastArg = "";
 function applyLang() {
@@ -355,18 +355,18 @@ let writing = false;
 const REPORT_TO = "https://formspree.io/f/xppdwkel";
 function report() {
   return { "What happened": $("status").textContent, "Note": $("reportnote").value.trim(), email: $("reportmail").value.trim(),
-           "Niagara Drift (this page)": ndV, "Browser": navigator.userAgent, "Log": $("log").textContent.trim() };
+           "Sillon (this page)": ndV, "Browser": navigator.userAgent, "Log": $("log").textContent.trim() };
 }
 function showReport() {
   const r = report();
-  $("reportpreview").textContent = ["What happened", "Niagara Drift (this page)", "Browser", "Log"].map((k) => k + ": " + r[k]).join("\n");
+  $("reportpreview").textContent = ["What happened", "Sillon (this page)", "Browser", "Log"].map((k) => k + ": " + r[k]).join("\n");
   $("reportstatus").textContent = "";
   $("report").hidden = false;
 }
 $("reportgo").addEventListener("click", async () => {
   const d = new FormData();
   for (const [k, v] of Object.entries(report())) if (v) d.append(k, v);
-  d.append("_subject", "Niagara Drift: an install that didn't work");
+  d.append("_subject", "Sillon: an install that didn't work");
   $("reportgo").disabled = true;
   $("reportstatus").textContent = t("reportsending");
   try {
@@ -387,7 +387,7 @@ function download(name, text) {
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
-async function saveBackup(up) {               /* Niagara Drift running: its objects to a file, kept for putting back */
+async function saveBackup(up) {               /* Sillon running: its objects to a file, kept for putting back */
   const b = await up.backup();
   if (!b) return null;
   const name = ndBackupName();
@@ -472,13 +472,13 @@ async function run(img, product, isStock) {
       if (!ok) showReport();
     } else {
       sayK("backingup");
-      const b = await saveBackup(up);      /* first: the sound and scenes, to a file (Niagara Drift running) */
+      const b = await saveBackup(up);      /* first: the sound and scenes, to a file (Sillon running) */
       if (b) {
         $("saved").textContent = t("savedto") + b.name + (isStock ? "." : t("savedhint"));
         $("saved").hidden = false;
       }
       if (isStock && image) {
-        /* Niagara Drift before 0.2.1 takes back only the M-VAVE version whose bootloader the FM-1 has: update it
+        /* Sillon before 0.2.1 takes back only the M-VAVE version whose bootloader the FM-1 has: update it
            first (its sound kept), then write M-VAVE's. A release's identity is FM-1_8XXYYZZ; dev builds are left be */
         const dev = await up.find((id) => !/^ota-/i.test(id.model));
         const v = dev ? dev.id.version : 0;
@@ -507,7 +507,7 @@ async function run(img, product, isStock) {
   buttons();
 }
 
-async function restore(objs) {               /* a backup back onto a Niagara Drift FM-1: it restarts */
+async function restore(objs) {               /* a backup back onto a Sillon FM-1: it restarts */
   const midi = await midiAccess();
   if (!midi) return;
   writing = true;

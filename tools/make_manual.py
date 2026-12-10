@@ -33,8 +33,8 @@ SRC = Path(__file__).resolve().parents[1]
 MAN = SRC / "docs" / "manual"
 WEB = SRC / "web" / "manual"                       # the pages' style and the banner's bands
 AUDIO = SRC / "build" / "manual-audio"
-REPO = "https://github.com/evanyerburgh/niagara-drift"
-SITE = "https://evanyerburgh.github.io/niagara-drift"   # the published site (GitHub Pages)
+REPO = "https://github.com/gtredlink/sillon"
+SITE = "https://gtredlink.github.io/"   # the published site (GitHub Pages)
 LEVEL_LUFS = -14.0                                 # every recipe's sound at this perceived loudness (BS.1770), peaks under -1 dBFS
 
 GH = ('<svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 '
@@ -390,17 +390,17 @@ def onpage(groups, base, label, lang="en"):
 
 # ---- pages -------------------------------------------------------------------------------------------------------
 
-RECIPE_KINDS = ["sounds", "gestures", "scenes", "time", "performing", "scratch"]   # scratch: the tutorial, one walk-through
+RECIPE_KINDS = ["sounds"]   # the current Sillon recipes (one page)
 
 
 def banner_html(up, title, intro, kicker="", current="", lang="en", other="ja/"):
     """The red banner with the menu, a page's kicker, title and intro (the install page has it too: make_pages.py)."""
-    home = (f'<a class="homeicon" href="{up}ja/" aria-label="ホーム：Niagara Driftをブラウザーで弾く" title="ホーム">{HOME}</a>'
+    home = (f'<a class="homeicon" href="{up}ja/" aria-label="ホーム：Sillonをブラウザーで弾く" title="ホーム">{HOME}</a>'
             if lang == "ja" else
-            f'<a class="homeicon" href="{up}" aria-label="Home: Niagara Drift, play it in your browser" title="Home">{HOME}</a>')
+            f'<a class="homeicon" href="{up}" aria-label="Home: Sillon, play it in your browser" title="Home">{HOME}</a>')
     return f"""<div class="top"><div class="top-in">
 <nav class="menu" aria-label="Site">{home}{menu_html(up, current, lang, other)}</nav>
-<div class="title"><small>{"Niagara Drift" + (" · " + kicker if kicker else "")}</small><h1>{inline(title)}</h1><p>{inline(intro)}</p></div>
+<div class="title"><small>{"Sillon" + (" · " + kicker if kicker else "")}</small><h1>{inline(title)}</h1><p>{inline(intro)}</p></div>
 </div></div>"""
 
 
@@ -419,8 +419,8 @@ def page_html(rel, meta, body, current, side="", lang="en"):
     img = f'<meta property="og:image" content="{up}manual/media/{meta["image"]}">' if meta.get("image") else ""
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} · Niagara Drift</title>{alt_links(rel, lang, up)}
-<meta name="description" content="{desc}"><meta property="og:title" content="{html.escape(title)} · Niagara Drift">
+<title>{html.escape(title)} · Sillon</title>{alt_links(rel, lang, up)}
+<meta name="description" content="{desc}"><meta property="og:title" content="{html.escape(title)} · Sillon">
 <meta property="og:description" content="{desc}">{img}<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{mup}manual.css"></head>
 <body>
@@ -432,8 +432,8 @@ def page_html(rel, meta, body, current, side="", lang="en"):
 </body></html>"""
 
 
-FOOT_EN = '<p class="foot">Niagara Drift · free, open-source firmware (GPL-3.0) for the M-VAVE FM-1. Sound examples are rendered from the\nfirmware\'s own code on a computer, with headphones\' settings, not recorded from an FM-1. <a href="{mup}about/">About</a> ·\n<a href="{repo}">Source on GitHub</a></p>'
-FOOT_JA = ('<p class="foot">Niagara Drift · M-VAVE FM-1用の無料・オープンソースのファームウェア（GPL-3.0）。音の例は'
+FOOT_EN = '<p class="foot">Sillon · free, open-source firmware (GPL-3.0) for the M-VAVE FM-1. Sound examples are rendered from the\nfirmware\'s own code on a computer, with headphones\' settings, not recorded from an FM-1. <a href="{mup}about/">About</a> ·\n<a href="{repo}">Source on GitHub</a></p>'
+FOOT_JA = ('<p class="foot">Sillon · M-VAVE FM-1用の無料・オープンソースのファームウェア（GPL-3.0）。音の例は'
            'ファームウェア自身のコードからパソコン上で作ったもので（ヘッドホンの設定）、FM-1から録音したものではありません。'
            '{note} <a href="{about}">概要</a> · <a href="{repo}">GitHubのソース</a></p>\n')
 
@@ -522,7 +522,7 @@ def pages_of(root, dst, lang):
         elif rel == "recipes":                         # no landing page (Evan, 2026-11-13): the tabs are on every recipe
             p = dst / rel / "index.html"               # page, so Recipes opens on Sounds; this address forwards there
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(f'<!doctype html><html lang="{lang}"><meta charset="utf-8"><title>{W["recipes"]} · Niagara Drift</title>'
+            p.write_text(f'<!doctype html><html lang="{lang}"><meta charset="utf-8"><title>{W["recipes"]} · Sillon</title>'
                          '<link rel="canonical" href="sounds/"><meta http-equiv="refresh" content="0; url=sounds/">'
                          f'<p><a href="sounds/">{W["recipes"]}: Sounds</a></p></html>', encoding="utf-8")
             pages += 1

@@ -127,7 +127,7 @@ document.querySelectorAll("form.feedback").forEach((f) => {
     const d = new FormData(f);
     d.append("Page", location.href);
     d.append("Browser", navigator.userAgent);
-    d.append("_subject", ja ? "Niagara Drift feedback (Japanese)" : "Niagara Drift feedback");
+    d.append("_subject", ja ? "Sillon feedback (Japanese)" : "Sillon feedback");
     go.disabled = true;
     st.textContent = ja ? "送信中" : "Sending";
     try {
