@@ -1,4 +1,4 @@
-# SILLON v2.0.3 — Complete User Manual (M-VAVE FM-1)
+# SILLON v2.0.4 — Complete User Manual (M-VAVE FM-1)
 
 > **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillon Cfg`** (`SEL + KNOB 1`).
 
@@ -189,7 +189,7 @@ Every World has its own canonical musical key, Plaits Drone timbre, 14 chord pro
 
 ---
 
-## Screenshots (Unified Sillon v2.0.3 UI)
+## Screenshots (Unified Sillon v2.0.4 UI)
 
 | Live Cockpit (`HOME 1/3`) | 5-Stem Layers (`HOME 2/3`) | Director (`HOME 3/3`) | Bass Line (`EDIT 4/4`) |
 | :---: | :---: | :---: | :---: |

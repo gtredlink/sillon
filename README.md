@@ -48,7 +48,7 @@ If Sillon made your FM-1 sing, you can leave a tip at [ko-fi.com/damienc91](http
 
 ---
 
-## Real 240×240 FM-1 Captures (`v2.0.3`)
+## Real 240×240 FM-1 Captures (`v2.0.4`)
 
 | Live Cockpit (`HOME 1/3`) | 5-Stem Layers (`HOME 2/3`) | Director (`HOME 3/3`) | Bass Line (`EDIT 4/4`) |
 | :---: | :---: | :---: | :---: |
@@ -78,7 +78,7 @@ If Sillon made your FM-1 sing, you can leave a tip at [ko-fi.com/damienc91](http
 Use **`m-flasher`** *(recommended on Linux instead of WebMIDI)*:
 
 ```bash
-m-flasher flash build/sillon-2.0.3.fwsc
+m-flasher flash build/sillon-2.0.4.fwsc
 ```
 
 ### 3. Build from Source
@@ -86,10 +86,10 @@ m-flasher flash build/sillon-2.0.3.fwsc
 Requires the JieLi `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_SDK`:
 
 ```bash
-./build.sh --release 2.0.3
+./build.sh --release 2.0.4
 ```
 
-The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillon-2.0.3.fwsc`.
+The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillon-2.0.4.fwsc`.
 
 ### 4. Branches, tags & releases
 
