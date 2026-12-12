@@ -1,5 +1,11 @@
 # Changelog
 
+## Sillon 2.0.3 (2026-12-12)
+
+### Changed
+
+- **Percussion presence in the presets:** quiet percussion beds (level below 55) are lifted by 8 points, and Ambient Worlds by 12 — `Amb Mist`, `Amb Space`, `Amb Ocean` and the other ambient presets now sit better in the mix. Loud genres keep their curated balance.
+
 ## Sillon 2.0.2 (2026-12-12)
 
 ### Fixed

@@ -5,10 +5,10 @@
     {
       "id": "sillon",
       "name": "Sillon",
-      "version": "2.0.2",
+      "version": "2.0.3",
       "author": "GT RedLink",
       "license": "GPL-3.0",
-      "about": "Sillon v2.0.2 — 72 Worlds (per-World keys/Plaits, 14 progs), 24 balanced voices, 13 true drum kits, ChoralRoot-Union Lead lock, independent BASS stem & EDIT 4/4 Bass Line, Master Bus Live FX & +13.9 KB free RAM.",
+      "about": "Sillon v2.0.3 — 72 Worlds (per-World keys/Plaits, 14 progs), 24 balanced voices, 13 true drum kits, ChoralRoot-Union Lead lock, independent BASS stem & EDIT 4/4 Bass Line, Master Bus Live FX & +13.9 KB free RAM.",
       "package": "./sillon-current.fwsc"
     }
   ]
