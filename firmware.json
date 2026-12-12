@@ -4,7 +4,7 @@
   "name": "Sillon",
   "author": "GT RedLink",
   "license": "GPL-3.0-only",
-  "tagline": "Harmonic ambient, lo-fi, OST & groove synthesizer for the FM-1 (v2.0.2)",
+  "tagline": "Harmonic ambient, lo-fi, OST & groove synthesizer for the FM-1 (v2.0.3)",
   "description": "Sillon turns the FM-1 into a live ambient, lo-fi, cinema/game-score and groove instrument: dual drones, 24 balanced voices (incl. 3-osc Analog 3 & Bass/Lead synths), 13 drum kits, dedicated Bass Line (EDIT 4/4), Master Bus Live FX (FX 3/3), a 5-track Euclidean/Groove sequencer, 72 generative Worlds with per-World keys/Plaits & 14 chord progressions, ChoralRoot-Union Bass/Lead lock, 5-stem Layers (+BASS) and timed Evolve. Built on Felucca, X0X/FoMni and Niagara Drift; vibecoded with Gemini Neon.",
   "tags": ["synth", "ambient", "lo-fi", "generative", "sequencer", "groovebox"],
   "install": "https://github.com/gtredlink/sillon",

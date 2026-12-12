@@ -10,7 +10,7 @@ if [ -n "$FW" ]; then
     VER=${VER%.fwsc}
 else
     VER="no build yet"
-    echo "No build/sillon-*.fwsc yet; run ./build.sh --release 2.0.2 first (the simulator will use the last package)."
+    echo "No build/sillon-*.fwsc yet; run ./build.sh --release 2.0.3 first (the simulator will use the last package)."
 fi
 PORT="${1:-8765}"
 echo "Sillon ${VER} FM-1 Simulator -> http://localhost:${PORT}/?fw=sillon"

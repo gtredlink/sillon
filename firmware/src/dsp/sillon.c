@@ -1382,7 +1382,14 @@ void sil_preset(int idx)
     sil.m_decay = p->m_dec;
     sil.m_send = p->m_send;
     sil.m_oct = p->m_oct;
-    sil.p_level = p->p_lvl;
+    {
+        /* A quiet percussion bed read as too discreet in the Ambient/Focus presets:
+         * lift any preset under 55, and Ambient a little more. Loud genres keep their mix. */
+        int pl = p->p_lvl;
+        if (pl > 0 && pl < 55) pl += (sil_preset_cat(idx) == 3) ? 12 : 8;
+        if (pl > 100) pl = 100;
+        sil.p_level = (uint8_t)pl;
+    }
     sil.p_kit = p->p_kit;
     sil.p_tone = p->p_tone;
     sil.p_decay = p->p_dec;
