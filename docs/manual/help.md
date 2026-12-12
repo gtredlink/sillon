@@ -7,14 +7,14 @@ intro: Install, update, back up and recover
 
 ## Install or update
 
-1. Download the current `sillon-2.0.1.fwsc` from the [GitHub release](https://github.com/gtredlink/sillon/releases/tag/v2.0.1) or the [website](https://gtredlink.github.io/#firmwares).
+1. Download the current `sillon-2.0.2.fwsc` from the [GitHub release](https://github.com/gtredlink/sillon/releases/tag/v2.0.2) or the [website](https://gtredlink.github.io/#firmwares).
 2. Put the FM-1 in update mode: hold **OCT− + OCT+** for 5 seconds, or use the browser installer.
 3. Flash the package. Sillon keeps the current project and save slots unless the release notes say otherwise.
 4. After flashing, the splash screen shows **SILLON** and the version.
 
 ## Back up
 
-The complete session is saved in Flash by **SAVE**. The `sillon-2.0.1.fwsc` package contains the firmware, not
+The complete session is saved in Flash by **SAVE**. The `sillon-2.0.2.fwsc` package contains the firmware, not
 your project; use the web installer's backup card or the `tools/fm1_install.py --backup` command to keep a copy
 of your sounds, scenes and save slots.
 

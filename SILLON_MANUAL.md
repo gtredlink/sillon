@@ -1,4 +1,4 @@
-# SILLON v2.0.1 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLON v2.0.2 — Manuel complet d'utilisation (M-VAVE FM-1)
 
 > **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillon Cfg`** (`SEL + KNOB 1`).
 
@@ -109,7 +109,7 @@ Tournez **`PRESETS`** pour parcourir, ou **`SEL` + `PRESETS`** pour sauter direc
 
 ---
 
-## Aperçu des écrans (Look & Feel unifié Sillon v2.0.1)
+## Aperçu des écrans (Look & Feel unifié Sillon v2.0.2)
 
 | Cockpit (`HOME 1/3`) | 5-Stem Layers (`HOME 2/3`) | Director (`HOME 3/3`) | Bass Line (`EDIT 4/4`) |
 | :---: | :---: | :---: | :---: |
