@@ -1,5 +1,11 @@
 # Changelog
 
+## Sillon 2.0.2 (2026-12-12)
+
+### Fixed
+
+- **USB product name:** the descriptor now reports **Sillon FM-1** instead of the old **Sillage FM-1**, so m-flasher, MIDI port lists and USB browsers show the current name. No audio, sequencing or UI behaviour changed.
+
 ## Sillon 2.0.1 (2026-12-09)
 
 Project renamed from **Sillage** to **Sillon** — repository, package, firmware UI, manuals, website and Firmware Hub card — to avoid a name collision with an unrelated FM-1 firmware of the same short name. No DSP, sequencing or UI behaviour changed; v2.0.1 is the first release under the new name.

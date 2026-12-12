@@ -1,12 +1,12 @@
 ---
 title: Sillon manual
-intro: The current Sillon 2.0.1 manual — every page, key and live move
-description: "Sillon 2.0.1 manual for the M-VAVE FM-1: pages, controls, performance, Worlds, recipes and help."
+intro: The current Sillon 2.0.2 manual — every page, key and live move
+description: "Sillon 2.0.2 manual for the M-VAVE FM-1: pages, controls, performance, Worlds, recipes and help."
 ---
 
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
-## Sillon 2.0.1
+## Sillon 2.0.2
 
 **Sillon** is a live improvisation and sound-design synthesizer for the **M-VAVE FM-1**: two drones, an
 **Analog 3** ladder synth, **24 voices**, **13 drum kits**, a **5-track Euclidean/Groove sequencer**, **72
@@ -41,5 +41,5 @@ This is the manual kept with the firmware. The complete reference also exists as
 | :---: | :---: | :---: |
 | ![Layers](../img/home_layers.png) | ![Director](../img/director.png) | ![Live FX](../img/live_fx.png) |
 
-The screen captures on these pages come from the **2.0.1** firmware. If you are on an older build, update with
+The screen captures on these pages come from the **2.0.2** firmware. If you are on an older build, update with
 the [installer](help.md) first.

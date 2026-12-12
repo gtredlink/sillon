@@ -24,6 +24,8 @@ Niagara Drift and the Mutable Instruments Plaits/Rings work; the file-by-file cr
 ## The name
 
 *Sillon* is French for the groove of a record, the furrow a needle follows. It is the trace the music leaves.
+It was previously called **Sillage**; renamed to **Sillon** because an unrelated FM-1 firmware already used a
+similar name.
 
 ## Credits
 
