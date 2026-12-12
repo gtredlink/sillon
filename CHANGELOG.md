@@ -1,5 +1,12 @@
 # Changelog
 
+## Sillon 2.0.4 (2026-12-12)
+
+### Fixed
+
+- **Filtered noise on low notes:** ported Niagara Drift 0.4.2's make-up table. Filtered noise around MIDI 48–66 no longer sits 6–10 dB over the white-pink reference or clips at high Noise; it is within 0–4 dB of white-pink, with at most 0.3 % clipped.
+- **USB recording over the speaker:** while the FM-1 plays on its speaker, USB audio now records the **full sound before the speaker's ~120 Hz low cut**, instead of the filtered speaker output. Headphones still record what is heard.
+
 ## Sillon 2.0.3 (2026-12-12)
 
 ### Changed

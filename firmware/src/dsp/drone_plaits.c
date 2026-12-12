@@ -179,8 +179,10 @@ static float nz_tab(const float *t, int p)  /* a table over a knob (0, 10, .. 10
 /* ... and its level by the note it plays (MIDI 36, 48, .. 96; Evan, 2026-11-24: on the drone's own note it sounded
  * lower and darker than the noise voice): an engine tuned low puts its energy where the ear hears little (Noise 200,
  * white the reference, the host: Filtered -15.9 -8.9 -3.5 -1.3 -1.7 -8.5 dB, Particle -21.6 -10.0 -3.2 -1.1 -0.5
- * -1.6), made up to our white noise as far as +6 dB and peaks under 0.85 allow (low, it stays darker: its sound) */
-static const float NZ_NT[2][6] = {{1.995f, 1.995f, 1.496f, 1.161f, 1.216f, 1.995f},
+ * -1.6), made up to our white noise as far as +6 dB and peaks under 0.85 allow (low, it stays darker: its sound).
+ * Niagara Drift 0.4.2 (ledger 193): Filtered on notes 48..66 was 6-10 dB over white-pink and clipped 3-8 % at
+ * Noise 100-200; its make-up is brought down to 0-4 dB over white-pink, at most 0.3 % clipped. */
+static const float NZ_NT[2][6] = {{1.995f, 1.0f, 0.6f, 0.85f, 1.216f, 1.995f},
                                   {1.995f, 1.884f, 1.445f, 1.135f, 1.059f, 1.202f}};
 static float nz_nt(int e, float note)       /* engine e's make-up at its note */
 {
