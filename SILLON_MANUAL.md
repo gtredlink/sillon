@@ -1,4 +1,4 @@
-# SILLON v2.0.4 — Manuel complet d'utilisation (M-VAVE FM-1)
+# SILLON v2.1.0 — Manuel complet d'utilisation (M-VAVE FM-1)
 
 > **Astuce ultime — Aide intégrée bilingue (EN/FR) :** Maintenez **`SEL`** plus de **0,45 seconde** sur **n'importe quelle page** pour afficher instantanément la fiche d'aide contextuelle (touches du haut, touches du bas, encodeurs et `OCT+/-`) directement sur l'écran du FM-1 ! Langue par défaut : **Anglais (`EN`)**, basculable en **Français (`FR`)** d'un clic sur **`GLO 2 › Sillon Cfg`** (`SEL + KNOB 1`).
 
@@ -20,7 +20,7 @@ Appuyez sur un bouton pour ouvrir sa section ; appuyez à nouveau pour parcourir
 | **`SEQ`** | **HARMONIE · EUCLID · GROOVE · PERC · EVOLVE** | **1. `Harmony`**<br>**2. `Euclid`**<br>**3. `Groove`**<br>**4. `Perc Kits`**<br>**5. `Evolve`**<br>**6. `User Seq`** | `LEVEL` / `+BARS`<br>`LEN` *(1–32)*<br>`ACCNT` *(0–100%)*<br>`LEVEL` / `+KIT` *(13)*<br>`TIMER` / `+TGT` *(ALL/piste)* | `SCALE` / `+SEED`<br>`HITS` *(0–LEN)*<br>`GHOST` *(0–100%)*<br>`TONE` / **`+TUNE` *(±24st)***<br>`MEL%` / `+MODE` *(Mutate/Reseed/Drift)* | `MELODY` *(7)* / `+PROG`<br>`ROT` / `+DIV`<br>`RTCHT` *(0–100%)*<br>`DECAY` / **`+DEC` *(pad)***<br>`RHY%` *(0–100%)* | `DENS` / `+TONE`<br>`PROB` / `+EVRY`<br>`SWING` *(0–50%)*<br>`FX` / **`+VOL` *(pad)***<br>`HARM%` / `+TMBR` |
 | **`LFO`** | **MODULATION** | **1. `LFO Matrix`**<br>**2. `FX LFO`**<br>**3. `Cross Mod`** | Osc LFO I<br>Dly Time LFO<br>Speed Mod | Filt LFO I / `+Nz`<br>Dly Rep LFO<br>Source | Osc LFO II<br>Rev Mix LFO<br>*(vide)* | Filt LFO II / `+Nz`<br>Rev Damp LFO<br>Cross-Mod Amt |
 | **`FX`** | **ESPACE & MASTER LIVE FX** | **1. `Space`**<br>**2. `FX Tone`**<br>**3. `Live FX`** *(Master Bus)* | Dly Repeats<br>Dly Drive<br>`CRUSH` *(Lo-Fi)* | Dly Mix<br>Dly Time / `+Type`<br>`FILT` *(DJ LP/HP)* / `+RESO` | Rev Length *(→Inf)*<br>Rev Damp<br>`PUMP` *(4/4)* / `+WIDE` | Rev Mix<br>Rev Type / `+Route`<br>`DRIVE` / `+RESET` |
-| **`GLO`** | **MIXER, RÉGLAGES & SYSTÈME** *(1/4 → 4/4)* | **1. `Mixer`** *(mutes + Bass + D2 + 8 cat.)*<br>**2. `Sillon Cfg`** *(settings)*<br>**3. `MIDI · Clock`**<br>**4. `Resources`** | `DRONE` / `+MANU`<br>`HINTS` *(ON/OFF)* / `+LANG` *(EN/FR)*<br>MIDI Mode<br>**`DRNS` (`1 ECO` / `2 FULL`)** | `OSC`<br>`EVOLV` *(30s)* / **`+DRNS` (`1/2 DRN`)**<br>Channel<br>*(CPU0 live)* | `PERC`<br>`SWING` / `+DICE`<br>Split Note<br>*(CPU1 live)* | `BPM` / `+ENRG`<br>`CLOCK` *(INT/SYNC)* / `+SEQ`<br>Clock Sync<br>*(XRUN live)* |
+| **`GLO`** | **MIXER, RÉGLAGES & SYSTÈME** *(1/5 → 5/5)* | **1. `Mixer`** *(mutes + Bass + D2 + 8 cat.)*<br>**2. `Sillon Cfg`** *(settings)*<br>**3. `MIDI · Clock`**<br>**4. `Resources`**<br>**5. `LEDs`** *(luminosité & boîtier noir)* | `DRONE` / `+MANU`<br>`HINTS` *(ON/OFF)* / `+LANG` *(EN/FR)*<br>MIDI Mode<br>**`DRNS` (`1 ECO` / `2 FULL`)**<br>**`MASTR`** / **`+BTNH`** | `OSC`<br>`EVOLV` *(30s)* / **`+DRNS` (`1/2 DRN`)**<br>Channel<br>*(CPU0 live)*<br>**`BTNBG`** *(15%)* / **`+KEYH`** | `PERC`<br>`SWING` / `+DICE`<br>Split Note<br>*(CPU1 live)*<br>**`KEYBG`** *(25%)* / **`+PULS`** | `BPM` / `+ENRG`<br>`CLOCK` *(INT/SYNC)* / `+SEQ`<br>Clock Sync<br>*(XRUN live)*<br>**`ACTIV`** / **`+PWM`** *(SAFE/RAW)* |
 
 ---
 
@@ -76,6 +76,7 @@ La **rangée du haut** (les 11 touches noires `1` à `11`, de gauche à droite `
 | **`GLO 1` (`Mixer`)** | `LO-FI` | `CINEMA` | `GAMES` | `AMBIENT` | `ELECTRO` | `WORLD` | `FOCUS` | `GROOVE` | `LATCH` | `RUN/STP` | `AllOn` |
 | **`FX 3/3` (`Live FX` — Master Bus)** | `LP Sub` | `HP Drop` | `Crush` | `Chop 16` | `Chop 8T` | `Pump` | `Drive` | `DubWash` | `LATCH` | `RESET` | `RUN/STP` |
 | **`GLO 4` (`Resources`)** | **`1/2 DRN`** | — | — | — | — | — | — | — | — | — | `RUN/STP` |
+| **`GLO 5` (`LEDs`)** | `BLACK` | `STUDIO` | `NIGHT` | `STAGE` | `CLASSIC` | `STEALTH` | — | `BtnBG` | `KeyBG` | `SafePWM` | `RUN/STP` |
 | **`ENV 1–5` / `FX 1–2` / `GLO 3`** | `Part I` | `Sub I` | `Filt I` | `PLock` | `LFOLck` | `Part II` | `Sub II` | `Filt II` | `PLink` | `HSync` | `XMod` |
 | **`LFO 1–3`** | `OscI LFO` | `OscI Dst` | `FltI LFO` | `FltI Dst` | `LFOLck` | `Osc2 LFO` | `Osc2 Dst` | `Flt2 LFO` | `Flt2 Dst` | `Dly LFO` | `XMod` |
 
@@ -109,7 +110,7 @@ Tournez **`PRESETS`** pour parcourir, ou **`SEL` + `PRESETS`** pour sauter direc
 
 ---
 
-## Aperçu des écrans (Look & Feel unifié Sillon v2.0.4)
+## Aperçu des écrans (Look & Feel unifié Sillon v2.1.0)
 
 | Cockpit (`HOME 1/3`) | 5-Stem Layers (`HOME 2/3`) | Director (`HOME 3/3`) | Bass Line (`EDIT 4/4`) |
 | :---: | :---: | :---: | :---: |
@@ -218,8 +219,15 @@ règle la longueur, `K3` édite la note au curseur, `K4` sa vélocité ; `SELECT
 efface le pas courant. Les touches du haut `1–4` choisissent AUTO/USER/REC/Clear, `5` bascule l’enregistrement. `USER`
 prend le dessus sur le Motif ; `AUTO` rend la main au générateur, à Evolve, Mutate et Dice.
 
-### GLO 4/4 — Ressources live & Option moteur 2 / 1 Drones
+### GLO 4/5 — Ressources live & Option moteur 2 / 1 Drones
 Appuyez quatre fois sur `GLO` pour consulter la charge réelle et indépendante de **CPU0** et **CPU1** en temps réel, la RAM, le pool, la tension/charge batterie, l'uptime et les xruns.
+
+### GLO 5/5 — Luminosité des LEDs & Rétroéclairage boîtier noir
+Appuyez cinq fois sur `GLO` pour régler finement toute la luminosité du panneau (`±2 %` en rotation lente, `±5 %` en rotation rapide) :
+- **Défaut boîtier noir (`BLACK`) :** les 14 boutons inactifs (`FX`, `SEL`, `ENV`, `LFO`, `EDIT`, `GLO`, `HOME`, `SAVE`, `ARP`, `SEQ`, `REC`, `OCT-`, `OCT+`) restent lisibles à **15 %** (`BTNBG`), avec un plancher PWM **`SAFE 114 Hz`** garanti sans scintillement.
+- **Potards `K1–K4` :** `MASTR` (plafond global, `0` = Stealth), `BTNBG` (fond boutons), `KEYBG` (fond clavier), `ACTIV` (LEDs actives).
+- **Avec `SEL` maintenu :** `+BTNH` (trim boutons actifs), `+KEYH` (trim clavier actif), `+PULS` (intensité des animations/flashs, `0` = statique), `+PWM` (`SAFE` anti-scintillement vs `RAW` ultra-bas).
+- **Touches noires `TOP 1–6` :** 6 presets instantanés (`BLACK`, `STUDIO`, `NIGHT`, `STAGE`, `CLASSIC`, `STEALTH`) ; `TOP 8–10` : bascules rapides `BtnBG`, `KeyBG` et `PWM Safe/Raw`. Sauvegardé en Flash (`SAVE`).
 - **Mode `2 DRONES (FULL)` par défaut** : les deux drones stéréo tournent par défaut avec l'ordonnanceur Dual-Core optimisé (FX maintenus sur CPU1 + plafonnement intelligent des crossfades Plaits à `680` pour éviter les pics à 100 % en transition de scènes `ENV`).
 - **Basculer `2 Drones` ↔ `1 Drone (ECO)`** (3 accès synchronisés, sauvegardés par `SAVE`) :
   1. **`GLO 1/4 › Mixer`** : touche blanche **2 (`D2`)**.

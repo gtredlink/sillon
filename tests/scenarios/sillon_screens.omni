@@ -1,4 +1,4 @@
-# Sillon v2.0.4 Documentation Screenshots (240x240 pixel-perfect captures)
+# Sillon v2.1.0 Documentation Screenshots (240x240 pixel-perfect captures)
 plainstart
 notips
 tap PLAY
@@ -83,7 +83,7 @@ tap FX
 wait 200
 shot live_fx.png
 
-# GLO 1/4, 2/4, 4/4: Live Mixer, Sillon Cfg & Live Resources
+# GLO 1/5, 2/5, 4/5, 5/5: Live Mixer, Sillon Cfg, Live Resources & LEDs
 tap GLO
 wait 250
 shot mixer.png
@@ -95,6 +95,9 @@ wait 200
 tap GLO
 wait 1800
 shot resources.png
+tap GLO
+wait 200
+shot leds.png
 
 # Built-in Contextual HELP (hold SEL > 0.45 s on HOME!)
 tap HOME

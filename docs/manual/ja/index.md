@@ -1,12 +1,12 @@
 ---
 title: Sillon マニュアル
-intro: Sillon 2.0.4 のマニュアル
-description: "Sillon 2.0.4 のマニュアル（M-VAVE FM-1）"
+intro: Sillon 2.1.0 のマニュアル
+description: "Sillon 2.1.0 のマニュアル（M-VAVE FM-1）"
 ---
 
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
-## Sillon 2.0.4
+## Sillon 2.1.0
 
 Sillon は **M-VAVE FM-1** 用のライブ・インプロヴィゼーション／サウンドデザイン・シンセサイザーです。2 つのドローン、
 **Analog 3** ラダー・シンセ、**24 ボイス**、**13 ドラムキット**、**5 トラックの Euclid/Groove シーケンサー**、

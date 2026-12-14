@@ -1626,7 +1626,7 @@ int project_load(void)
         _Static_assert(sizeof ss <= PLAT_STORE_MAX, "the Sillon state must fit one flash object");
         memset(&ss, 0, sizeof ss);
         n = plat_store_load(OBJ_SILLON, &ss, sizeof ss);
-        if (n >= 8 && ss.magic == 0x314C4953u && ss.ver >= 13u && ss.ver <= 23u) {
+        if (n >= 8 && ss.magic == 0x314C4953u && ss.ver >= 13u && ss.ver <= 24u) {
             sil = ss.st;
             if (ss.ver < 17u) {                /* User Seq arrived in 17: old states start with no user melody */
                 sil.user_mode = 0;
@@ -1659,8 +1659,13 @@ int project_load(void)
                 /* EDIT 4/4 Bass Line arrived in 23 (v1.9.18) */
                 sil.b_level = 75; sil.b_tune = 0; sil.b_tone = 50; sil.b_decay = 50;
             }
+            if (ss.ver < 24u || n < 8 + (int)((const uint8_t *)&ss.st.led_safe - (const uint8_t *)&ss.st) + 1) {
+                /* GLO 5/5 LED Brightness settings arrived in 24 */
+                sil.led_master = 100; sil.led_btn_bg = 15; sil.led_key_bg = 25; sil.led_active = 100;
+                sil.led_btn_hi = 100; sil.led_key_hi = 100; sil.led_pulse = 100; sil.led_safe = 1;
+            }
             sil_sanitize();
-            sil_h = (ss.ver == 23u && n == (int)sizeof ss) ? sil_hash() : 0u;
+            sil_h = (ss.ver == 24u && n == (int)sizeof ss) ? sil_hash() : 0u;
         } else {
             sil_h = 0u;
         }
@@ -1715,7 +1720,7 @@ int project_save(void)                         /* the banks first, then the proj
         if (sh != sil_h) {
             static struct { uint32_t magic, ver; sil_state_t st; } ss;
             ss.magic = 0x314C4953u;
-            ss.ver = 23u;
+            ss.ver = 24u;
             ss.st = sil;
             rc = plat_store_save(OBJ_SILLON, &ss, sizeof ss);
             sil_h = rc ? 0u : sh;

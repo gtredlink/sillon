@@ -3336,7 +3336,7 @@ static __attribute__((noinline)) void lk_pic_sil_info(void)
     int mv = plat_battery_mv(), bp = plat_battery_pct();
     uint32_t up = plat_ms() / 1000u;
     char b[24], n[10];
-    cv_text(10, 4, &FONT_U2, "GLO 4/4 · RESOURCES", LK_GOLD);
+    cv_text(10, 4, &FONT_U2, "GLO 4/5 · RESOURCES", LK_GOLD);
     cv_round(160, 2, 72, 14, 3, LK_BAND);
     text_c(196, 4, &FONT_U2, sil.drone_cnt ? "2 DRONES" : "1 DRN ECO",
            sil.drone_cnt ? LK_DRONE[0] : LK_DRONE[1]);
@@ -3843,6 +3843,67 @@ static __attribute__((noinline)) void lk_pic_sil_cfg(void)
         text_c(120, 106, &FONT_U2, "SEL=Shift:EN/FR · 1/2 DRN · DICE · Run", LK_LABEL);
 }
 
+static __attribute__((noinline)) void lk_pic_sil_leds(void)
+{
+    static const char *const SHORT_P[SIL_NLED_PRESETS] = {"BLK", "STU", "NGT", "STG", "CLS", "OFF"};
+    const int cur_p = sil_led_preset_match();
+    char b[16], n[8];
+    cv_text(10, 4, &FONT_U2, "GLO 5/5 · LEDS", LK_GOLD);
+    cv_round(154, 2, 76, 14, 3, LK_BAND);
+    text_c(192, 4, &FONT_U2, cur_p >= 0 ? SIL_LED_PRESET[cur_p].name : "CUSTOM",
+           cur_p >= 0 ? LK_GOLD : LK_DRONE[0]);
+
+    /* Row 1: 6 instant LED presets (TOP 1..6) */
+    for (int p = 0; p < SIL_NLED_PRESETS; p++) {
+        int x = 10 + p * 37;
+        int on = (p == cur_p);
+        cv_round(x, 20, 35, 16, 3, on ? LK_GOLD : LK_BAND);
+        if (on) cv_round(x + 1, 21, 33, 14, 2, LK_BAND);
+        text_c(x + 17, 23, &FONT_U2, SHORT_P[p], on ? LK_GOLD : LK_LABEL);
+    }
+
+    /* Left card: Panel Buttons (BG / HI / PULSE) */
+    cv_round(10, 40, 108, 59, 4, LK_BAND);
+    text_c(64, 43, &FONT_U2, "BUTTONS", LK_DRONE[0]);
+    {
+        const uint8_t vals[3] = {sil.led_btn_bg, sil.led_btn_hi, sil.led_pulse};
+        static const char *const LBL[3] = {"BG", "HI", "PL"};
+        for (int r = 0; r < 3; r++) {
+            int y = 57 + r * 13;
+            int w = (int)vals[r] * 48 / 100;
+            cv_text(15, y, &FONT_U2, LBL[r], LK_LABEL);
+            cv_round(34, y + 2, 48, 6, 2, LK_RULE);
+            if (w > 1) cv_round(34, y + 2, w, 6, 2, r == 0 ? LK_GOLD : (r == 1 ? LK_DRONE[0] : LK_WHITE));
+            sil_fmt_int(n, vals[r]);
+            scopy(scopy(b, n), "%");
+            cv_text(86, y, &FONT_U2, b, vals[r] ? LK_WHITE : LK_UNLIT);
+        }
+    }
+
+    /* Right card: Keyboard Keys (BG / HI / PWM Floor) */
+    cv_round(122, 40, 108, 59, 4, LK_BAND);
+    text_c(176, 43, &FONT_U2, "KEYS", LK_DRONE[1]);
+    {
+        const uint8_t vals[2] = {sil.led_key_bg, sil.led_key_hi};
+        static const char *const LBL[2] = {"BG", "HI"};
+        for (int r = 0; r < 2; r++) {
+            int y = 57 + r * 13;
+            int w = (int)vals[r] * 48 / 100;
+            cv_text(127, y, &FONT_U2, LBL[r], LK_LABEL);
+            cv_round(146, y + 2, 48, 6, 2, LK_RULE);
+            if (w > 1) cv_round(146, y + 2, w, 6, 2, r == 0 ? LK_GOLD : LK_DRONE[1]);
+            sil_fmt_int(n, vals[r]);
+            scopy(scopy(b, n), "%");
+            cv_text(198, y, &FONT_U2, b, vals[r] ? LK_WHITE : LK_UNLIT);
+        }
+    }
+    text_c(176, 84, &FONT_U2, sil.led_safe ? "PWM: SAFE 114Hz" : "PWM: RAW LOW",
+           sil.led_safe ? LK_GOLD : LK_DRONE[1]);
+
+    if (sil.show_manual)
+        text_c(120, 104, &FONT_U2, "TOP1-6:Pst 8-10:Tgl · SEL:+Hi/Pl/PWM", LK_LABEL);
+}
+
 static __attribute__((noinline)) void lk_pic_sil_a3_osc(void)
 {
     /* EDIT 3 > Analog 3 Osc: Independent OSC 1 / OSC 2 / OSC 3 editor (Minimoog / fmmini1 style) */
@@ -3947,7 +4008,12 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l1 = "Ressources temps reel : CPU0 / CPU1";
             l2 = "RAM · Pool · Batterie · Uptime · Xruns";
             l3 = "K1/Top1: 1 Drone ECO / 2 Drones · 11:Run";
-            l4 = "GLO 1:Mixer 2:Cfg 3:MIDI 4:Resources";
+            l4 = "GLO 1:Mix 2:Cfg 3:MIDI 4:Res 5:LEDs";
+        } else if (ui.view == V_SIL_LEDS) {
+            l1 = "TOP 1-6:Presets (BLK/STU/NGT/STG/CLS/0)";
+            l2 = "TOP 8:BtnBG 9:KeyBG 10:PWM Safe 11:Run";
+            l3 = "K1-4: Master / BtnBG / KeyBG / Active";
+            l4 = "+SEL: BtnHi / KeyHi / Pulse / Safe-Raw";
         } else if (ui.view == V_SIL_DIRECTOR) {
             l1 = "DIRECTEUR : Off / Arc 2m / Arc 5m / Radio";
             l2 = "K1:Forme K2:Energie K3:Drums K4:Melodie";
@@ -4064,7 +4130,12 @@ static __attribute__((noinline)) void lk_pic_sil_help(void)
             l1 = "Live resources: CPU0 / CPU1";
             l2 = "RAM · Pool · Battery · Uptime · Xruns";
             l3 = "K1/Top1: 1 Drone ECO / 2 Drones · 11:Run";
-            l4 = "GLO 1:Mixer 2:Cfg 3:MIDI 4:Resources";
+            l4 = "GLO 1:Mix 2:Cfg 3:MIDI 4:Res 5:LEDs";
+        } else if (ui.view == V_SIL_LEDS) {
+            l1 = "TOP 1-6:Presets (BLK/STU/NGT/STG/CLS/0)";
+            l2 = "TOP 8:BtnBG 9:KeyBG 10:PWM Safe 11:Run";
+            l3 = "K1-4: Master / BtnBG / KeyBG / Active";
+            l4 = "+SEL: BtnHi / KeyHi / Pulse / Safe-Raw";
         } else if (ui.view == V_SIL_DIRECTOR) {
             l1 = "DIRECTOR: Off / Arc 2m / Arc 5m / Radio";
             l2 = "K1:Form K2:Energy K3:Drums K4:Melody";
@@ -4270,6 +4341,25 @@ static __attribute__((noinline)) void lk_values_sil(void)
         lbl[2] = "CPU1"; sil_fmt_int(val[2], (int)plat_cpu1_pct()); frac[2] = (float)plat_cpu1_pct() * 0.01f;
         lbl[3] = "XRUN"; sil_fmt_int(val[3], (int)plat_xruns()); frac[3] = 0.0f;
         gcol[0] = sil.drone_cnt ? 0 : 1; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
+    } else if (ui.view == V_SIL_LEDS) {
+        if (held) {
+            lbl[0] = "+BTNH"; sil_fmt_int(val[0], sil.led_btn_hi); frac[0] = (float)sil.led_btn_hi * 0.01f;
+            lbl[1] = "+KEYH"; sil_fmt_int(val[1], sil.led_key_hi); frac[1] = (float)sil.led_key_hi * 0.01f;
+            lbl[2] = "+PULS"; sil_fmt_int(val[2], sil.led_pulse);  frac[2] = (float)sil.led_pulse * 0.01f;
+            lbl[3] = "+PWM";  scopy(val[3], sil.led_safe ? "SAFE" : "RAW"); frac[3] = sil.led_safe ? 1.0f : 0.0f;
+        } else {
+            lbl[0] = "MASTR";
+            if (!sil.led_master) scopy(val[0], "OFF"); else sil_fmt_int(val[0], sil.led_master);
+            frac[0] = (float)sil.led_master * 0.01f;
+            lbl[1] = "BTNBG";
+            if (!sil.led_btn_bg) scopy(val[1], "OFF"); else sil_fmt_int(val[1], sil.led_btn_bg);
+            frac[1] = (float)sil.led_btn_bg * 0.01f;
+            lbl[2] = "KEYBG";
+            if (!sil.led_key_bg) scopy(val[2], "OFF"); else sil_fmt_int(val[2], sil.led_key_bg);
+            frac[2] = (float)sil.led_key_bg * 0.01f;
+            lbl[3] = "ACTIV"; sil_fmt_int(val[3], sil.led_active); frac[3] = (float)sil.led_active * 0.01f;
+        }
+        gcol[0] = LK_G; gcol[1] = 0; gcol[2] = 1; gcol[3] = LK_G;
     } else if (ui.view == V_SIL_DIRECTOR) {
         lbl[0] = "FORM"; scopy(val[0], SIL_FORM_NAME[sil.form < SIL_NFORMS ? sil.form : 0]);
         frac[0] = (float)sil.form / (float)(SIL_NFORMS - 1);
@@ -4464,6 +4554,7 @@ static void lk_pic(void)
     case V_SIL_GROOVE: lk_pic_sil_groove(); break;
     case V_SIL_CFG: lk_pic_sil_cfg(); break;
     case V_SIL_INFO: lk_pic_sil_info(); break;
+    case V_SIL_LEDS: lk_pic_sil_leds(); break;
     case V_SIL_DIRECTOR: lk_pic_sil_director(); break;
     case V_SIL_USER: lk_pic_sil_user(); break;
     case V_SIL_FX: lk_pic_sil_fx(); break;
