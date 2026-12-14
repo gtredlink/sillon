@@ -1221,12 +1221,14 @@ int main(void)
             memcpy(store[OBJ_SILLON], &old_ss, v21_len);
             store_n[OBJ_SILLON] = (int)v21_len;
         }
-        check("v21 short Sillon state migrates fx_width=50 and b_level=75",
+        check("v21 short Sillon state migrates fx_width=50, b_level=75, and led defaults",
               project_load() == 0 && sil.preset_id == 12 && sil.fx_width == 50 && sil.fx_reso == 25 &&
-              sil.b_level == 75 && sil.b_tone == 50 && sil.b_decay == 50);
-        check("project_save upgrades Sillon state to ver 23",
+              sil.b_level == 75 && sil.b_tone == 50 && sil.b_decay == 50 &&
+              sil.led_master == 100 && sil.led_btn_bg == 15 && sil.led_key_bg == 25 &&
+              sil.led_active == 100 && sil.led_safe == 1);
+        check("project_save upgrades Sillon state to ver 24",
               project_save() == 0 && store_n[OBJ_SILLON] == (int)sizeof old_ss &&
-              ((const uint32_t *)store[OBJ_SILLON])[1] == 23u);
+              ((const uint32_t *)store[OBJ_SILLON])[1] == 24u);
         fail_obj = OBJ_SILLON;
         check("unchanged Sillon state skips redundant flash write (sil_h)", project_save() == 0);
         sil.b_tune = -5;

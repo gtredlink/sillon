@@ -48,7 +48,7 @@ If Sillon made your FM-1 sing, you can leave a tip at [ko-fi.com/damienc91](http
 
 ---
 
-## Real 240×240 FM-1 Captures (`v2.0.4`)
+## Real 240×240 FM-1 Captures (`v2.1.0`)
 
 | Live Cockpit (`HOME 1/3`) | 5-Stem Layers (`HOME 2/3`) | Director (`HOME 3/3`) | Bass Line (`EDIT 4/4`) |
 | :---: | :---: | :---: | :---: |
@@ -58,9 +58,9 @@ If Sillon made your FM-1 sing, you can leave a tip at [ko-fi.com/damienc91](http
 | :---: | :---: | :---: | :---: |
 | ![Master Live FX](docs/screens/live_fx.png) | ![Harmony](docs/screens/harmony.png) | ![Euclid](docs/screens/euclid.png) | ![Fine Evolve](docs/screens/evolve.png) |
 
-| Analog 3 Osc (`EDIT 3/4`) | Arp Detail (`ARP 2/2`) | Live Resources (`GLO 4/4`) | Built-in EN/FR Help (`SEL`) |
+| Analog 3 Osc (`EDIT 3/4`) | Arp Detail (`ARP 2/2`) | Live Resources (`GLO 4/5`) | LEDs (`GLO 5/5`) |
 | :---: | :---: | :---: | :---: |
-| ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![Arp Detail](docs/screens/arp_detail.png) | ![Live Resources](docs/screens/resources.png) | ![Contextual Help](docs/screens/help.png) |
+| ![Analog 3 Osc](docs/screens/analog3_osc.png) | ![Arp Detail](docs/screens/arp_detail.png) | ![Live Resources](docs/screens/resources.png) | ![LEDs](docs/screens/leds.png) |
 
 ---
 
@@ -78,7 +78,7 @@ If Sillon made your FM-1 sing, you can leave a tip at [ko-fi.com/damienc91](http
 Use **`m-flasher`** *(recommended on Linux instead of WebMIDI)*:
 
 ```bash
-m-flasher flash build/sillon-2.0.4.fwsc
+m-flasher flash build/sillon-2.1.0.fwsc
 ```
 
 ### 3. Build from Source
@@ -86,10 +86,10 @@ m-flasher flash build/sillon-2.0.4.fwsc
 Requires the JieLi `pi32v2` toolchain (`~/.jieli/toolchain`) and `fw-AC79_AIoT_SDK`:
 
 ```bash
-./build.sh --release 2.0.4
+./build.sh --release 2.1.0
 ```
 
-The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillon-2.0.4.fwsc`.
+The verified `.fwsc` package (with automatic `.ram_text`, no-soft-double, RAM/pool/spare headroom, static stack depth, and HAL-only anti-brick checks) is written to `build/sillon-2.1.0.fwsc`.
 
 ### 4. Branches, tags & releases
 

@@ -253,6 +253,16 @@ typedef struct {
     int8_t   b_tune;                  /* -12..+12: semitone bass line tuning / transpose */
     uint8_t  b_tone;                  /* 0..100: bass cutoff & sub<->analog saw character (50 = neutral) */
     uint8_t  b_decay;                 /* 0..100: bass envelope length (50 = neutral) */
+
+    /* Appended in state version 24: GLO 5/5 LED Brightness & Black-Case Backlight Settings. */
+    uint8_t  led_master;              /* 0..100: global LED brightness ceiling (100 = full, 0 = stealth) */
+    uint8_t  led_btn_bg;              /* 0..100: idle panel buttons glow (15 = min default, 0 = off) */
+    uint8_t  led_key_bg;              /* 0..100: idle/dim keyboard keys glow (25 = default, 0 = off) */
+    uint8_t  led_active;              /* 0..100: active/selected LEDs level (100 = full) */
+    uint8_t  led_btn_hi;              /* 0..100: active panel buttons trim (100 = full) */
+    uint8_t  led_key_hi;              /* 0..100: active keyboard keys trim (100 = full) */
+    uint8_t  led_pulse;               /* 0..100: animations/breath/flash depth (100 = full, 0 = static) */
+    uint8_t  led_safe;                /* 1 = anti-flicker PWM floor (~114 Hz), 0 = raw ultra-low PWM */
 } sil_state_t;
 
 extern sil_state_t sil;

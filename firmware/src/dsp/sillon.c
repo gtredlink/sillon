@@ -968,6 +968,14 @@ void sil_sanitize(void)
     if (sil.b_tune > 12) sil.b_tune = 12;
     if (sil.b_tone > 100) sil.b_tone = 50;
     if (sil.b_decay > 100) sil.b_decay = 50;
+    if (sil.led_master > 100) sil.led_master = 100;
+    if (sil.led_btn_bg > 100) sil.led_btn_bg = 15;
+    if (sil.led_key_bg > 100) sil.led_key_bg = 25;
+    if (sil.led_active > 100) sil.led_active = 100;
+    if (sil.led_btn_hi > 100) sil.led_btn_hi = 100;
+    if (sil.led_key_hi > 100) sil.led_key_hi = 100;
+    if (sil.led_pulse > 100) sil.led_pulse = 100;
+    if (sil.led_safe > 1) sil.led_safe = 1;
     if (sil.seed_hist_n > SIL_NHIST) sil.seed_hist_n = SIL_NHIST;
     if (sil.seed_hist_i >= SIL_NHIST) sil.seed_hist_i = 0;
     for (int i = 0; i < SIL_NHIST; i++)
@@ -1711,6 +1719,14 @@ void sil_init(void)
     sil.b_tune = 0;
     sil.b_tone = 50;
     sil.b_decay = 50;
+    sil.led_master = 100;
+    sil.led_btn_bg = 15; /* minimal steady glow on idle buttons for black FM-1 chassis */
+    sil.led_key_bg = 25;
+    sil.led_active = 100;
+    sil.led_btn_hi = 100;
+    sil.led_key_hi = 100;
+    sil.led_pulse = 100;
+    sil.led_safe = 1;
     sil.evo_rem_s = 30;
     sil.evo_cnt = 0;
     sil.seed_hist_n = 0;

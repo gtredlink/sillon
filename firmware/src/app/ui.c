@@ -51,8 +51,8 @@
 enum { V_PLAY, V_PLAY2, V_LIFE, V_TONE, V_OSC, V_SOURCE, V_LFO, V_LFO2, V_PARTNER, V_MOVES, V_SETUP, V_SETUP2,
        V_PULSE, V_FX, V_FX2, V_STRINGS, V_NOISE2, V_MIDI, V_FXLFO,
        V_SIL_EUCLID, V_SIL_GEN, V_SIL_MOTIF, V_SIL_PERC, V_SIL_HOME, V_SIL_LAYERS, V_SIL_A3, V_SIL_ARP, V_SIL_EVOLVE,
-       V_SIL_MIXER, V_SIL_GROOVE, V_SIL_CFG, V_SIL_A3_OSC, V_SIL_ARP2, V_SIL_INFO, V_SIL_DIRECTOR, V_SIL_USER, V_SIL_FX, V_SIL_BASS, NVIEWS };
-static inline int is_sil_view(int v) { return v >= V_SIL_EUCLID && v <= V_SIL_BASS; }
+       V_SIL_MIXER, V_SIL_GROOVE, V_SIL_CFG, V_SIL_A3_OSC, V_SIL_ARP2, V_SIL_INFO, V_SIL_DIRECTOR, V_SIL_USER, V_SIL_FX, V_SIL_BASS, V_SIL_LEDS, NVIEWS };
+static inline int is_sil_view(int v) { return v >= V_SIL_EUCLID && v <= V_SIL_LEDS; }
 static inline int is_kbd_view(int v) {
     return (is_sil_view(v) && v != V_SIL_MIXER && v != V_SIL_PERC)
         || v == V_FX || v == V_FX2 || v == V_STRINGS
@@ -63,7 +63,7 @@ static const char *const VIEW_NAME[NVIEWS] = {"Drones Mix", "Drones Pitch", "Dro
                                               "Cross Mod", "Partner", "Glide", "System", "Drones Tune", "Drone Pulse", "Space", "FX Tone",
                                               "Strings", "Noise FX", "MIDI · Clock", "FX LFO",
                                               "Euclid", "Harmony", "Synth Voices", "Perc Kits", "Sillon", "Layers", "Analog 3", "Arp · Chord", "Evolve",
-                                              "Mixer", "Groove", "Sillon Cfg", "Analog 3 Osc", "Arp Detail", "Resources", "Director", "User Seq", "Live FX", "Bass Line"};
+                                              "Mixer", "Groove", "Sillon Cfg", "Analog 3 Osc", "Arp Detail", "Resources", "Director", "User Seq", "Live FX", "Bass Line", "LEDs"};
 /* what each knob moves on each page: a drone's parameter (g 0 or 1, GP_*), a global one (g G, P_*), or
  * nothing (g NONE) */
 #define G 2
@@ -111,6 +111,7 @@ static const knob_t VIEW_KNOB[NVIEWS][4] = {
      * reverb's, its mix and damp, named and placed as on Space and Details */
     {{G, P_DLY_LFO_DEPTH}, {G, P_FXL_REPEATS}, {G, P_FXL_REVMIX}, {G, P_FXL_REVTONE}},
     /* Sillon pages: handled directly by sil_knob_turn() */
+    {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
     {{NONE, 0}, {NONE, 0}, {NONE, 0}, {NONE, 0}},
@@ -205,7 +206,7 @@ static const char *sel_job_name(int p)
 static const struct {
     uint8_t btn, first, n;
 } PAGE_BTN[] = {{B_HOME, V_SIL_HOME, 3}, {B_ENV, V_PLAY, 5}, {B_EDIT, V_SIL_MOTIF, 4}, {B_LFO, V_LFO, 3},
-                {B_SEQ, V_SIL_GEN, 6}, {B_GLO, V_SIL_MIXER, 4}, {B_FX, V_FX, 3},
+                {B_SEQ, V_SIL_GEN, 6}, {B_GLO, V_SIL_MIXER, 5}, {B_FX, V_FX, 3},
                 {B_ARP, V_SIL_ARP, 2}};
 #define NPAGE_BTN (sizeof PAGE_BTN / sizeof PAGE_BTN[0])
 /* a button's page k: its first + k; but ENV's are Noise, Noise setup, Life (Evan, 2026-11-24: the noise is more to
@@ -232,8 +233,8 @@ static int pg_view(int i, int k)
     if (PAGE_BTN[i].btn == B_LFO && k)
         return k == 1 ? V_FXLFO : V_LFO2;
     if (PAGE_BTN[i].btn == B_GLO) {
-        static const uint8_t GLO_PG[4] = {V_SIL_MIXER, V_SIL_CFG, V_MIDI, V_SIL_INFO};
-        return GLO_PG[k < 4 ? k : 0];
+        static const uint8_t GLO_PG[5] = {V_SIL_MIXER, V_SIL_CFG, V_MIDI, V_SIL_INFO, V_SIL_LEDS};
+        return GLO_PG[k < 5 ? k : 0];
     }
     if (PAGE_BTN[i].btn == B_FX) {
         /* FX 3/3 replaced CPU-heavy Strings with ultra-light Live Punch-In & Color FX! */
@@ -1230,6 +1231,50 @@ static void lay_mute_toggle(int l)
     ui.sig[1] = ui.sig[2] = 0;
 }
 
+#define SIL_NLED_PRESETS 6
+static const struct {
+    const char *name;
+    uint8_t master, btn_bg, key_bg, active, btn_hi, key_hi, pulse, safe;
+} SIL_LED_PRESET[SIL_NLED_PRESETS] = {
+    {"BLACK",   100, 15, 25, 100, 100, 100, 100, 1}, /* Default: black FM-1 chassis minimal idle glow */
+    {"STUDIO",   70, 15, 15,  75,  80,  75,  70, 1}, /* Soft studio brightness */
+    {"NIGHT",    40, 10, 10,  45,  50,  45,  40, 1}, /* Low-light gentle glow */
+    {"STAGE",   100, 35, 35, 100, 100, 100, 100, 1}, /* Maximum visibility on dark stage */
+    {"CLASSIC", 100,  0, 25, 100, 100, 100, 100, 1}, /* Original dark idle panel buttons */
+    {"STEALTH",   0,  0,  0,   0,   0,   0,   0, 1}, /* All LEDs off */
+};
+
+static void sil_led_preset_apply(int p)
+{
+    if (p < 0 || p >= SIL_NLED_PRESETS) return;
+    sil.led_master = SIL_LED_PRESET[p].master;
+    sil.led_btn_bg = SIL_LED_PRESET[p].btn_bg;
+    sil.led_key_bg = SIL_LED_PRESET[p].key_bg;
+    sil.led_active = SIL_LED_PRESET[p].active;
+    sil.led_btn_hi = SIL_LED_PRESET[p].btn_hi;
+    sil.led_key_hi = SIL_LED_PRESET[p].key_hi;
+    sil.led_pulse  = SIL_LED_PRESET[p].pulse;
+    sil.led_safe   = SIL_LED_PRESET[p].safe;
+    ui.dirty = 1;
+    say_c("LED PRESET", SIL_LED_PRESET[p].name, K_GOLD);
+}
+
+static int sil_led_preset_match(void)
+{
+    for (int p = 0; p < SIL_NLED_PRESETS; p++) {
+        if (sil.led_master == SIL_LED_PRESET[p].master &&
+            sil.led_btn_bg == SIL_LED_PRESET[p].btn_bg &&
+            sil.led_key_bg == SIL_LED_PRESET[p].key_bg &&
+            sil.led_active == SIL_LED_PRESET[p].active &&
+            sil.led_btn_hi == SIL_LED_PRESET[p].btn_hi &&
+            sil.led_key_hi == SIL_LED_PRESET[p].key_hi &&
+            sil.led_pulse  == SIL_LED_PRESET[p].pulse &&
+            sil.led_safe   == SIL_LED_PRESET[p].safe)
+            return p;
+    }
+    return -1;
+}
+
 static void sil_knob_turn(int i, int32_t e)
 {
     const int sel = (int)(ui.btn >> B_SEL & 1u);
@@ -1356,6 +1401,25 @@ static void sil_knob_turn(int i, int32_t e)
     } else if (ui.view == V_SIL_INFO) {
         if (i == 0)
             sil_set_drone_cnt((uint8_t)!sil.drone_cnt);
+    } else if (ui.view == V_SIL_LEDS) {
+        int df = (e > 1 || e < -1) ? (int)e * 5 : (int)e * 2;
+        if (i == 0) {
+            if (sel) sil.led_btn_hi = (uint8_t)sil_clamp_i((int)sil.led_btn_hi + df, 0, 100);
+            else     sil.led_master = (uint8_t)sil_clamp_i((int)sil.led_master + df, 0, 100);
+        } else if (i == 1) {
+            if (sel) sil.led_key_hi = (uint8_t)sil_clamp_i((int)sil.led_key_hi + df, 0, 100);
+            else     sil.led_btn_bg = (uint8_t)sil_clamp_i((int)sil.led_btn_bg + df, 0, 100);
+        } else if (i == 2) {
+            if (sel) sil.led_pulse  = (uint8_t)sil_clamp_i((int)sil.led_pulse  + df, 0, 100);
+            else     sil.led_key_bg = (uint8_t)sil_clamp_i((int)sil.led_key_bg + df, 0, 100);
+        } else if (i == 3) {
+            if (sel) {
+                sil.led_safe = (uint8_t)!sil.led_safe;
+                say_c("PWM FLOOR", sil.led_safe ? "SAFE (114Hz)" : "RAW (ULTRA-LOW)", K_GOLD);
+            } else {
+                sil.led_active = (uint8_t)sil_clamp_i((int)sil.led_active + df, 0, 100);
+            }
+        }
     } else if (ui.view == V_SIL_DIRECTOR) {
         if (i == 0) {
             sil.form = (uint8_t)(((int)sil.form + d + SIL_NFORMS) % SIL_NFORMS);
@@ -1782,6 +1846,19 @@ static void sil_left_enc(int enc, int32_t e)
     }
     if (ui.view == V_SIL_INFO)
         return;
+    if (ui.view == V_SIL_LEDS) {
+        if (enc == EN_SELECT) {
+            int cur = sil_led_preset_match();
+            int nxt = (cur < 0) ? (d > 0 ? 0 : SIL_NLED_PRESETS - 1)
+                                : ((cur + d + SIL_NLED_PRESETS) % SIL_NLED_PRESETS);
+            sil_led_preset_apply(nxt);
+        } else if (enc == EN_ALGO) {
+            int df = (e > 1 || e < -1) ? (int)e * 5 : (int)e * 2;
+            sil.led_master = (uint8_t)sil_clamp_i((int)sil.led_master + df, 0, 100);
+            ui.dirty = 1;
+        }
+        return;
+    }
     if (ui.view == V_SIL_LAYERS)
         return;
     if (ui.view == V_SIL_ARP2) {
@@ -3959,6 +4036,25 @@ static void input(void)
                     sil.run = (uint8_t)!sil.run;
                     say_c("SEQ", sil.run ? "RUNNING" : "STOPPED", K_GOLD);
                 }
+            } else if (ui.view == V_SIL_LEDS) {
+                if (i < SIL_NLED_PRESETS) {
+                    sil_led_preset_apply((int)i);
+                } else if (i == 7u) {
+                    sil.led_btn_bg = sil.led_btn_bg ? 0 : 15;
+                    ui.dirty = 1;
+                    say_c("BTN IDLE", sil.led_btn_bg ? "15% (ON)" : "OFF", K_GOLD);
+                } else if (i == 8u) {
+                    sil.led_key_bg = sil.led_key_bg ? 0 : 25;
+                    ui.dirty = 1;
+                    say_c("KEY IDLE", sil.led_key_bg ? "25% (ON)" : "OFF", K_GOLD);
+                } else if (i == 9u) {
+                    sil.led_safe = (uint8_t)!sil.led_safe;
+                    ui.dirty = 1;
+                    say_c("PWM FLOOR", sil.led_safe ? "SAFE (114Hz)" : "RAW (ULTRA-LOW)", K_GOLD);
+                } else if (i == 10u) {
+                    sil.run = (uint8_t)!sil.run;
+                    say_c("SEQ", sil.run ? "RUNNING" : "STOPPED", K_GOLD);
+                }
             } else {
                 /* SEQ (Harmony / Euclid / Groove / Cfg): 1..5 Select Track (press again = ALL!), 6..10 Mute Track, 11 Run/Stop */
                 if (i < 5u) {
@@ -4478,7 +4574,7 @@ static int txt_eq(const char *a, const char *b)
         a++, b++;
     return *a == *b;
 }
-static void boxed_blink(uint8_t *b, uint8_t *k)
+static void boxed_blink(uint8_t *b, uint8_t *k, uint8_t blv_hi, uint8_t klv_hi)
 {
     static const struct {
         const char *n;
@@ -4486,12 +4582,14 @@ static void boxed_blink(uint8_t *b, uint8_t *k)
     } BTN[] = {{"SEL", B_SEL}, {"PLAY", B_PLAY}, {"SAVE", B_SAVE}, {"HOME", B_HOME}, {"ENV", B_ENV}, {"EDIT", B_EDIT},
                {"LFO", B_LFO}, {"SEQ", B_SEQ}, {"GLO", B_GLO}, {"FX", B_FX}, {"ARP", B_ARP}, {"REC", B_REC},
                {"OCT-", B_OCTDN}, {"OCT+", B_OCTUP}, {"OCT", B_OCTDN}};
-    const uint8_t lv = plat_ms() % 300u < 150u ? 255 : 0;
+    const int on = plat_ms() % 300u < 150u;
+    const uint8_t blv = on ? blv_hi : 0;
+    const uint8_t klv = on ? klv_hi : 0;
     int m, last = -1, g;
     for (g = 0; g < DR_NGROUPS; g++)           /* Partner's Detune turning with its partner off: the partner's key
                                                 * blinks with the page's "needs [F#3]" (Evan, 2026-11-08) */
         if (ui.view == V_PARTNER && plat_ms() < ui.touch_t[g ? 3 : 1] && !proj.par[DR_GP(g, GP_PARTNER)])
-            k[key_of_note(g ? "F#4" : "F#3")] = lv;
+            k[key_of_note(g ? "F#4" : "F#3")] = klv;
     if (plat_ms() >= ui.msg_until)
         return;
     for (m = 0; m < 2; m++) {
@@ -4507,13 +4605,13 @@ static void boxed_blink(uint8_t *b, uint8_t *k)
             n[i] = 0;
             for (i = 0; i < (int)(sizeof BTN / sizeof BTN[0]); i++)
                 if (txt_eq(n, BTN[i].n)) {
-                    b[BTN[i].b] = lv;
+                    b[BTN[i].b] = blv;
                     if (BTN[i].b == B_OCTDN && !n[3])
-                        b[B_OCTUP] = lv;              /* "[OCT]": both */
+                        b[B_OCTUP] = blv;             /* "[OCT]": both */
                 }
             if ((kk = key_of_note(n)) >= 0) {
                 for (i = range && last >= 0 && last < kk ? last : kk; i <= kk; i++)
-                    k[i] = lv;                         /* "[D5]-[G5]": the keys between too */
+                    k[i] = klv;                        /* "[D5]-[G5]": the keys between too */
                 last = kk;
             }
             if (!*q)
@@ -4522,33 +4620,78 @@ static void boxed_blink(uint8_t *b, uint8_t *k)
     }
 }
 
+/* Map a 0..100 brightness percent (scaled by master 0..100) to FM-1 perceptual LED level 0..255.
+ * In SAFE mode (sil.led_safe == 1), any non-zero level starts at LED_KDIM (90 -> 4/32 PWM frames ~114 Hz,
+ * zero flicker on FM-1 hardware). In RAW mode, non-zero levels go down to 24 (1/32 frame) for pitch-black rooms. */
+static uint8_t led_lvl(uint32_t pct, uint32_t master)
+{
+    uint32_t eff, floor_v;
+    if (!pct || !master)
+        return 0;
+    eff = pct * master / 100u;
+    if (!eff)
+        eff = 1u;
+    if (eff > 100u)
+        eff = 100u;
+    floor_v = sil.led_safe ? (uint32_t)LED_KDIM : 24u;
+    return (uint8_t)(floor_v + (eff - 1u) * (255u - floor_v) / 99u);
+}
+
+static uint8_t led_mid(uint8_t lo, uint8_t hi, uint32_t pct)
+{
+    int v = (int)lo + ((int)hi - (int)lo) * (int)pct / 100;
+    if (v <= 0)
+        return 0;
+    if (v > 255)
+        return 255;
+    if (sil.led_safe && v < LED_KDIM)
+        v = LED_KDIM;
+    return (uint8_t)v;
+}
+
 static void leds(void)
 {
     uint8_t b[NB] = {0}, k[NKEYS] = {0};
     const uint32_t now = plat_ms();
     const int still = !ui.playing && dr_fade <= 0.0f;    /* stopped: nothing moves but PLAY */
+    const uint8_t btn_bg = led_lvl(sil.led_btn_bg, sil.led_master);
+    const uint8_t btn_hi = led_lvl((uint32_t)sil.led_active * sil.led_btn_hi / 100u, sil.led_master);
+    const uint8_t key_bg = led_lvl(sil.led_key_bg, sil.led_master);
+    const uint8_t key_hi = led_lvl((uint32_t)sil.led_active * sil.led_key_hi / 100u, sil.led_master);
     uint32_t i;
+    for (i = 0; i < NB; i++)                         /* idle panel backlight (black-case readability) */
+        b[i] = btn_bg;
     for (i = 0; i < NPAGE_BTN; i++)                  /* the button of the page shown */
         if (on_pages((int)i))
-            b[PAGE_BTN[i].btn] = 255;
+            b[PAGE_BTN[i].btn] = btn_hi;
     if (ui.playing)
-        b[B_PLAY] = 255;
-    else                                               /* stopped: PLAY breathes, the one thing to press (the header
+        b[B_PLAY] = btn_hi;
+    else if (sil.led_pulse == 0)
+        b[B_PLAY] = led_mid(btn_bg, btn_hi, 50u);
+    else {                                             /* stopped: PLAY breathes, the one thing to press (the header
                                                         * says "[PLAY] to start") */
-        b[B_PLAY] = (uint8_t)(40.0f + 215.0f * (0.5f - 0.5f * fm_cosf(6.2831853f * (float)(now % 3600u) / 3600.0f)));
-    if (ui.dirty)                                      /* SAVE: a dim glow while something isn't saved yet */
-        b[B_SAVE] = 90;
+        float ph = 0.5f - 0.5f * fm_cosf(6.2831853f * (float)(now % 3600u) / 3600.0f);
+        uint32_t p = (uint32_t)(ph * (float)sil.led_pulse + 0.5f);
+        b[B_PLAY] = led_mid(btn_bg, btn_hi, p);
+    }
+    if (ui.dirty)                                      /* SAVE: stands out over idle glow while unsaved */
+        b[B_SAVE] = led_mid(btn_bg, btn_hi, 55u);
     if (proj.par[P_LFO_W1])                            /* OCT- / OCT+: each wave, pulsing with it; stopped, still */
-        b[B_OCTDN] = still ? LED_DIM : wave_lvl(dr_lfo[0]);
+        b[B_OCTDN] = (still || sil.led_pulse == 0) ? led_mid(btn_bg, btn_hi, 40u)
+                     : led_mid(btn_bg, btn_hi, (uint32_t)wave_lvl(dr_lfo[0]) * sil.led_pulse / 255u);
     if (proj.par[P_LFO_W2])
-        b[B_OCTUP] = still ? LED_DIM : wave_lvl(dr_lfo[1]);
-    if (sil.arp_mode != SIL_ARP_OFF || sil.arp_latch)  /* ARP LED reflects Sillon Arp/Latch (not Drone Pulse!) */
-        if (b[B_ARP] < 110) b[B_ARP] = 110;
+        b[B_OCTUP] = (still || sil.led_pulse == 0) ? led_mid(btn_bg, btn_hi, 40u)
+                     : led_mid(btn_bg, btn_hi, (uint32_t)wave_lvl(dr_lfo[1]) * sil.led_pulse / 255u);
+    if (sil.arp_mode != SIL_ARP_OFF || sil.arp_latch) {/* ARP LED reflects Sillon Arp/Latch (not Drone Pulse!) */
+        uint8_t alv = led_mid(btn_bg, btn_hi, 60u);
+        if (b[B_ARP] < alv) b[B_ARP] = alv;
+    }
     if (ui.loop == L_PLAY)                             /* REC: steady looping; recording, once a second, fast in the
                                                         * last 20 s before it's full (fast all along was an alarm) */
-        b[B_REC] = 255;
+        b[B_REC] = btn_hi;
     else if (ui.loop == L_REC)
-        b[B_REC] = now - ui.loop_t0 + 20000u >= LOOP_MS ? ((ui.frame / 8u) & 1u ? 255 : 0) : now % 1000u < 500u ? 255 : 0;
+        b[B_REC] = now - ui.loop_t0 + 20000u >= LOOP_MS ? ((ui.frame / 8u) & 1u ? btn_hi : 0)
+                   : now % 1000u < 500u ? btn_hi : 0;
     {                                                  /* SEL: glows while it can keep what a hand holds (a blend, a
                                                         * gesture past its tap) */
         int keep = ui.press >= 0 && !ui.press_done && now - ui.press_t0 >= PR_WAIT_MS;
@@ -4556,7 +4699,7 @@ static void leds(void)
             if ((ui.g_held >> i & 1u) && !(ui.g_rel >> i & 1u) && now - ui.g_t0[i] >= GEST_TAP_MS)
                 keep = 1;
         if (keep) {
-            b[B_SEL] = 128;
+            b[B_SEL] = led_mid(btn_bg, btn_hi, 65u);
             tip(TIP_KEEP);
         }
     }
@@ -4637,6 +4780,14 @@ static void leds(void)
         } else if (ui.view == V_SIL_INFO) {
             k[BLACK_K[0]] = sil.drone_cnt ? 255 : 160;
             k[BLACK_K[10]] = sil.run ? 255 : LED_KDIM;
+        } else if (ui.view == V_SIL_LEDS) {
+            int cur_p = sil_led_preset_match();
+            for (i = 0; i < SIL_NLED_PRESETS; i++)
+                k[BLACK_K[i]] = ((int)i == cur_p) ? 255 : LED_KDIM;
+            k[BLACK_K[7]] = sil.led_btn_bg ? 255 : LED_KDIM;
+            k[BLACK_K[8]] = sil.led_key_bg ? 255 : LED_KDIM;
+            k[BLACK_K[9]] = sil.led_safe ? 255 : LED_KDIM;
+            k[BLACK_K[10]] = sil.run ? 255 : LED_KDIM;
         } else if (ui.view == V_SIL_MOTIF) {
             for (i = 0; i < 11u; i++) {
                 int match = (sil.m_voice % 11u) == i;
@@ -4703,7 +4854,8 @@ static void leds(void)
         } else { /* SEQ: Harmony / Euclid / Groove / Cfg */
             for (i = 0; i < 5u; i++) {
                 uint8_t base = (sil.sel_tr == SIL_TR_ALL || sil.sel_tr == i) ? 255 : LED_KDIM;
-                if (sil.trig_flash[i] > base) base = sil.trig_flash[i];
+                uint8_t fl = (uint8_t)((uint32_t)sil.trig_flash[i] * sil.led_pulse / 100u);
+                if (fl > base) base = fl;
                 k[BLACK_K[i]] = base;
                 k[BLACK_K[i + 5u]] = sil.tr[i].mute ? 0 : 180;
             }
@@ -4713,8 +4865,10 @@ static void leds(void)
         if (ui.view == V_SIL_MIXER) {
             k[WHITE_K[0]] = DR_OUT(proj.par[P_II_OUT], 0) ? 0 : 255;
             k[WHITE_K[1]] = (sil.drone_cnt == 0 || DR_OUT(proj.par[P_II_OUT], 1)) ? 0 : 255;
-            for (i = 0; i < SIL_NTRACKS; i++)
-                k[WHITE_K[2 + i]] = sil.tr[i].mute ? 0 : (sil.trig_flash[i] > 180 ? 255 : 180);
+            for (i = 0; i < SIL_NTRACKS; i++) {
+                uint8_t fl = (uint8_t)((uint32_t)sil.trig_flash[i] * sil.led_pulse / 100u);
+                k[WHITE_K[2 + i]] = sil.tr[i].mute ? 0 : (fl > 180 ? 255 : 180);
+            }
             int drums_on = !(sil.tr[1].mute && sil.tr[2].mute && sil.tr[3].mute && sil.tr[4].mute);
             int drones_on = !lay_muted(SIL_LAY_DRONE);
             k[WHITE_K[7]] = drums_on ? 220 : LED_KDIM;
@@ -4725,8 +4879,10 @@ static void leds(void)
             k[WHITE_K[12]] = lay_muted(SIL_LAY_BASS) ? 0 : 220;
             for (i = 1; i < 4; i++) k[WHITE_K[12 + i]] = LED_KDIM;
         } else if (ui.view == V_SIL_PERC) {
-            for (i = 0; i < 4; i++)
-                k[WHITE_K[i]] = sil.trig_flash[i + 1] > 120 ? 255 : 140;
+            for (i = 0; i < 4; i++) {
+                uint8_t fl = (uint8_t)((uint32_t)sil.trig_flash[i + 1] * sil.led_pulse / 100u);
+                k[WHITE_K[i]] = fl > 120 ? 255 : 140;
+            }
             for (i = 4; i < 11; i++)
                 k[WHITE_K[i]] = (ui.keys >> WHITE_K[i] & 1u) ? 255 : LED_KDIM;
             for (i = 0; i < 5; i++)
@@ -4739,7 +4895,26 @@ static void leds(void)
         for (i = 0; i < NWHITE; i++)
             k[WHITE_K[i]] = (ui.keys >> WHITE_K[i] & 1u) ? 255 : ((i % 7 == 0) ? 140 : LED_KDIM);
     }
-    boxed_blink(b, k);
+    /* Remap keyboard LEDs using user brightness settings (master, key_bg, key_hi, safe floor) */
+    for (i = 0; i < NKEYS; i++) {
+        uint8_t v = k[i];
+        if (!v || !sil.led_master) {
+            k[i] = 0;
+        } else if (v == LED_KDIM) {
+            k[i] = key_bg;
+        } else if (v >= 255u) {
+            k[i] = key_hi;
+        } else if (v < LED_KDIM) {
+            uint8_t hi_ref = key_bg ? key_bg : key_hi;
+            uint32_t lv = (uint32_t)v * (uint32_t)hi_ref / LED_KDIM;
+            if (lv && sil.led_safe && lv < LED_KDIM) lv = LED_KDIM;
+            k[i] = (uint8_t)lv;
+        } else {
+            uint32_t t = (uint32_t)(v - LED_KDIM) * 100u / (255u - LED_KDIM);
+            k[i] = led_mid(key_bg, key_hi, t);
+        }
+    }
+    boxed_blink(b, k, btn_hi, key_hi);
     plat_leds(b, k);
 }
 

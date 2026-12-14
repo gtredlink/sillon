@@ -1,5 +1,13 @@
 # Changelog
 
+## Sillon 2.1.0 (2026-12-14)
+
+### Added
+
+- **LED Brightness & Black-Case Backlight (`GLO 5/5 › LEDs`):** new dedicated LED settings page with fine-grained control (`±2%` slow / `±5%` fast) over Master ceiling (`K1`), idle panel button backlight (`K2`, **defaults to 15 %** so `FX`, `SEL`, `ENV`, `LFO`, `EDIT`, `GLO`, `HOME`, `SAVE`, `ARP`, `SEQ`, `REC`, `OCT-`, `OCT+` stay readable on black FM-1 units), idle keyboard backlight (`K3`), active LED level (`K4`), independent active Button/Key trims (`SEL+K1/K2`), animation/pulse depth (`SEL+K3`), and anti-flicker PWM floor (`SEL+K4`: `SAFE` ≥ 114 Hz vs `RAW` ultra-low).
+- **6 Instant LED Presets (`TOP 1..6` / top-left encoder):** `BLACK` (default), `STUDIO`, `NIGHT`, `STAGE`, `CLASSIC` (dark idle buttons), and `STEALTH` (all LEDs off), plus quick toggles (`TOP 8..10`).
+- **Persistent Flash State (`v23 → v24`):** all LED settings are saved in `OBJ_SILLON` across reboots and preserved when switching Worlds, with safe backward-compatible migration from older saves.
+
 ## Sillon 2.0.4 (2026-12-12)
 
 ### Fixed

@@ -1,4 +1,4 @@
-# SILLON v2.0.4 — Complete User Manual (M-VAVE FM-1)
+# SILLON v2.1.0 — Complete User Manual (M-VAVE FM-1)
 
 > **Pro Tip — Built-in Bilingual On-Screen Help (EN/FR):** Hold **`SEL`** for more than **0.45 seconds** on **any page** to instantly display the contextual help card (top-row black keys, bottom-row white keys, left encoders, and `OCT+/-`) right on the FM-1 screen! Defaults to **English (`EN`)** — switch to **French (`FR`)** anytime on **`GLO 2 › Sillon Cfg`** (`SEL + KNOB 1`).
 
@@ -77,6 +77,7 @@ The **top row** (11 black keys `1` to `11`, left-to-right `F#3 → F#5`) provide
 | **`GLO 1` (`Mixer`)** | `LO-FI` | `CINEMA` | `GAMES` | `AMBIENT` | `ELECTRO` | `WORLD` | `FOCUS` | `GROOVE` | `LATCH` | `RUN/STP` | `AllOn` |
 | **`FX 3/3` (`Live FX` — Master Bus)** | `LP Sub` | `HP Drop` | `Crush` | `Chop 16` | `Chop 8T` | `Pump` | `Drive` | `DubWash` | `LATCH` | `RESET` | `RUN/STP` |
 | **`GLO 4` (`Resources`)** | **`1/2 DRN`** | — | — | — | — | — | — | — | — | — | `RUN/STP` |
+| **`GLO 5` (`LEDs`)** | `BLACK` | `STUDIO` | `NIGHT` | `STAGE` | `CLASSIC` | `STEALTH` | — | `BtnBG` | `KeyBG` | `SafePWM` | `RUN/STP` |
 | **`ENV 1–5` / `FX 1–2` / `GLO 3`** | `Part I` | `Sub I` | `Filt I` | `PLock` | `LFOLck` | `Part II` | `Sub II` | `Filt II` | `PLink` | `HSync` | `XMod` |
 | **`LFO 1–3`** | `OscI LFO` | `OscI Dst` | `FltI LFO` | `FltI Dst` | `LFOLck` | `Osc2 LFO` | `Osc2 Dst` | `Flt2 LFO` | `Flt2 Dst` | `Dly LFO` | `XMod` |
 
@@ -165,8 +166,15 @@ sets the length, `K3` edits the note at the cursor, `K4` its velocity; `SELECT` 
 clears the current step. Top keys `1–4` set AUTO/USER/REC/Clear, `5` toggles Record. `USER` takes over the Motif;
 `AUTO` hands the piece back to the generator, Evolve, Mutate and Dice.
 
-### GLO 4/4 — Live Resources & 2 / 1 Drones Engine Option
+### GLO 4/5 — Live Resources & 2 / 1 Drones Engine Option
 Tap `GLO` four times to monitor independent real-time **CPU0 / CPU1** compute load, RAM and pool use, battery voltage/charge, uptime, and xruns.
+
+### GLO 5/5 — LED Brightness & Black-Case Backlight
+Tap `GLO` five times to fine-tune all LED brightness parameters (`±2%` slow turn, `±5%` fast turn):
+- **Black-chassis default (`BLACK`):** all 14 idle panel buttons (`FX`, `SEL`, `ENV`, `LFO`, `EDIT`, `GLO`, `HOME`, `SAVE`, `ARP`, `SEQ`, `REC`, `OCT-`, `OCT+`) glow at **15%** (`BTNBG`) with a flicker-free **`SAFE 114 Hz`** PWM floor.
+- **Knobs `K1–K4`:** `MASTR` (global ceiling, `0` = Stealth), `BTNBG` (idle buttons), `KEYBG` (idle keyboard keys), `ACTIV` (active LEDs).
+- **Hold `SEL + K1–K4`:** `+BTNH` (active buttons trim), `+KEYH` (active keys trim), `+PULS` (breathing/LFO/trigger flash depth, `0` = static), `+PWM` (`SAFE` flicker-free vs `RAW` ultra-low).
+- **Top black keys `1–6`:** 6 instant presets (`BLACK`, `STUDIO`, `NIGHT`, `STAGE`, `CLASSIC`, `STEALTH`); `TOP 8–10`: quick toggles for `BtnBG`, `KeyBG`, and `PWM Safe/Raw`. Persisted in Flash via `SAVE`.
 - **`2 DRONES (FULL)` default mode**: Both stereo drones run out of the box with the optimized Dual-Core scheduler (FX kept on CPU1 + smart Plaits crossfade budget capping at `680` to prevent 100% spikes on heavy `ENV` Drone Scene transitions).
 - **Toggle `2 Drones` ↔ `1 Drone (ECO)`** (3 synchronized places, persisted via `SAVE`):
   1. **`GLO 1/4 › Mixer`**: White key **2 (`D2`)**.
@@ -189,7 +197,7 @@ Every World has its own canonical musical key, Plaits Drone timbre, 14 chord pro
 
 ---
 
-## Screenshots (Unified Sillon v2.0.4 UI)
+## Screenshots (Unified Sillon v2.1.0 UI)
 
 | Live Cockpit (`HOME 1/3`) | 5-Stem Layers (`HOME 2/3`) | Director (`HOME 3/3`) | Bass Line (`EDIT 4/4`) |
 | :---: | :---: | :---: | :---: |
