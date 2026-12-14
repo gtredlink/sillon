@@ -33,7 +33,6 @@ em++ -O2 --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=3355
 cp web/emu/index.html web/emu/worklet.js web/emu/og.png build/emu/
 mkdir -p build/emu/fonts && cp web/emu/fonts/* build/emu/fonts/
 mkdir -p build/emu/cheatsheet && cp web/emu/cheatsheet/* build/emu/cheatsheet/   # the printable cheat sheet (drawn in Figma)
-python3 tools/make_ja.py build/emu >/dev/null   # the front page in Japanese, build/emu/ja
 python3 tools/make_manual.py build/emu       # the manual's pages, build/emu/manual (its sounds once rendered:
                                               # tools/make_manual.py --renders)
 echo "emu: build/emu ($(wc -c < build/emu/omni.wasm) B wasm)"
